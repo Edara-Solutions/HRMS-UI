@@ -5,7 +5,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 
 interface TablePaginationProps {
   page: number;
-  totalPages: number;
+  totalPages?: number;
+  hasNextPage?: boolean;
   pageSize?: number;
   defaultPageSize?: number;
   pageSizes?: readonly number[];
@@ -25,6 +26,7 @@ interface TablePaginationProps {
 export function TablePagination({
   page,
   totalPages,
+  hasNextPage,
   pageSize,
   defaultPageSize = defaultTablePageSize,
   pageSizes = tablePageSizes,
@@ -34,6 +36,7 @@ export function TablePagination({
   text,
 }: TablePaginationProps) {
   const initialPageSize = pageSizes.includes(defaultPageSize) ? defaultPageSize : pageSizes[0];
+  const canAdvance = hasNextPage ?? (totalPages !== undefined && page < totalPages);
 
   return (
     <div className="flex flex-col gap-3 border-t border-[var(--color-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -66,7 +69,7 @@ export function TablePagination({
           aria-label={text.previous}
           title={text.previous}
           disabled={isFetching || page <= 1}
-          onClick={() => onPageChange(Math.min(page - 1, totalPages))}
+          onClick={() => onPageChange(Math.min(page - 1, totalPages ?? page))}
         >
           <ChevronLeft size={14} aria-hidden="true" className="rtl:-scale-x-100" />
         </Button>
@@ -79,7 +82,7 @@ export function TablePagination({
           className="btn-nav-next"
           aria-label={text.next}
           title={text.next}
-          disabled={isFetching || page >= totalPages}
+          disabled={isFetching || !canAdvance}
           onClick={() => onPageChange(page + 1)}
         >
           <ChevronRight size={14} aria-hidden="true" className="rtl:-scale-x-100" />

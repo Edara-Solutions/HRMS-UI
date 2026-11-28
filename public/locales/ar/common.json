@@ -1,4 +1,9 @@
 {
+  "table.pageSize": "عدد الصفوف في الصفحة",
+  "table.page": "الصفحة {{page}}",
+  "table.pageOf": "الصفحة {{page}} من {{total}}",
+  "table.previous": "السابق",
+  "table.next": "التالي",
   "appName": "HRMS",
   "loading": "جار التحميل",
   "retry": "إعادة القراءة",

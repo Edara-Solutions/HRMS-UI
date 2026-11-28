@@ -1,4 +1,9 @@
 {
+  "table.pageSize": "Rows per page",
+  "table.page": "Page {{page}}",
+  "table.pageOf": "Page {{page}} of {{total}}",
+  "table.previous": "Previous",
+  "table.next": "Next",
   "appName": "HRMS",
   "loading": "Loading",
   "retry": "Retry read",
