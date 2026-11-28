@@ -2,9 +2,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
@@ -18,6 +19,7 @@ const createSchema = z.object({
   email: z.string().trim().min(1, "required").max(255, "tooLong").email("email"),
   employeeCode: z.string().trim().max(50, "tooLong"),
   phone: z.string().trim().max(50, "tooLong"),
+  branchPublicId: z.string().uuid().nullable(),
 });
 
 type CreateValues = z.infer<typeof createSchema>;
@@ -45,7 +47,14 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   const preview = useQuery({ ...employeeCodePreviewQuery(userPublicId), enabled: open });
   const form = useForm<CreateValues>({
     resolver: zodResolver(createSchema),
-    defaultValues: { firstName: "", lastName: "", email: "", employeeCode: "", phone: "" },
+    defaultValues: {
+      firstName: "",
+      lastName: "",
+      email: "",
+      employeeCode: "",
+      phone: "",
+      branchPublicId: null,
+    },
   });
   const create = useMutation({
     retry: false,
@@ -68,6 +77,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
         email: values.email,
         employeeCode: values.employeeCode || preview.data?.employeeCode || undefined,
         phone: values.phone || undefined,
+        branchPublicId: values.branchPublicId ?? undefined,
       });
       close();
       void navigate({ to: "/company/people/$publicId", params: { publicId: created.publicId } });
@@ -131,6 +141,18 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
             </div>
           );
         })}
+        <Controller
+          name="branchPublicId"
+          control={form.control}
+          render={({ field }) => (
+            <CompanyBranchPicker
+              id="create-branch"
+              value={field.value}
+              onChange={field.onChange}
+              disabled={create.isPending}
+            />
+          )}
+        />
         {failure && (
           <p role="alert" className="text-sm sm:col-span-2">
             {failure}

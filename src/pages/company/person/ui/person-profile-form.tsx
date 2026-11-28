@@ -4,6 +4,7 @@ import { Save } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -152,6 +153,18 @@ export function PersonProfileForm({
               </div>
             );
           })}
+          <Controller
+            name="branchPublicId"
+            control={form.control}
+            render={({ field }) => (
+              <CompanyBranchPicker
+                id="person-branch"
+                value={field.value}
+                onChange={field.onChange}
+                disabled={!editable || access.facts.supportDelegate}
+              />
+            )}
+          />
           <div className="space-y-1.5">
             <Label htmlFor="person-status">{t("field.status")}</Label>
             <Controller
