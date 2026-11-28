@@ -56,11 +56,12 @@ describe("sidebar", () => {
   });
 
   it("shows the People count expanded and only a dot collapsed", () => {
+    const count = (42).toLocaleString();
     renderSidebar(false);
-    expect(within(screen.getByRole("link", { name: /People/ })).getByText("42")).toBeVisible();
+    expect(within(screen.getByRole("link", { name: /People/ })).getByText(count)).toBeVisible();
     cleanup();
     renderSidebar(true);
-    expect(screen.queryByText("42")).not.toBeInTheDocument();
+    expect(screen.queryByText(count)).not.toBeInTheDocument();
   });
 
   it("holds the me-pages and Sign out in the user menu", () => {
