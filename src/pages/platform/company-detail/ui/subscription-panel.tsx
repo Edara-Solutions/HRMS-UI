@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { platformCompanyOperations as operations, usePlatformAccess } from "@/shared/api";
+import { Badge } from "@/shared/ui/badge";
 import type { companyQueries } from "../api/company-detail";
 import type { useCompanyCommands } from "../model/use-company-commands";
 import { Field } from "./field";
@@ -35,7 +36,22 @@ export function SubscriptionPanel({ queries, blocked, commands }: Props) {
         <>
           <dl className="grid gap-4 sm:grid-cols-2">
             <Field label={t("subscription.plan")} value={data.plan} />
-            <Field label={t("subscription.status")} value={t(`state.${data.status}`)} />
+            <Field
+              label={t("subscription.status")}
+              value={
+                <Badge
+                  variant={
+                    data.status === "ACTIVE"
+                      ? "success"
+                      : data.status === "TRIAL"
+                        ? "info"
+                        : "default"
+                  }
+                >
+                  {t(`state.${data.status}`)}
+                </Badge>
+              }
+            />
             <Field label={t("subscription.startDate")} value={date(data.startDate)} />
             <Field label={t("subscription.endDate")} value={date(data.endDate)} />
             <Field
@@ -44,24 +60,6 @@ export function SubscriptionPanel({ queries, blocked, commands }: Props) {
             />
             <Field label={t("subscription.trialEndDate")} value={date(data.trialEndDate)} />
           </dl>
-          <h3 className="font-semibold">{t("subscription.history")}</h3>
-          {data.history.length === 0 ? (
-            <p>{t("subscription.noHistory")}</p>
-          ) : (
-            <ul className="space-y-3">
-              {data.history.map((entry) => (
-                <li key={entry.publicId} className="border-b border-[var(--color-border)] pb-2">
-                  {t(`history.${entry.type}`)} · {date(entry.occurredAt)}
-                  <p>
-                    {t(`state.${entry.oldStatus ?? "TRIAL"}`)} → {t(`state.${entry.newStatus}`)}
-                  </p>
-                  <p>
-                    {date(entry.oldTrialEndDate)} → {date(entry.newTrialEndDate)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
           {extend.state !== "hidden" && (
             <TransitionForm
               kind="extendTrial"
@@ -76,6 +74,52 @@ export function SubscriptionPanel({ queries, blocked, commands }: Props) {
               request={commands.request}
             />
           )}
+          <section className="space-y-3 border-t border-[var(--color-border)] pt-4">
+            <h3 className="font-semibold">{t("subscription.history")}</h3>
+            {data.history.length === 0 ? (
+              <p className="text-[var(--color-text-muted)]">{t("subscription.noHistory")}</p>
+            ) : (
+              <ul className="divide-y divide-[var(--color-border)] rounded-[var(--radius-md)] border border-[var(--color-border)]">
+                {data.history.map((entry) => (
+                  <li key={entry.publicId} className="space-y-3 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-semibold">{t(`history.${entry.type}`)}</p>
+                      <time
+                        dateTime={entry.occurredAt}
+                        className="text-xs text-[var(--color-text-muted)]"
+                      >
+                        {date(entry.occurredAt)}
+                      </time>
+                    </div>
+                    <dl className="grid gap-3 sm:grid-cols-2">
+                      <Field
+                        label={t("subscription.status")}
+                        value={
+                          entry.oldStatus
+                            ? t("history.change", {
+                                from: t(`state.${entry.oldStatus}`),
+                                to: t(`state.${entry.newStatus}`),
+                              })
+                            : t(`state.${entry.newStatus}`)
+                        }
+                      />
+                      <Field
+                        label={t("subscription.trialEndDate")}
+                        value={
+                          entry.oldTrialEndDate
+                            ? t("history.change", {
+                                from: date(entry.oldTrialEndDate),
+                                to: date(entry.newTrialEndDate),
+                              })
+                            : date(entry.newTrialEndDate)
+                        }
+                      />
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </>
       )}
     </ReadPanel>

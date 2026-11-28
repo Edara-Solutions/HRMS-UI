@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { platformCompanyOperations as operations, usePlatformAccess } from "@/shared/api";
+import { Badge } from "@/shared/ui/badge";
 import type { companyQueries } from "../api/company-detail";
 import type { useCompanyCommands } from "../model/use-company-commands";
 import { Field } from "./field";
@@ -32,7 +33,14 @@ export function PolicyPanel({ queries, blocked, commands }: Props) {
         <>
           <dl className="grid gap-4 sm:grid-cols-2">
             <Field label={t("policy.configuredMode")} value={t(`mode.${data.configuredMode}`)} />
-            <Field label={t("policy.effectiveMode")} value={t(`mode.${data.effectiveMode}`)} />
+            <Field
+              label={t("policy.effectiveMode")}
+              value={
+                <Badge variant={data.effectiveMode === "NORMAL" ? "success" : "warning"}>
+                  {t(`mode.${data.effectiveMode}`)}
+                </Badge>
+              }
+            />
             <Field label={t("policy.effectiveFrom")} value={date(data.effectiveFrom)} />
             <Field label={t("policy.effectiveUntil")} value={date(data.effectiveUntil)} />
           </dl>
