@@ -77,6 +77,7 @@ const groupMap: Record<AudienceName, GroupSpec[]> = {
         { path: "dashboard", icon: <LayoutDashboard size={17} /> },
         { path: "profile", icon: <IdCard size={17} /> },
         { path: "setup", icon: <ClipboardCheck size={17} /> },
+        { path: "branches", icon: <Building2 size={17} /> },
       ],
     },
     {

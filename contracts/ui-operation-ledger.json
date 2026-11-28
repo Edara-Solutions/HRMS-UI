@@ -1,5 +1,10 @@
 [
   {
+    "key": "DELETE /api/v1/company/branches/{branchPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/branches/api/company-branches.ts"]
+  },
+  {
     "key": "DELETE /api/v1/company/email-template-assignments/{emailTypeKey}",
     "audience": "company",
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
@@ -116,6 +121,16 @@
     "key": "GET /api/v1/company/audit-trail/actors",
     "audience": "company",
     "consumers": ["src/pages/company/audit/api/audit.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/branches",
+    "audience": "company",
+    "consumers": ["src/features/company-branch-picker/api/company-branches.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/branches/{branchPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/branches/api/company-branches.ts"]
   },
   {
     "key": "GET /api/v1/company/email-readiness",
@@ -600,6 +615,11 @@
     "reason": "Operational health probe; no product UI"
   },
   {
+    "key": "PATCH /api/v1/company/branches/{branchPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/branches/api/company-branches.ts"]
+  },
+  {
     "key": "PATCH /api/v1/company/me/profile",
     "audience": "company",
     "consumers": ["src/shared/company-self/index.ts"]
@@ -716,6 +736,11 @@
     "key": "POST /api/v1/company/auth/refresh",
     "audience": "company",
     "consumers": ["src/shared/auth/company-session-api.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/branches",
+    "audience": "company",
+    "consumers": ["src/pages/company/branches/api/company-branches.ts"]
   },
   {
     "key": "POST /api/v1/company/email-template-assignments",

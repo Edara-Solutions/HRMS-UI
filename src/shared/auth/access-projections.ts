@@ -123,6 +123,13 @@ function audienceRoutes(audience: AudienceName): RouteDeclaration[] {
 
 const companyWorkRoutes: RouteDeclaration[] = [
   {
+    path: "/company/branches",
+    audience: "company",
+    category: "work",
+    operation: "GET /api/v1/company/branches",
+    label: { en: "Branches", ar: "الفروع" },
+  },
+  {
     path: "/company/profile",
     audience: "company",
     category: "work",

@@ -320,6 +320,31 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "roles:assign",
   },
+  "GET /api/v1/company/branches": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-branches:read",
+  },
+  "POST /api/v1/company/branches": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-branches:create",
+  },
+  "GET /api/v1/company/branches/{branchPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-branches:read",
+  },
+  "PATCH /api/v1/company/branches/{branchPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-branches:update",
+  },
+  "DELETE /api/v1/company/branches/{branchPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-branches:delete",
+  },
   "GET /api/v1/company/profile": {
     audience: "company",
     authorization: "C",
