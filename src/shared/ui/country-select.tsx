@@ -17,6 +17,8 @@ interface CountrySelectProps {
   onBlur?: () => void;
   ref?: Ref<HTMLButtonElement>;
   className?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }
 
 export function CountrySelect({
@@ -32,6 +34,8 @@ export function CountrySelect({
   onBlur,
   ref,
   className,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: CountrySelectProps) {
   const [countries, setCountries] = useState<Country[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -59,7 +63,14 @@ export function CountrySelect({
       onValueChange={onValueChange}
       disabled={disabled || isLoading || countries.length === 0}
     >
-      <SelectTrigger id={id} ref={ref} onBlur={onBlur} className={className}>
+      <SelectTrigger
+        id={id}
+        ref={ref}
+        onBlur={onBlur}
+        className={className}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
+      >
         <SelectValue
           placeholder={
             value ||

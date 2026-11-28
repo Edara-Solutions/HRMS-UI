@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { usePlatformSession } from "@/shared/auth";
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
@@ -21,7 +22,18 @@ import {
   companySubscriptionBody,
 } from "../../../../test/platform-company-fixtures";
 import { navigations } from "../../../../test/router-mock";
-import { PlatformCompanyDetailPage } from "./platform-company-detail-page";
+import { type CompanySection, PlatformCompanyDetailPage } from "./platform-company-detail-page";
+
+function Workspace() {
+  const [section, setSection] = useState<CompanySection>("profile");
+  return (
+    <PlatformCompanyDetailPage
+      publicId={companyIds.company}
+      section={section}
+      onSectionChange={setSection}
+    />
+  );
+}
 
 function open(
   options: { status?: string; permissions?: string[]; frozen?: boolean; ready?: boolean } = {},
@@ -61,7 +73,7 @@ function open(
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <PlatformCompanyDetailPage publicId={companyIds.company} />
+      <Workspace />
     </QueryClientProvider>,
   );
   return { net, client };
@@ -79,11 +91,16 @@ async function confirm(name: string) {
   const dialog = await screen.findByRole("dialog");
   fireEvent.click(within(dialog).getByRole("button", { name }));
 }
+async function selectSection(name: string) {
+  fireEvent.click(await screen.findByRole("tab", { name }));
+}
 
 describe("Platform Company workspace", () => {
   it("keeps independent labelled states and minimizes response details", async () => {
     const { net, client } = open();
     expect(await screen.findByText("Registry isActive (read-only)")).toBeInTheDocument();
+    await selectSection("Setup");
+    expect(screen.getByRole("tabpanel", { name: "Setup" })).toBeVisible();
     expect(await screen.findByText("Required setup incomplete")).toBeInTheDocument();
     expect(screen.getByText("Effective access mode")).toBeInTheDocument();
     expect(screen.getByText("Activation readiness")).toBeInTheDocument();
@@ -111,6 +128,7 @@ describe("Platform Company workspace", () => {
       status: 200,
       body: companyBody(),
     }));
+    await click("Edit Company");
     const input = await screen.findByLabelText("Company name");
     fireEvent.change(input, { target: { value: "Acme Updated" } });
     await click("Save registry");
@@ -133,6 +151,7 @@ describe("Platform Company workspace", () => {
     const { net } = open({ status, frozen });
     const key = `POST /api/v1/platform/companies/{publicId}/${command}`;
     net.on(key, () => ({ status: 204 }));
+    await selectSection("Access & lifecycle");
     await click(name);
     expect(net.count(key)).toBe(0);
     await confirm(name);
@@ -147,6 +166,7 @@ describe("Platform Company workspace", () => {
     const { net } = open({ status: "ONBOARDING", ready: true });
     const key = "POST /api/v1/platform/companies/{publicId}/activation/evaluate";
     net.on(key, () => ({ status: 200, body: companyActivationBody() }));
+    await selectSection("Setup");
     await screen.findByText(/Ready for activation/);
     expect(net.count(key)).toBe(0);
     await click("Re-evaluate and activate");
@@ -161,6 +181,7 @@ describe("Platform Company workspace", () => {
     const { net } = open();
     net.on("DELETE /api/v1/platform/companies/{publicId}", () => ({ status: 204 }));
     net.on("POST /api/v1/platform/companies/{publicId}/restore", () => ({ status: 204 }));
+    await selectSection("Access & lifecycle");
     await click("Delete Company");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Delete Company" })).toBeDisabled();
@@ -182,6 +203,7 @@ describe("Platform Company workspace", () => {
       status: 200,
       body: companySubscriptionBody(),
     }));
+    await selectSection("Access & lifecycle");
     await screen.findByLabelText("Configured access mode");
     fireEvent.change(screen.getByLabelText("Configured access mode"), {
       target: { value: "MAINTENANCE" },
@@ -198,6 +220,7 @@ describe("Platform Company workspace", () => {
       expect(net.count("PATCH /api/v1/platform/companies/{publicId}/access-policy")).toBe(1),
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await selectSection("Subscription");
     fireEvent.change(screen.getByLabelText("Trial end"), { target: { value: "2026-11-01T10:00" } });
     fireEvent.change(screen.getByLabelText("Reason", { selector: "#extendTrial-reason" }), {
       target: { value: "Support extension" },
@@ -214,6 +237,7 @@ describe("Platform Company workspace", () => {
     const { net } = open();
     const key = "POST /api/v1/platform/companies/{publicId}/suspend";
     net.on(key, () => ({ status, body: problemBody(status) }));
+    await selectSection("Access & lifecycle");
     await click("Suspend");
     await confirm("Suspend");
     await screen.findByRole("alert");
@@ -242,6 +266,7 @@ describe("Platform Company workspace", () => {
     }));
     const key = "POST /api/v1/platform/access-requests";
     net.on(key, () => ({ status: 201, body: accessRequestBody() }));
+    await selectSection("Access & lifecycle");
     await click("Request access");
     const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "Send request" })).toBeDisabled();
@@ -284,6 +309,7 @@ describe("Platform Company workspace", () => {
     const key = "POST /api/v1/platform/access-sessions";
     net.on(key, () => ({ status: 201, body: accessSessionBody() }));
     navigations.length = 0;
+    await selectSection("Access & lifecycle");
     expect(
       await screen.findByText("The approver narrowed what you asked for."),
     ).toBeInTheDocument();

@@ -2,9 +2,11 @@ import { type BrowserContext, expect, type Page, type Route, test } from "@playw
 import arOrganization from "../../public/locales/ar/organization.json" with { type: "json" };
 import arPeople from "../../public/locales/ar/people.json" with { type: "json" };
 import ar from "../../public/locales/ar/platform-access-session.json" with { type: "json" };
+import arCompanies from "../../public/locales/ar/platform-companies.json" with { type: "json" };
 import enOrganization from "../../public/locales/en/organization.json" with { type: "json" };
 import enPeople from "../../public/locales/en/people.json" with { type: "json" };
 import en from "../../public/locales/en/platform-access-session.json" with { type: "json" };
+import enCompanies from "../../public/locales/en/platform-companies.json" with { type: "json" };
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
 import {
   accessPolicyBody,
@@ -402,6 +404,12 @@ test("an operator requests, a different approver narrows, and the session enters
   await prepare(page, arabic);
 
   await page.goto(`/platform/companies/${ids.company}`);
+  await page
+    .getByRole("tab", {
+      name: (arabic ? arCompanies : enCompanies)["detail.tab.access"],
+      exact: true,
+    })
+    .click();
   await page.getByRole("button", { name: copy["access.card.request"], exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeFocused();

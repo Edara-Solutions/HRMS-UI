@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
 import {
@@ -13,6 +13,7 @@ import {
   usePlatformMutationRecovery,
 } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
+import { CountrySelect } from "@/shared/ui/country-select";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 
@@ -35,6 +36,7 @@ type Values = z.input<typeof schema>;
 interface RegistryFormProps {
   company?: Values & { publicId: string };
   onSaved?: (publicId: string) => Promise<void>;
+  onCancel?: () => void;
   disabled?: boolean;
   onPendingChange?: (pending: boolean) => void;
 }
@@ -43,6 +45,7 @@ interface RegistryFormProps {
 export function RegistryForm({
   company,
   onSaved,
+  onCancel,
   disabled = false,
   onPendingChange,
 }: RegistryFormProps) {
@@ -66,7 +69,7 @@ export function RegistryForm({
       addressLine: company?.addressLine ?? "",
     },
   });
-  const { dirtyFields } = form.formState;
+  const { dirtyFields, errors } = form.formState;
   const reconcile = () =>
     Promise.all(
       readOperations.map((operation) =>
@@ -142,6 +145,7 @@ export function RegistryForm({
     },
   });
   if (available.state === "hidden") return null;
+  const fieldsDisabled = disabled || mutation.isPending || available.state === "disabled";
   return (
     <form
       className="grid gap-4 sm:grid-cols-2"
@@ -157,14 +161,43 @@ export function RegistryForm({
       {fields.map((field) => (
         <div key={field} className="space-y-1.5">
           <Label htmlFor={`registry-${field}`}>{t(`field.${field}`)}</Label>
-          <Input
-            id={`registry-${field}`}
-            {...form.register(field)}
-            aria-invalid={!!form.formState.errors[field]}
-            disabled={disabled || mutation.isPending || available.state === "disabled"}
-          />
-          {form.formState.errors[field] && (
-            <p role="alert" className="text-xs text-[var(--color-danger)]">
+          {field === "country" ? (
+            <Controller
+              name="country"
+              control={form.control}
+              render={({ field: country }) => (
+                <CountrySelect
+                  id="registry-country"
+                  ref={country.ref}
+                  value={country.value}
+                  onValueChange={country.onChange}
+                  onBlur={country.onBlur}
+                  disabled={fieldsDisabled}
+                  aria-invalid={!!errors.country}
+                  aria-describedby={errors.country ? "registry-country-error" : undefined}
+                  placeholder={t("location.selectCountry")}
+                  loadingPlaceholder={t("location.loadingCountries")}
+                  unavailablePlaceholder={t("location.noCountries")}
+                  searchPlaceholder={t("location.searchCountries")}
+                  emptyMessage={t("location.noCountries")}
+                />
+              )}
+            />
+          ) : (
+            <Input
+              id={`registry-${field}`}
+              {...form.register(field)}
+              aria-invalid={!!errors[field]}
+              aria-describedby={errors[field] ? `registry-${field}-error` : undefined}
+              disabled={fieldsDisabled}
+            />
+          )}
+          {errors[field] && (
+            <p
+              id={`registry-${field}-error`}
+              role="alert"
+              className="text-xs text-[var(--color-danger)]"
+            >
               {t("invalid")}
             </p>
           )}
@@ -175,28 +208,35 @@ export function RegistryForm({
           {failure}
         </p>
       )}
-      <Button
-        type="submit"
-        intent="cta"
-        disabled={
-          disabled || mutation.isPending || available.state !== "enabled" || mutation.isError
-        }
-        isLoading={mutation.isPending}
-      >
-        {t(company ? "save" : "create")}
-      </Button>
-      {mutation.isError && (
+      <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
+        {onCancel && (
+          <Button intent="dismissive" disabled={mutation.isPending} onClick={onCancel}>
+            {t("cancel")}
+          </Button>
+        )}
         <Button
-          intent="action"
-          onClick={async () => {
-            await reconcile();
-            mutation.reset();
-            setFailure(null);
-          }}
+          type="submit"
+          intent="cta"
+          disabled={
+            disabled || mutation.isPending || available.state !== "enabled" || mutation.isError
+          }
+          isLoading={mutation.isPending}
         >
-          {t("reconcile")}
+          {t(company ? "save" : "create")}
         </Button>
-      )}
+        {mutation.isError && (
+          <Button
+            intent="action"
+            onClick={async () => {
+              await reconcile();
+              mutation.reset();
+              setFailure(null);
+            }}
+          >
+            {t("reconcile")}
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
