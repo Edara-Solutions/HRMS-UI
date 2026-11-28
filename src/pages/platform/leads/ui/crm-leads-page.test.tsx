@@ -53,11 +53,24 @@ afterEach(() => {
 });
 describe("Lead registry", () => {
   it("reads the generated wrapped items and persists filters through page navigation", async () => {
-    const net = open();
+    const net = open({ ...leadListBody(), meta: pageMeta(1, 2) });
     await screen.findAllByRole("link", { name: "Acme Lead" });
     expect(net.calls[0]).toMatchObject({
       audience: "platform",
       input: { query: { page: 1, pageSize: 10, isArchived: false } },
+    });
+    const pagination = screen.getByRole("navigation", { name: "Lead pages" });
+    expect(within(pagination).getByRole("button", { name: "Previous" })).toBeDisabled();
+    fireEvent.click(within(pagination).getByRole("button", { name: "Next" }));
+    expect(navigations.at(-1)).toMatchObject({
+      to: "/platform/leads",
+      search: { page: 2, pageSize: 10, isArchived: false },
+    });
+    fireEvent.click(screen.getByRole("combobox", { name: "Records per page" }));
+    fireEvent.click(screen.getByRole("option", { name: "20" }));
+    expect(navigations.at(-1)).toMatchObject({
+      to: "/platform/leads",
+      search: { page: 1, pageSize: 20, isArchived: false },
     });
     fireEvent.click(screen.getByRole("combobox", { name: "Filter by status" }));
     fireEvent.click(screen.getByRole("option", { name: "Qualified" }));

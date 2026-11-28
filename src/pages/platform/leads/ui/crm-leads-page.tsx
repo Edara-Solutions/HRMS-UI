@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, ContactRound } from "lucide-react";
+import { ContactRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LeadRegistryForm } from "@/features/platform-lead-registry";
@@ -18,8 +18,8 @@ import { Card, CardContent } from "@/shared/ui/card";
 import { DataTable } from "@/shared/ui/data-table";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { TablePagination } from "@/shared/ui/table-pagination";
 import { leadRegistryQuery } from "../api/registry";
 import type { LeadsSearch } from "../model/page-search";
 import { LeadFilters } from "./lead-filters";
@@ -237,57 +237,23 @@ export function PlatformLeadsPage({ search }: Props) {
           )}
         </CardContent>
         {data && (
-          <div className="flex flex-col gap-3 border-t border-[var(--color-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
-                {t("leads.count", { shown: data.leads.length, total: data.meta.totalItems })}
-              </span>
-              <div className="w-20">
-                <Select
-                  value={String(search.pageSize)}
-                  onValueChange={(value) => change({ pageSize: Number(value), page: 1 })}
-                >
-                  <SelectTrigger aria-label={t("pageSize")} className="h-8">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {PAGE_SIZES.map((size) => (
-                      <SelectItem key={size} value={String(size)}>
-                        {String(size)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-            <nav aria-label={t("pagination")} className="flex items-center gap-1.5">
-              <Button
-                variant="nav"
-                size="iconXs"
-                className="btn-nav-prev"
-                aria-label={t("previous")}
-                title={t("previous")}
-                disabled={isFetching || page <= 1}
-                onClick={() => change({ page: page - 1 })}
-              >
-                <ChevronLeft size={14} className="rtl:-scale-x-100" />
-              </Button>
-              <span className="select-none px-2 text-[12px] tabular-nums text-[var(--color-text-muted)]">
-                {t("leads.pageOf", { current: page, total: totalPages })}
-              </span>
-              <Button
-                variant="nav"
-                size="iconXs"
-                className="btn-nav-next"
-                aria-label={t("next")}
-                title={t("next")}
-                disabled={isFetching || page >= totalPages}
-                onClick={() => change({ page: page + 1 })}
-              >
-                <ChevronRight size={14} className="rtl:-scale-x-100" />
-              </Button>
-            </nav>
-          </div>
+          <TablePagination
+            page={page}
+            totalPages={totalPages}
+            pageSize={search.pageSize}
+            pageSizes={PAGE_SIZES}
+            isFetching={isFetching}
+            onPageChange={(page) => change({ page })}
+            onPageSizeChange={(pageSize) => change({ pageSize, page: 1 })}
+            text={{
+              count: t("leads.count", { shown: data.leads.length, total: data.meta.totalItems }),
+              page: t("leads.pageOf", { current: page, total: totalPages }),
+              pageSize: t("pageSize"),
+              navigation: t("pagination"),
+              previous: t("previous"),
+              next: t("next"),
+            }}
+          />
         )}
       </Card>
 
