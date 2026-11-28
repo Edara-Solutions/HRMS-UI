@@ -1,4 +1,4 @@
-import { type Ref, useEffect, useState } from "react";
+import { type ReactNode, type Ref, useEffect, useState } from "react";
 import type { State } from "react-country-state-city/dist/cjs/types/index";
 import { LocationSelectContent } from "@/shared/ui/location-select-content";
 import { loadCountries, loadStates } from "@/shared/ui/location-select-data";
@@ -14,9 +14,12 @@ interface StateSelectProps {
   unavailablePlaceholder?: string;
   searchPlaceholder?: string;
   emptyMessage?: string;
+  fallback?: ReactNode;
   disabled?: boolean;
   onBlur?: () => void;
   ref?: Ref<HTMLButtonElement>;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }
 
 export function StateSelect({
@@ -29,12 +32,15 @@ export function StateSelect({
   unavailablePlaceholder = placeholder,
   searchPlaceholder = "Search states",
   emptyMessage = "No states found",
+  fallback,
   disabled = false,
   onBlur,
   ref,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: StateSelectProps) {
   const [states, setStates] = useState<State[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(Boolean(country));
 
   useEffect(() => {
     let isActive = true;
@@ -64,13 +70,21 @@ export function StateSelect({
     };
   }, [country]);
 
+  if (fallback && country && !isLoading && states.length === 0) return fallback;
+
   return (
     <Select
       value={value}
       onValueChange={onValueChange}
       disabled={disabled || !country || isLoading || states.length === 0}
     >
-      <SelectTrigger id={id} ref={ref} onBlur={onBlur}>
+      <SelectTrigger
+        id={id}
+        ref={ref}
+        onBlur={onBlur}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
+      >
         <SelectValue
           placeholder={
             value ||
