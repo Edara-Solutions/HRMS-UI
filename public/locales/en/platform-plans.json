@@ -1,6 +1,8 @@
 {
   "pagination.label": "Plan pages",
   "pagination.count": "{{shown}} of {{total}} plans",
+  "pagination.pricesLabel": "Market price pages",
+  "pagination.priceCount": "{{shown}} of {{total}} prices",
   "title": "Plans",
   "intro": "Manage plan definitions and explicit market prices.",
   "filters": "Filters",

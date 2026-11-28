@@ -1,17 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { Tag } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ContractViolation,
   platformPlanOperations as operations,
   usePlatformAccess,
 } from "@/shared/api";
+import { defaultTablePageSize } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { DataTable } from "@/shared/ui/data-table";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { SectionCard } from "@/shared/ui/section-card";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { TablePagination } from "@/shared/ui/table-pagination";
 import { type Plan, type Price, pricesQuery } from "../api/catalogue";
 
 const nowrapBadge = "shrink-0 whitespace-nowrap";
@@ -24,8 +27,10 @@ interface Props {
 }
 
 export function PlanPrices({ plan, blocked, onEdit, onDelete }: Props) {
-  const { t } = useTranslation("platform-plans");
+  const { t } = useTranslation(["platform-plans", "common"]);
   const access = usePlatformAccess();
+  const [requestedPage, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(defaultTablePageSize);
   const allowed = (key: string) => access.availability(key).state !== "hidden";
   const { data, error, isPending, isFetching, refetch } = useQuery({
     ...pricesQuery(access.user?.publicId ?? "", plan.publicId),
@@ -34,6 +39,10 @@ export function PlanPrices({ plan, blocked, onEdit, onDelete }: Props) {
   });
   if (!allowed(operations.prices.key)) return null;
   const priceActions = allowed(operations.price.key);
+  const prices = data?.data ?? [];
+  const totalPages = Math.max(1, Math.ceil(prices.length / pageSize));
+  const page = Math.min(requestedPage, totalPages);
+  const visiblePrices = prices.slice((page - 1) * pageSize, page * pageSize);
   return (
     <SectionCard
       title={t("prices")}
@@ -75,12 +84,12 @@ export function PlanPrices({ plan, blocked, onEdit, onDelete }: Props) {
           }
         />
       )}
-      {data && data.data.length === 0 && (
+      {data && prices.length === 0 && (
         <EmptyState className="py-8" icon={Tag} title={t("noPrices")} />
       )}
-      {data && data.data.length > 0 && (
+      {visiblePrices.length > 0 && (
         <DataTable
-          items={data.data}
+          items={visiblePrices}
           getRowKey={(price) => price.publicId}
           minWidth="760px"
           columns={[
@@ -154,6 +163,30 @@ export function PlanPrices({ plan, blocked, onEdit, onDelete }: Props) {
               ),
             },
           ]}
+        />
+      )}
+      {data && !error && (
+        <TablePagination
+          page={page}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          isFetching={isFetching}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+          text={{
+            count: t("pagination.priceCount", {
+              shown: visiblePrices.length,
+              total: prices.length,
+            }),
+            page: t("common:table.pageOf", { page, total: totalPages }),
+            pageSize: t("common:table.pageSize"),
+            navigation: t("pagination.pricesLabel"),
+            previous: t("common:table.previous"),
+            next: t("common:table.next"),
+          }}
         />
       )}
     </SectionCard>
