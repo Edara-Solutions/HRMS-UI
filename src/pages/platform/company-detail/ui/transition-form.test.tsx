@@ -2,13 +2,19 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { TransitionForm } from "./transition-form";
 
+vi.mock("@/shared/ui/date-time-picker", () => ({
+  DateTimePicker: ({ label, onChange }: { label: string; onChange: (value: string) => void }) => (
+    <input aria-label={label} onChange={(event) => onChange(event.target.value)} />
+  ),
+}));
+
 afterEach(cleanup);
 describe("trial extension date ordering", () => {
   it.each([
     { offset: "+02:00", shift: 1, accepted: true },
     { offset: "-02:00", shift: -1, accepted: false },
   ])("compares instants when the existing expiry has $offset", ({ offset, shift, accepted }) => {
-    const from = "2026-10-10T10:00";
+    const from = "2026-10-10T10:00:00.000Z";
     const instant = new Date(from);
     // An offset can reverse the lexical ordering of otherwise valid contract timestamps.
     const minimumDate = new Date(instant.getTime() + shift * 3_600_000)

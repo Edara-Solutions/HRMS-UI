@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { usePlatformSession } from "@/shared/auth";
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
@@ -23,6 +23,12 @@ import {
 } from "../../../../test/platform-company-fixtures";
 import { navigations } from "../../../../test/router-mock";
 import { type CompanySection, PlatformCompanyDetailPage } from "./platform-company-detail-page";
+
+vi.mock("@/shared/ui/date-time-picker", () => ({
+  DateTimePicker: ({ label, onChange }: { label: string; onChange: (value: string) => void }) => (
+    <input aria-label={label} onChange={(event) => onChange(event.target.value)} />
+  ),
+}));
 
 function Workspace() {
   const [section, setSection] = useState<CompanySection>("profile");
@@ -209,7 +215,7 @@ describe("Platform Company workspace", () => {
       target: { value: "MAINTENANCE" },
     });
     fireEvent.change(screen.getByLabelText("Effective from"), {
-      target: { value: "2026-10-01T10:00" },
+      target: { value: "2026-10-01T10:00:00.000Z" },
     });
     fireEvent.change(screen.getByLabelText("Reason", { selector: "#updatePolicy-reason" }), {
       target: { value: "Maintenance window" },
@@ -221,7 +227,9 @@ describe("Platform Company workspace", () => {
     );
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await selectSection("Subscription");
-    fireEvent.change(screen.getByLabelText("Trial end"), { target: { value: "2026-11-01T10:00" } });
+    fireEvent.change(screen.getByLabelText("Trial end"), {
+      target: { value: "2026-11-01T10:00:00.000Z" },
+    });
     fireEvent.change(screen.getByLabelText("Reason", { selector: "#extendTrial-reason" }), {
       target: { value: "Support extension" },
     });
