@@ -31,6 +31,8 @@ interface SetupStepItemProps {
   /** The in-flight command on this step, which alone shows progress. */
   pendingCommand: SetupCommand | null;
   canOpenProfile: boolean;
+  canOpenBranches: boolean;
+  branchCount?: number;
   onCommand: (step: SetupStep, command: SetupCommand) => void;
 }
 
@@ -40,6 +42,8 @@ export function SetupStepItem({
   busy,
   pendingCommand,
   canOpenProfile,
+  canOpenBranches,
+  branchCount,
   onCommand,
 }: SetupStepItemProps) {
   const { t } = useTranslation("organization");
@@ -94,6 +98,22 @@ export function SetupStepItem({
             : step.startedAt &&
               t("setup.startedAt", { date: formatInstant(step.startedAt, locale) })}
         </p>
+      )}
+
+      {step.stepType === "SET_BRANCHES" && canOpenBranches && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <Link
+            to="/company/branches"
+            className="font-medium text-[var(--color-primary)] underline-offset-4 hover:underline"
+          >
+            {t("branches.manage")}
+          </Link>
+          {branchCount !== undefined && (
+            <span className="text-[var(--color-text-muted)]">
+              {t("branches.count", { count: branchCount })}
+            </span>
+          )}
+        </div>
       )}
 
       {commands.length > 0 && (

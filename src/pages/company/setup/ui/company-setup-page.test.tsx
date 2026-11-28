@@ -63,6 +63,7 @@ function renderSetup({
     body: accessPolicyBody(mode),
   }));
   current.on("GET /api/v1/company/registry", () => ({ status: 200, body: {} }));
+  current.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [] } }));
   useCompanySession.getState().setSession(companySessionFixture({ permissions }));
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -79,6 +80,21 @@ afterEach(() => {
 });
 
 describe("Company setup checklist", () => {
+  it("links the branch checklist step and shows the active count beside explicit completion", async () => {
+    renderSetup({
+      permissions: [...allPermissions, "company-branches:read"],
+      steps: [setupStep("SET_BRANCHES", "IN_PROGRESS")],
+    });
+
+    const branches = await screen.findByRole("listitem", { name: "Branches" });
+    expect(within(branches).getByRole("link", { name: "Manage branches" })).toHaveAttribute(
+      "href",
+      "/company/branches",
+    );
+    expect(await within(branches).findByText("0 active branches")).toBeInTheDocument();
+    expect(within(branches).getByRole("button", { name: "Complete Branches" })).toBeEnabled();
+  });
+
   it("offers only the transitions valid for each step's current server state", async () => {
     renderSetup({
       steps: [

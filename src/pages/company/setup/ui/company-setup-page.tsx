@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { companyBranchesQuery } from "@/features/company-branch-picker";
 import {
   ContractViolation,
   classifyMutationFailure,
@@ -55,6 +56,12 @@ export function CompanySetupPage() {
     isPending: activationPending,
     isError: activationFailed,
   } = useQuery({ ...queries.activation, enabled: canActivation });
+  const canOpenBranches = access.availability("GET /api/v1/company/branches").state === "enabled";
+  const hasBranchStep = checklist?.steps.some((step) => step.stepType === "SET_BRANCHES");
+  const { data: branches } = useQuery({
+    ...companyBranchesQuery(access.user?.publicId ?? ""),
+    enabled: canOpenBranches && hasBranchStep === true,
+  });
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [skipTarget, setSkipTarget] = useState<SetupStep | null>(null);
   const [contractFailed, setContractFailed] = useState(false);
@@ -166,6 +173,8 @@ export function CompanySetupPage() {
                   busy={transition.isPending || contractFailed}
                   pendingCommand={pendingStep === step.publicId ? pendingCommand : null}
                   canOpenProfile={canProfile}
+                  canOpenBranches={canOpenBranches}
+                  branchCount={branches?.items.length}
                   onCommand={request}
                   commandAvailability={(command) => {
                     const availability = access.availability(setupCommandOperationKeys[command]);
