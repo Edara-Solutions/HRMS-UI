@@ -1,10 +1,14 @@
+import { CreditCard } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { defaultTablePageSize } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { DataTable } from "@/shared/ui/data-table";
+import { EmptyState } from "@/shared/ui/empty-state";
 import { Input } from "@/shared/ui/input";
+import { TablePagination } from "@/shared/ui/table-pagination";
 
 type SampleStatus = "ACTIVE" | "TRIAL" | "FROZEN" | "CANCELLED" | "EXPIRED";
 
@@ -96,16 +100,15 @@ const statusVariant: Record<
   CANCELLED: "danger",
   EXPIRED: "default",
 };
-const pageSize = 5;
-
 export function PlatformSubscriptionsDemo() {
-  const { t, i18n } = useTranslation("platform-companies");
+  const { t, i18n } = useTranslation(["platform-companies", "common"]);
   const [status, setStatus] = useState<SampleStatus | "">("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(defaultTablePageSize);
+  const term = query.trim().toLocaleLowerCase();
   const filtered = samples.filter((sample) => {
     if (status && sample.status !== status) return false;
-    const term = query.trim().toLocaleLowerCase();
     return (
       !term ||
       [sample.company, sample.code, sample.plan].some((value) =>
@@ -160,55 +163,55 @@ export function PlatformSubscriptionsDemo() {
           </Card>
         ))}
       </div>
-      <Card>
-        <CardContent className="space-y-4 p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              className="flex flex-wrap gap-1"
-              role="group"
-              aria-label={t("subscriptionDemo.statusFilter")}
+      <div className="flex flex-wrap items-center gap-2">
+        <div
+          className="flex flex-wrap gap-1"
+          role="group"
+          aria-label={t("subscriptionDemo.statusFilter")}
+        >
+          <Button
+            size="sm"
+            variant="ghost"
+            pressed={!status}
+            onClick={() => {
+              setStatus("");
+              setPage(1);
+            }}
+          >
+            {t("subscriptionDemo.all")}
+          </Button>
+          {statuses.map((entry) => (
+            <Button
+              key={entry}
+              size="sm"
+              variant="ghost"
+              pressed={status === entry}
+              onClick={() => {
+                setStatus(entry);
+                setPage(1);
+              }}
             >
-              <Button
-                size="sm"
-                variant="ghost"
-                pressed={!status}
-                onClick={() => {
-                  setStatus("");
-                  setPage(1);
-                }}
-              >
-                {t("subscriptionDemo.all")}
-              </Button>
-              {statuses.map((entry) => (
-                <Button
-                  key={entry}
-                  size="sm"
-                  variant="ghost"
-                  pressed={status === entry}
-                  onClick={() => {
-                    setStatus(entry);
-                    setPage(1);
-                  }}
-                >
-                  {t(`subscriptionDemo.status.${entry}`)}
-                </Button>
-              ))}
-            </div>
-            <label className="w-full sm:ms-auto sm:max-w-xs">
-              <span className="sr-only">{t("subscriptionDemo.search")}</span>
-              <Input
-                type="search"
-                value={query}
-                placeholder={t("subscriptionDemo.search")}
-                onChange={(event) => {
-                  setQuery(event.target.value);
-                  setPage(1);
-                }}
-              />
-            </label>
-          </div>
+              {t(`subscriptionDemo.status.${entry}`)}
+            </Button>
+          ))}
+        </div>
+        <label className="w-full sm:ms-auto sm:max-w-xs">
+          <span className="sr-only">{t("subscriptionDemo.search")}</span>
+          <Input
+            type="search"
+            value={query}
+            placeholder={t("subscriptionDemo.search")}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
+          />
+        </label>
+      </div>
+      <Card>
+        <CardContent className="p-0">
           {visible.length === 0 ? (
-            <p className="text-sm text-[var(--color-text-muted)]">{t("subscriptionDemo.empty")}</p>
+            <EmptyState icon={CreditCard} title={t("subscriptionDemo.empty")} />
           ) : (
             <DataTable
               items={visible}
@@ -269,31 +272,26 @@ export function PlatformSubscriptionsDemo() {
               )}
             />
           )}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--color-text-muted)]">
-            <span>
-              {t("subscriptionDemo.count", { shown: filtered.length, total: samples.length })}
-            </span>
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                intent="navigation"
-                disabled={page <= 1}
-                onClick={() => setPage(page - 1)}
-              >
-                {t("previous")}
-              </Button>
-              <span>{t("page", { page, total: pageCount })}</span>
-              <Button
-                size="sm"
-                intent="navigation"
-                disabled={page >= pageCount}
-                onClick={() => setPage(page + 1)}
-              >
-                {t("next")}
-              </Button>
-            </div>
-          </div>
         </CardContent>
+        <TablePagination
+          page={page}
+          totalPages={pageCount}
+          pageSize={pageSize}
+          isFetching={false}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+          text={{
+            count: t("subscriptionDemo.count", { shown: visible.length, total: filtered.length }),
+            page: t("common:table.pageOf", { page, total: pageCount }),
+            pageSize: t("common:table.pageSize"),
+            navigation: t("subscriptionDemo.pagination"),
+            previous: t("common:table.previous"),
+            next: t("common:table.next"),
+          }}
+        />
       </Card>
     </section>
   );

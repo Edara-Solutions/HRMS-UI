@@ -1,4 +1,8 @@
 {
+  "subscriptions.pagination": "Company subscription pages",
+  "subscriptions.pageCount_one": "{{count}} company on this page",
+  "subscriptions.pageCount_other": "{{count}} companies on this page",
+  "subscriptionDemo.pagination": "Sample subscription pages",
   "detail.profileTitle": "Company profile",
   "detail.recordTitle": "Registry record",
   "registry.count": "{{shown}} of {{total}} companies",

@@ -1,4 +1,7 @@
 {
+  "subscriptions.pagination": "صفحات اشتراكات الشركات",
+  "subscriptions.pageCount": "{{count}} شركة في هذه الصفحة",
+  "subscriptionDemo.pagination": "صفحات الاشتراكات النموذجية",
   "detail.profileTitle": "ملف الشركة",
   "detail.recordTitle": "سجل الشركة",
   "registry.count": "{{shown}} من أصل {{total}} شركة",

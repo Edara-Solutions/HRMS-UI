@@ -362,6 +362,46 @@ test("subscription samples filter independently of live Company actions", async 
   ).toHaveLength(1);
   await noOverflow(page);
 });
+test("live subscription workspaces paginate using cursors and reset when page size changes", async ({
+  page,
+}, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const common = arabic ? arCommon : enCommon;
+  const cursorInputs: Array<{ limit: number; cursor: string | null }> = [];
+  await open(page, arabic, false, {
+    "GET /api/v1/platform/companies/cursor": (route) => {
+      const { searchParams } = new URL(route.request().url());
+      const cursor = searchParams.get("cursor");
+      const limit = Number(searchParams.get("limit"));
+      cursorInputs.push({ cursor, limit });
+      return route.fulfill({
+        json: {
+          data: [companyBody({ name: cursor ? "Second workspace" : "First workspace" })],
+          meta: { limit, nextCursor: cursor ? null : "next-workspace", hasMore: !cursor },
+        },
+      });
+    },
+  });
+  await page.goto("/platform/subscriptions");
+  const workspaces = page.getByRole("region", { name: copy["subscriptions.companies"] });
+  const footer = workspaces.getByRole("navigation", { name: copy["subscriptions.pagination"] });
+  await expect(workspaces.getByRole("link", { name: "First workspace" })).toBeVisible();
+  await footer.getByRole("button", { name: common["table.next"] }).click();
+  await expect(workspaces.getByRole("link", { name: "Second workspace" })).toBeVisible();
+  await expect(footer.getByRole("button", { name: common["table.next"] })).toBeDisabled();
+  await footer.getByRole("button", { name: common["table.previous"] }).click();
+  await expect(workspaces.getByRole("link", { name: "First workspace" })).toBeVisible();
+  await footer.getByRole("button", { name: common["table.next"] }).click();
+  await expect(workspaces.getByRole("link", { name: "Second workspace" })).toBeVisible();
+  await workspaces.getByRole("combobox", { name: common["table.pageSize"] }).click();
+  await page.getByRole("option", { name: "20", exact: true }).click();
+  await expect(workspaces.getByRole("link", { name: "First workspace" })).toBeVisible();
+  await expect(footer.getByRole("button", { name: common["table.previous"] })).toBeDisabled();
+  expect(cursorInputs).toContainEqual({ cursor: "next-workspace", limit: 10 });
+  expect(cursorInputs.at(-1)).toEqual({ cursor: null, limit: 20 });
+  await noOverflow(page);
+});
 test("failed global expiry remains indeterminate and reconciles without retry", async ({
   page,
 }, info) => {
