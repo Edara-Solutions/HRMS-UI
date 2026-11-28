@@ -24,8 +24,6 @@ import { leadRegistryQuery } from "../api/registry";
 import type { LeadsSearch } from "../model/page-search";
 import { LeadFilters } from "./lead-filters";
 
-const PAGE_SIZES = [10, 20, 50, 100] as const;
-
 const linkClassName =
   "font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]";
 
@@ -241,7 +239,6 @@ export function PlatformLeadsPage({ search }: Props) {
             page={page}
             totalPages={totalPages}
             pageSize={search.pageSize}
-            pageSizes={PAGE_SIZES}
             isFetching={isFetching}
             onPageChange={(page) => change({ page })}
             onPageSizeChange={(pageSize) => change({ pageSize, page: 1 })}

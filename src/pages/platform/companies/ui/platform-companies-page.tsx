@@ -11,6 +11,7 @@ import {
   usePlatformAccess,
 } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";
+import { defaultTablePageSize } from "@/shared/config";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -23,11 +24,7 @@ import { PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
 import { companiesQuery } from "../api/companies";
-import {
-  COMPANY_PAGE_SIZES,
-  type CompaniesSearch,
-  DEFAULT_COMPANY_PAGE_SIZE,
-} from "../model/page-search";
+import type { CompaniesSearch } from "../model/page-search";
 import { RestoreCompany } from "./restore-company";
 
 interface Props {
@@ -52,7 +49,7 @@ export function PlatformCompaniesPage({ search }: Props) {
   const query = search.q?.trim() || undefined;
   const debouncedQuery = useDebouncedValue(query, 250);
   const waitingForSearch = query !== debouncedQuery;
-  const pageSize = search.pageSize ?? DEFAULT_COMPANY_PAGE_SIZE;
+  const pageSize = search.pageSize ?? defaultTablePageSize;
   const { data, error, isPending, isFetching, isError, refetch } = useQuery({
     ...companiesQuery(access.user?.publicId ?? "", search.page, pageSize, debouncedQuery),
     enabled: !waitingForSearch && access.availability(operations.companies.key).state === "enabled",
@@ -230,7 +227,6 @@ export function PlatformCompaniesPage({ search }: Props) {
             page={search.page}
             totalPages={totalPages}
             pageSize={pageSize}
-            pageSizes={COMPANY_PAGE_SIZES}
             isFetching={isFetching}
             onPageChange={(page) => changeSearch({ page })}
             onPageSizeChange={(pageSize) => changeSearch({ pageSize, page: 1 })}

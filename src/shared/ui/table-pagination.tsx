@@ -1,12 +1,14 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { defaultTablePageSize, tablePageSizes } from "@/shared/config";
 import { Button } from "./button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 
 interface TablePaginationProps {
   page: number;
   totalPages: number;
-  pageSize: number;
-  pageSizes: readonly number[];
+  pageSize?: number;
+  defaultPageSize?: number;
+  pageSizes?: readonly number[];
   isFetching: boolean;
   onPageChange: (page: number) => void;
   onPageSizeChange: (pageSize: number) => void;
@@ -24,19 +26,23 @@ export function TablePagination({
   page,
   totalPages,
   pageSize,
-  pageSizes,
+  defaultPageSize = defaultTablePageSize,
+  pageSizes = tablePageSizes,
   isFetching,
   onPageChange,
   onPageSizeChange,
   text,
 }: TablePaginationProps) {
+  const initialPageSize = pageSizes.includes(defaultPageSize) ? defaultPageSize : pageSizes[0];
+
   return (
     <div className="flex flex-col gap-3 border-t border-[var(--color-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{text.count}</span>
         <div className="w-20">
           <Select
-            value={String(pageSize)}
+            value={pageSize?.toString()}
+            defaultValue={initialPageSize?.toString()}
             onValueChange={(value) => onPageSizeChange(Number(value))}
           >
             <SelectTrigger aria-label={text.pageSize} className="h-8">

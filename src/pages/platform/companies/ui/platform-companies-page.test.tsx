@@ -22,7 +22,7 @@ function open(permissions = companyPermissions, q?: string) {
   net.on("GET /api/v1/platform/companies", () => ({
     status: 200,
     body: q
-      ? { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } }
+      ? { data: [], meta: { page: 1, limit: 10, total: 0, totalPages: 0 } }
       : companyListBody(),
   }));
   render(
@@ -49,7 +49,7 @@ describe("Platform Company registry", () => {
     expect(net.calls[0]).toMatchObject({
       audience: "platform",
       key: "GET /api/v1/platform/companies",
-      input: { query: { page: 1, limit: 20 } },
+      input: { query: { page: 1, limit: 10 } },
     });
     expect(screen.getByText("Registry isActive (read-only)")).toBeInTheDocument();
     expect(screen.getByRole("columnheader", { name: "Created at" })).toBeInTheDocument();
@@ -87,7 +87,7 @@ describe("Platform Company registry", () => {
   it("searches the whole registry through the paged contract", async () => {
     const net = open(companyPermissions, "absent");
     expect(await screen.findByText("No Companies match your search.")).toBeInTheDocument();
-    expect(net.calls[0]?.input).toEqual({ query: { page: 1, limit: 20, search: "absent" } });
+    expect(net.calls[0]?.input).toEqual({ query: { page: 1, limit: 10, search: "absent" } });
   });
   it("hides create without its exact permission", async () => {
     open(["companies:read"]);

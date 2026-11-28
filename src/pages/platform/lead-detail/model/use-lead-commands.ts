@@ -8,6 +8,7 @@ import {
   usePlatformAccess,
   usePlatformMutationRecovery,
 } from "@/shared/api";
+import { defaultTablePageSize } from "@/shared/config";
 import { type LeadCommandInput, runLeadCommand } from "../api/crm";
 
 const readOperations = [
@@ -57,7 +58,7 @@ export function useLeadCommands(publicId: string, activityPage: number) {
       if (item.kind === "remove")
         await navigate({
           to: "/platform/leads",
-          search: { page: 1, pageSize: 10, isArchived: false },
+          search: { page: 1, pageSize: defaultTablePageSize, isArchived: false },
         });
     },
     onError: async (error) => {

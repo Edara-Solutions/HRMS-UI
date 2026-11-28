@@ -10,6 +10,7 @@ import {
   usePlatformAccess,
 } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";
+import { defaultTablePageSize } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -71,7 +72,7 @@ export function PlatformLeadDetailPage({ publicId, activityPage }: Props) {
     <div className="mx-auto min-w-0 [overflow-wrap:anywhere] max-w-6xl space-y-6">
       <Link
         to="/platform/leads"
-        search={{ page: 1, pageSize: 10, isArchived: false }}
+        search={{ page: 1, pageSize: defaultTablePageSize, isArchived: false }}
         className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
       >
         <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />

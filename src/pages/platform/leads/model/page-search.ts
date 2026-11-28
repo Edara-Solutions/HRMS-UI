@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { platformLeadOperations } from "@/shared/api";
+import { defaultTablePageSize, tablePageSizeSchema } from "@/shared/config";
 import { parseDateEdgeSearchValue } from "@/shared/lib/date-edge";
 
 type Lead = z.output<(typeof platformLeadOperations.lead.responses)[200]>["lead"];
@@ -81,6 +82,6 @@ export const pageSearchSchema = z.object({
     .catch(false),
   sort: z.enum(leadSorts).optional().catch(undefined),
   page: z.coerce.number().int().min(1).catch(1),
-  pageSize: z.coerce.number().int().min(1).max(100).catch(10),
+  pageSize: tablePageSizeSchema.catch(defaultTablePageSize),
 });
 export type LeadsSearch = z.output<typeof pageSearchSchema>;

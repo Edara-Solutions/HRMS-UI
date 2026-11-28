@@ -285,23 +285,23 @@ test("Company directory footer changes the server page and page size", async ({ 
       return route.fulfill({
         json: {
           data: [companyBody({ name: `Acme ${current} ${limit}` })],
-          meta: { page: current, limit, total: 22, totalPages: Math.ceil(22 / limit) },
+          meta: { page: current, limit, total: 18, totalPages: Math.ceil(18 / limit) },
         },
       });
     },
   });
   await page.goto("/platform/companies");
   const footer = page.getByRole("navigation", { name: copy.pagination });
-  await expect(page.getByRole("link", { name: "Acme 1 20", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Acme 1 10", exact: true })).toBeVisible();
   await expect(footer.getByRole("button", { name: copy.previous })).toBeDisabled();
   await footer.getByRole("button", { name: copy.next }).click();
-  await expect(page.getByRole("link", { name: "Acme 2 20", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Acme 2 10", exact: true })).toBeVisible();
   await expect(footer.getByRole("button", { name: copy.next })).toBeDisabled();
   await page.getByRole("combobox", { name: copy["registry.pageSize"] }).click();
-  await page.getByRole("option", { name: "10", exact: true }).click();
-  await expect(page.getByRole("link", { name: "Acme 1 10", exact: true })).toBeVisible();
+  await page.getByRole("option", { name: "20", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Acme 1 20", exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("combobox", { name: copy["registry.pageSize"] })).toHaveText("10");
+  await expect(page.getByRole("combobox", { name: copy["registry.pageSize"] })).toHaveText("20");
   await noOverflow(page);
 });
 test("Company trial extension submits the date and time chosen in the shared picker", async ({
