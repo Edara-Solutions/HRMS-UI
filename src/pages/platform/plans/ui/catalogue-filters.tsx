@@ -5,13 +5,13 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
-import type { CatalogueFilters } from "../api/catalogue";
+import type { CatalogueSearch } from "../model/catalogue-search";
 
 const ALL = "ALL";
 const TYPING_DELAY_MS = 300;
 
 interface Props {
-  search: NonNullable<CatalogueFilters>;
+  search: CatalogueSearch;
 }
 
 const toBoolean = (value: string) => (value === ALL ? undefined : value === "true");
@@ -20,14 +20,18 @@ const fromBoolean = (value: boolean | undefined) => (value === undefined ? ALL :
 export function CatalogueFilterForm({ search }: Props) {
   const { t } = useTranslation("platform-plans");
   const navigate = useNavigate();
-  const apply = (next: NonNullable<CatalogueFilters>) =>
-    void navigate({ to: "/platform/plans", search: next });
   const [name, setName] = useState(search.name ?? "");
   const [applied, setApplied] = useState(search.name);
   if (search.name !== applied) {
     setApplied(search.name);
     setName(search.name ?? "");
   }
+  const apply = (filter: Pick<CatalogueSearch, "isPublic" | "isActive">) =>
+    void navigate({
+      to: "/platform/plans",
+      search: { ...search, ...filter, name: name.trim() || undefined, page: 1 },
+      resetScroll: false,
+    });
 
   useEffect(() => {
     if (name.trim() === (search.name ?? "")) return;
@@ -35,7 +39,9 @@ export function CatalogueFilterForm({ search }: Props) {
       () =>
         void navigate({
           to: "/platform/plans",
-          search: { ...search, name: name.trim() || undefined },
+          search: { ...search, name: name.trim() || undefined, page: 1 },
+          replace: true,
+          resetScroll: false,
         }),
       TYPING_DELAY_MS,
     );
@@ -62,7 +68,7 @@ export function CatalogueFilterForm({ search }: Props) {
       <div className="min-w-0 lg:w-44">
         <Select
           value={fromBoolean(search.isPublic)}
-          onValueChange={(value) => apply({ ...search, isPublic: toBoolean(value) })}
+          onValueChange={(value) => apply({ isPublic: toBoolean(value) })}
         >
           <SelectTrigger aria-label={t("visibilityLabel")}>
             <SelectValue />
@@ -77,7 +83,7 @@ export function CatalogueFilterForm({ search }: Props) {
       <div className="min-w-0 lg:w-44">
         <Select
           value={fromBoolean(search.isActive)}
-          onValueChange={(value) => apply({ ...search, isActive: toBoolean(value) })}
+          onValueChange={(value) => apply({ isActive: toBoolean(value) })}
         >
           <SelectTrigger aria-label={t("statusLabel")}>
             <SelectValue />
@@ -94,7 +100,14 @@ export function CatalogueFilterForm({ search }: Props) {
         size="sm"
         className="h-9 justify-self-start"
         leadingIcon={<RotateCcw size={13} aria-hidden="true" />}
-        onClick={() => apply({})}
+        onClick={() => {
+          setName("");
+          void navigate({
+            to: "/platform/plans",
+            search: { page: 1, pageSize: search.pageSize },
+            resetScroll: false,
+          });
+        }}
       >
         {t("reset")}
       </Button>

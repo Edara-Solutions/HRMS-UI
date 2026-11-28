@@ -1,5 +1,7 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
+import arCommon from "../../public/locales/ar/common.json" with { type: "json" };
 import ar from "../../public/locales/ar/platform-plans.json" with { type: "json" };
+import enCommon from "../../public/locales/en/common.json" with { type: "json" };
 import en from "../../public/locales/en/platform-plans.json" with { type: "json" };
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
 import { problemBody } from "../../src/test/operation-fakes";
@@ -176,6 +178,60 @@ for (const crossed of [false, true])
     ).toBe(true);
     expect(await page.locator("body").innerText()).not.toContain("canary");
   });
+test("plan pagination preserves catalogue filters and keeps paging out of the API query", async ({
+  page,
+}, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const common = arabic ? arCommon : enCommon;
+  const plans = Array.from({ length: 12 }, (_, index) => ({
+    ...planDetailBody(),
+    publicId: `11111111-1111-4111-8111-${String(index + 1).padStart(12, "0")}`,
+    name: `Plan ${index + 1}`,
+    isPublic: index % 2 === 0,
+  }));
+  const { calls } = await open(page, arabic, {
+    "GET /api/v1/platform/plans": (route) => {
+      const { searchParams } = new URL(route.request().url());
+      const data = plans.filter(
+        (plan) =>
+          (!searchParams.has("isPublic") ||
+            String(plan.isPublic) === searchParams.get("isPublic")) &&
+          (!searchParams.has("name") || plan.name.includes(searchParams.get("name") ?? "")),
+      );
+      return route.fulfill({ json: { data } });
+    },
+  });
+  await page.goto("/platform/plans?pageSize=10");
+  const footer = page.getByRole("navigation", { name: copy["pagination.label"] });
+  await expect(page.getByRole("link", { name: "Plan 1", exact: true })).toBeVisible();
+  await footer.getByRole("button", { name: common["table.next"] }).click();
+  await expect(page.getByRole("link", { name: "Plan 11", exact: true })).toBeVisible();
+
+  await page.getByRole("combobox", { name: copy.visibilityLabel }).click();
+  await page.getByRole("option", { name: copy.public, exact: true }).click();
+  await expect(page.getByRole("link", { name: "Plan 1", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Plan 2", exact: true })).toHaveCount(0);
+  await expect(footer.getByRole("button", { name: common["table.previous"] })).toBeDisabled();
+  const pageSize = page.getByRole("combobox", { name: common["table.pageSize"] });
+  await pageSize.scrollIntoViewIfNeeded();
+  await pageSize.click();
+  await page.getByRole("option", { name: "20", exact: true }).click();
+
+  await page.getByRole("searchbox", { name: copy.search }).fill(" Plan 1 ");
+  await expect(page.getByRole("link", { name: "Plan 3", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Plan 11", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(pageSize).toHaveText("20");
+  await expect(page.getByRole("searchbox", { name: copy.search })).toHaveValue("Plan 1");
+  const planCalls = calls.filter((call) => call.path === "/api/v1/platform/plans");
+  expect(
+    planCalls.map((call) => [...new URLSearchParams(call.query).keys()].sort()),
+  ).toContainEqual(["isPublic", "name"]);
+  expect(planCalls.every((call) => !/[?&]page(?:Size)?=/.test(call.query))).toBe(true);
+  await noOverflow(page);
+});
+
 test("delivers all catalogue commands and explicit price inspection", async ({ page }, info) => {
   const arabic = info.project.name === "chromium-rtl";
   const copy = arabic ? ar : en;

@@ -1,4 +1,6 @@
 {
+  "pagination.label": "صفحات الخطط",
+  "pagination.count": "{{shown}} من أصل {{total}} خطة",
   "title": "الخطط",
   "intro": "إدارة تعريفات الخطط وأسعار الأسواق المحددة.",
   "filters": "الفلاتر",

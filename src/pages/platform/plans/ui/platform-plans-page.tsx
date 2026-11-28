@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +9,7 @@ import {
   usePlatformAccess,
 } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";
+import { defaultTablePageSize } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
@@ -16,14 +17,16 @@ import { DataTable } from "@/shared/ui/data-table";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { KpiCard } from "@/shared/ui/kpi-card";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { type CatalogueFilters, type Plan, plansQuery } from "../api/catalogue";
+import { TablePagination } from "@/shared/ui/table-pagination";
+import { type Plan, plansQuery } from "../api/catalogue";
 import { supportedPlanFeatures } from "../model/catalogue-form";
+import type { CatalogueSearch } from "../model/catalogue-search";
 import { formatPlanDate } from "../model/plan-date";
 import { CatalogueEditor } from "./catalogue-editor";
 import { CatalogueFilterForm } from "./catalogue-filters";
 
 interface Props {
-  search: CatalogueFilters;
+  search: CatalogueSearch;
 }
 
 const nowrapBadge = "shrink-0 whitespace-nowrap";
@@ -41,12 +44,13 @@ const planLink = (publicId: string, label: string) => (
 );
 
 export function PlatformPlansPage({ search }: Props) {
-  const { t, i18n } = useTranslation("platform-plans");
+  const { t, i18n } = useTranslation(["platform-plans", "common"]);
   const access = usePlatformAccess();
+  const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Plan | null>(null);
-  const filters = search ?? {};
-  const { data, error, isPending, refetch } = useQuery({
+  const { page: requestedPage = 1, pageSize = defaultTablePageSize, ...filters } = search;
+  const { data, error, isPending, isFetching, refetch } = useQuery({
     ...plansQuery(access.user?.publicId ?? "", filters),
     enabled: access.availability(operations.plans.key).state === "enabled",
     retry: false,
@@ -56,6 +60,9 @@ export function PlatformPlansPage({ search }: Props) {
     throw new RouteAccessRefusal("platform");
 
   const plans = data?.data ?? [];
+  const totalPages = Math.max(1, Math.ceil(plans.length / pageSize));
+  const page = Math.min(requestedPage, totalPages);
+  const visiblePlans = plans.slice((page - 1) * pageSize, page * pageSize);
   const filtered = Object.values(filters).some((value) => value !== undefined && value !== "");
   const canOpen = access.availability(operations.plan.key).state === "enabled";
   const canEdit = access.availability(operations.update.key).state === "enabled";
@@ -105,7 +112,7 @@ export function PlatformPlansPage({ search }: Props) {
         </section>
       )}
 
-      <CatalogueFilterForm search={filters} />
+      <CatalogueFilterForm search={search} />
 
       <Card className="overflow-hidden">
         <CardContent className="p-0">
@@ -142,7 +149,7 @@ export function PlatformPlansPage({ search }: Props) {
           )}
           {plans.length > 0 && (
             <DataTable
-              items={plans}
+              items={visiblePlans}
               getRowKey={(plan) => plan.publicId}
               minWidth="1080px"
               mobileBreakpoint="lg"
@@ -298,12 +305,35 @@ export function PlatformPlansPage({ search }: Props) {
             />
           )}
         </CardContent>
-        {data && plans.length > 0 && (
-          <div className="border-t border-[var(--color-border)] px-4 py-3">
-            <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
-              {t("planCount", { count: plans.length })}
-            </span>
-          </div>
+        {data && !error && (
+          <TablePagination
+            page={page}
+            totalPages={totalPages}
+            pageSize={pageSize}
+            isFetching={isFetching}
+            onPageChange={(nextPage) =>
+              void navigate({
+                to: "/platform/plans",
+                search: { ...search, page: nextPage },
+                resetScroll: false,
+              })
+            }
+            onPageSizeChange={(nextSize) =>
+              void navigate({
+                to: "/platform/plans",
+                search: { ...search, page: 1, pageSize: nextSize },
+                resetScroll: false,
+              })
+            }
+            text={{
+              count: t("pagination.count", { shown: visiblePlans.length, total: plans.length }),
+              page: t("common:table.pageOf", { page, total: totalPages }),
+              pageSize: t("common:table.pageSize"),
+              navigation: t("pagination.label"),
+              previous: t("common:table.previous"),
+              next: t("common:table.next"),
+            }}
+          />
         )}
       </Card>
 
