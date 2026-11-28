@@ -1,6 +1,8 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
+import arCommon from "../../public/locales/ar/common.json" with { type: "json" };
 import ar from "../../public/locales/ar/platform-companies.json" with { type: "json" };
 import arDashboard from "../../public/locales/ar/platform-dashboard.json" with { type: "json" };
+import enCommon from "../../public/locales/en/common.json" with { type: "json" };
 import en from "../../public/locales/en/platform-companies.json" with { type: "json" };
 import enDashboard from "../../public/locales/en/platform-dashboard.json" with { type: "json" };
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
@@ -166,13 +168,13 @@ for (const crossed of [false, true])
     await page.goto(`/platform/companies/${companyIds.company}`);
     await expect(page.getByRole("heading", { name: "Acme Company" })).toBeVisible();
     await expect(page.getByText(copy["registry.isActive"], { exact: true })).toBeVisible();
-    for (const key of [
-      "policy.title",
-      "activation.title",
-      "commercial.title",
-      "subscription.title",
-    ])
-      await expect(page.getByText(copy[key], { exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: copy["detail.tab.access"], exact: true }).click();
+    await expect(page.getByText(copy["policy.title"], { exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: copy["detail.tab.subscription"], exact: true }).click();
+    await expect(page.getByText(copy["commercial.title"], { exact: true })).toBeVisible();
+    await expect(page.getByText(copy["subscription.title"], { exact: true })).toBeVisible();
+    await page.getByRole("tab", { name: copy["detail.tab.setup"], exact: true }).click();
+    await expect(page.getByText(copy["activation.title"], { exact: true })).toBeVisible();
     const evaluateKey = `POST /api/v1/platform/companies/${companyIds.company}/activation/evaluate`;
     expect(requests.filter((request) => request.key === evaluateKey)).toHaveLength(0);
     const trigger = page.getByRole("button", { name: copy["action.evaluate"], exact: true });
@@ -216,13 +218,24 @@ test("registry create and known-ID restoration use dedicated safe contracts", as
   const arabic = info.project.name === "chromium-rtl";
   const copy = arabic ? ar : en;
   const { requests } = await open(page, arabic);
+  await page.route(
+    "https://venkatvidyut.github.io/react-country-state-city/data/countriesminified.json",
+    (route) =>
+      route.fulfill({
+        json: [
+          { id: 65, name: "Egypt" },
+          { id: 233, name: "United States" },
+        ],
+      }),
+  );
   await page.goto("/platform/companies");
   await expect(page.getByRole("link", { name: "Acme Company" })).toBeVisible();
   await page.getByRole("button", { name: copy.create, exact: true }).click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("dialog", { name: copy.create });
   await dialog.getByLabel(copy["field.name"]).fill("New Company");
   await dialog.getByLabel(copy["field.phoneNumber"]).fill("01012345678");
-  await dialog.getByLabel(copy["field.country"]).fill("Egypt");
+  await dialog.getByRole("combobox", { name: copy["field.country"] }).click();
+  await page.getByRole("option", { name: "Egypt", exact: true }).click();
   await dialog.getByRole("button", { name: copy.create, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/platform/companies/${companyIds.company}`));
   expect(
@@ -235,15 +248,94 @@ test("registry create and known-ID restoration use dedicated safe contracts", as
     country: "Egypt",
     addressLine: null,
   });
+  await page.getByRole("button", { name: copy["detail.edit"] }).click();
+  const edit = page.getByRole("dialog", { name: copy["detail.edit"] });
+  const country = edit.getByRole("combobox", { name: copy["field.country"] });
+  await expect(country).toHaveText("Egypt");
+  await country.click();
+  await page.getByRole("option", { name: "United States", exact: true }).click();
+  await edit.getByRole("button", { name: copy.save, exact: true }).click();
+  await expect(edit).toBeHidden();
+  expect(
+    requests.find(
+      (request) => request.key === `PATCH /api/v1/platform/companies/${companyIds.company}`,
+    )?.body,
+  ).toEqual({
+    country: "United States",
+  });
   await page.goto("/platform/companies");
-  await page.getByLabel(copy["restore.publicId"]).fill(companyIds.company);
-  await page.getByRole("button", { name: copy["action.restore"], exact: true }).click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: copy["action.restore"], exact: true })
-    .click();
+  const restoreButton = page.getByRole("button", { name: copy["restore.title"] });
+  await restoreButton.click();
+  const restore = page.getByRole("dialog", { name: copy["restore.title"] });
+  await restore.getByLabel(copy["restore.publicId"]).fill(companyIds.company);
+  await restore.getByRole("button", { name: copy["restore.continue"] }).click();
+  await expect(restore.getByRole("status")).toContainText(companyIds.company);
+  await restore.getByRole("button", { name: copy["action.restore"], exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/platform/companies/${companyIds.company}`));
   expect(requests.filter((request) => request.key.endsWith("/restore"))).toHaveLength(1);
+});
+test("Company directory footer changes the server page and page size", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  await open(page, arabic, false, {
+    "GET /api/v1/platform/companies": (route) => {
+      const search = new URL(route.request().url()).searchParams;
+      const current = Number(search.get("page"));
+      const limit = Number(search.get("limit"));
+      return route.fulfill({
+        json: {
+          data: [companyBody({ name: `Acme ${current} ${limit}` })],
+          meta: { page: current, limit, total: 22, totalPages: Math.ceil(22 / limit) },
+        },
+      });
+    },
+  });
+  await page.goto("/platform/companies");
+  const footer = page.getByRole("navigation", { name: copy.pagination });
+  await expect(page.getByRole("link", { name: "Acme 1 20", exact: true })).toBeVisible();
+  await expect(footer.getByRole("button", { name: copy.previous })).toBeDisabled();
+  await footer.getByRole("button", { name: copy.next }).click();
+  await expect(page.getByRole("link", { name: "Acme 2 20", exact: true })).toBeVisible();
+  await expect(footer.getByRole("button", { name: copy.next })).toBeDisabled();
+  await page.getByRole("combobox", { name: copy["registry.pageSize"] }).click();
+  await page.getByRole("option", { name: "10", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Acme 1 10", exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("combobox", { name: copy["registry.pageSize"] })).toHaveText("10");
+  await noOverflow(page);
+});
+test("Company trial extension submits the date and time chosen in the shared picker", async ({
+  page,
+}, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const common = arabic ? arCommon : enCommon;
+  const { requests } = await open(page, arabic);
+  const trialPath = `/api/v1/platform/companies/${companyIds.company}/subscription/trial`;
+  await page.goto(`/platform/companies/${companyIds.company}?section=subscription`);
+  await page.getByRole("button", { name: copy["subscription.trialEndDate"], exact: true }).click();
+  const picker = page.getByRole("dialog", { name: copy["subscription.trialEndDate"] });
+  await picker.getByRole("button", { name: common["datePicker.nextMonth"] }).click();
+  await picker.getByRole("grid").getByRole("button").first().click();
+  await picker.getByLabel(copy["dateTime.minute"], { exact: true }).fill("35");
+  const expected = await page.evaluate(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 35).toISOString();
+  });
+  await picker.getByRole("button", { name: copy["dateTime.apply"] }).click();
+  await expect(picker).toBeHidden();
+  await page.getByRole("textbox", { name: copy.reason, exact: true }).fill("Support extension");
+  await page.getByRole("button", { name: copy["action.extendTrial"], exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: copy["action.extendTrial"], exact: true })
+    .click();
+  await expect
+    .poll(() => requests.find((request) => request.key === `PATCH ${trialPath}`)?.body)
+    .toEqual({
+      trialEndDate: expected,
+      reason: "Support extension",
+    });
 });
 test("subscription samples filter independently of live Company actions", async ({
   page,
@@ -307,6 +399,7 @@ test("foreign Company contracts disable actions and conceal data", async ({ page
       route.fulfill({ json: { ...companyActivationBody(), companyPublicId: companyIds.other } }),
   });
   await page.goto(`/platform/companies/${companyIds.company}`);
+  await page.getByRole("tab", { name: copy["detail.tab.setup"], exact: true }).click();
   await expect(page.getByText(copy.contract, { exact: true })).toBeVisible();
   await expect(
     page.getByRole("button", { name: copy["action.evaluate"], exact: true }),
@@ -329,6 +422,7 @@ test("permission loss refreshes actor and removes affected controls", async ({ p
       }),
   });
   await page.goto(`/platform/companies/${companyIds.company}`);
+  await page.getByRole("tab", { name: copy["detail.tab.access"], exact: true }).click();
   await page.getByRole("button", { name: copy["action.freeze"], exact: true }).click();
   await page
     .getByRole("dialog")
