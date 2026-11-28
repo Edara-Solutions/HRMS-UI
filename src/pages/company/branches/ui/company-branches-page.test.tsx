@@ -1,0 +1,187 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { useCompanySession } from "@/shared/auth";
+import { companySessionFixture } from "../../../../test/audience-fixtures";
+import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
+import { problemBody } from "../../../../test/operation-fakes";
+import { operationNetwork } from "../../../../test/operation-request-mock";
+import { CompanyBranchesPage } from "./company-branches-page";
+
+vi.mock("@/shared/ui/location-select-data", () => ({
+  loadCountries: async () => [
+    { id: 65, name: "Egypt" },
+    { id: 233, name: "United States" },
+    { id: 242, name: "Example Country" },
+  ],
+  loadStates: async (countryId: number) => {
+    if (countryId === 65) return [{ id: 3235, name: "Cairo" }];
+    if (countryId === 233) return [{ id: 1456, name: "California" }];
+    return [];
+  },
+}));
+
+const catalogRead = "GET /api/v1/company/branches";
+const catalogCreate = "POST /api/v1/company/branches";
+const branchRead = "GET /api/v1/company/branches/{branchPublicId}";
+const branchUpdate = "PATCH /api/v1/company/branches/{branchPublicId}";
+const branch = {
+  publicId: "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+  name: "HQ",
+  city: "Cairo",
+  country: "Egypt",
+  createdAt: "2026-04-01T00:00:00.000Z",
+  updatedAt: "2026-04-01T00:00:00.000Z",
+};
+
+function renderBranches(items: (typeof branch)[], mode = "NORMAL") {
+  operationNetwork.install();
+  const network = operationNetwork.current;
+  network.on(catalogRead, () => ({ status: 200, body: { items } }));
+  network.on(branchRead, () => ({ status: 200, body: items[0] }));
+  network.on("GET /api/v1/company/access-policy", () => ({
+    status: 200,
+    body: accessPolicyBody(mode),
+  }));
+  useCompanySession.getState().setSession(
+    companySessionFixture({
+      permissions: [
+        "company-access-policies:read",
+        "company-branches:read",
+        "company-branches:create",
+        "company-branches:update",
+      ],
+    }),
+  );
+  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={queries}>
+      <CompanyBranchesPage />
+    </QueryClientProvider>,
+  );
+  return network;
+}
+
+async function selectLocation(dialog: HTMLElement, label: string, value: string) {
+  const trigger = within(dialog).getByLabelText(label);
+  await waitFor(() => expect(trigger).toBeEnabled());
+  fireEvent.click(trigger);
+  fireEvent.click(await screen.findByRole("option", { name: value }));
+}
+
+async function openEdit() {
+  const [editButton] = await screen.findAllByRole("button", { name: "Edit" });
+  fireEvent.click(editButton);
+  const dialog = screen.getByRole("dialog");
+  await within(dialog).findByLabelText("Branch name");
+  return dialog;
+}
+
+afterEach(() => {
+  cleanup();
+  useCompanySession.getState().clearSession();
+});
+
+describe("Company Branches", () => {
+  it("creates a trimmed branch and updates the catalog", async () => {
+    const items: (typeof branch)[] = [];
+    const network = renderBranches(items);
+    network.on(catalogCreate, (input) => {
+      expect(input).toEqual({ body: { name: "HQ", city: "Cairo", country: "Egypt" } });
+      items.push(branch);
+      return { status: 201, body: branch };
+    });
+
+    await screen.findByText("No branches yet");
+    fireEvent.click(screen.getByRole("button", { name: "Add branch" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Branch name"), { target: { value: " HQ " } });
+    expect(within(dialog).getByLabelText("State / region")).toBeDisabled();
+    await selectLocation(dialog, "Country", "United States");
+    await selectLocation(dialog, "State / region", "California");
+    await selectLocation(dialog, "Country", "Egypt");
+    expect(within(dialog).getByLabelText("State / region")).not.toHaveTextContent("California");
+    await selectLocation(dialog, "State / region", "Cairo");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+    expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
+    expect(await screen.findAllByText("HQ")).not.toHaveLength(0);
+  });
+
+  it("allows catalog reads and disables creation when the Company is read-only", async () => {
+    renderBranches([branch], "READ_ONLY");
+    expect(await screen.findAllByText("HQ")).not.toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Add branch" })).toBeDisabled();
+  });
+
+  it("allows entering a city when the selected country has no listed regions", async () => {
+    const network = renderBranches([]);
+    network.on(catalogCreate, (input) => {
+      expect(input).toEqual({ body: { name: "HQ", city: "Capital", country: "Example Country" } });
+      return { status: 201, body: { ...branch, city: "Capital", country: "Example Country" } };
+    });
+    await screen.findByText("No branches yet");
+    fireEvent.click(screen.getByRole("button", { name: "Add branch" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Branch name"), { target: { value: "HQ" } });
+    await selectLocation(dialog, "Country", "Example Country");
+    fireEvent.change(await within(dialog).findByPlaceholderText("Enter city"), {
+      target: { value: "Capital" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+    expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
+  });
+
+  it("shows a saved city outside the region list and preserves it on a name-only edit", async () => {
+    const saved = { ...branch, city: "New Cairo" };
+    const network = renderBranches([saved]);
+    network.on(branchUpdate, (input) => {
+      expect(input).toEqual({
+        params: { branchPublicId: branch.publicId },
+        body: { name: "New HQ" },
+      });
+      return { status: 200, body: { ...saved, name: "New HQ" } };
+    });
+
+    const dialog = await openEdit();
+    expect(within(dialog).getByLabelText("Country")).toHaveTextContent("Egypt");
+    expect(within(dialog).getByLabelText("State / region")).toHaveTextContent("New Cairo");
+    fireEvent.change(within(dialog).getByLabelText("Branch name"), { target: { value: "New HQ" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+    expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
+  });
+
+  it("requires a new region after changing the country in Edit Branch", async () => {
+    const network = renderBranches([branch]);
+    network.on(branchUpdate, (input) => {
+      expect(input).toEqual({
+        params: { branchPublicId: branch.publicId },
+        body: { country: "United States", city: "California" },
+      });
+      return { status: 200, body: { ...branch, country: "United States", city: "California" } };
+    });
+
+    const dialog = await openEdit();
+    await selectLocation(dialog, "Country", "United States");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+    expect(await within(dialog).findByText("Enter a value.")).toBeVisible();
+    expect(network.count(branchUpdate)).toBe(0);
+    await selectLocation(dialog, "State / region", "California");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+    expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
+  });
+
+  it("keeps the form open when a duplicate name is refused", async () => {
+    const network = renderBranches([branch]);
+    network.on(catalogCreate, () => ({ status: 409, body: problemBody(409) }));
+    await screen.findAllByText("HQ");
+    fireEvent.click(screen.getByRole("button", { name: "Add branch" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Branch name"), { target: { value: "HQ" } });
+    await selectLocation(dialog, "Country", "Egypt");
+    await selectLocation(dialog, "State / region", "Cairo");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "A branch with this name already exists.",
+    );
+  });
+});
