@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { platformLeadOperations } from "@/shared/api";
+import { defaultTablePageSize, tablePageSizeSchema } from "@/shared/config";
 import { parseDateEdgeSearchValue } from "@/shared/lib/date-edge";
 
 type ConversionRequestStatus = z.output<
@@ -27,6 +28,6 @@ export const pageSearchSchema = z.object({
   createdFrom: dateEdgeSearchSchema.catch(undefined),
   createdTo: dateEdgeSearchSchema.catch(undefined),
   page: z.coerce.number().int().min(1).catch(1),
-  pageSize: z.coerce.number().int().min(1).max(100).catch(10),
+  pageSize: tablePageSizeSchema.catch(defaultTablePageSize),
 });
 export type RequestSearch = z.output<typeof pageSearchSchema>;

@@ -98,12 +98,12 @@ describe("Conversion requests list", () => {
   });
 
   it("resets every filter but keeps the page size from the empty state", async () => {
-    open({ items: [], meta: pageMeta() }, { status: "APPROVED", pageSize: 25 });
+    open({ items: [], meta: pageMeta() }, { status: "APPROVED", pageSize: 20 });
     await screen.findByText("No conversion requests");
     fireEvent.click(screen.getAllByRole("button", { name: "Reset" }).at(-1) as HTMLElement);
     expect(navigations.at(-1)).toEqual({
       to: "/platform/conversion-requests",
-      search: { page: 1, pageSize: 25 },
+      search: { page: 1, pageSize: 20 },
     });
   });
 

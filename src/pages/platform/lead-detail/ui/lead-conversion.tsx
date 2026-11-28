@@ -12,6 +12,7 @@ import {
   usePlatformAccess,
   usePlatformMutationRecovery,
 } from "@/shared/api";
+import { defaultTablePageSize } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -231,7 +232,7 @@ export function LeadConversion({
             {completed && readRequests && !committed && (
               <Link
                 to="/platform/conversion-requests"
-                search={{ page: 1, pageSize: 10, status: "APPROVED" }}
+                search={{ page: 1, pageSize: defaultTablePageSize, status: "APPROVED" }}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-primary)] underline underline-offset-2"
               >
                 {t("conversion.browseApproved")}{" "}

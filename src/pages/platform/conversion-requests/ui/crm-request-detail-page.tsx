@@ -10,6 +10,7 @@ import {
   usePlatformAccess,
 } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";
+import { defaultTablePageSize } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
@@ -60,7 +61,7 @@ export function PlatformConversionRequestDetailPage({ publicId }: Props) {
     <div className="mx-auto min-w-0 [overflow-wrap:anywhere] max-w-5xl space-y-6">
       <Link
         to="/platform/conversion-requests"
-        search={{ page: 1, pageSize: 10, status: "PENDING" }}
+        search={{ page: 1, pageSize: defaultTablePageSize, status: "PENDING" }}
         className="inline-flex items-center gap-2 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
       >
         <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />

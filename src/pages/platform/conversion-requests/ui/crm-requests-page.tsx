@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, ClipboardCheck, RotateCcw } from "lucide-react";
+import { ClipboardCheck, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
   ContractViolation,
@@ -21,11 +21,11 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { Label } from "@/shared/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { TablePagination } from "@/shared/ui/table-pagination";
 import { requestListQuery } from "../api/review";
 import type { RequestSearch } from "../model/page-search";
 
 const STATUSES = ["PENDING", "APPROVED", "REJECTED"] as const;
-const PAGE_SIZES = [10, 25, 50, 100] as const;
 const ALL = "ALL";
 
 type Status = (typeof STATUSES)[number];
@@ -102,7 +102,11 @@ export function PlatformConversionRequestsPage({ search }: { search: RequestSear
         <p className="mt-1 text-sm text-[var(--color-text-muted)]">{t("requests.description")}</p>
       </div>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:flex lg:flex-wrap">
+      <div
+        role="group"
+        aria-label={t("requests.filters")}
+        className="grid grid-cols-[minmax(0,1fr)] items-end gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:flex lg:flex-wrap"
+      >
         <div className="min-w-0 lg:w-44">
           <Label htmlFor="conversion-status">{t("field.status")}</Label>
           <Select
@@ -141,24 +145,6 @@ export function PlatformConversionRequestsPage({ search }: { search: RequestSear
             />
           </div>
         ))}
-        <div className="min-w-0 lg:w-36">
-          <Label htmlFor="conversion-page-size">{t("field.pageSize")}</Label>
-          <Select
-            value={String(search.pageSize)}
-            onValueChange={(value) => update({ pageSize: Number(value) })}
-          >
-            <SelectTrigger id="conversion-page-size" className="mt-1.5">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PAGE_SIZES.map((size) => (
-                <SelectItem key={size} value={String(size)}>
-                  {String(size)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
         <Button
           variant="ghost"
           size="sm"
@@ -170,7 +156,7 @@ export function PlatformConversionRequestsPage({ search }: { search: RequestSear
         </Button>
       </div>
 
-      <Card className="overflow-hidden">
+      <Card className="overflow-hidden" aria-busy={isFetching}>
         <CardContent className="p-0">
           {isPending && (
             <output aria-label={t("requests.loading")} className="block space-y-3 p-4">
@@ -296,41 +282,22 @@ export function PlatformConversionRequestsPage({ search }: { search: RequestSear
           )}
         </CardContent>
         {data && (
-          <div className="flex flex-col gap-3 border-t border-[var(--color-border)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <span className="text-xs tabular-nums text-[var(--color-text-muted)]">
-              {t("requests.count", { count: data.meta.totalItems })}
-            </span>
-            <nav
-              aria-label={t("requests.pageOf", { current: page, total: totalPages })}
-              className="flex items-center gap-1.5"
-            >
-              <Button
-                variant="nav"
-                size="iconXs"
-                className="btn-nav-prev"
-                aria-label={t("previous")}
-                title={t("previous")}
-                disabled={isFetching || page <= 1}
-                onClick={() => update({ page: page - 1 })}
-              >
-                <ChevronLeft size={14} className="rtl:-scale-x-100" />
-              </Button>
-              <span className="select-none px-2 text-[12px] tabular-nums text-[var(--color-text-muted)]">
-                {t("requests.pageOf", { current: page, total: totalPages })}
-              </span>
-              <Button
-                variant="nav"
-                size="iconXs"
-                className="btn-nav-next"
-                aria-label={t("next")}
-                title={t("next")}
-                disabled={isFetching || page >= totalPages}
-                onClick={() => update({ page: page + 1 })}
-              >
-                <ChevronRight size={14} className="rtl:-scale-x-100" />
-              </Button>
-            </nav>
-          </div>
+          <TablePagination
+            page={page}
+            totalPages={totalPages}
+            pageSize={search.pageSize}
+            isFetching={isFetching}
+            onPageChange={(page) => update({ page })}
+            onPageSizeChange={(pageSize) => update({ pageSize })}
+            text={{
+              count: t("requests.count", { count: data.meta.totalItems }),
+              page: t("requests.pageOf", { current: page, total: totalPages }),
+              pageSize: t("pageSize"),
+              navigation: t("requests.pagination"),
+              previous: t("previous"),
+              next: t("next"),
+            }}
+          />
         )}
       </Card>
     </div>
