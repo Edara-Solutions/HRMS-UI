@@ -4,11 +4,15 @@ import {
   platformQueryKey,
   requestPlatformOperation,
 } from "@/shared/api";
-export function companiesQuery(userPublicId: string, page: number) {
+export function companiesQuery(userPublicId: string, page: number, limit: number, search?: string) {
   return queryOptions({
-    queryKey: platformQueryKey(userPublicId, operations.companies, page, 20),
+    queryKey: platformQueryKey(userPublicId, operations.companies, page, limit, search ?? ""),
     queryFn: ({ signal }) =>
-      requestPlatformOperation(operations.companies, { query: { page, limit: 20 } }, signal),
+      requestPlatformOperation(
+        operations.companies,
+        { query: { page, limit, ...(search ? { search } : {}) } },
+        signal,
+      ),
     select: (data) => ({
       ...data,
       data: data.data.map(

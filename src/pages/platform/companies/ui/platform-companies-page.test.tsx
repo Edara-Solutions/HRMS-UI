@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { usePlatformSession } from "@/shared/auth";
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -12,10 +12,19 @@ import {
 import { navigations } from "../../../../test/router-mock";
 import { PlatformCompaniesPage } from "./platform-companies-page";
 
+vi.mock("@/shared/ui/location-select-data", () => ({
+  loadCountries: async () => [{ id: 65, name: "Egypt" }],
+}));
+
 function open(permissions = companyPermissions, q?: string) {
   const net = operationNetwork.install();
   usePlatformSession.getState().setSession(platformSessionFixture({ permissions }));
-  net.on("GET /api/v1/platform/companies", () => ({ status: 200, body: companyListBody() }));
+  net.on("GET /api/v1/platform/companies", () => ({
+    status: 200,
+    body: q
+      ? { data: [], meta: { page: 1, limit: 20, total: 0, totalPages: 0 } }
+      : companyListBody(),
+  }));
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -55,9 +64,12 @@ describe("Platform Company registry", () => {
     for (const [label, value] of [
       ["Company name", "New Company"],
       ["Phone number", "01012345678"],
-      ["Country", "Egypt"],
     ])
       fireEvent.change(within(dialog).getByLabelText(label), { target: { value } });
+    const country = within(dialog).getByRole("combobox", { name: "Country" });
+    await waitFor(() => expect(country).toBeEnabled());
+    fireEvent.click(country);
+    fireEvent.click(screen.getByRole("option", { name: "Egypt" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Create Company" }));
     await waitFor(() => expect(net.count("POST /api/v1/platform/companies")).toBe(1));
     expect(net.calls.find((call) => call.key.startsWith("POST"))?.input).toEqual({
@@ -72,9 +84,10 @@ describe("Platform Company registry", () => {
     });
     await waitFor(() => expect(navigations.length).toBe(1));
   });
-  it("shows page-filter empty state without pretending the entire registry is empty", async () => {
-    open(companyPermissions, "absent");
-    expect(await screen.findByText("No matches on this page.")).toBeInTheDocument();
+  it("searches the whole registry through the paged contract", async () => {
+    const net = open(companyPermissions, "absent");
+    expect(await screen.findByText("No Companies match your search.")).toBeInTheDocument();
+    expect(net.calls[0]?.input).toEqual({ query: { page: 1, limit: 20, search: "absent" } });
   });
   it("hides create without its exact permission", async () => {
     open(["companies:read"]);
