@@ -315,6 +315,45 @@ for (const crossed of [false, true])
       /provider-secret-canary|provider-internal-canary|dns-internal-canary/,
     );
   });
+test("conversion requests keep page size in the table footer and preserve filters", async ({
+  page,
+}, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const queries: Array<{ page: number; pageSize: number; status: string | null }> = [];
+  await open(page, arabic, {
+    "GET /api/v1/platform/lead-conversion-requests": (route) => {
+      const query = new URL(route.request().url()).searchParams;
+      const current = Number(query.get("page"));
+      const pageSize = Number(query.get("pageSize"));
+      queries.push({ page: current, pageSize, status: query.get("status") });
+      return route.fulfill({
+        json: {
+          items: [conversionBody({ lead: leadBody({ companyName: `Request ${current}` }) })],
+          meta: { ...pageMeta(current, Math.ceil(18 / pageSize)), pageSize, totalItems: 18 },
+        },
+      });
+    },
+  });
+  await page.goto("/platform/conversion-requests?status=PENDING");
+  const filters = page.getByRole("group", { name: copy["requests.filters"] });
+  await expect(filters.getByRole("combobox", { name: copy.pageSize })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Request 1", exact: true })).toBeVisible();
+  const footer = page.getByRole("navigation", { name: copy["requests.pagination"] });
+  const pageSize = page.getByRole("combobox", { name: copy.pageSize });
+  await expect(pageSize).toHaveText("10");
+  await footer.getByRole("button", { name: copy.next }).click();
+  await expect(page.getByRole("link", { name: "Request 2", exact: true })).toBeVisible();
+  await pageSize.scrollIntoViewIfNeeded();
+  await pageSize.click();
+  await page.getByRole("option", { name: "20", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Request 1", exact: true })).toBeVisible();
+  await expect(footer.getByRole("button", { name: copy.previous })).toBeDisabled();
+  expect(queries.at(-1)).toEqual({ page: 1, pageSize: 20, status: "PENDING" });
+  await page.reload();
+  await expect(pageSize).toHaveText("20");
+});
+
 test("read-only request inspection is independent of approval and root role", async ({
   page,
 }, info) => {
