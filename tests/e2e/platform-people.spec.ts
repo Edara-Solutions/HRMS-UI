@@ -9,6 +9,7 @@ import {
   platformCanaries,
   platformIds,
   platformPersonBody,
+  platformRoleBody,
   platformRolesBody,
   platformRosterBody,
   platformSessionsBody,
@@ -214,6 +215,72 @@ test("lets a root holder change a custom role but never the root role", async ({
   await page.goto(`/platform/roles/${platformIds.rootRole}`);
   await expect(page.getByText(copy["role.rootAccess"])).toBeVisible();
   await expect(page.getByRole("button", { name: copy["role.delete"] })).toBeDisabled();
+});
+
+test("creates a role from its details and opens it to add actions", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const roleId = "11111111-2222-4333-8444-555555555555";
+  const name = "Catalogue reviewer";
+  const description = "Reviews the plan catalogue.";
+  const created = platformRoleBody(roleId, { name, description });
+  const createKey = "POST /api/v1/platform/roles";
+  const updateKey = `PATCH /api/v1/platform/roles/${roleId}`;
+  let saved: typeof created | undefined;
+  const requests = await open(page, {
+    arabic,
+    root: true,
+    permissions: [...platformAdministrator, ...rootAuthority],
+    overrides: {
+      "GET /api/v1/platform/roles": (route) =>
+        route.fulfill({
+          json: { items: [...platformRolesBody().items, ...(saved ? [saved] : [])] },
+        }),
+      [createKey]: (route) => {
+        saved = created;
+        return route.fulfill({ status: 201, json: saved });
+      },
+      [updateKey]: (route) => {
+        saved = { ...created, actions: ["plans:read"] };
+        return route.fulfill({ json: saved });
+      },
+    },
+  });
+
+  await page.goto("/platform/roles");
+  await page.getByRole("button", { name: copy["roles.create.open"], exact: true }).click();
+  const createDialog = page.getByRole("dialog", { name: copy["roles.create.title"] });
+  await expect(createDialog.getByRole("textbox")).toHaveCount(2);
+  await expect(createDialog.getByRole("checkbox")).toHaveCount(0);
+  await createDialog.getByRole("textbox", { name: copy["field.roleName"] }).fill(name);
+  await createDialog
+    .getByRole("textbox", { name: copy["field.roleDescription"] })
+    .fill(description);
+  await createDialog
+    .getByRole("button", { name: copy["roles.create.submit"], exact: true })
+    .click();
+
+  await expect(page).toHaveURL(new RegExp(`/platform/roles/${roleId}$`));
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  await expect(page.getByText(copy["role.addFirstGrants"])).toBeVisible();
+  expect(
+    requests.filter((request) => request.key === createKey).map((request) => request.body),
+  ).toEqual([{ name, description, actions: [] }]);
+
+  const grant = page.getByRole("checkbox", {
+    name: copy["grants.toggle"].replace("{{action}}", "plans:read"),
+  });
+  await expect(grant).not.toBeChecked();
+  await grant.check();
+  await page.getByRole("button", { name: copy["role.saveGrants"], exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: copy["role.saveGrants"], exact: true })
+    .click();
+  await expect(page.getByText(copy["role.saved.grants"])).toBeVisible();
+  expect(
+    requests.filter((request) => request.key === updateKey).map((request) => request.body),
+  ).toEqual([{ actions: ["plans:read"] }]);
 });
 
 test("conceals malformed and foreign people, and refuses unpermitted areas", async ({
