@@ -11,8 +11,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { createRole, roleRoots } from "../api/roles";
-import { grantableActions, type RoleFormValues, roleFormSchema } from "../model/grants";
-import { GrantPicker } from "./grant-picker";
+import { type RoleFormValues, roleFormSchema } from "../model/grants";
 
 interface CreateRoleDialogProps {
   open: boolean;
@@ -27,8 +26,6 @@ export function CreateRoleDialog({ open, onClose }: CreateRoleDialogProps) {
   const recover = usePlatformMutationRecovery();
   const queryClient = useQueryClient();
   const userPublicId = access.user?.publicId ?? "";
-  const grantable = grantableActions();
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<RoleFormValues>({
     resolver: zodResolver(roleFormSchema),
@@ -42,33 +39,33 @@ export function CreateRoleDialog({ open, onClose }: CreateRoleDialogProps) {
         roleRoots(userPublicId).map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
   });
-  const nameError = form.formState.errors.name?.message;
+  const { errors, isSubmitting } = form.formState;
+  const nameError = errors.name?.message;
+  const descriptionError = errors.description?.message;
 
   function close() {
     form.reset({ name: "", description: "" });
-    setSelected(new Set());
     setFailure(null);
     onClose();
   }
 
   async function submit(values: RoleFormValues) {
     setFailure(null);
-    if (selected.size === 0) {
-      setFailure(t("grants.required"));
-      return;
-    }
     try {
       const created = await create.mutateAsync({
         name: values.name,
         description: values.description || null,
-        actions: grantable.filter((action) => selected.has(action)),
+        actions: [],
       });
       close();
       void navigate({ to: "/platform/roles/$publicId", params: { publicId: created.publicId } });
     } catch (error) {
       const outcome = await recover(error);
-      if (outcome.kind === "invalid" && outcome.fields.includes("name"))
-        form.setError("name", { message: "rejected" });
+      if (outcome.kind === "invalid") {
+        for (const field of ["name", "description"] as const) {
+          if (outcome.fields.includes(field)) form.setError(field, { message: "rejected" });
+        }
+      }
       setFailure(t(`outcome.${outcome.kind}`));
     }
   }
@@ -77,7 +74,7 @@ export function CreateRoleDialog({ open, onClose }: CreateRoleDialogProps) {
     <Dialog
       open={open}
       onClose={close}
-      dismissible={!create.isPending}
+      dismissible={!isSubmitting}
       titleId={titleId}
       descriptionId={descriptionId}
     >
@@ -90,7 +87,7 @@ export function CreateRoleDialog({ open, onClose }: CreateRoleDialogProps) {
             id="platform-role-name"
             aria-invalid={nameError !== undefined}
             aria-describedby={nameError ? "platform-role-name-error" : undefined}
-            disabled={create.isPending}
+            disabled={isSubmitting}
             {...form.register("name")}
           />
           {nameError && (
@@ -104,17 +101,16 @@ export function CreateRoleDialog({ open, onClose }: CreateRoleDialogProps) {
           <Textarea
             id="platform-role-description"
             rows={2}
-            disabled={create.isPending}
+            aria-invalid={descriptionError !== undefined}
+            aria-describedby={descriptionError ? "platform-role-description-error" : undefined}
+            disabled={isSubmitting}
             {...form.register("description")}
           />
-        </div>
-        <div className="max-h-72 overflow-y-auto rounded-[var(--radius-md)] border border-[var(--color-border)] p-3 text-sm">
-          <GrantPicker
-            grantable={grantable}
-            selected={selected}
-            disabled={create.isPending}
-            onChange={setSelected}
-          />
+          {descriptionError && (
+            <p id="platform-role-description-error" className="text-xs text-[var(--color-danger)]">
+              {t(`error.${descriptionError}`)}
+            </p>
+          )}
         </div>
         {failure && (
           <p role="alert" className="text-sm">
@@ -122,15 +118,10 @@ export function CreateRoleDialog({ open, onClose }: CreateRoleDialogProps) {
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2">
-          <Button intent="dismissive" onClick={close} disabled={create.isPending}>
+          <Button intent="dismissive" onClick={close} disabled={isSubmitting}>
             {t("state.cancel")}
           </Button>
-          <Button
-            type="submit"
-            intent="cta"
-            isLoading={create.isPending}
-            disabled={create.isPending}
-          >
+          <Button type="submit" intent="cta" isLoading={isSubmitting}>
             {t("roles.create.submit")}
           </Button>
         </div>

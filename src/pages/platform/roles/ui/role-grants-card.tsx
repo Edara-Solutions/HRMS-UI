@@ -79,6 +79,9 @@ function GrantEditor({ role, grant }: RoleGrantsCardProps) {
   return (
     <>
       <RoleRestriction availability={grant} />
+      {role.actions.length === 0 && grant.state === "enabled" && (
+        <p className="text-[var(--color-text-muted)]">{t("role.addFirstGrants")}</p>
+      )}
       <GrantPicker
         grantable={grantable}
         selected={selected}
