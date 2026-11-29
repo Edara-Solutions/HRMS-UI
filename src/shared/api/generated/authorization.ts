@@ -345,6 +345,31 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-branches:delete",
   },
+  "GET /api/v1/company/departments": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-departments:read",
+  },
+  "POST /api/v1/company/departments": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-departments:create",
+  },
+  "GET /api/v1/company/departments/{departmentPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-departments:read",
+  },
+  "PATCH /api/v1/company/departments/{departmentPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-departments:update",
+  },
+  "DELETE /api/v1/company/departments/{departmentPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-departments:delete",
+  },
   "GET /api/v1/company/profile": {
     audience: "company",
     authorization: "C",

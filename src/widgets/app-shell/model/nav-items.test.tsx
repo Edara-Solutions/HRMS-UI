@@ -19,7 +19,7 @@ describe("sidebar group map", () => {
 
   it("places the Owner's Company workflows in the agreed groups with dev labels", () => {
     expect(outline(buildNavGroups(company([], true), "en"))).toEqual([
-      ["Overview", ["Dashboard", "Company profile", "Setup checklist", "Branches"]],
+      ["Overview", ["Dashboard", "Company profile", "Setup checklist", "Branches", "Departments"]],
       ["Workforce", ["People", "Roles"]],
       ["Operations", ["Email settings", "Notification routing", "Audit Log"]],
     ]);

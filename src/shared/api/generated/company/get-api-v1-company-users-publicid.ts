@@ -11,6 +11,7 @@ export const responseSchemas = {
       publicId: z.string().uuid(),
       employeeCode: z.string(),
       branchPublicId: z.union([z.string().uuid(), z.null()]).optional(),
+      departmentPublicId: z.union([z.string().uuid(), z.null()]).optional(),
       firstName: z.string(),
       lastName: z.string(),
       email: z.string(),

@@ -322,5 +322,8 @@
   "field.accessRequestPublicId": "Access request",
   "field.requestedMinutes": "Requested minutes",
   "field.grantedMinutes": "Granted minutes",
-  "field.grantedScope": "Granted access"
+  "field.grantedScope": "Granted access",
+  "company.department.created": "Department created",
+  "company.department.updated": "Department updated",
+  "company.department.deleted": "Department deleted"
 }

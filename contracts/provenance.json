@@ -1,23 +1,23 @@
 {
-  "commit": "be240e41627f831b44eafbda70a280fedbaf0aa0",
+  "commit": "98b61876b4baafb046608fdcf6714ea1ade51de8",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "7b7b33f1552f5d20a983d69cb9c7cd2cc9f7712eb4c1551b361ae2f309af8b16"
+      "sha256": "3c5e32051d1f2409019e6755cc954a403ad53fa2f38a7e663f91b966014e62e8"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "2d4ec6b60ba7e9e65f94a25901d23d7a0569a3f34321aff83caf01c7c51a040d"
+      "sha256": "b1cb85ce53ad20e2e99edeb268d4f18bd1c17bd8d1b2a8bd00ce3c138b77645d"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "b32762dc4e7d4dafd395eed56074da5f32991af3f15e077634699361ddfde12a"
+      "sha256": "6eb18a95e4021644918376bf297e67fca470654160924722d1bc72b04006691b"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "844fdcf23aa3cdb4404ed8427770867d5f0d3e85d4547001afa5b3c32ec0b06a"
+      "sha256": "064e0e4a21d0c63e56ea80649a5d7fb11e376b2b16b10dcbd500897126fd8951"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -29,6 +29,10 @@
       {
         "file": "delete-api-v1-company-branches-branchpublicid.ts",
         "key": "DELETE /api/v1/company/branches/{branchPublicId}"
+      },
+      {
+        "file": "delete-api-v1-company-departments-departmentpublicid.ts",
+        "key": "DELETE /api/v1/company/departments/{departmentPublicId}"
       },
       {
         "file": "delete-api-v1-company-email-template-assignments-emailtypekey.ts",
@@ -81,6 +85,14 @@
       {
         "file": "get-api-v1-company-branches-branchpublicid.ts",
         "key": "GET /api/v1/company/branches/{branchPublicId}"
+      },
+      {
+        "file": "get-api-v1-company-departments.ts",
+        "key": "GET /api/v1/company/departments"
+      },
+      {
+        "file": "get-api-v1-company-departments-departmentpublicid.ts",
+        "key": "GET /api/v1/company/departments/{departmentPublicId}"
       },
       {
         "file": "get-api-v1-company-email-readiness.ts",
@@ -203,6 +215,10 @@
         "key": "PATCH /api/v1/company/branches/{branchPublicId}"
       },
       {
+        "file": "patch-api-v1-company-departments-departmentpublicid.ts",
+        "key": "PATCH /api/v1/company/departments/{departmentPublicId}"
+      },
+      {
         "file": "patch-api-v1-company-me-profile.ts",
         "key": "PATCH /api/v1/company/me/profile"
       },
@@ -253,6 +269,10 @@
       {
         "file": "post-api-v1-company-branches.ts",
         "key": "POST /api/v1/company/branches"
+      },
+      {
+        "file": "post-api-v1-company-departments.ts",
+        "key": "POST /api/v1/company/departments"
       },
       {
         "file": "post-api-v1-company-email-template-assignments.ts",

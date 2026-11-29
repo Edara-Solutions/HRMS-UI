@@ -334,5 +334,8 @@
   "field.accessRequestPublicId": "طلب الوصول",
   "field.requestedMinutes": "الدقائق المطلوبة",
   "field.grantedMinutes": "الدقائق الممنوحة",
-  "field.grantedScope": "الصلاحية الممنوحة"
+  "field.grantedScope": "الصلاحية الممنوحة",
+  "company.department.created": "تم إنشاء القسم",
+  "company.department.updated": "تم تعديل القسم",
+  "company.department.deleted": "تم حذف القسم"
 }
