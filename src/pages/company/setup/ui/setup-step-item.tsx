@@ -33,6 +33,8 @@ interface SetupStepItemProps {
   canOpenProfile: boolean;
   canOpenBranches: boolean;
   branchCount?: number;
+  canOpenDepartments: boolean;
+  departmentCount?: number;
   onCommand: (step: SetupStep, command: SetupCommand) => void;
 }
 
@@ -44,6 +46,8 @@ export function SetupStepItem({
   canOpenProfile,
   canOpenBranches,
   branchCount,
+  canOpenDepartments,
+  departmentCount,
   onCommand,
 }: SetupStepItemProps) {
   const { t } = useTranslation("organization");
@@ -111,6 +115,22 @@ export function SetupStepItem({
           {branchCount !== undefined && (
             <span className="text-[var(--color-text-muted)]">
               {t("branches.count", { count: branchCount })}
+            </span>
+          )}
+        </div>
+      )}
+
+      {step.stepType === "SET_DEPARTMENTS" && canOpenDepartments && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <Link
+            to="/company/departments"
+            className="font-medium text-[var(--color-primary)] underline-offset-4 hover:underline"
+          >
+            {t("departments.manage")}
+          </Link>
+          {departmentCount !== undefined && (
+            <span className="text-[var(--color-text-muted)]">
+              {t("departments.count", { count: departmentCount })}
             </span>
           )}
         </div>

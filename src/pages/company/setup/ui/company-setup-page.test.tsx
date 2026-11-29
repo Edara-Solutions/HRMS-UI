@@ -64,6 +64,7 @@ function renderSetup({
   }));
   current.on("GET /api/v1/company/registry", () => ({ status: 200, body: {} }));
   current.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [] } }));
+  current.on("GET /api/v1/company/departments", () => ({ status: 200, body: { items: [] } }));
   useCompanySession.getState().setSession(companySessionFixture({ permissions }));
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -93,6 +94,21 @@ describe("Company setup checklist", () => {
     );
     expect(await within(branches).findByText("0 active branches")).toBeInTheDocument();
     expect(within(branches).getByRole("button", { name: "Complete Branches" })).toBeEnabled();
+  });
+
+  it("links the department checklist step and shows the active count beside explicit completion", async () => {
+    renderSetup({
+      permissions: [...allPermissions, "company-departments:read"],
+      steps: [setupStep("SET_DEPARTMENTS", "IN_PROGRESS")],
+    });
+
+    const departments = await screen.findByRole("listitem", { name: "Departments" });
+    expect(within(departments).getByRole("link", { name: "Manage departments" })).toHaveAttribute(
+      "href",
+      "/company/departments",
+    );
+    expect(await within(departments).findByText("0 active departments")).toBeInTheDocument();
+    expect(within(departments).getByRole("button", { name: "Complete Departments" })).toBeEnabled();
   });
 
   it("offers only the transitions valid for each step's current server state", async () => {

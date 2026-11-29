@@ -12,25 +12,29 @@ export const stepIds = {
   profile: "11111111-1111-4111-8111-111111111111",
   roles: "22222222-2222-4222-8222-222222222222",
   branches: "33333333-3333-4333-8333-333333333333",
+  departments: "44444444-4444-4444-8444-444444444444",
 } as const;
 
+const setupStepTypes = [
+  "SET_COMPANY_PROFILE",
+  "SET_ROLES",
+  "SET_BRANCHES",
+  "SET_DEPARTMENTS",
+] as const;
+
 export function setupStep(
-  stepType: "SET_COMPANY_PROFILE" | "SET_ROLES" | "SET_BRANCHES",
+  stepType: (typeof setupStepTypes)[number],
   status: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "SKIPPED",
   overrides: Record<string, unknown> = {},
 ) {
-  const publicId =
-    stepType === "SET_COMPANY_PROFILE"
-      ? stepIds.profile
-      : stepType === "SET_ROLES"
-        ? stepIds.roles
-        : stepIds.branches;
+  const sequence = setupStepTypes.indexOf(stepType) + 1;
+  const publicId = Object.values(stepIds)[sequence - 1];
   return {
     publicId,
     stepType,
     status,
     isRequired: stepType !== "SET_BRANCHES",
-    sequence: stepType === "SET_COMPANY_PROFILE" ? 1 : stepType === "SET_ROLES" ? 2 : 3,
+    sequence,
     templateVersion: 1,
     dependencies: stepType === "SET_ROLES" ? ["SET_COMPANY_PROFILE"] : [],
     startedAt: status === "PENDING" ? null : at,

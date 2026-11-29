@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { companyBranchesQuery } from "@/features/company-branch-picker";
+import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import {
   ContractViolation,
   classifyMutationFailure,
@@ -61,6 +62,13 @@ export function CompanySetupPage() {
   const { data: branches } = useQuery({
     ...companyBranchesQuery(access.user?.publicId ?? ""),
     enabled: canOpenBranches && hasBranchStep === true,
+  });
+  const canOpenDepartments =
+    access.availability("GET /api/v1/company/departments").state === "enabled";
+  const hasDepartmentStep = checklist?.steps.some((step) => step.stepType === "SET_DEPARTMENTS");
+  const { data: departments } = useQuery({
+    ...companyDepartmentsQuery(access.user?.publicId ?? ""),
+    enabled: canOpenDepartments && hasDepartmentStep === true,
   });
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [skipTarget, setSkipTarget] = useState<SetupStep | null>(null);
@@ -175,6 +183,8 @@ export function CompanySetupPage() {
                   canOpenProfile={canProfile}
                   canOpenBranches={canOpenBranches}
                   branchCount={branches?.items.length}
+                  canOpenDepartments={canOpenDepartments}
+                  departmentCount={departments?.items.length}
                   onCommand={request}
                   commandAvailability={(command) => {
                     const availability = access.availability(setupCommandOperationKeys[command]);
