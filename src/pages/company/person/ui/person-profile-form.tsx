@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { CompanyBranchPicker } from "@/features/company-branch-picker";
+import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -159,6 +160,18 @@ export function PersonProfileForm({
             render={({ field }) => (
               <CompanyBranchPicker
                 id="person-branch"
+                value={field.value}
+                onChange={field.onChange}
+                disabled={!editable || access.facts.supportDelegate}
+              />
+            )}
+          />
+          <Controller
+            name="departmentPublicId"
+            control={form.control}
+            render={({ field }) => (
+              <CompanyDepartmentPicker
+                id="person-department"
                 value={field.value}
                 onChange={field.onChange}
                 disabled={!editable || access.facts.supportDelegate}

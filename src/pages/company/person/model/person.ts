@@ -33,6 +33,7 @@ export const personFormSchema = z.object({
   employeeCode: z.string().trim().min(1, "required").max(50, "tooLong"),
   phone: z.string().trim().max(50, "tooLong"),
   branchPublicId: z.string().uuid().nullable(),
+  departmentPublicId: z.string().uuid().nullable(),
   level: z.string().trim().max(80, "tooLong"),
   hireDate: z.string().trim(),
   status: z.enum(personStatuses),
@@ -55,6 +56,7 @@ export function toPersonForm(person: PersonRecord): PersonFormValues {
     employeeCode: person.employeeCode,
     phone: person.phone ?? "",
     branchPublicId: person.branchPublicId ?? null,
+    departmentPublicId: person.departmentPublicId ?? null,
     level: person.level ?? "",
     hireDate: person.hireDate?.slice(0, 10) ?? "",
     status: person.status,
@@ -75,6 +77,7 @@ export function buildPersonUpdate(
   if (dirty.employeeCode) update.employeeCode = values.employeeCode;
   if (dirty.phone) update.phone = values.phone || null;
   if (dirty.branchPublicId) update.branchPublicId = values.branchPublicId;
+  if (dirty.departmentPublicId) update.departmentPublicId = values.departmentPublicId;
   if (dirty.level) update.level = values.level || null;
   if (dirty.hireDate) update.hireDate = values.hireDate || null;
   if (dirty.status) update.status = values.status;
