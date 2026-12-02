@@ -27,6 +27,7 @@ import { changePeopleStatus, deletePeople, rosterQuery, rosterRoot } from "../ap
 import {
   type BulkAction,
   type BulkSummary,
+  isFormerStatus,
   mayBreakOwnerContinuity,
   type Person,
   type PersonStatus,
@@ -57,6 +58,8 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
   const [draft, setDraft] = useState(search.q ?? "");
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState<PersonStatus>();
+  const [bulkTerminationDate, setBulkTerminationDate] = useState("");
+  const needsTerminationDate = bulkStatus !== undefined && isFormerStatus(bulkStatus);
   const [pendingBulk, setPendingBulk] = useState<BulkAction | null>(null);
   const [summary, setSummary] = useState<{
     action: "status" | "delete";
@@ -76,7 +79,9 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
     retry: false,
     mutationFn: async ({ action, targets }: { action: BulkAction; targets: Person[] }) => {
       const ids = targets.map((person) => person.publicId);
-      return action.kind === "status" ? changePeopleStatus(ids, action.status) : deletePeople(ids);
+      return action.kind === "status"
+        ? changePeopleStatus(ids, action.status, action.terminationDate)
+        : deletePeople(ids);
     },
     onSuccess: (result, { action, targets }) => {
       setSummary({
@@ -232,10 +237,34 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
                   onValueChange={setBulkStatus}
                 />
               </div>
+              {needsTerminationDate && (
+                <div className="w-44 space-y-1.5">
+                  <Label htmlFor="bulk-termination-date">{t("field.terminationDate")}</Label>
+                  <Input
+                    id="bulk-termination-date"
+                    type="date"
+                    value={bulkTerminationDate}
+                    disabled={canBulkUpdate.state === "disabled"}
+                    onChange={(event) => setBulkTerminationDate(event.target.value)}
+                  />
+                </div>
+              )}
               <Button
                 intent="action"
-                disabled={canBulkUpdate.state === "disabled" || !bulkStatus || bulk.isPending}
-                onClick={() => bulkStatus && setPendingBulk({ kind: "status", status: bulkStatus })}
+                disabled={
+                  canBulkUpdate.state === "disabled" ||
+                  !bulkStatus ||
+                  (needsTerminationDate && bulkTerminationDate === "") ||
+                  bulk.isPending
+                }
+                onClick={() =>
+                  bulkStatus &&
+                  setPendingBulk({
+                    kind: "status",
+                    status: bulkStatus,
+                    terminationDate: needsTerminationDate ? bulkTerminationDate : null,
+                  })
+                }
               >
                 {t("bulk.applyStatus")}
               </Button>

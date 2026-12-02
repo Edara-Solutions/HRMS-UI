@@ -56,6 +56,14 @@ export const responseSchemas = {
       employeeCode: z.string(),
       branchPublicId: z.union([z.string().uuid(), z.null()]).optional(),
       departmentPublicId: z.union([z.string().uuid(), z.null()]).optional(),
+      branch: z.union([
+        z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
+        z.null(),
+      ]),
+      department: z.union([
+        z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
+        z.null(),
+      ]),
       jobPublicId: z.union([z.string().uuid(), z.null()]),
       job: z.union([
         z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),

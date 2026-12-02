@@ -1,23 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useCompanyAccess } from "@/shared/api";
-import { EnumSelect } from "@/shared/ui/enum-select";
-import { Label } from "@/shared/ui/label";
+import { CatalogSelect, type HeldEntry } from "@/shared/ui/catalog-select";
 import { companyDepartmentsQuery } from "../api/company-departments";
 
 interface CompanyDepartmentPickerProps {
   id: string;
   value: string | null;
   onChange: (departmentPublicId: string | null) => void;
+  /** The department the employee holds now, so a deleted one still shows by name. */
+  held?: HeldEntry | null;
+  /** A translated message shown on the field when it needs the user's attention. */
+  error?: string;
   disabled?: boolean;
 }
 
-const UNASSIGNED = "unassigned";
-
+/** Picks an active department or none. A held deleted department shows by name with a Deleted badge. */
 export function CompanyDepartmentPicker({
   id,
   value,
   onChange,
+  held,
+  error,
   disabled,
 }: CompanyDepartmentPickerProps) {
   const { t } = useTranslation("organization");
@@ -29,25 +33,28 @@ export function CompanyDepartmentPicker({
   });
   if (!enabled) return null;
 
-  const options = [
-    { value: UNASSIGNED, label: t("departments.unassigned") },
-    ...(departments.data?.items.map((department) => ({
-      value: department.publicId,
-      label: department.name,
-    })) ?? []),
-  ];
-
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{t("departments.field.department")}</Label>
-      <EnumSelect
-        id={id}
-        value={departments.data ? (value ?? UNASSIGNED) : undefined}
-        placeholder={t(departments.isError ? "departments.unavailable" : "state.loading")}
-        options={options}
-        disabled={disabled || !departments.data}
-        onValueChange={(next) => onChange(next === UNASSIGNED ? null : next)}
-      />
-    </div>
+    <CatalogSelect
+      id={id}
+      value={value}
+      onChange={onChange}
+      options={departments.data?.items.map((entry) => ({
+        value: entry.publicId,
+        label: entry.name,
+      }))}
+      failed={departments.isError}
+      held={held}
+      error={error}
+      disabled={disabled}
+      text={{
+        label: t("departments.field.department"),
+        none: t("departments.unassigned"),
+        loading: t("state.loading"),
+        unavailable: t("departments.unavailable"),
+        deleted: t("catalog.deleted"),
+        change: t("departments.change"),
+        selectActive: t("departments.selectActive"),
+      }}
+    />
   );
 }

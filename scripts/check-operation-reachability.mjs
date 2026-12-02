@@ -191,6 +191,12 @@ export function inspectOperationConsumers() {
   return { operations, mounted: mountedFiles(program, parsed.options) };
 }
 
+/** Operations this app never sends, each with the reason no product screen needs it. */
+const headlessOperations = new Map([
+  ["GET /health", "Operational health probe; no product UI"],
+  ["POST /api/v1/public/leads", "Demo request intake for the landing site; no product UI"],
+]);
+
 export function assertOperationLedger(operations, ledger, mounted) {
   if (new Set(ledger.map(({ key }) => key)).size !== ledger.length)
     throw new Error("Duplicate operation ownership");
@@ -202,7 +208,7 @@ export function assertOperationLedger(operations, ledger, mounted) {
     if (!entry || entry.audience !== operation.audience)
       throw new Error(`Missing or incorrect audience assignment: ${operation.key}`);
     if (entry.headless) {
-      if (operation.key !== "GET /health" || !entry.reason || operation.consumers.length)
+      if (!headlessOperations.has(operation.key) || !entry.reason || operation.consumers.length)
         throw new Error(`Unapproved headless operation: ${operation.key}`);
       continue;
     }
@@ -228,12 +234,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const { operations, mounted } = inspectOperationConsumers();
   if (process.argv.includes("--write")) {
     const ledger = operations.map((operation) =>
-      operation.key === "GET /health"
+      headlessOperations.has(operation.key)
         ? {
             key: operation.key,
             audience: operation.audience,
             headless: true,
-            reason: "Operational health probe; no product UI",
+            reason: headlessOperations.get(operation.key),
           }
         : operation,
     );
@@ -249,14 +255,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 222 ||
+    operations.length !== 223 ||
     counts.company !== 88 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
-    counts.public !== 2
+    counts.public !== 3
   )
     throw new Error(`Unexpected audience inventory: ${JSON.stringify(counts)}`);
   console.log(
-    "Exact operation ledger passed: 88 Company, 127 Platform, 5 delegated, 1 public UI, 1 headless health.",
+    "Exact operation ledger passed: 88 Company, 127 Platform, 5 delegated, 1 public UI, 2 headless (health, lead intake).",
   );
 }

@@ -498,6 +498,45 @@ describe("Company person leaving and rehire", () => {
     });
   });
 
+  it("treats a deleted branch like a deleted job when reactivating", async () => {
+    const portSaid = { publicId: "f1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Port Said Office" };
+    const cairo = { publicId: "f2a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Cairo HQ" };
+    const net = renderPerson({
+      permissions: [...administrator, "company-branches:read"],
+      person: {
+        status: "RESIGNED",
+        terminationDate: "2026-06-30",
+        branchPublicId: portSaid.publicId,
+        branch: { ...portSaid, deleted: true },
+      },
+    });
+    net.on("GET /api/v1/company/branches", () => ({
+      status: 200,
+      body: {
+        items: [{ ...cairo, city: "Cairo", country: "Egypt", createdAt: at, updatedAt: at }],
+      },
+    }));
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague, { status: "ACTIVE", branchPublicId: cairo.publicId }),
+    }));
+
+    expect(await screen.findByText("Port Said Office")).toBeVisible();
+    expect(screen.getByText("Deleted")).toBeVisible();
+    await chooseOption("Status", "Active");
+    expect(await screen.findByText("Choose an active branch or Unassigned.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save details" })).toBeDisabled();
+
+    await chooseOption("Branch", "Cairo HQ — Cairo, Egypt");
+    const save = screen.getByRole("button", { name: "Save details" });
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
+      body: { status: "ACTIVE", terminationDate: null, branchPublicId: cairo.publicId },
+    });
+  });
+
   it("asks for the termination date when someone leaves and sends it with the status", async () => {
     const net = renderPerson();
     net.on("PATCH /api/v1/company/users/{publicId}", () => ({

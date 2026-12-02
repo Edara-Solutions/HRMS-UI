@@ -14,8 +14,18 @@ describe("bulk Owner continuity", () => {
 
   it("flags only removals or non-working statuses of an Owner", () => {
     expect(mayBreakOwnerContinuity({ kind: "delete" }, owner)).toBe(true);
-    expect(mayBreakOwnerContinuity({ kind: "status", status: "RESIGNED" }, owner)).toBe(true);
-    expect(mayBreakOwnerContinuity({ kind: "status", status: "PROBATION" }, owner)).toBe(false);
+    expect(
+      mayBreakOwnerContinuity(
+        { kind: "status", status: "RESIGNED", terminationDate: "2026-10-31" },
+        owner,
+      ),
+    ).toBe(true);
+    expect(
+      mayBreakOwnerContinuity(
+        { kind: "status", status: "PROBATION", terminationDate: null },
+        owner,
+      ),
+    ).toBe(false);
     expect(mayBreakOwnerContinuity({ kind: "delete" }, colleague)).toBe(false);
   });
 });

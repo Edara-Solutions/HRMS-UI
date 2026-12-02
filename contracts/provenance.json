@@ -1,15 +1,15 @@
 {
-  "commit": "dc56ced1de588dad80375682384b18ea38a17de5",
+  "commit": "5a90ad7f0cdf659c72f4a8d0341ce915c35f418b",
   "ref": "feat/company-jobs",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "14e3c8a6b71a7f447518287411d01f4bd02479b87fd4a9539f77de327416a52a"
+      "sha256": "c993e92b517b2c6c7aaf2f2e9242bf7b890234d0330e7c1ff86f3168d8e216a2"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "57f1b6bfcf2e2baed05d0169e29557e23e77f9aa846c21807293eb503c7b9f20"
+      "sha256": "1001d1e5122971c8c09ac98dd1778b239d6d2e60e9bd6adad0e52e86f8691251"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
@@ -21,7 +21,7 @@
     },
     "public": {
       "file": "contracts/openapi.public.json",
-      "sha256": "d2832a1c7a26cd8e53d920b6813b4d8575bc751b29b0e5b559677ff8eaa90062"
+      "sha256": "32037d8b5be05198009c33c017070c6d73a5a9894ea8e3e120dcd1146af3beb2"
     }
   },
   "operations": {
@@ -919,6 +919,10 @@
       {
         "file": "get-health.ts",
         "key": "GET /health"
+      },
+      {
+        "file": "post-api-v1-public-leads.ts",
+        "key": "POST /api/v1/public/leads"
       }
     ]
   }

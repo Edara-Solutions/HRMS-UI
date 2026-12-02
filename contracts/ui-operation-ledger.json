@@ -1175,6 +1175,12 @@
     "consumers": ["src/pages/platform/person/api/person.ts"]
   },
   {
+    "key": "POST /api/v1/public/leads",
+    "audience": "public",
+    "headless": true,
+    "reason": "Demo request intake for the landing site; no product UI"
+  },
+  {
     "key": "PUT /api/v1/company/email-settings",
     "audience": "company",
     "consumers": ["src/pages/company/email-settings/api/email-settings.ts"]

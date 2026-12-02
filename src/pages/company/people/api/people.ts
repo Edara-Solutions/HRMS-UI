@@ -50,9 +50,17 @@ export function createPeople(body: NewPerson[]) {
   return requestCompanyOperation(operations.createUsers, { body });
 }
 
-export function changePeopleStatus(publicIds: readonly string[], status: PersonStatus) {
+/**
+ * Moves everyone to one status. A former status needs the termination date; any other status sends
+ * `null` so a reactivated person's old date is cleared in the same update, as the server requires.
+ */
+export function changePeopleStatus(
+  publicIds: readonly string[],
+  status: PersonStatus,
+  terminationDate: string | null,
+) {
   return requestCompanyOperation(operations.updateUsers, {
-    body: publicIds.map((publicId) => ({ publicId, status })),
+    body: publicIds.map((publicId) => ({ publicId, status, terminationDate })),
   });
 }
 

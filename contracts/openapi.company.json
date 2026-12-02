@@ -33704,6 +33704,8 @@
                         "required": [
                           "publicId",
                           "employeeCode",
+                          "branch",
+                          "department",
                           "jobPublicId",
                           "job",
                           "firstName",
@@ -33752,6 +33754,62 @@
                               {
                                 "format": "uuid",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "branch": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "department": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
                               },
                               {
                                 "type": "null"
@@ -35084,6 +35142,8 @@
                         "required": [
                           "publicId",
                           "employeeCode",
+                          "branch",
+                          "department",
                           "jobPublicId",
                           "job",
                           "firstName",
@@ -35132,6 +35192,62 @@
                               {
                                 "format": "uuid",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "branch": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "department": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
                               },
                               {
                                 "type": "null"
@@ -37121,6 +37237,8 @@
                   "required": [
                     "publicId",
                     "employeeCode",
+                    "branch",
+                    "department",
                     "jobPublicId",
                     "job",
                     "firstName",
@@ -37169,6 +37287,62 @@
                         {
                           "format": "uuid",
                           "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "branch": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "name",
+                            "deleted"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "department": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "name",
+                            "deleted"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            }
+                          }
                         },
                         {
                           "type": "null"
@@ -38350,6 +38524,8 @@
                         "required": [
                           "publicId",
                           "employeeCode",
+                          "branch",
+                          "department",
                           "jobPublicId",
                           "job",
                           "firstName",
@@ -38398,6 +38574,62 @@
                               {
                                 "format": "uuid",
                                 "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "branch": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "department": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
                               },
                               {
                                 "type": "null"
@@ -39439,6 +39671,8 @@
                   "required": [
                     "publicId",
                     "employeeCode",
+                    "branch",
+                    "department",
                     "jobPublicId",
                     "job",
                     "firstName",
@@ -39487,6 +39721,62 @@
                         {
                           "format": "uuid",
                           "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "branch": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "name",
+                            "deleted"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "department": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "name",
+                            "deleted"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            }
+                          }
                         },
                         {
                           "type": "null"
@@ -40783,6 +41073,8 @@
                   "required": [
                     "publicId",
                     "employeeCode",
+                    "branch",
+                    "department",
                     "jobPublicId",
                     "job",
                     "firstName",
@@ -40831,6 +41123,62 @@
                         {
                           "format": "uuid",
                           "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "branch": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "name",
+                            "deleted"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "department": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "name",
+                            "deleted"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            }
+                          }
                         },
                         {
                           "type": "null"
