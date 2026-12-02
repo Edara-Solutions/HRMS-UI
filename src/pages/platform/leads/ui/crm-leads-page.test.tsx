@@ -142,6 +142,7 @@ describe("Lead registry", () => {
     fireEvent.change(dialog.getByLabelText("Contact name"), { target: { value: "Owner" } });
     fireEvent.click(dialog.getByRole("button", { name: "Create lead" }));
     await dialog.findByText("Existing lead updated");
+    expect(dialog.getByText(/saved as an additional contact/)).toBeInTheDocument();
     expect(navigations).toHaveLength(0);
     fireEvent.click(dialog.getByRole("button", { name: "View existing lead" }));
     await waitFor(() =>
@@ -149,6 +150,30 @@ describe("Lead registry", () => {
         to: "/platform/leads/$publicId",
         params: { publicId: leadIds.lead },
       }),
+    );
+  });
+  it("lets users correct conflicting contact details and resubmit", async () => {
+    const net = open();
+    net.on(operations.create.key, () => ({ status: 409, body: problemBody(409) }));
+    await screen.findAllByRole("link", { name: "Acme Lead" });
+    fireEvent.click(screen.getByRole("button", { name: "Create lead" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.change(dialog.getByLabelText("Contact name"), { target: { value: "Owner" } });
+    const submit = dialog.getByRole("button", { name: "Create lead" });
+    fireEvent.click(submit);
+    await dialog.findByText(/match more than one lead/);
+    expect(navigations).toHaveLength(0);
+    expect(submit).toBeEnabled();
+    net.on(operations.create.key, () => ({
+      status: 201,
+      body: { lead: leadBody(), contacts: [contactBody()], meta: { duplicate: false } },
+    }));
+    fireEvent.change(dialog.getByLabelText("Contact email"), {
+      target: { value: "corrected@example.com" },
+    });
+    fireEvent.click(submit);
+    await waitFor(() =>
+      expect(navigations.at(-1)).toMatchObject({ to: "/platform/leads/$publicId" }),
     );
   });
   it("renders empty records without inventing conversion actions", async () => {
