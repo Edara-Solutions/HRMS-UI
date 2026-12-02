@@ -193,5 +193,6 @@
   "role.delete": "Delete role",
   "role.deleteConfirm.title": "Delete {{role}}?",
   "role.deleteConfirm.description": "Everyone with {{role}} loses its permissions. This cannot be undone.",
-  "restriction.access-session-read-only": "This access session is read only."
+  "restriction.access-session-read-only": "This access session is read only.",
+  "person.rehireWarning": "{{name}} can’t be reactivated with deleted assignments. Choose active replacements, or clear them."
 }

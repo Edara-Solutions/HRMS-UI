@@ -1,23 +1,23 @@
 {
-  "commit": "98b61876b4baafb046608fdcf6714ea1ade51de8",
-  "ref": "dev",
+  "commit": "dc56ced1de588dad80375682384b18ea38a17de5",
+  "ref": "feat/company-jobs",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "3c5e32051d1f2409019e6755cc954a403ad53fa2f38a7e663f91b966014e62e8"
+      "sha256": "14e3c8a6b71a7f447518287411d01f4bd02479b87fd4a9539f77de327416a52a"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "b1cb85ce53ad20e2e99edeb268d4f18bd1c17bd8d1b2a8bd00ce3c138b77645d"
+      "sha256": "57f1b6bfcf2e2baed05d0169e29557e23e77f9aa846c21807293eb503c7b9f20"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "6eb18a95e4021644918376bf297e67fca470654160924722d1bc72b04006691b"
+      "sha256": "5e9d4f707edc40e52786a0fa3a839fda9bafe4fad028f00f9145fdab499faf52"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "064e0e4a21d0c63e56ea80649a5d7fb11e376b2b16b10dcbd500897126fd8951"
+      "sha256": "2e7a19a2c7ac0a5f7fd1f254ee8fe0594c499e06f9fa72221dc0843780e5c48a"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -37,6 +37,10 @@
       {
         "file": "delete-api-v1-company-email-template-assignments-emailtypekey.ts",
         "key": "DELETE /api/v1/company/email-template-assignments/{emailTypeKey}"
+      },
+      {
+        "file": "delete-api-v1-company-jobs-jobpublicid.ts",
+        "key": "DELETE /api/v1/company/jobs/{jobPublicId}"
       },
       {
         "file": "delete-api-v1-company-me-sessions-sessionid.ts",
@@ -125,6 +129,14 @@
       {
         "file": "get-api-v1-company-email-types-key-variants.ts",
         "key": "GET /api/v1/company/email-types/{key}/variants"
+      },
+      {
+        "file": "get-api-v1-company-jobs.ts",
+        "key": "GET /api/v1/company/jobs"
+      },
+      {
+        "file": "get-api-v1-company-jobs-jobpublicid.ts",
+        "key": "GET /api/v1/company/jobs/{jobPublicId}"
       },
       {
         "file": "get-api-v1-company-me.ts",
@@ -219,6 +231,10 @@
         "key": "PATCH /api/v1/company/departments/{departmentPublicId}"
       },
       {
+        "file": "patch-api-v1-company-jobs-jobpublicid.ts",
+        "key": "PATCH /api/v1/company/jobs/{jobPublicId}"
+      },
+      {
         "file": "patch-api-v1-company-me-profile.ts",
         "key": "PATCH /api/v1/company/me/profile"
       },
@@ -281,6 +297,10 @@
       {
         "file": "post-api-v1-company-emails-test-send.ts",
         "key": "POST /api/v1/company/emails/test-send"
+      },
+      {
+        "file": "post-api-v1-company-jobs.ts",
+        "key": "POST /api/v1/company/jobs"
       },
       {
         "file": "post-api-v1-company-me-email.ts",

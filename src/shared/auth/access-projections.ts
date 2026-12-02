@@ -137,6 +137,13 @@ const companyWorkRoutes: RouteDeclaration[] = [
     label: { en: "Departments", ar: "الأقسام" },
   },
   {
+    path: "/company/jobs",
+    audience: "company",
+    category: "work",
+    operation: "GET /api/v1/company/jobs",
+    label: { en: "Jobs", ar: "الوظائف" },
+  },
+  {
     path: "/company/profile",
     audience: "company",
     category: "work",

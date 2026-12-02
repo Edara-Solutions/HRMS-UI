@@ -23,6 +23,18 @@ const commandIcons: Record<SetupCommand, ReactNode> = {
   skip: <SkipForward aria-hidden="true" size={15} />,
 };
 
+const catalogRoutes = {
+  branches: "/company/branches",
+  departments: "/company/departments",
+  jobs: "/company/jobs",
+} as const;
+
+/** The catalog a step manages, when the caller may open it, with its active count once loaded. */
+export interface SetupStepCatalog {
+  kind: keyof typeof catalogRoutes;
+  count?: number;
+}
+
 interface SetupStepItemProps {
   step: SetupStep;
   commandAvailability: (command: SetupCommand) => ActionAvailability;
@@ -31,10 +43,7 @@ interface SetupStepItemProps {
   /** The in-flight command on this step, which alone shows progress. */
   pendingCommand: SetupCommand | null;
   canOpenProfile: boolean;
-  canOpenBranches: boolean;
-  branchCount?: number;
-  canOpenDepartments: boolean;
-  departmentCount?: number;
+  catalog?: SetupStepCatalog;
   onCommand: (step: SetupStep, command: SetupCommand) => void;
 }
 
@@ -44,10 +53,7 @@ export function SetupStepItem({
   busy,
   pendingCommand,
   canOpenProfile,
-  canOpenBranches,
-  branchCount,
-  canOpenDepartments,
-  departmentCount,
+  catalog,
   onCommand,
 }: SetupStepItemProps) {
   const { t } = useTranslation("organization");
@@ -104,33 +110,17 @@ export function SetupStepItem({
         </p>
       )}
 
-      {step.stepType === "SET_BRANCHES" && canOpenBranches && (
+      {catalog && (
         <div className="flex flex-wrap items-center gap-3 text-sm">
           <Link
-            to="/company/branches"
+            to={catalogRoutes[catalog.kind]}
             className="font-medium text-[var(--color-primary)] underline-offset-4 hover:underline"
           >
-            {t("branches.manage")}
+            {t(`${catalog.kind}.manage`)}
           </Link>
-          {branchCount !== undefined && (
+          {catalog.count !== undefined && (
             <span className="text-[var(--color-text-muted)]">
-              {t("branches.count", { count: branchCount })}
-            </span>
-          )}
-        </div>
-      )}
-
-      {step.stepType === "SET_DEPARTMENTS" && canOpenDepartments && (
-        <div className="flex flex-wrap items-center gap-3 text-sm">
-          <Link
-            to="/company/departments"
-            className="font-medium text-[var(--color-primary)] underline-offset-4 hover:underline"
-          >
-            {t("departments.manage")}
-          </Link>
-          {departmentCount !== undefined && (
-            <span className="text-[var(--color-text-muted)]">
-              {t("departments.count", { count: departmentCount })}
+              {t(`${catalog.kind}.count`, { count: catalog.count })}
             </span>
           )}
         </div>

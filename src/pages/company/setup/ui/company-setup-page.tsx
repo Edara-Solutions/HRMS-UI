@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { companyBranchesQuery } from "@/features/company-branch-picker";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
+import { companyJobsQuery } from "@/features/company-job-picker";
 import {
   ContractViolation,
   classifyMutationFailure,
@@ -29,7 +30,7 @@ import {
   orderSteps,
   type SetupStep,
 } from "../model/setup-step";
-import { SetupStepItem } from "./setup-step-item";
+import { type SetupStepCatalog, SetupStepItem } from "./setup-step-item";
 
 interface Feedback {
   tone: "status" | "alert";
@@ -70,6 +71,21 @@ export function CompanySetupPage() {
     ...companyDepartmentsQuery(access.user?.publicId ?? ""),
     enabled: canOpenDepartments && hasDepartmentStep === true,
   });
+  const canOpenJobs = access.availability("GET /api/v1/company/jobs").state === "enabled";
+  const hasJobStep = checklist?.steps.some((step) => step.stepType === "SET_JOBS");
+  const { data: jobs } = useQuery({
+    ...companyJobsQuery(access.user?.publicId ?? ""),
+    enabled: canOpenJobs && hasJobStep === true,
+  });
+  const catalogs: Partial<Record<SetupStep["stepType"], SetupStepCatalog>> = {
+    ...(canOpenBranches && {
+      SET_BRANCHES: { kind: "branches", count: branches?.items.length },
+    }),
+    ...(canOpenDepartments && {
+      SET_DEPARTMENTS: { kind: "departments", count: departments?.items.length },
+    }),
+    ...(canOpenJobs && { SET_JOBS: { kind: "jobs", count: jobs?.items.length } }),
+  };
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [skipTarget, setSkipTarget] = useState<SetupStep | null>(null);
   const [contractFailed, setContractFailed] = useState(false);
@@ -181,10 +197,7 @@ export function CompanySetupPage() {
                   busy={transition.isPending || contractFailed}
                   pendingCommand={pendingStep === step.publicId ? pendingCommand : null}
                   canOpenProfile={canProfile}
-                  canOpenBranches={canOpenBranches}
-                  branchCount={branches?.items.length}
-                  canOpenDepartments={canOpenDepartments}
-                  departmentCount={departments?.items.length}
+                  catalog={catalogs[step.stepType]}
                   onCommand={request}
                   commandAvailability={(command) => {
                     const availability = access.availability(setupCommandOperationKeys[command]);

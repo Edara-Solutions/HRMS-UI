@@ -2,6 +2,7 @@ import {
   ArrowRightLeft,
   BarChart3,
   BellRing,
+  BriefcaseBusiness,
   Building2,
   Calendar,
   CheckCircle,
@@ -79,6 +80,7 @@ const groupMap: Record<AudienceName, GroupSpec[]> = {
         { path: "setup", icon: <ClipboardCheck size={17} /> },
         { path: "branches", icon: <Building2 size={17} /> },
         { path: "departments", icon: <Network size={17} /> },
+        { path: "jobs", icon: <BriefcaseBusiness size={17} /> },
       ],
     },
     {

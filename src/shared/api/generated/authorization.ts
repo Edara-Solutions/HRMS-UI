@@ -370,6 +370,31 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-departments:delete",
   },
+  "GET /api/v1/company/jobs": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-jobs:read",
+  },
+  "POST /api/v1/company/jobs": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-jobs:create",
+  },
+  "GET /api/v1/company/jobs/{jobPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-jobs:read",
+  },
+  "PATCH /api/v1/company/jobs/{jobPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-jobs:update",
+  },
+  "DELETE /api/v1/company/jobs/{jobPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-jobs:delete",
+  },
   "GET /api/v1/company/profile": {
     audience: "company",
     authorization: "C",

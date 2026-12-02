@@ -9,6 +9,8 @@ import {
 } from "../../../../test/company-people-fixtures";
 import {
   buildPersonUpdate,
+  deletedAssignmentsToReplace,
+  isReactivation,
   mayBreakOwnerContinuity,
   personTarget,
   statusOptionsFor,
@@ -141,6 +143,50 @@ describe("target predicates", () => {
     });
     expect(targetFacts(colleague, "ACTIVE", "invitation")).toEqual({
       target: { self: false, lifecycleAllowed: false },
+    });
+  });
+});
+
+describe("rehire rule", () => {
+  const job = { publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Fax Operator" };
+  const former = operations.user.responses["200"].parse(
+    personBody(peopleIds.colleague, {
+      status: "RESIGNED",
+      terminationDate: "2026-06-30",
+      jobPublicId: job.publicId,
+      job: { ...job, deleted: true },
+    }),
+  );
+
+  it("treats only former-to-current moves as reactivation", () => {
+    expect(isReactivation("RESIGNED", "ACTIVE")).toBe(true);
+    expect(isReactivation("TERMINATED", "SUSPENDED")).toBe(true);
+    expect(isReactivation("RESIGNED", "TERMINATED")).toBe(false);
+    expect(isReactivation("ACTIVE", "PROBATION")).toBe(false);
+  });
+
+  it("asks for a replacement only while reactivating with the deleted job still held", () => {
+    expect(
+      deletedAssignmentsToReplace(former, { status: "ACTIVE", jobPublicId: job.publicId }),
+    ).toEqual(["jobPublicId"]);
+    expect(deletedAssignmentsToReplace(former, { status: "ACTIVE", jobPublicId: null })).toEqual(
+      [],
+    );
+    expect(
+      deletedAssignmentsToReplace(former, { status: "TERMINATED", jobPublicId: job.publicId }),
+    ).toEqual([]);
+    const activeJob = { ...former, job: { ...job, deleted: false } };
+    expect(
+      deletedAssignmentsToReplace(activeJob, { status: "ACTIVE", jobPublicId: job.publicId }),
+    ).toEqual([]);
+  });
+
+  it("clears the termination date in the same update that reactivates", () => {
+    const values = { ...toPersonForm(former), status: "ACTIVE" as const, jobPublicId: null };
+    expect(buildPersonUpdate(values, { status: true, jobPublicId: true }, former)).toEqual({
+      status: "ACTIVE",
+      terminationDate: null,
+      jobPublicId: null,
     });
   });
 });

@@ -10,6 +10,11 @@
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
   },
   {
+    "key": "DELETE /api/v1/company/jobs/{jobPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
+  },
+  {
     "key": "DELETE /api/v1/company/email-template-assignments/{emailTypeKey}",
     "audience": "company",
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
@@ -143,9 +148,19 @@
     "consumers": ["src/features/company-department-picker/api/company-departments.ts"]
   },
   {
+    "key": "GET /api/v1/company/jobs",
+    "audience": "company",
+    "consumers": ["src/features/company-job-picker/api/company-jobs.ts"]
+  },
+  {
     "key": "GET /api/v1/company/departments/{departmentPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/jobs/{jobPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
   },
   {
     "key": "GET /api/v1/company/email-readiness",
@@ -640,6 +655,11 @@
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
   },
   {
+    "key": "PATCH /api/v1/company/jobs/{jobPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
+  },
+  {
     "key": "PATCH /api/v1/company/me/profile",
     "audience": "company",
     "consumers": ["src/shared/company-self/index.ts"]
@@ -766,6 +786,11 @@
     "key": "POST /api/v1/company/departments",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/jobs",
+    "audience": "company",
+    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
   },
   {
     "key": "POST /api/v1/company/email-template-assignments",

@@ -1,12 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Save } from "lucide-react";
+import { Save, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
+import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EnumSelect } from "@/shared/ui/enum-select";
@@ -15,6 +17,7 @@ import { Label } from "@/shared/ui/label";
 import { personQueries, personRoots, updatePerson } from "../api/person";
 import {
   buildPersonUpdate,
+  deletedAssignmentsToReplace,
   employmentTypes,
   isPersonField,
   mayBreakOwnerContinuity,
@@ -51,6 +54,7 @@ export function PersonProfileForm({
   target: PersonTarget;
 }) {
   const { t } = useTranslation("people");
+  const { t: tOrganization } = useTranslation("organization");
   const access = useCompanyAccess();
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
@@ -72,10 +76,14 @@ export function PersonProfileForm({
       ),
   });
   const editable = availability.state === "enabled" && !save.isPending;
+  const [status, jobPublicId] = form.watch(["status", "jobPublicId"]);
+  const pendingReplacements = deletedAssignmentsToReplace(person, { status, jobPublicId });
+  const blockedByRehire = pendingReplacements.length > 0;
 
   async function submit(values: PersonFormValues) {
     setFeedback(null);
-    const update = buildPersonUpdate(values, form.formState.dirtyFields);
+    if (deletedAssignmentsToReplace(person, values).length > 0) return;
+    const update = buildPersonUpdate(values, form.formState.dirtyFields, person);
     if (Object.keys(update).length === 0) {
       setFeedback({ tone: "status", message: t("person.noChanges") });
       return;
@@ -115,6 +123,17 @@ export function PersonProfileForm({
                 </dd>
               </div>
             ))}
+            {person.job && (
+              <div className="min-w-0 space-y-1">
+                <dt className="text-xs text-[var(--color-text-muted)]">
+                  {tOrganization("jobs.field.job")}
+                </dt>
+                <dd className="flex min-w-0 flex-wrap items-center gap-2 break-words">
+                  {person.job.name}
+                  {person.job.deleted && <Badge>{tOrganization("jobs.deletedBadge")}</Badge>}
+                </dd>
+              </div>
+            )}
           </dl>
         </CardContent>
       </Card>
@@ -130,6 +149,21 @@ export function PersonProfileForm({
           {availability.state === "disabled" && (
             <p className="text-sm text-[var(--color-text-muted)] sm:col-span-2">
               {t(`restriction.${availability.reason}`)}
+            </p>
+          )}
+          {blockedByRehire && (
+            <p
+              role="status"
+              className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-warning)_45%,var(--color-border))] bg-[var(--color-warning-soft)] p-3 text-sm sm:col-span-2"
+            >
+              <TriangleAlert
+                aria-hidden="true"
+                size={16}
+                className="mt-0.5 shrink-0 text-[var(--color-warning)]"
+              />
+              <span>
+                {t("person.rehireWarning", { name: `${person.firstName} ${person.lastName}` })}
+              </span>
             </p>
           )}
           {textFields.map((name) => {
@@ -174,6 +208,24 @@ export function PersonProfileForm({
                 id="person-department"
                 value={field.value}
                 onChange={field.onChange}
+                disabled={!editable || access.facts.supportDelegate}
+              />
+            )}
+          />
+          <Controller
+            name="jobPublicId"
+            control={form.control}
+            render={({ field }) => (
+              <CompanyJobPicker
+                id="person-job"
+                value={field.value}
+                held={person.job}
+                onChange={field.onChange}
+                error={
+                  pendingReplacements.includes("jobPublicId")
+                    ? tOrganization("jobs.error.replace")
+                    : undefined
+                }
                 disabled={!editable || access.facts.supportDelegate}
               />
             )}
@@ -251,7 +303,7 @@ export function PersonProfileForm({
                 intent="cta"
                 leadingIcon={<Save aria-hidden="true" size={15} />}
                 isLoading={save.isPending}
-                disabled={save.isPending}
+                disabled={save.isPending || blockedByRehire}
               >
                 {t("person.save")}
               </Button>

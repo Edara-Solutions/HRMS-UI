@@ -249,14 +249,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 217 ||
-    counts.company !== 83 ||
+    operations.length !== 222 ||
+    counts.company !== 88 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 2
   )
     throw new Error(`Unexpected audience inventory: ${JSON.stringify(counts)}`);
   console.log(
-    "Exact operation ledger passed: 83 Company, 127 Platform, 5 delegated, 1 public UI, 1 headless health.",
+    "Exact operation ledger passed: 88 Company, 127 Platform, 5 delegated, 1 public UI, 1 headless health.",
   );
 }

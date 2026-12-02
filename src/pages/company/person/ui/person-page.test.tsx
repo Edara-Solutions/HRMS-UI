@@ -404,3 +404,94 @@ describe("Company person detail", () => {
     expect(screen.queryByRole("button", { name: "Remove role" })).toBeNull();
   });
 });
+
+describe("Company person job and rehire", () => {
+  const retired = { publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Fax Operator" };
+  const archiveClerk = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Archive Clerk" };
+  const at = "2026-04-01T00:00:00.000Z";
+  const formerHolder = {
+    status: "RESIGNED",
+    terminationDate: "2026-06-30",
+    jobPublicId: retired.publicId,
+    job: { ...retired, deleted: true },
+  };
+
+  function renderFormerHolder() {
+    const net = renderPerson({
+      permissions: [...administrator, "company-jobs:read"],
+      person: formerHolder,
+    });
+    net.on("GET /api/v1/company/jobs", () => ({
+      status: 200,
+      body: { items: [{ ...archiveClerk, createdAt: at, updatedAt: at }] },
+    }));
+    return net;
+  }
+
+  async function chooseOption(combobox: string, option: string) {
+    const trigger = await screen.findByRole("combobox", { name: combobox });
+    await waitFor(() => expect(trigger).toBeEnabled());
+    fireEvent.click(trigger);
+    fireEvent.click(await screen.findByRole("option", { name: option }));
+  }
+
+  it("shows a former employee's deleted job by name with no forced choice", async () => {
+    renderFormerHolder();
+
+    expect(await screen.findByText("Fax Operator")).toBeVisible();
+    expect(screen.getByText("Deleted")).toBeVisible();
+    expect(screen.queryByText(/can’t be reactivated/)).toBeNull();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save details" })).toBeEnabled());
+  });
+
+  it("blocks reactivation until the deleted job is replaced, then sends one update", async () => {
+    const net = renderFormerHolder();
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague, {
+        status: "ACTIVE",
+        jobPublicId: archiveClerk.publicId,
+        job: { ...archiveClerk, deleted: false },
+      }),
+    }));
+
+    await chooseOption("Status", "Active");
+
+    expect(
+      await screen.findByText(
+        "Omar Nabil can’t be reactivated with deleted assignments. Choose active replacements, or clear them.",
+      ),
+    ).toBeVisible();
+    expect(screen.getByText("Choose an active job or No job.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save details" })).toBeDisabled();
+
+    await chooseOption("Job", "Archive Clerk");
+
+    await waitFor(() => expect(screen.queryByText(/can’t be reactivated/)).toBeNull());
+    const save = screen.getByRole("button", { name: "Save details" });
+    expect(save).toBeEnabled();
+    fireEvent.click(save);
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toEqual({
+      params: { publicId: peopleIds.colleague },
+      body: { status: "ACTIVE", terminationDate: null, jobPublicId: archiveClerk.publicId },
+    });
+  });
+
+  it("reactivates with No job when the deleted job is cleared", async () => {
+    const net = renderFormerHolder();
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague, { status: "ACTIVE" }),
+    }));
+
+    await chooseOption("Status", "Probation");
+    await chooseOption("Job", "No job");
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
+      body: { status: "PROBATION", terminationDate: null, jobPublicId: null },
+    });
+  });
+});

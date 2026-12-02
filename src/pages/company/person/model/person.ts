@@ -34,6 +34,7 @@ export const personFormSchema = z.object({
   phone: z.string().trim().max(50, "tooLong"),
   branchPublicId: z.string().uuid().nullable(),
   departmentPublicId: z.string().uuid().nullable(),
+  jobPublicId: z.string().uuid().nullable(),
   level: z.string().trim().max(80, "tooLong"),
   hireDate: z.string().trim(),
   status: z.enum(personStatuses),
@@ -57,6 +58,7 @@ export function toPersonForm(person: PersonRecord): PersonFormValues {
     phone: person.phone ?? "",
     branchPublicId: person.branchPublicId ?? null,
     departmentPublicId: person.departmentPublicId ?? null,
+    jobPublicId: person.job?.publicId ?? null,
     level: person.level ?? "",
     hireDate: person.hireDate?.slice(0, 10) ?? "",
     status: person.status,
@@ -65,10 +67,41 @@ export function toPersonForm(person: PersonRecord): PersonFormValues {
   };
 }
 
-/** Only edited allow-listed fields are sent; an emptied optional text field becomes null. */
+const currentStatuses: readonly PersonRecord["status"][] = [
+  "ONBOARDING",
+  "PROBATION",
+  "ACTIVE",
+  "SUSPENDED",
+];
+const formerStatuses: readonly PersonRecord["status"][] = ["TERMINATED", "RESIGNED"];
+
+/** Moving a former (resigned or terminated) employee back to a current status. */
+export function isReactivation(from: PersonRecord["status"], to: PersonRecord["status"]): boolean {
+  return formerStatuses.includes(from) && currentStatuses.includes(to);
+}
+
+/**
+ * The rehire rule as the form sees it: reactivating someone who still holds a deleted catalog
+ * entry needs an active replacement or a cleared field first. Returns the fields still pending.
+ */
+export function deletedAssignmentsToReplace(
+  person: PersonRecord,
+  values: Pick<PersonFormValues, "status" | "jobPublicId">,
+): PersonField[] {
+  if (!isReactivation(person.status, values.status)) return [];
+  const keepsDeletedJob =
+    person.job?.deleted === true && values.jobPublicId === person.job.publicId;
+  return keepsDeletedJob ? ["jobPublicId"] : [];
+}
+
+/**
+ * Only edited allow-listed fields are sent; an emptied optional text field becomes null. A
+ * reactivation also clears the termination date, which only a former employee may carry.
+ */
 export function buildPersonUpdate(
   values: PersonFormValues,
   dirty: Partial<Record<PersonField, boolean>>,
+  before?: Pick<PersonRecord, "status">,
 ): PersonUpdate {
   const update: PersonUpdate = {};
   if (dirty.firstName) update.firstName = values.firstName;
@@ -78,11 +111,14 @@ export function buildPersonUpdate(
   if (dirty.phone) update.phone = values.phone || null;
   if (dirty.branchPublicId) update.branchPublicId = values.branchPublicId;
   if (dirty.departmentPublicId) update.departmentPublicId = values.departmentPublicId;
+  if (dirty.jobPublicId) update.jobPublicId = values.jobPublicId;
   if (dirty.level) update.level = values.level || null;
   if (dirty.hireDate) update.hireDate = values.hireDate || null;
   if (dirty.status) update.status = values.status;
   if (dirty.employmentType) update.employmentType = values.employmentType;
   if (dirty.workLocation) update.workLocation = values.workLocation;
+  if (dirty.status && before && isReactivation(before.status, values.status))
+    update.terminationDate = null;
   return update;
 }
 

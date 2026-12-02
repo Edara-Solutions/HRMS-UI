@@ -185,5 +185,6 @@
   "role.delete": "حذف الدور",
   "role.deleteConfirm.title": "حذف {{role}}؟",
   "role.deleteConfirm.description": "كل من لديه {{role}} يفقد صلاحياته. لا يمكن التراجع عن ذلك.",
-  "restriction.access-session-read-only": "جلسة الوصول هذه للقراءة فقط."
+  "restriction.access-session-read-only": "جلسة الوصول هذه للقراءة فقط.",
+  "person.rehireWarning": "لا يمكن إعادة تفعيل {{name}} مع تعيينات محذوفة. اختر بدائل نشطة أو امسحها."
 }

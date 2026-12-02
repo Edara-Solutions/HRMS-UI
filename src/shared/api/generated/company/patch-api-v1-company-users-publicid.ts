@@ -9,6 +9,7 @@ export const requestSchema = z
       .object({
         branchPublicId: z.union([z.string().uuid(), z.null()]).optional(),
         departmentPublicId: z.union([z.string().uuid(), z.null()]).optional(),
+        jobPublicId: z.union([z.string().uuid(), z.null()]).optional(),
         employeeCode: z.string().min(1).max(50).optional(),
         firstName: z.string().min(1).max(120).optional(),
         lastName: z.string().min(1).max(120).optional(),
@@ -62,6 +63,11 @@ export const responseSchemas = {
       employeeCode: z.string(),
       branchPublicId: z.union([z.string().uuid(), z.null()]).optional(),
       departmentPublicId: z.union([z.string().uuid(), z.null()]).optional(),
+      jobPublicId: z.union([z.string().uuid(), z.null()]),
+      job: z.union([
+        z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
+        z.null(),
+      ]),
       firstName: z.string(),
       lastName: z.string(),
       email: z.string(),

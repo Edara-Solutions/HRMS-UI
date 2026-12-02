@@ -325,5 +325,9 @@
   "field.grantedScope": "Granted access",
   "company.department.created": "Department created",
   "company.department.updated": "Department updated",
-  "company.department.deleted": "Department deleted"
+  "company.department.deleted": "Department deleted",
+  "company.job.created": "Job created",
+  "company.job.updated": "Job updated",
+  "company.job.deleted": "Job deleted",
+  "field.previousName": "Previous name"
 }
