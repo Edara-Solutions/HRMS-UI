@@ -35,6 +35,8 @@ export function personBody(publicId: string, overrides: Record<string, unknown> 
     lastName,
     email: `${firstName.toLowerCase()}@edara.test`,
     phone: null,
+    jobPublicId: null,
+    job: null,
     status: "ACTIVE",
     employmentType: "FULL_TIME",
     workLocation: null,

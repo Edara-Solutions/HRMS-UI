@@ -28,6 +28,13 @@ describe("mutation outcome classification", () => {
     expect(JSON.stringify(outcome)).not.toContain("raw-canary");
   });
 
+  it("maps a 422 business-rule refusal that names its field to that field", () => {
+    expect(classifyMutationFailure(refusal(422, { invalidParams: ["/jobPublicId"] }))).toEqual({
+      kind: "invalid",
+      fields: ["jobPublicId"],
+    });
+  });
+
   it("keeps a 403 refusal, stale conflicts and ambiguous failures distinct", () => {
     expect(classifyMutationFailure(refusal(403))).toEqual({ kind: "refused" });
     for (const status of [404, 409, 412, 422])

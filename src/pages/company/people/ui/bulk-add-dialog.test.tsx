@@ -1,0 +1,81 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { useCompanySession } from "@/shared/auth";
+import { companySessionFixture } from "../../../../test/audience-fixtures";
+import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
+import { peopleIds, personBody } from "../../../../test/company-people-fixtures";
+import { operationNetwork } from "../../../../test/operation-request-mock";
+import { BulkAddDialog } from "./bulk-add-dialog";
+
+const at = "2026-04-01T00:00:00.000Z";
+const recruiter = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Recruiter" };
+
+function renderBulkAdd(permissions: string[]) {
+  const net = operationNetwork.install();
+  net.on("GET /api/v1/company/jobs", () => ({
+    status: 200,
+    body: { items: [{ ...recruiter, createdAt: at, updatedAt: at }] },
+  }));
+  net.on("GET /api/v1/company/access-policy", () => ({
+    status: 200,
+    body: accessPolicyBody("NORMAL"),
+  }));
+  net.on("POST /api/v1/company/users/bulk", () => ({
+    status: 201,
+    body: { success: [personBody(peopleIds.colleague), personBody(peopleIds.owner)], errors: [] },
+  }));
+  useCompanySession.getState().setSession(
+    companySessionFixture({
+      publicId: peopleIds.actor,
+      permissions: ["users:create", "company-access-policies:read", ...permissions],
+    }),
+  );
+  render(
+    <QueryClientProvider
+      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+    >
+      <BulkAddDialog open onClose={() => {}} />
+    </QueryClientProvider>,
+  );
+  return net;
+}
+
+afterEach(() => {
+  cleanup();
+  useCompanySession.getState().clearSession();
+});
+
+const pasted = "Omar, Nabil, omar@edara.test\nLaila, Hassan, laila@edara.test";
+
+describe("Bulk add people", () => {
+  it("gives everyone in the list the chosen job", async () => {
+    const net = renderBulkAdd(["company-jobs:read"]);
+    const job = await screen.findByRole("combobox", { name: "Job" });
+    await waitFor(() => expect(job).toBeEnabled());
+    fireEvent.click(job);
+    fireEvent.click(await screen.findByRole("option", { name: "Recruiter" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: pasted } });
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+
+    await waitFor(() => expect(net.count("POST /api/v1/company/users/bulk")).toBe(1));
+    const body = requestRows(net.calls.find((call) => call.key.startsWith("POST"))?.input);
+    expect(body.map((row) => row.jobPublicId)).toEqual([recruiter.publicId, recruiter.publicId]);
+  });
+
+  it("sends no job when none is chosen or the catalog is not readable", async () => {
+    const net = renderBulkAdd([]);
+    expect(screen.queryByRole("combobox", { name: "Job" })).toBeNull();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: pasted } });
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+
+    await waitFor(() => expect(net.count("POST /api/v1/company/users/bulk")).toBe(1));
+    const body = requestRows(net.calls.find((call) => call.key.startsWith("POST"))?.input);
+    expect(body.every((row) => !("jobPublicId" in row))).toBe(true);
+  });
+});
+
+function requestRows(input: unknown): Array<Record<string, unknown>> {
+  if (typeof input !== "object" || input === null || !("body" in input)) return [];
+  return Array.isArray(input.body) ? input.body : [];
+}

@@ -337,5 +337,9 @@
   "field.grantedScope": "الصلاحية الممنوحة",
   "company.department.created": "تم إنشاء القسم",
   "company.department.updated": "تم تعديل القسم",
-  "company.department.deleted": "تم حذف القسم"
+  "company.department.deleted": "تم حذف القسم",
+  "company.job.created": "تم إنشاء الوظيفة",
+  "company.job.updated": "تم تعديل الوظيفة",
+  "company.job.deleted": "تم حذف الوظيفة",
+  "field.previousName": "الاسم السابق"
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
@@ -26,6 +27,7 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   const queryClient = useQueryClient();
   const userPublicId = access.user?.publicId ?? "";
   const [text, setText] = useState("");
+  const [jobPublicId, setJobPublicId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [result, setResult] = useState<{ summary: BulkSummary; labels: string[] } | null>(null);
   const create = useMutation({
@@ -36,6 +38,7 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
 
   function close() {
     setText("");
+    setJobPublicId(null);
     setProblem(null);
     setResult(null);
     onClose();
@@ -54,7 +57,9 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
       return;
     }
     try {
-      const outcome = await create.mutateAsync(parsed.rows);
+      const outcome = await create.mutateAsync(
+        jobPublicId ? parsed.rows.map((row) => ({ ...row, jobPublicId })) : parsed.rows,
+      );
       setResult({
         summary: summarizeBulk(outcome, parsed.rows.length),
         labels: parsed.rows.map((row) => `${row.firstName} ${row.lastName}`),
@@ -97,6 +102,15 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
                 disabled={create.isPending}
                 onChange={(event) => setText(event.target.value)}
               />
+            </div>
+            <div className="space-y-1">
+              <CompanyJobPicker
+                id={`${inputId}-job`}
+                value={jobPublicId}
+                onChange={setJobPublicId}
+                disabled={create.isPending}
+              />
+              <p className="text-xs text-[var(--color-text-muted)]">{t("bulkAdd.jobHint")}</p>
             </div>
             {problem && (
               <p role="alert" className="text-sm">

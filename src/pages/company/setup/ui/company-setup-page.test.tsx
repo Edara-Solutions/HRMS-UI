@@ -65,6 +65,17 @@ function renderSetup({
   current.on("GET /api/v1/company/registry", () => ({ status: 200, body: {} }));
   current.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [] } }));
   current.on("GET /api/v1/company/departments", () => ({ status: 200, body: { items: [] } }));
+  current.on("GET /api/v1/company/jobs", () => ({
+    status: 200,
+    body: {
+      items: ["Accountant", "Recruiter"].map((name, index) => ({
+        publicId: `6666666${index}-6666-4666-8666-666666666666`,
+        name,
+        createdAt: "2026-04-01T00:00:00.000Z",
+        updatedAt: "2026-04-01T00:00:00.000Z",
+      })),
+    },
+  }));
   useCompanySession.getState().setSession(companySessionFixture({ permissions }));
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
@@ -109,6 +120,21 @@ describe("Company setup checklist", () => {
     );
     expect(await within(departments).findByText("0 active departments")).toBeInTheDocument();
     expect(within(departments).getByRole("button", { name: "Complete Departments" })).toBeEnabled();
+  });
+
+  it("links the optional job step with its active count and still lets the Owner skip it", async () => {
+    renderSetup({
+      permissions: [...allPermissions, "company-jobs:read"],
+      steps: [setupStep("SET_JOBS", "PENDING", { isRequired: false })],
+    });
+
+    const jobs = await screen.findByRole("listitem", { name: "Jobs" });
+    expect(within(jobs).getByRole("link", { name: "Manage jobs" })).toHaveAttribute(
+      "href",
+      "/company/jobs",
+    );
+    expect(await within(jobs).findByText("2 active jobs")).toBeInTheDocument();
+    expect(within(jobs).getByRole("button", { name: "Skip Jobs" })).toBeEnabled();
   });
 
   it("offers only the transitions valid for each step's current server state", async () => {

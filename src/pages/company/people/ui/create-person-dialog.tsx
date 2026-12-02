@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
+import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
@@ -22,6 +23,7 @@ const createSchema = z.object({
   phone: z.string().trim().max(50, "tooLong"),
   branchPublicId: z.string().uuid().nullable(),
   departmentPublicId: z.string().uuid().nullable(),
+  jobPublicId: z.string().uuid().nullable(),
 });
 
 type CreateValues = z.infer<typeof createSchema>;
@@ -39,6 +41,7 @@ interface CreatePersonDialogProps {
 
 export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   const { t } = useTranslation("people");
+  const { t: tOrganization } = useTranslation("organization");
   const { titleId, descriptionId } = useDialogIds();
   const navigate = useNavigate();
   const access = useCompanyAccess();
@@ -57,6 +60,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       phone: "",
       branchPublicId: null,
       departmentPublicId: null,
+      jobPublicId: null,
     },
   });
   const create = useMutation({
@@ -82,6 +86,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
         phone: values.phone || undefined,
         branchPublicId: values.branchPublicId ?? undefined,
         departmentPublicId: values.departmentPublicId ?? undefined,
+        jobPublicId: values.jobPublicId ?? undefined,
       });
       close();
       void navigate({ to: "/company/people/$publicId", params: { publicId: created.publicId } });
@@ -89,7 +94,8 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       const outcome = await recover(error);
       if (outcome.kind === "invalid")
         for (const field of outcome.fields)
-          if (isCreateField(field)) form.setError(field, { message: "rejected" });
+          if (isCreateField(field) || field === "jobPublicId")
+            form.setError(field, { message: "rejected" });
       setFailure(t(`outcome.${outcome.kind}`));
     }
   }
@@ -165,6 +171,21 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
               id="create-department"
               value={field.value}
               onChange={field.onChange}
+              disabled={create.isPending}
+            />
+          )}
+        />
+        <Controller
+          name="jobPublicId"
+          control={form.control}
+          render={({ field }) => (
+            <CompanyJobPicker
+              id="create-job"
+              value={field.value}
+              onChange={field.onChange}
+              error={
+                form.formState.errors.jobPublicId ? tOrganization("jobs.error.rejected") : undefined
+              }
               disabled={create.isPending}
             />
           )}

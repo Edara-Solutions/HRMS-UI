@@ -19,6 +19,13 @@ export const personStatuses = [
   "TERMINATED",
   "RESIGNED",
 ] as const satisfies readonly PersonRecord["status"][];
+const formerStatuses: readonly PersonRecord["status"][] = ["TERMINATED", "RESIGNED"];
+
+/** Resigned or terminated: someone who no longer works for the Company. */
+export function isFormerStatus(status: PersonRecord["status"]): boolean {
+  return formerStatuses.includes(status);
+}
+
 export const employmentTypes = ["FULL_TIME", "PART_TIME", "CONTRACTOR", "INTERN"] as const;
 export const workLocations = ["ONSITE", "REMOTE", "HYBRID"] as const;
 
@@ -26,26 +33,34 @@ export const workLocations = ["ONSITE", "REMOTE", "HYBRID"] as const;
  * The only person fields this screen may change. Company, credentials, role, Owner and deletion are
  * separate commands, so no field outside this schema can ever reach the update body.
  */
-export const personFormSchema = z.object({
-  firstName: z.string().trim().min(1, "required").max(120, "tooLong"),
-  lastName: z.string().trim().min(1, "required").max(120, "tooLong"),
-  email: z.string().trim().min(1, "required").max(255, "tooLong").email("email"),
-  employeeCode: z.string().trim().min(1, "required").max(50, "tooLong"),
-  phone: z.string().trim().max(50, "tooLong"),
-  branchPublicId: z.string().uuid().nullable(),
-  departmentPublicId: z.string().uuid().nullable(),
-  level: z.string().trim().max(80, "tooLong"),
-  hireDate: z.string().trim(),
-  status: z.enum(personStatuses),
-  employmentType: z.enum(employmentTypes).nullable(),
-  workLocation: z.enum(workLocations).nullable(),
-});
+export const personFormSchema = z
+  .object({
+    firstName: z.string().trim().min(1, "required").max(120, "tooLong"),
+    lastName: z.string().trim().min(1, "required").max(120, "tooLong"),
+    email: z.string().trim().min(1, "required").max(255, "tooLong").email("email"),
+    employeeCode: z.string().trim().min(1, "required").max(50, "tooLong"),
+    phone: z.string().trim().max(50, "tooLong"),
+    branchPublicId: z.string().uuid().nullable(),
+    departmentPublicId: z.string().uuid().nullable(),
+    jobPublicId: z.string().uuid().nullable(),
+    level: z.string().trim().max(80, "tooLong"),
+    hireDate: z.string().trim(),
+    terminationDate: z.string().trim(),
+    status: z.enum(personStatuses),
+    employmentType: z.enum(employmentTypes).nullable(),
+    workLocation: z.enum(workLocations).nullable(),
+  })
+  // A resigned or terminated employee needs the date they left; the server refuses one without it.
+  .refine((values) => !isFormerStatus(values.status) || values.terminationDate !== "", {
+    path: ["terminationDate"],
+    message: "required",
+  });
 
 export type PersonFormValues = z.infer<typeof personFormSchema>;
 export type PersonField = keyof PersonFormValues;
 
 export function isPersonField(name: string): name is PersonField {
-  return Object.hasOwn(personFormSchema.shape, name);
+  return Object.hasOwn(personFormSchema.innerType().shape, name);
 }
 
 export function toPersonForm(person: PersonRecord): PersonFormValues {
@@ -57,18 +72,50 @@ export function toPersonForm(person: PersonRecord): PersonFormValues {
     phone: person.phone ?? "",
     branchPublicId: person.branchPublicId ?? null,
     departmentPublicId: person.departmentPublicId ?? null,
+    jobPublicId: person.job?.publicId ?? null,
     level: person.level ?? "",
     hireDate: person.hireDate?.slice(0, 10) ?? "",
+    terminationDate: person.terminationDate?.slice(0, 10) ?? "",
     status: person.status,
     employmentType: person.employmentType,
     workLocation: person.workLocation,
   };
 }
 
-/** Only edited allow-listed fields are sent; an emptied optional text field becomes null. */
+const currentStatuses: readonly PersonRecord["status"][] = [
+  "ONBOARDING",
+  "PROBATION",
+  "ACTIVE",
+  "SUSPENDED",
+];
+/** Moving a former (resigned or terminated) employee back to a current status. */
+export function isReactivation(from: PersonRecord["status"], to: PersonRecord["status"]): boolean {
+  return isFormerStatus(from) && currentStatuses.includes(to);
+}
+
+/**
+ * The rehire rule as the form sees it: reactivating someone who still holds a deleted catalog
+ * entry needs an active replacement or a cleared field first. Returns the fields still pending.
+ */
+export function deletedAssignmentsToReplace(
+  person: PersonRecord,
+  values: Pick<PersonFormValues, "status" | "jobPublicId">,
+): PersonField[] {
+  if (!isReactivation(person.status, values.status)) return [];
+  const keepsDeletedJob =
+    person.job?.deleted === true && values.jobPublicId === person.job.publicId;
+  return keepsDeletedJob ? ["jobPublicId"] : [];
+}
+
+/**
+ * Only edited allow-listed fields are sent; an emptied optional text field becomes null. The
+ * termination date belongs to former employees only: it is sent when one is set or changed, and a
+ * reactivation clears it.
+ */
 export function buildPersonUpdate(
   values: PersonFormValues,
   dirty: Partial<Record<PersonField, boolean>>,
+  before?: Pick<PersonRecord, "status">,
 ): PersonUpdate {
   const update: PersonUpdate = {};
   if (dirty.firstName) update.firstName = values.firstName;
@@ -78,11 +125,16 @@ export function buildPersonUpdate(
   if (dirty.phone) update.phone = values.phone || null;
   if (dirty.branchPublicId) update.branchPublicId = values.branchPublicId;
   if (dirty.departmentPublicId) update.departmentPublicId = values.departmentPublicId;
+  if (dirty.jobPublicId) update.jobPublicId = values.jobPublicId;
   if (dirty.level) update.level = values.level || null;
   if (dirty.hireDate) update.hireDate = values.hireDate || null;
   if (dirty.status) update.status = values.status;
   if (dirty.employmentType) update.employmentType = values.employmentType;
   if (dirty.workLocation) update.workLocation = values.workLocation;
+  if (isFormerStatus(values.status) && dirty.terminationDate)
+    update.terminationDate = values.terminationDate;
+  if (dirty.status && before && isReactivation(before.status, values.status))
+    update.terminationDate = null;
   return update;
 }
 
