@@ -1106,6 +1106,11 @@ export const operationAuthorization = {
     authorization: "PUBLIC",
     permission: null,
   },
+  "POST /api/v1/public/leads": {
+    audience: "public",
+    authorization: "PUBLIC",
+    permission: null,
+  },
   "GET /api/v1/public/plans": {
     audience: "public",
     authorization: "PUBLIC",

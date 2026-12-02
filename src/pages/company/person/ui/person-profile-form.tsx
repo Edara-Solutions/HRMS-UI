@@ -19,6 +19,7 @@ import {
   buildPersonUpdate,
   deletedAssignmentsToReplace,
   employmentTypes,
+  type HeldField,
   isFormerStatus,
   isPersonField,
   mayBreakOwnerContinuity,
@@ -46,6 +47,12 @@ interface Feedback {
   tone: "status" | "alert";
   message: string;
 }
+
+const heldReferences = [
+  { reference: "branch", label: "branches.field.branch" },
+  { reference: "department", label: "departments.field.department" },
+  { reference: "job", label: "jobs.field.job" },
+] as const;
 
 export function PersonProfileForm({
   person,
@@ -77,13 +84,25 @@ export function PersonProfileForm({
       ),
   });
   const editable = availability.state === "enabled" && !save.isPending;
-  const [status, jobPublicId] = form.watch(["status", "jobPublicId"]);
-  const pendingReplacements = deletedAssignmentsToReplace(person, { status, jobPublicId });
+  const [status, branchPublicId, departmentPublicId, jobPublicId] = form.watch([
+    "status",
+    "branchPublicId",
+    "departmentPublicId",
+    "jobPublicId",
+  ]);
+  const pendingReplacements = deletedAssignmentsToReplace(person, {
+    status,
+    branchPublicId,
+    departmentPublicId,
+    jobPublicId,
+  });
   const blockedByRehire = pendingReplacements.length > 0;
   // The rehire guard explains itself first; a server refusal naming the field comes second.
-  let jobError: string | undefined;
-  if (pendingReplacements.includes("jobPublicId")) jobError = tOrganization("jobs.error.replace");
-  else if (form.formState.errors.jobPublicId) jobError = tOrganization("jobs.error.rejected");
+  function heldError(field: HeldField, catalog: "branches" | "departments" | "jobs") {
+    if (pendingReplacements.includes(field)) return tOrganization(`${catalog}.error.replace`);
+    if (form.formState.errors[field]) return tOrganization(`${catalog}.error.rejected`);
+    return undefined;
+  }
   const terminationError = form.formState.errors.terminationDate?.message;
 
   async function submit(values: PersonFormValues) {
@@ -129,17 +148,19 @@ export function PersonProfileForm({
                 </dd>
               </div>
             ))}
-            {person.job && (
-              <div className="min-w-0 space-y-1">
-                <dt className="text-xs text-[var(--color-text-muted)]">
-                  {tOrganization("jobs.field.job")}
-                </dt>
-                <dd className="flex min-w-0 flex-wrap items-center gap-2 break-words">
-                  {person.job.name}
-                  {person.job.deleted && <Badge>{tOrganization("jobs.deletedBadge")}</Badge>}
-                </dd>
-              </div>
-            )}
+            {heldReferences.map(({ reference, label }) => {
+              const held = person[reference];
+              if (!held) return null;
+              return (
+                <div key={reference} className="min-w-0 space-y-1">
+                  <dt className="text-xs text-[var(--color-text-muted)]">{tOrganization(label)}</dt>
+                  <dd className="flex min-w-0 flex-wrap items-center gap-2 break-words">
+                    {held.name}
+                    {held.deleted && <Badge>{tOrganization("catalog.deleted")}</Badge>}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </CardContent>
       </Card>
@@ -201,7 +222,9 @@ export function PersonProfileForm({
               <CompanyBranchPicker
                 id="person-branch"
                 value={field.value}
+                held={person.branch}
                 onChange={field.onChange}
+                error={heldError("branchPublicId", "branches")}
                 disabled={!editable || access.facts.supportDelegate}
               />
             )}
@@ -213,7 +236,9 @@ export function PersonProfileForm({
               <CompanyDepartmentPicker
                 id="person-department"
                 value={field.value}
+                held={person.department}
                 onChange={field.onChange}
+                error={heldError("departmentPublicId", "departments")}
                 disabled={!editable || access.facts.supportDelegate}
               />
             )}
@@ -227,7 +252,7 @@ export function PersonProfileForm({
                 value={field.value}
                 held={person.job}
                 onChange={field.onChange}
-                error={jobError}
+                error={heldError("jobPublicId", "jobs")}
                 disabled={!editable || access.facts.supportDelegate}
               />
             )}

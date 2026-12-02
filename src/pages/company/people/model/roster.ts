@@ -18,7 +18,15 @@ export const personStatuses = [
 
 const usableStatuses: readonly PersonStatus[] = ["ACTIVE", "ONBOARDING", "PROBATION"];
 
-export type BulkAction = { kind: "status"; status: PersonStatus } | { kind: "delete" };
+/** Resigned or terminated: someone who no longer works for the Company and has a leaving date. */
+export function isFormerStatus(status: PersonStatus): boolean {
+  return status === "RESIGNED" || status === "TERMINATED";
+}
+
+/** A status change to a former status carries the termination date every chosen person gets. */
+export type BulkAction =
+  | { kind: "status"; status: PersonStatus; terminationDate: string | null }
+  | { kind: "delete" };
 
 export function mayBreakOwnerContinuity(action: BulkAction, person: Person): boolean {
   return (

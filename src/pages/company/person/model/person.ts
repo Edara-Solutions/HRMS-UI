@@ -93,18 +93,29 @@ export function isReactivation(from: PersonRecord["status"], to: PersonRecord["s
   return isFormerStatus(from) && currentStatuses.includes(to);
 }
 
+/** The catalog entries an employee holds: the form field and the embedded reference it names. */
+const heldFields = [
+  { field: "branchPublicId", reference: "branch" },
+  { field: "departmentPublicId", reference: "department" },
+  { field: "jobPublicId", reference: "job" },
+] as const;
+export type HeldField = (typeof heldFields)[number]["field"];
+
 /**
  * The rehire rule as the form sees it: reactivating someone who still holds a deleted catalog
  * entry needs an active replacement or a cleared field first. Returns the fields still pending.
  */
 export function deletedAssignmentsToReplace(
   person: PersonRecord,
-  values: Pick<PersonFormValues, "status" | "jobPublicId">,
-): PersonField[] {
+  values: Pick<PersonFormValues, "status" | HeldField>,
+): HeldField[] {
   if (!isReactivation(person.status, values.status)) return [];
-  const keepsDeletedJob =
-    person.job?.deleted === true && values.jobPublicId === person.job.publicId;
-  return keepsDeletedJob ? ["jobPublicId"] : [];
+  return heldFields
+    .filter(({ field, reference }) => {
+      const held = person[reference];
+      return held?.deleted === true && values[field] === held.publicId;
+    })
+    .map(({ field }) => field);
 }
 
 /**

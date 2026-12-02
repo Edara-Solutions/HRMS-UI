@@ -167,19 +167,38 @@ describe("rehire rule", () => {
   });
 
   it("asks for a replacement only while reactivating with the deleted job still held", () => {
-    expect(
-      deletedAssignmentsToReplace(former, { status: "ACTIVE", jobPublicId: job.publicId }),
-    ).toEqual(["jobPublicId"]);
-    expect(deletedAssignmentsToReplace(former, { status: "ACTIVE", jobPublicId: null })).toEqual(
-      [],
-    );
-    expect(
-      deletedAssignmentsToReplace(former, { status: "TERMINATED", jobPublicId: job.publicId }),
-    ).toEqual([]);
+    const values = toPersonForm(former);
+    const reactivate = { ...values, status: "ACTIVE" as const };
+    expect(deletedAssignmentsToReplace(former, reactivate)).toEqual(["jobPublicId"]);
+    expect(deletedAssignmentsToReplace(former, { ...reactivate, jobPublicId: null })).toEqual([]);
+    expect(deletedAssignmentsToReplace(former, { ...values, status: "TERMINATED" })).toEqual([]);
     const activeJob = { ...former, job: { ...job, deleted: false } };
+    expect(deletedAssignmentsToReplace(activeJob, reactivate)).toEqual([]);
+  });
+
+  it("asks for every deleted branch, department and job the person still holds", () => {
+    const branch = { publicId: "d1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Port Said Office" };
+    const department = { publicId: "e1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Telex Room" };
+    const holdsAll = {
+      ...former,
+      branchPublicId: branch.publicId,
+      branch: { ...branch, deleted: true },
+      departmentPublicId: department.publicId,
+      department: { ...department, deleted: true },
+    };
+    const reactivate = { ...toPersonForm(holdsAll), status: "ACTIVE" as const };
+    expect(deletedAssignmentsToReplace(holdsAll, reactivate)).toEqual([
+      "branchPublicId",
+      "departmentPublicId",
+      "jobPublicId",
+    ]);
     expect(
-      deletedAssignmentsToReplace(activeJob, { status: "ACTIVE", jobPublicId: job.publicId }),
-    ).toEqual([]);
+      deletedAssignmentsToReplace(holdsAll, {
+        ...reactivate,
+        branchPublicId: null,
+        jobPublicId: null,
+      }),
+    ).toEqual(["departmentPublicId"]);
   });
 
   it("clears the termination date in the same update that reactivates", () => {

@@ -301,7 +301,6 @@
   "jobs.confirmDelete": "هل تريد حذف {{name}} من قائمة الوظائف؟ سيحتفظ الموظفون السابقون بها في سجلاتهم.",
   "jobs.field.name": "اسم الوظيفة",
   "jobs.field.job": "الوظيفة",
-  "jobs.deletedBadge": "محذوفة",
   "jobs.selectActive": "اختر وظيفة نشطة…",
   "jobs.error.required": "أدخل اسم الوظيفة.",
   "jobs.error.tooLong": "أدخل 120 حرفًا كحد أقصى.",
@@ -313,5 +312,14 @@
   "jobs.outcome.access-restricted": "تمنع قيود الوصول إلى الشركة هذا الإجراء.",
   "jobs.outcome.uncertain": "تحقّق من قائمة الوظائف للتأكد من حفظ التغيير.",
   "jobs.change": "تغيير الوظيفة…",
-  "jobs.error.rejected": "اختر وظيفة نشطة. هذه الوظيفة لم تعد متاحة."
+  "jobs.error.rejected": "اختر وظيفة نشطة. هذه الوظيفة لم تعد متاحة.",
+  "catalog.deleted": "محذوف",
+  "branches.change": "تغيير الفرع…",
+  "branches.selectActive": "اختر فرعًا نشطًا…",
+  "branches.error.replace": "اختر فرعًا نشطًا أو «بدون فرع».",
+  "branches.error.rejected": "اختر فرعًا نشطًا. هذا الفرع لم يعد متاحًا.",
+  "departments.change": "تغيير القسم…",
+  "departments.selectActive": "اختر قسمًا نشطًا…",
+  "departments.error.replace": "اختر قسمًا نشطًا أو «بدون قسم».",
+  "departments.error.rejected": "اختر قسمًا نشطًا. هذا القسم لم يعد متاحًا."
 }

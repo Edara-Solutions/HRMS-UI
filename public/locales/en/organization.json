@@ -281,7 +281,6 @@
   "jobs.confirmDelete": "Delete {{name}} from the job catalog? Former employees keep it on their records.",
   "jobs.field.name": "Job name",
   "jobs.field.job": "Job",
-  "jobs.deletedBadge": "Deleted",
   "jobs.selectActive": "Select an active job…",
   "jobs.error.required": "Enter a job name.",
   "jobs.error.tooLong": "Use 120 characters or fewer.",
@@ -293,5 +292,14 @@
   "jobs.outcome.access-restricted": "Company access restrictions prevent this action.",
   "jobs.outcome.uncertain": "Check the job list to confirm whether the change was saved.",
   "jobs.change": "Change job…",
-  "jobs.error.rejected": "Select an active job. This one is no longer available."
+  "jobs.error.rejected": "Select an active job. This one is no longer available.",
+  "catalog.deleted": "Deleted",
+  "branches.change": "Change branch…",
+  "branches.selectActive": "Select an active branch…",
+  "branches.error.replace": "Choose an active branch or Unassigned.",
+  "branches.error.rejected": "Select an active branch. This one is no longer available.",
+  "departments.change": "Change department…",
+  "departments.selectActive": "Select an active department…",
+  "departments.error.replace": "Choose an active department or Unassigned.",
+  "departments.error.rejected": "Select an active department. This one is no longer available."
 }

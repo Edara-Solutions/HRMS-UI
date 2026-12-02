@@ -105,11 +105,44 @@ describe("Company roster", () => {
     expect(summary).toHaveTextContent("Laila Hassan");
     expect(net.calls.find((call) => call.key === bulkUpdateKey)?.input).toEqual({
       body: [
-        { publicId: peopleIds.colleague, status: "SUSPENDED" },
-        { publicId: peopleIds.owner, status: "SUSPENDED" },
+        { publicId: peopleIds.colleague, status: "SUSPENDED", terminationDate: null },
+        { publicId: peopleIds.owner, status: "SUSPENDED", terminationDate: null },
       ],
     });
     for (const canary of peopleCanaries) expect(document.body.textContent).not.toContain(canary);
+  });
+
+  it("asks for one termination date when moving people to a former status", async () => {
+    const net = renderRoster();
+    net.on(bulkUpdateKey, () => ({
+      status: 200,
+      body: {
+        success: [
+          personBody(peopleIds.colleague, { status: "RESIGNED", terminationDate: "2026-10-31" }),
+        ],
+        errors: [],
+      },
+    }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    expect(screen.queryByLabelText("Termination date")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("combobox", { name: "New status" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Resigned" }));
+
+    const apply = screen.getByRole("button", { name: "Change status" });
+    expect(apply).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Termination date"), {
+      target: { value: "2026-10-31" },
+    });
+    expect(apply).toBeEnabled();
+    fireEvent.click(apply);
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Change status" }),
+    );
+
+    expect(await screen.findByText(/1 person updated/)).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key === bulkUpdateKey)?.input).toEqual({
+      body: [{ publicId: peopleIds.colleague, status: "RESIGNED", terminationDate: "2026-10-31" }],
+    });
   });
 
   it("explains a bulk removal refused for the last usable Owner", async () => {
