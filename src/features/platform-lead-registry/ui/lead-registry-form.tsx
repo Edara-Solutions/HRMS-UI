@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import {
   ContractViolation,
+  OperationRefusal,
   platformLeadOperations as operations,
   platformQueryKey,
   requestPlatformOperation,
@@ -33,6 +34,8 @@ const readOperations = [
   operations.requests,
 ];
 const textFields = ["companyName", "website", "industry"] as const;
+const isCreateContactConflict = (error: unknown) =>
+  error instanceof OperationRefusal && error.key === operations.create.key && error.status === 409;
 
 export function LeadRegistryForm({ lead, disabled, onPendingChange, onSaved, onCancel }: Props) {
   const { t } = useTranslation("platform-leads");
@@ -86,6 +89,10 @@ export function LeadRegistryForm({ lead, disabled, onPendingChange, onSaved, onC
       await onSaved?.(result.lead.publicId);
     },
     onError: async (error) => {
+      if (isCreateContactConflict(error)) {
+        setFeedback(t("duplicate.contactConflict"));
+        return;
+      }
       const outcome = await recover(error);
       setFeedback(t(`outcome.${outcome.kind}`));
     },
@@ -132,8 +139,9 @@ export function LeadRegistryForm({ lead, disabled, onPendingChange, onSaved, onC
   );
   const options = (values: readonly string[]) =>
     values.map((value) => ({ value, label: t(`enum.${value}`) }));
+  const needsReconciliation = mutation.isError && !isCreateContactConflict(mutation.error);
   const formDisabled =
-    !!disabled || mutation.isPending || mutation.isError || available.state !== "enabled";
+    !!disabled || mutation.isPending || needsReconciliation || available.state !== "enabled";
   const changeCountry = (next: string) => {
     if (next === country) return;
     setCountry(next);
@@ -317,12 +325,13 @@ export function LeadRegistryForm({ lead, disabled, onPendingChange, onSaved, onC
         onSubmit={(body) => {
           if (locked.current) return;
           locked.current = true;
+          setFeedback(undefined);
           onPendingChange?.(true);
           mutation.mutate(body);
         }}
       />
       {feedback && <p role={mutation.isError ? "alert" : "status"}>{feedback}</p>}
-      {mutation.isError && (
+      {needsReconciliation && (
         <Button
           intent="action"
           onClick={async () => {
