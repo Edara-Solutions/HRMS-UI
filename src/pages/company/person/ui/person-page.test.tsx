@@ -441,6 +441,8 @@ describe("Company person job and rehire", () => {
     expect(await screen.findByText("Fax Operator")).toBeVisible();
     expect(screen.getByText("Deleted")).toBeVisible();
     expect(screen.queryByText(/can’t be reactivated/)).toBeNull();
+    expect(await screen.findByText("Change job…")).toBeVisible();
+    expect(screen.queryByText("Select an active job…")).toBeNull();
     await waitFor(() => expect(screen.getByRole("button", { name: "Save details" })).toBeEnabled());
   });
 
@@ -463,6 +465,7 @@ describe("Company person job and rehire", () => {
       ),
     ).toBeVisible();
     expect(screen.getByText("Choose an active job or No job.")).toBeVisible();
+    expect(screen.getByText("Select an active job…")).toBeVisible();
     expect(screen.getByRole("button", { name: "Save details" })).toBeDisabled();
 
     await chooseOption("Job", "Archive Clerk");

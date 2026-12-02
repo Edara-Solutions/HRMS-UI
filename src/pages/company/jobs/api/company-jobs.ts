@@ -40,5 +40,7 @@ export async function runJobMutation(change: JobMutation): Promise<void> {
         params: { jobPublicId: change.id },
       });
       return;
+    default:
+      return;
   }
 }

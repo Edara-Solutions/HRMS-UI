@@ -1,17 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useCompanyAccess } from "@/shared/api";
+import type { z } from "zod";
+import { type companyPeopleOperations, useCompanyAccess } from "@/shared/api";
 import { Badge } from "@/shared/ui/badge";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Label } from "@/shared/ui/label";
 import { companyJobsQuery } from "../api/company-jobs";
 
 /** The Job an employee holds, as the user response embeds it; a deleted Job keeps its name. */
-export interface HeldJob {
-  publicId: string;
-  name: string;
-  deleted: boolean;
-}
+export type HeldJob = NonNullable<
+  z.output<(typeof companyPeopleOperations.user)["responses"]["200"]>["job"]
+>;
 
 interface CompanyJobPickerProps {
   id: string;
@@ -48,11 +47,10 @@ export function CompanyJobPicker({
     { value: UNASSIGNED, label: t("jobs.unassigned") },
     ...(jobs.data?.items.map((job) => ({ value: job.publicId, label: job.name })) ?? []),
   ];
-  const placeholder = jobs.isError
-    ? "jobs.unavailable"
-    : jobs.data && holdsDeleted
-      ? "jobs.selectActive"
-      : "state.loading";
+  // A held deleted Job only asks for a choice when the form says one is needed.
+  let placeholder = "state.loading";
+  if (jobs.isError) placeholder = "jobs.unavailable";
+  else if (jobs.data && holdsDeleted) placeholder = error ? "jobs.selectActive" : "jobs.change";
   const describedBy = [holdsDeleted ? heldId : null, error ? errorId : null]
     .filter((part) => part !== null)
     .join(" ");

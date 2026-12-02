@@ -291,5 +291,6 @@
   "jobs.outcome.refused": "You no longer have permission for this action.",
   "jobs.outcome.contract": "The job response could not be verified.",
   "jobs.outcome.access-restricted": "Company access restrictions prevent this action.",
-  "jobs.outcome.uncertain": "Check the job list to confirm whether the change was saved."
+  "jobs.outcome.uncertain": "Check the job list to confirm whether the change was saved.",
+  "jobs.change": "Change job…"
 }
