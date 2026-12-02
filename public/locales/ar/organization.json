@@ -312,5 +312,6 @@
   "jobs.outcome.contract": "تعذّر التحقّق من استجابة الوظيفة.",
   "jobs.outcome.access-restricted": "تمنع قيود الوصول إلى الشركة هذا الإجراء.",
   "jobs.outcome.uncertain": "تحقّق من قائمة الوظائف للتأكد من حفظ التغيير.",
-  "jobs.change": "تغيير الوظيفة…"
+  "jobs.change": "تغيير الوظيفة…",
+  "jobs.error.rejected": "اختر وظيفة نشطة. هذه الوظيفة لم تعد متاحة."
 }

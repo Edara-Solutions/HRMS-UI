@@ -12,6 +12,7 @@ import {
   deletedAssignmentsToReplace,
   isReactivation,
   mayBreakOwnerContinuity,
+  personFormSchema,
   personTarget,
   statusOptionsFor,
   targetFacts,
@@ -188,5 +189,38 @@ describe("rehire rule", () => {
       terminationDate: null,
       jobPublicId: null,
     });
+  });
+});
+
+describe("leaving the Company", () => {
+  it("requires a termination date only for a former status", () => {
+    const values = toPersonForm(person);
+    expect(personFormSchema.safeParse({ ...values, status: "RESIGNED" }).success).toBe(false);
+    expect(
+      personFormSchema.safeParse({ ...values, status: "TERMINATED", terminationDate: "2026-10-31" })
+        .success,
+    ).toBe(true);
+    expect(personFormSchema.safeParse({ ...values, status: "SUSPENDED" }).success).toBe(true);
+  });
+
+  it("sends the termination date with a move to a former status", () => {
+    const values = {
+      ...toPersonForm(person),
+      status: "RESIGNED" as const,
+      terminationDate: "2026-10-31",
+    };
+    expect(buildPersonUpdate(values, { status: true, terminationDate: true }, person)).toEqual({
+      status: "RESIGNED",
+      terminationDate: "2026-10-31",
+    });
+  });
+
+  it("drops a date typed for a former status once the status goes back to current", () => {
+    const values = {
+      ...toPersonForm(person),
+      status: "ACTIVE" as const,
+      terminationDate: "2026-10-31",
+    };
+    expect(buildPersonUpdate(values, { terminationDate: true }, person)).toEqual({});
   });
 });

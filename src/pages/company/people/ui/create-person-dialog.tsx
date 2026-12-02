@@ -41,6 +41,7 @@ interface CreatePersonDialogProps {
 
 export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   const { t } = useTranslation("people");
+  const { t: tOrganization } = useTranslation("organization");
   const { titleId, descriptionId } = useDialogIds();
   const navigate = useNavigate();
   const access = useCompanyAccess();
@@ -93,7 +94,8 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       const outcome = await recover(error);
       if (outcome.kind === "invalid")
         for (const field of outcome.fields)
-          if (isCreateField(field)) form.setError(field, { message: "rejected" });
+          if (isCreateField(field) || field === "jobPublicId")
+            form.setError(field, { message: "rejected" });
       setFailure(t(`outcome.${outcome.kind}`));
     }
   }
@@ -181,6 +183,9 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
               id="create-job"
               value={field.value}
               onChange={field.onChange}
+              error={
+                form.formState.errors.jobPublicId ? tOrganization("jobs.error.rejected") : undefined
+              }
               disabled={create.isPending}
             />
           )}

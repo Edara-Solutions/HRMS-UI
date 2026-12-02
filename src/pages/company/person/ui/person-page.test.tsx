@@ -405,7 +405,7 @@ describe("Company person detail", () => {
   });
 });
 
-describe("Company person job and rehire", () => {
+describe("Company person leaving and rehire", () => {
   const retired = { publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Fax Operator" };
   const archiveClerk = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Archive Clerk" };
   const at = "2026-04-01T00:00:00.000Z";
@@ -496,5 +496,57 @@ describe("Company person job and rehire", () => {
     expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
       body: { status: "PROBATION", terminationDate: null, jobPublicId: null },
     });
+  });
+
+  it("asks for the termination date when someone leaves and sends it with the status", async () => {
+    const net = renderPerson();
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague, { status: "RESIGNED", terminationDate: "2026-10-31" }),
+    }));
+
+    await chooseOption("Status", "Resigned");
+    const date = await screen.findByLabelText("Termination date");
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+    expect(await screen.findByText("This field is required.")).toBeVisible();
+    expect(net.calls.some((call) => call.key.startsWith("PATCH"))).toBe(false);
+
+    fireEvent.change(date, { target: { value: "2026-10-31" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toEqual({
+      params: { publicId: peopleIds.colleague },
+      body: { status: "RESIGNED", terminationDate: "2026-10-31" },
+    });
+  });
+
+  it("shows a server refusal that names the job on the Job field", async () => {
+    const net = renderPerson({
+      permissions: [...administrator, "company-jobs:read"],
+      person: {
+        ...formerHolder,
+        jobPublicId: archiveClerk.publicId,
+        job: { ...archiveClerk, deleted: false },
+      },
+    });
+    net.on("GET /api/v1/company/jobs", () => ({
+      status: 200,
+      body: { items: [{ ...archiveClerk, createdAt: at, updatedAt: at }] },
+    }));
+    // The job was deleted after the page loaded, so only the server knows.
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: ["/jobPublicId"] }),
+    }));
+
+    await chooseOption("Status", "Active");
+    const save = screen.getByRole("button", { name: "Save details" });
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+
+    expect(
+      await screen.findByText("Select an active job. This one is no longer available."),
+    ).toBeVisible();
   });
 });

@@ -19,6 +19,7 @@ import {
   buildPersonUpdate,
   deletedAssignmentsToReplace,
   employmentTypes,
+  isFormerStatus,
   isPersonField,
   mayBreakOwnerContinuity,
   type PersonFormValues,
@@ -79,6 +80,11 @@ export function PersonProfileForm({
   const [status, jobPublicId] = form.watch(["status", "jobPublicId"]);
   const pendingReplacements = deletedAssignmentsToReplace(person, { status, jobPublicId });
   const blockedByRehire = pendingReplacements.length > 0;
+  // The rehire guard explains itself first; a server refusal naming the field comes second.
+  let jobError: string | undefined;
+  if (pendingReplacements.includes("jobPublicId")) jobError = tOrganization("jobs.error.replace");
+  else if (form.formState.errors.jobPublicId) jobError = tOrganization("jobs.error.rejected");
+  const terminationError = form.formState.errors.terminationDate?.message;
 
   async function submit(values: PersonFormValues) {
     setFeedback(null);
@@ -221,11 +227,7 @@ export function PersonProfileForm({
                 value={field.value}
                 held={person.job}
                 onChange={field.onChange}
-                error={
-                  pendingReplacements.includes("jobPublicId")
-                    ? tOrganization("jobs.error.replace")
-                    : undefined
-                }
+                error={jobError}
                 disabled={!editable || access.facts.supportDelegate}
               />
             )}
@@ -255,6 +257,25 @@ export function PersonProfileForm({
               </p>
             )}
           </div>
+          {isFormerStatus(status) && (
+            <div className="space-y-1.5">
+              <Label htmlFor="person-terminationDate">{t("field.terminationDate")}</Label>
+              <Input
+                id="person-terminationDate"
+                type="date"
+                dir="ltr"
+                disabled={!editable}
+                aria-invalid={terminationError !== undefined}
+                aria-describedby={terminationError ? "person-terminationDate-error" : undefined}
+                {...form.register("terminationDate")}
+              />
+              {terminationError && (
+                <p id="person-terminationDate-error" className="text-xs text-[var(--color-danger)]">
+                  {t(`error.${terminationError}`)}
+                </p>
+              )}
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="person-employmentType">{t("field.employmentType")}</Label>
             <Controller
