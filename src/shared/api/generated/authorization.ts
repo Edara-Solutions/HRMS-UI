@@ -245,6 +245,16 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "users:delete",
   },
+  "GET /api/v1/company/users/{publicId}/employment-periods": {
+    audience: "company",
+    authorization: "C",
+    permission: "users:read",
+  },
+  "GET /api/v1/company/me/employment-periods": {
+    audience: "company",
+    authorization: "SELF",
+    permission: null,
+  },
   "POST /api/v1/company/users/{publicId}/password-reset": {
     audience: "company",
     authorization: "C",

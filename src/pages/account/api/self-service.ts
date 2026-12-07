@@ -11,6 +11,7 @@ export async function loadSelfService(audience: AudienceName) {
       changeEmail: company.changeCompanyEmail,
       readSessions: company.readCompanySessions,
       revokeSession: company.revokeCompanySession,
+      readEmploymentHistory: company.readCompanyEmploymentHistory,
       canRevokeCurrent: true,
       signOut: auth.signOutCompany,
     };
@@ -24,6 +25,7 @@ export async function loadSelfService(audience: AudienceName) {
     changeEmail: platform.changePlatformEmail,
     readSessions: platform.readPlatformSessions,
     revokeSession: platform.revokePlatformSession,
+    readEmploymentHistory: null,
     canRevokeCurrent: false,
     signOut: auth.signOutPlatform,
   };

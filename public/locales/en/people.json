@@ -196,5 +196,17 @@
   "restriction.access-session-read-only": "This access session is read only.",
   "person.rehireWarning": "{{name}} can’t be reactivated with deleted assignments. Choose active replacements, or clear them.",
   "field.terminationDate": "Termination date",
-  "bulkAdd.jobHint": "Optional. Everyone in this list gets the selected job."
+  "bulkAdd.jobHint": "Optional. Everyone in this list gets the selected job.",
+  "employment.title": "Employment history",
+  "employment.empty": "No employment periods recorded.",
+  "employment.present": "Present",
+  "field.terminationNote": "Leaving note",
+  "person.terminationNoteHint": "Optional. Visible to people who can read employee records, never to the employee.",
+  "error.returnDate": "Enter the day they return, after their leaving date ({{date}}).",
+  "bulk.returnDate": "Return date",
+  "bulkAdd.hireDateHint": "Everyone in the list starts on this day.",
+  "bulkAdd.hireDateRequired": "Enter the hire date for everyone in the list.",
+  "person.returnDateHint": "The day they return. They left on {{date}}.",
+  "error.leavingDateMissing": "This record has no leaving date. Set it, save, then change the status.",
+  "bulk.returnDateHint": "After the latest leaving date selected ({{date}})."
 }

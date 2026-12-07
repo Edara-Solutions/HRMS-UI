@@ -55,7 +55,7 @@ describe("Bulk add people", () => {
     await waitFor(() => expect(job).toBeEnabled());
     fireEvent.click(job);
     fireEvent.click(await screen.findByRole("option", { name: "Recruiter" }));
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: pasted } });
+    fireEvent.change(screen.getByLabelText("People"), { target: { value: pasted } });
     fireEvent.click(screen.getByRole("button", { name: "Add people" }));
 
     await waitFor(() => expect(net.count("POST /api/v1/company/users/bulk")).toBe(1));
@@ -66,12 +66,28 @@ describe("Bulk add people", () => {
   it("sends no job when none is chosen or the catalog is not readable", async () => {
     const net = renderBulkAdd([]);
     expect(screen.queryByRole("combobox", { name: "Job" })).toBeNull();
-    fireEvent.change(screen.getByRole("textbox"), { target: { value: pasted } });
+    fireEvent.change(screen.getByLabelText("People"), { target: { value: pasted } });
     fireEvent.click(screen.getByRole("button", { name: "Add people" }));
 
     await waitFor(() => expect(net.count("POST /api/v1/company/users/bulk")).toBe(1));
     const body = requestRows(net.calls.find((call) => call.key.startsWith("POST"))?.input);
     expect(body.every((row) => !("jobPublicId" in row))).toBe(true);
+  });
+
+  it("starts everyone in the list on the hire date given", async () => {
+    const net = renderBulkAdd([]);
+    fireEvent.change(screen.getByLabelText("People"), { target: { value: pasted } });
+    fireEvent.change(screen.getByLabelText("Hire date"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+    expect(await screen.findByText("Enter the hire date for everyone in the list.")).toBeVisible();
+    expect(net.count("POST /api/v1/company/users/bulk")).toBe(0);
+
+    fireEvent.change(screen.getByLabelText("Hire date"), { target: { value: "2026-12-01" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+
+    await waitFor(() => expect(net.count("POST /api/v1/company/users/bulk")).toBe(1));
+    const body = requestRows(net.calls.find((call) => call.key.startsWith("POST"))?.input);
+    expect(body.map((row) => row.hireDate)).toEqual(["2026-12-01", "2026-12-01"]);
   });
 });
 

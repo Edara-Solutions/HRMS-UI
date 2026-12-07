@@ -9,6 +9,7 @@ import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
+import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
@@ -21,14 +22,15 @@ const createSchema = z.object({
   email: z.string().trim().min(1, "required").max(255, "tooLong").email("email"),
   employeeCode: z.string().trim().max(50, "tooLong"),
   phone: z.string().trim().max(50, "tooLong"),
+  hireDate: z.string().trim().min(1, "required"),
   branchPublicId: z.string().uuid().nullable(),
   departmentPublicId: z.string().uuid().nullable(),
   jobPublicId: z.string().uuid().nullable(),
 });
 
 type CreateValues = z.infer<typeof createSchema>;
-const fields = ["firstName", "lastName", "email", "employeeCode", "phone"] as const;
-const ltrFields: readonly (keyof CreateValues)[] = ["email", "employeeCode", "phone"];
+const fields = ["firstName", "lastName", "email", "employeeCode", "phone", "hireDate"] as const;
+const ltrFields: readonly (keyof CreateValues)[] = ["email", "employeeCode", "phone", "hireDate"];
 
 function isCreateField(name: string): name is (typeof fields)[number] {
   return fields.some((field) => field === name);
@@ -58,6 +60,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       email: "",
       employeeCode: "",
       phone: "",
+      hireDate: todayCalendarDate(),
       branchPublicId: null,
       departmentPublicId: null,
       jobPublicId: null,
@@ -84,6 +87,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
         email: values.email,
         employeeCode: values.employeeCode || preview.data?.employeeCode || undefined,
         phone: values.phone || undefined,
+        hireDate: values.hireDate,
         branchPublicId: values.branchPublicId ?? undefined,
         departmentPublicId: values.departmentPublicId ?? undefined,
         jobPublicId: values.jobPublicId ?? undefined,
@@ -125,6 +129,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
               <Label htmlFor={`create-${name}`}>{t(`field.${name}`)}</Label>
               <Input
                 id={`create-${name}`}
+                type={name === "hireDate" ? "date" : undefined}
                 dir={ltrFields.includes(name) ? "ltr" : undefined}
                 placeholder={name === "employeeCode" ? preview.data?.employeeCode : undefined}
                 aria-invalid={error !== undefined}

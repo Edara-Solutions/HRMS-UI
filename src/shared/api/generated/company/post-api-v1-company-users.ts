@@ -35,8 +35,9 @@ export const requestSchema = z
         workLocation: z
           .union([z.literal("ONSITE"), z.literal("REMOTE"), z.literal("HYBRID")])
           .optional(),
-        hireDate: z.string().optional(),
+        hireDate: z.string(),
         terminationDate: z.string().optional(),
+        terminationNote: z.string().max(1000).optional(),
         level: z.string().max(80).optional(),
         dateOfBirth: z.string().optional(),
         maritalStatus: z.string().max(80).optional(),
@@ -94,8 +95,9 @@ export const responseSchemas = {
         z.union([z.literal("ONSITE"), z.literal("REMOTE"), z.literal("HYBRID")]),
         z.null(),
       ]),
-      hireDate: z.union([z.string(), z.null()]),
+      hireDate: z.string(),
       terminationDate: z.union([z.string(), z.null()]),
+      terminationNote: z.union([z.string(), z.null()]),
       level: z.union([z.string(), z.null()]),
       dateOfBirth: z.union([z.string(), z.null()]),
       maritalStatus: z.union([z.string(), z.null()]),

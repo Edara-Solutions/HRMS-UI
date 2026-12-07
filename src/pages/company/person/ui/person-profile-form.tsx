@@ -8,12 +8,16 @@ import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { formatCalendarDate, todayCalendarDate } from "@/shared/lib/format-date";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { Textarea } from "@/shared/ui/textarea";
+import { employmentNoteMaxLength } from "@/widgets/employment-history";
 import { personQueries, personRoots, updatePerson } from "../api/person";
 import {
   buildPersonUpdate,
@@ -22,11 +26,13 @@ import {
   type HeldField,
   isFormerStatus,
   isPersonField,
+  isReactivation,
   mayBreakOwnerContinuity,
   type PersonFormValues,
   type PersonRecord,
   type PersonTarget,
   personFormSchema,
+  returnDateProblem,
   statusOptionsFor,
   toPersonForm,
   workLocations,
@@ -64,6 +70,7 @@ export function PersonProfileForm({
   const { t } = useTranslation("people");
   const { t: tOrganization } = useTranslation("organization");
   const access = useCompanyAccess();
+  const locale = usePreferencesStore((state) => state.locale);
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
   const userPublicId = access.user?.publicId ?? "";
@@ -84,19 +91,21 @@ export function PersonProfileForm({
       ),
   });
   const editable = availability.state === "enabled" && !save.isPending;
-  const [status, branchPublicId, departmentPublicId, jobPublicId] = form.watch([
+  const [status, branchPublicId, departmentPublicId, jobPublicId, hireDate] = form.watch([
     "status",
     "branchPublicId",
     "departmentPublicId",
     "jobPublicId",
+    "hireDate",
   ]);
+  const returnProblem = returnDateProblem(person, { status, hireDate });
   const pendingReplacements = deletedAssignmentsToReplace(person, {
     status,
     branchPublicId,
     departmentPublicId,
     jobPublicId,
   });
-  const blockedByRehire = pendingReplacements.length > 0;
+  const blockedByRehire = pendingReplacements.length > 0 || returnProblem !== null;
   // The rehire guard explains itself first; a server refusal naming the field comes second.
   function heldError(field: HeldField, catalog: "branches" | "departments" | "jobs") {
     if (pendingReplacements.includes(field)) return tOrganization(`${catalog}.error.replace`);
@@ -104,10 +113,12 @@ export function PersonProfileForm({
     return undefined;
   }
   const terminationError = form.formState.errors.terminationDate?.message;
+  const noteError = form.formState.errors.terminationNote?.message;
 
   async function submit(values: PersonFormValues) {
     setFeedback(null);
     if (deletedAssignmentsToReplace(person, values).length > 0) return;
+    if (returnDateProblem(person, values)) return;
     const update = buildPersonUpdate(values, form.formState.dirtyFields, person);
     if (Object.keys(update).length === 0) {
       setFeedback({ tone: "status", message: t("person.noChanges") });
@@ -178,7 +189,7 @@ export function PersonProfileForm({
               {t(`restriction.${availability.reason}`)}
             </p>
           )}
-          {blockedByRehire && (
+          {pendingReplacements.length > 0 && (
             <p
               role="status"
               className="flex items-start gap-2 rounded-[var(--radius-md)] border border-[color-mix(in_srgb,var(--color-warning)_45%,var(--color-border))] bg-[var(--color-warning-soft)] p-3 text-sm sm:col-span-2"
@@ -194,7 +205,21 @@ export function PersonProfileForm({
             </p>
           )}
           {textFields.map((name) => {
-            const error = form.formState.errors[name]?.message;
+            const error =
+              name === "hireDate" && returnProblem
+                ? t(`error.${returnProblem}`, {
+                    date: person.terminationDate
+                      ? formatCalendarDate(person.terminationDate, locale)
+                      : "",
+                  })
+                : form.formState.errors[name]?.message &&
+                  t(`error.${form.formState.errors[name]?.message}`);
+            const hint =
+              name === "hireDate" && isReactivation(person.status, status) && person.terminationDate
+                ? t("person.returnDateHint", {
+                    date: formatCalendarDate(person.terminationDate, locale),
+                  })
+                : undefined;
             return (
               <div key={name} className="space-y-1.5">
                 <Label htmlFor={`person-${name}`}>{t(`field.${name}`)}</Label>
@@ -204,13 +229,24 @@ export function PersonProfileForm({
                   dir={ltrFields.includes(name) ? "ltr" : undefined}
                   disabled={!editable}
                   aria-invalid={error !== undefined}
-                  aria-describedby={error ? `person-${name}-error` : undefined}
+                  aria-describedby={
+                    error ? `person-${name}-error` : hint ? `person-${name}-hint` : undefined
+                  }
                   {...form.register(name)}
                 />
-                {error && (
+                {error ? (
                   <p id={`person-${name}-error`} className="text-xs text-[var(--color-danger)]">
-                    {t(`error.${error}`)}
+                    {error}
                   </p>
+                ) : (
+                  hint && (
+                    <p
+                      id={`person-${name}-hint`}
+                      className="text-xs text-[var(--color-text-muted)]"
+                    >
+                      {hint}
+                    </p>
+                  )
                 )}
               </div>
             );
@@ -272,7 +308,14 @@ export function PersonProfileForm({
                     value,
                     label: t(`status.${value}`),
                   }))}
-                  onValueChange={field.onChange}
+                  onValueChange={(value) => {
+                    field.onChange(value);
+                    // A return starts a new Employment Period: offer today as its first day, and
+                    // take the offer back if the return is undone.
+                    if (isReactivation(person.status, value))
+                      form.setValue("hireDate", todayCalendarDate(), { shouldDirty: true });
+                    else if (isFormerStatus(person.status)) form.resetField("hireDate");
+                  }}
                 />
               )}
             />
@@ -297,6 +340,34 @@ export function PersonProfileForm({
               {terminationError && (
                 <p id="person-terminationDate-error" className="text-xs text-[var(--color-danger)]">
                   {t(`error.${terminationError}`)}
+                </p>
+              )}
+            </div>
+          )}
+          {isFormerStatus(status) && (
+            <div className="space-y-1.5 sm:col-span-2">
+              <Label htmlFor="person-terminationNote">{t("field.terminationNote")}</Label>
+              <Textarea
+                id="person-terminationNote"
+                rows={3}
+                maxLength={employmentNoteMaxLength}
+                disabled={!editable}
+                aria-invalid={noteError !== undefined}
+                aria-describedby={
+                  noteError ? "person-terminationNote-error" : "person-terminationNote-hint"
+                }
+                {...form.register("terminationNote")}
+              />
+              {noteError ? (
+                <p id="person-terminationNote-error" className="text-xs text-[var(--color-danger)]">
+                  {t(`error.${noteError}`)}
+                </p>
+              ) : (
+                <p
+                  id="person-terminationNote-hint"
+                  className="text-xs text-[var(--color-text-muted)]"
+                >
+                  {t("person.terminationNoteHint")}
                 </p>
               )}
             </div>

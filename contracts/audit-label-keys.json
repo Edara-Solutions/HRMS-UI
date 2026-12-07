@@ -90,6 +90,9 @@
     "platform.user.suspended",
     "platform.user.unsuspended",
     "privacy.identity.erased",
+    "user.employment.corrected",
+    "user.employment.ended",
+    "user.employment.started",
     "user.lifecycle.created",
     "user.lifecycle.deleted",
     "user.lifecycle.updated"
@@ -113,12 +116,15 @@
     "field.companySizeRange",
     "field.context",
     "field.country",
+    "field.current",
     "field.deliveryPublicId",
     "field.effectiveFrom",
     "field.effectiveMode",
     "field.effectiveUntil",
     "field.emailTypeKey",
     "field.employeeCode",
+    "field.endDate",
+    "field.endReason",
     "field.expiredAt",
     "field.expiresAt",
     "field.familyId",
@@ -133,6 +139,7 @@
     "field.isActive",
     "field.isPrimary",
     "field.isRequired",
+    "field.kind",
     "field.lifecycleStatus",
     "field.locale",
     "field.mode",
@@ -140,8 +147,10 @@
     "field.note",
     "field.numberOfAttempts",
     "field.operation",
+    "field.periodPublicId",
     "field.planPublicId",
     "field.portal",
+    "field.previous",
     "field.previousMode",
     "field.previousName",
     "field.previousPlanPublicId",
@@ -160,6 +169,7 @@
     "field.scope",
     "field.sessionPublicId",
     "field.source",
+    "field.startDate",
     "field.status",
     "field.stepType",
     "field.subjectType",
@@ -189,9 +199,17 @@
       "NORMAL",
       "READ_ONLY"
     ],
+    "endReason": [
+      "RESIGNED",
+      "TERMINATED"
+    ],
     "grantedScope": [
       "CHANGE",
       "READ"
+    ],
+    "kind": [
+      "HIRE",
+      "REHIRE"
     ],
     "locale": [
       "ar",

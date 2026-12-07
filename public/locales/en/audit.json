@@ -68,6 +68,9 @@
   "user.lifecycle.created": "User created",
   "user.lifecycle.deleted": "User deleted",
   "user.lifecycle.updated": "User updated",
+  "user.employment.started": "Employment started",
+  "user.employment.ended": "Employment ended",
+  "user.employment.corrected": "Employment corrected",
   "field.accessMode": "Access mode",
   "field.activatedAt": "Activated at",
   "field.addressLine": "Address",
@@ -329,5 +332,12 @@
   "company.job.created": "Job created",
   "company.job.updated": "Job updated",
   "company.job.deleted": "Job deleted",
-  "field.previousName": "Previous name"
+  "field.previousName": "Previous name",
+  "field.periodPublicId": "Employment period",
+  "field.startDate": "Start date",
+  "field.endDate": "End date",
+  "field.endReason": "End reason",
+  "field.kind": "Kind",
+  "field.previous": "Previous",
+  "field.current": "Current"
 }

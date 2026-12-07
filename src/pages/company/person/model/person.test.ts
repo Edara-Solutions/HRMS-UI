@@ -14,6 +14,7 @@ import {
   mayBreakOwnerContinuity,
   personFormSchema,
   personTarget,
+  returnDateProblem,
   statusOptionsFor,
   targetFacts,
   toPersonForm,
@@ -241,5 +242,81 @@ describe("leaving the Company", () => {
       terminationDate: "2026-10-31",
     };
     expect(buildPersonUpdate(values, { terminationDate: true }, person)).toEqual({});
+  });
+});
+
+describe("employment periods", () => {
+  const leftIn2025 = operations.user.responses["200"].parse(
+    personBody(peopleIds.colleague, {
+      status: "RESIGNED",
+      terminationDate: "2025-03-31",
+      terminationNote: "Moved abroad",
+    }),
+  );
+
+  it("sends the leaving note with a move to a former status", () => {
+    const values = {
+      ...toPersonForm(person),
+      status: "TERMINATED" as const,
+      terminationDate: "2026-10-31",
+      terminationNote: "Contract ended",
+    };
+    expect(
+      buildPersonUpdate(
+        values,
+        { status: true, terminationDate: true, terminationNote: true },
+        person,
+      ),
+    ).toEqual({
+      status: "TERMINATED",
+      terminationDate: "2026-10-31",
+      terminationNote: "Contract ended",
+    });
+  });
+
+  it("never sends a leaving note for someone who stays a current employee", () => {
+    const values = { ...toPersonForm(person), terminationNote: "Typed by mistake" };
+    expect(buildPersonUpdate(values, { terminationNote: true }, person)).toEqual({});
+  });
+
+  it("sends an emptied note as no note", () => {
+    const values = { ...toPersonForm(leftIn2025), terminationNote: "  " };
+    expect(buildPersonUpdate(values, { terminationNote: true }, leftIn2025)).toEqual({
+      terminationNote: null,
+    });
+  });
+
+  it("asks a returning employee for a hire date after they left", () => {
+    const returning = { ...toPersonForm(leftIn2025), status: "ACTIVE" as const };
+    expect(returnDateProblem(leftIn2025, returning)).toBe("returnDate");
+    expect(returnDateProblem(leftIn2025, { ...returning, hireDate: "2025-03-31" })).toBe(
+      "returnDate",
+    );
+    expect(returnDateProblem(leftIn2025, { ...returning, hireDate: "2025-09-01" })).toBeNull();
+    expect(
+      returnDateProblem(
+        { ...leftIn2025, terminationDate: null },
+        { ...returning, hireDate: "2025-09-01" },
+      ),
+    ).toBe("leavingDateMissing");
+  });
+
+  it("sends the return date with the move back to a current status", () => {
+    const values = {
+      ...toPersonForm(leftIn2025),
+      status: "ACTIVE" as const,
+      hireDate: "2025-09-01",
+    };
+    expect(buildPersonUpdate(values, { status: true, hireDate: true }, leftIn2025)).toEqual({
+      status: "ACTIVE",
+      hireDate: "2025-09-01",
+      terminationDate: null,
+    });
+  });
+
+  it("keeps the hire date required", () => {
+    expect(personFormSchema.safeParse({ ...toPersonForm(person), hireDate: "" }).success).toBe(
+      false,
+    );
   });
 });

@@ -145,6 +145,79 @@ describe("Company roster", () => {
     });
   });
 
+  it("asks for a return date and sends it only for the former employees selected", async () => {
+    const roster = rosterBody([peopleIds.actor, peopleIds.colleague, peopleIds.owner]);
+    roster.items[1] = personBody(peopleIds.colleague, {
+      status: "RESIGNED",
+      terminationDate: "2025-03-31",
+    });
+    const net = renderRoster({ roster });
+    net.on(bulkUpdateKey, () => ({
+      status: 200,
+      body: { success: [personBody(peopleIds.colleague), personBody(peopleIds.owner)], errors: [] },
+    }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Laila Hassan" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "New status" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Active" }));
+
+    const apply = screen.getByRole("button", { name: "Change status" });
+    expect(screen.getByText("After the latest leaving date selected (31 Mar 2025).")).toBeVisible();
+    fireEvent.change(screen.getByLabelText("Return date"), { target: { value: "2025-03-31" } });
+    expect(apply).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Return date"), { target: { value: "2025-09-01" } });
+    fireEvent.click(apply);
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Change status" }),
+    );
+
+    expect(await screen.findByText(/2 people updated/)).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key === bulkUpdateKey)?.input).toEqual({
+      body: [
+        {
+          publicId: peopleIds.colleague,
+          status: "ACTIVE",
+          hireDate: "2025-09-01",
+          terminationDate: null,
+        },
+        { publicId: peopleIds.owner, status: "ACTIVE", terminationDate: null },
+      ],
+    });
+  });
+
+  it("sends one leaving note with a move to a former status", async () => {
+    const net = renderRoster();
+    net.on(bulkUpdateKey, () => ({
+      status: 200,
+      body: { success: [personBody(peopleIds.colleague)], errors: [] },
+    }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    fireEvent.click(screen.getByRole("combobox", { name: "New status" }));
+    fireEvent.click(await screen.findByRole("option", { name: "Terminated" }));
+    fireEvent.change(screen.getByLabelText("Termination date"), {
+      target: { value: "2026-10-31" },
+    });
+    fireEvent.change(screen.getByLabelText("Leaving note"), {
+      target: { value: " Restructuring " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Change status" }));
+    fireEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", { name: "Change status" }),
+    );
+
+    expect(await screen.findByText(/1 person updated/)).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key === bulkUpdateKey)?.input).toEqual({
+      body: [
+        {
+          publicId: peopleIds.colleague,
+          status: "TERMINATED",
+          terminationDate: "2026-10-31",
+          terminationNote: "Restructuring",
+        },
+      ],
+    });
+  });
+
   it("explains a bulk removal refused for the last usable Owner", async () => {
     const net = renderRoster({
       roster: {
