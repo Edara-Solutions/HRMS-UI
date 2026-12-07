@@ -101,7 +101,7 @@ describe("Platform Company read boundaries", () => {
     usePlatformSession
       .getState()
       .setSession(platformSessionFixture({ publicId: companyIds.other }));
-    finish(companyBody());
+    finish(companyBody({ timeZone: "UTC" }));
     await expect(pending).rejects.toThrow("session changed");
     expect(client.getQueryData(["platform", companyIds.other])).toBeUndefined();
   });

@@ -68,6 +68,7 @@ export function profileBody(overrides: Record<string, unknown> = {}) {
     addressLine: null,
     taxNumber: null,
     commercialNumber: null,
+    timeZone: "UTC",
     status: "INCOMPLETE",
     createdAt: at,
     updatedAt: at,

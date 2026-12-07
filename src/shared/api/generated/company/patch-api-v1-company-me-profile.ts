@@ -8,7 +8,7 @@ export const requestSchema = z
       .object({
         phone: z.union([z.string().max(50), z.null()]).optional(),
         locale: z.string().min(2).max(12).optional(),
-        timezone: z.string().min(1).max(64).optional(),
+        timezone: z.union([z.string().min(1).max(64), z.null()]).optional(),
         photoUrl: z.union([z.string().max(500), z.null()]).optional(),
       })
       .strict(),
@@ -22,7 +22,7 @@ export const responseSchemas = {
       level: z.union([z.string(), z.null()]),
       hireDate: z.union([z.string(), z.null()]),
       locale: z.string(),
-      timezone: z.string(),
+      timezone: z.union([z.string(), z.null()]),
       photoUrl: z.union([z.string(), z.null()]),
     })
     .strict(),
@@ -97,6 +97,41 @@ export const responseSchemas = {
     effectiveUntil: z.union([z.string().datetime({ offset: true }), z.null()]).optional(),
   }),
   "404": z.object({
+    type: z.string().refine((value) => {
+      try {
+        new URL(value, "https://contract.invalid");
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+    title: z.string(),
+    status: z.number().int().min(400).max(599),
+    detail: z.string(),
+    instance: z.string().refine((value) => {
+      try {
+        new URL(value, "https://contract.invalid");
+        return true;
+      } catch {
+        return false;
+      }
+    }),
+    traceId: z.string().regex(/^[0-9a-f]{32}$/),
+    invalidParams: z.array(z.string().min(1)).optional(),
+    code: z.literal("COMPANY_ACCESS_DENIED").optional(),
+    mode: z
+      .union([
+        z.literal("NORMAL"),
+        z.literal("READ_ONLY"),
+        z.literal("FROZEN"),
+        z.literal("BLOCKED"),
+        z.literal("MAINTENANCE"),
+      ])
+      .optional(),
+    reason: z.union([z.string().max(255), z.null()]).optional(),
+    effectiveUntil: z.union([z.string().datetime({ offset: true }), z.null()]).optional(),
+  }),
+  "422": z.object({
     type: z.string().refine((value) => {
       try {
         new URL(value, "https://contract.invalid");

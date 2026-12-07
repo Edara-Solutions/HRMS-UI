@@ -40,3 +40,11 @@ export async function runBranchMutation(change: BranchMutation): Promise<void> {
       return;
   }
 }
+
+/** Gives every Branch one timezone (null: all keep the Company's); resolves to how many moved. */
+export async function applyBranchTimeZone(timeZone: string | null): Promise<number> {
+  const result = await requestCompanyOperation(operations.applyBranchTimeZone, {
+    body: { timeZone },
+  });
+  return result.changed;
+}

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Circle, Save } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   ContractViolation,
@@ -12,16 +12,19 @@ import {
   OperationRefusal,
   useCompanyAccess,
 } from "@/shared/api";
+import { useCompanyDelegation } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { formatInstant } from "@/shared/lib/format-instant";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
+import { InfoTip } from "@/shared/ui/info-tip";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
+import { TimeZoneSelect } from "@/shared/ui/time-zone-select";
 import { companyProfileQueries, updateOrganizationProfile } from "../api/company-profile";
 import {
   buildProfileUpdate,
@@ -140,6 +143,7 @@ function ProfileWorkspace({ profile }: { profile: OrganizationProfile }) {
       ),
   });
   const editable = availability.state === "enabled" && !save.isPending;
+  const delegated = useCompanyDelegation() !== null;
   const values = form.watch();
 
   async function submit(formValues: ProfileFormValues) {
@@ -207,6 +211,14 @@ function ProfileWorkspace({ profile }: { profile: OrganizationProfile }) {
                   </dd>
                 </div>
               ))}
+              <div className="min-w-0 space-y-1">
+                <dt className="text-xs text-[var(--color-text-muted)]">
+                  {t("profile.field.timeZone")}
+                </dt>
+                <dd className="break-words text-sm" dir="ltr">
+                  {profile.timeZone}
+                </dd>
+              </div>
             </dl>
           ) : (
             <form
@@ -254,6 +266,37 @@ function ProfileWorkspace({ profile }: { profile: OrganizationProfile }) {
                   </div>
                 );
               })}
+              <div className="space-y-1.5 md:col-span-2">
+                <div className="flex items-center gap-1.5">
+                  <Label htmlFor="timeZone">{t("profile.field.timeZone")}</Label>
+                  <InfoTip label={t("profile.timeZoneInfoLabel")}>
+                    {t("profile.timeZoneInfo")}
+                  </InfoTip>
+                </div>
+                <Controller
+                  name="timeZone"
+                  control={form.control}
+                  render={({ field }) => (
+                    <TimeZoneSelect
+                      id="timeZone"
+                      value={field.value}
+                      onChange={(next) => {
+                        if (next) field.onChange(next);
+                      }}
+                      placeholder={t("timeZone.choose")}
+                      searchPlaceholder={t("timeZone.search")}
+                      emptyText={t("timeZone.empty")}
+                      disabled={!editable || delegated}
+                      aria-describedby={delegated ? "timeZone-locked" : undefined}
+                    />
+                  )}
+                />
+                {delegated ? (
+                  <p id="timeZone-locked" className="text-xs text-[var(--color-text-muted)]">
+                    {t("timeZone.delegateReadOnly")}
+                  </p>
+                ) : null}
+              </div>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4 md:col-span-2">
                 <p className="text-xs text-[var(--color-text-muted)]">
                   {t("profile.updatedAt", { date: formatInstant(profile.updatedAt, locale) })}

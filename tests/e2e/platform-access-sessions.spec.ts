@@ -176,7 +176,7 @@ async function platformRoute(world: AccessWorld, actor: Actor, route: Route, pat
   if (path.endsWith("/notifications"))
     return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
   const companyRoot = `/api/v1/platform/companies/${ids.company}`;
-  if (path === companyRoot) return route.fulfill({ json: companyBody() });
+  if (path === companyRoot) return route.fulfill({ json: companyBody({ timeZone: "UTC" }) });
   if (path === `${companyRoot}/access-policy`) return route.fulfill({ json: companyPolicyBody() });
   if (path === `${companyRoot}/activation`) return route.fulfill({ json: companyActivationBody() });
   if (path === `${companyRoot}/commercial-config`)

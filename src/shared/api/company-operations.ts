@@ -22,6 +22,7 @@ import { operation as createJob } from "./generated/company/post-api-v1-company-
 import { operation as completeSetupStep } from "./generated/company/post-api-v1-company-setup-steppublicid-complete";
 import { operation as skipSetupStep } from "./generated/company/post-api-v1-company-setup-steppublicid-skip";
 import { operation as startSetupStep } from "./generated/company/post-api-v1-company-setup-steppublicid-start";
+import { operation as applyBranchTimeZone } from "./generated/company/put-api-v1-company-branches-time-zone";
 
 /** Generated Company organization operations. Pages own the queries and models built on them. */
 export const companyOrganizationOperations = {
@@ -33,6 +34,7 @@ export const companyOrganizationOperations = {
   createBranch,
   createDepartment,
   updateBranch,
+  applyBranchTimeZone,
   updateDepartment,
   deleteBranch,
   deleteDepartment,

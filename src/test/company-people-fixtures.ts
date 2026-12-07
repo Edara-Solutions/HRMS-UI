@@ -43,6 +43,7 @@ export function personBody(publicId: string, overrides: Record<string, unknown> 
     employmentType: "FULL_TIME",
     workLocation: null,
     hireDate: "2024-01-15",
+    effectiveTimeZone: "UTC",
     terminationDate: null,
     terminationNote: null,
     level: null,

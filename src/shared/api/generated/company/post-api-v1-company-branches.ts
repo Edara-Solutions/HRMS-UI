@@ -9,6 +9,7 @@ export const requestSchema = z
         name: z.string().min(1).max(120),
         city: z.string().min(1).max(120),
         country: z.string().min(1).max(120),
+        timeZone: z.union([z.string().min(1).max(64), z.null()]).optional(),
       })
       .strict(),
   })
@@ -19,6 +20,7 @@ export const responseSchemas = {
       name: z.string().min(1).max(120),
       city: z.string().min(1).max(120),
       country: z.string().min(1).max(120),
+      timeZone: z.union([z.string().min(1).max(64), z.null()]),
       publicId: z.string().uuid(),
       createdAt: z.string().datetime({ offset: true }),
       updatedAt: z.string().datetime({ offset: true }),

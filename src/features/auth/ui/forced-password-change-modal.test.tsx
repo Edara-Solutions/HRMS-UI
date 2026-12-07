@@ -50,6 +50,7 @@ const baseUser: CompanyUser = {
   companyPublicId: "379dd5ae-49e0-4bbe-90b9-1125f0802729",
   locale: "en",
   timezone: "UTC",
+  displayTimeZone: "UTC",
   photoUrl: null,
 };
 

@@ -1,23 +1,23 @@
 {
-  "commit": "8a2716942c601568791ca038537c32a056a4345c",
+  "commit": "78c2af97aab2315dd609af3660a02916665b4da2",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "268d56ee4ae1ab2a4b4251cc6b0568c6fac3fb8a92b7a2c516fa1a2c83a69e22"
+      "sha256": "4d1dfd59abe279718d678c777416c8e8cdde79ba6df34e6195608bb6eee68f49"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "1331d947b1ca42471e13dc5ac58bf2e2c9c74637dec52f576f7e74ada4e378b8"
+      "sha256": "e3b0dc97c06913409a7a9b4b1bfea8c1c6b6071d54b00ed89b7cf0b54e17f863"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "800c7f7bef79e88c29e9f401abe3a0e04c301ac4b04a5b2dd965c92aa72304d9"
+      "sha256": "8f41b412e328ce06ec5a1a9d7cfd7797505df8ef63a1edd5be9ff6874affec2e"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "7dcae60d7d6d2eb9b83cdcfd538a220d903a532b13e5d24ebf2fcd350727b0fb"
+      "sha256": "5c1df0f6c647dba6a1814cbcacbd48b51a625cb8e7896f4d20a7e47d7827c804"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -373,6 +373,10 @@
       {
         "file": "post-api-v1-company-users-bulk.ts",
         "key": "POST /api/v1/company/users/bulk"
+      },
+      {
+        "file": "put-api-v1-company-branches-time-zone.ts",
+        "key": "PUT /api/v1/company/branches/time-zone"
       },
       {
         "file": "put-api-v1-company-email-settings.ts",

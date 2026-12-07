@@ -4,24 +4,40 @@ import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { Button } from "@/shared/ui/button";
 import { CountrySelect } from "@/shared/ui/country-select";
+import { InfoTip } from "@/shared/ui/info-tip";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { StateSelect } from "@/shared/ui/state-select";
+import { TimeZoneSelect } from "@/shared/ui/time-zone-select";
 import type { BranchDraft, BranchPatch } from "../api/company-branches";
 
 const branchField = z.string().trim().min(1, "required").max(120, "tooLong");
-const branchFormSchema = z.object({ name: branchField, city: branchField, country: branchField });
+const branchFormSchema = z.object({
+  name: branchField,
+  city: branchField,
+  country: branchField,
+  timeZone: z.string().nullable(),
+});
 const fields = ["name", "country", "city"] as const;
 
 interface BranchFormProps {
   initial?: BranchDraft;
   busy: boolean;
   editable: boolean;
+  /** Support access can read the timezone but not change it. */
+  zoneLocked?: boolean;
   onCancel: () => void;
   onSubmit: (draft: BranchDraft, patch: BranchPatch) => void;
 }
 
-export function BranchForm({ initial, busy, editable, onCancel, onSubmit }: BranchFormProps) {
+export function BranchForm({
+  initial,
+  busy,
+  editable,
+  zoneLocked = false,
+  onCancel,
+  onSubmit,
+}: BranchFormProps) {
   const { t } = useTranslation("organization");
   const form = useForm<BranchDraft>({
     resolver: zodResolver(branchFormSchema),
@@ -29,11 +45,12 @@ export function BranchForm({ initial, busy, editable, onCancel, onSubmit }: Bran
       name: initial?.name ?? "",
       city: initial?.city ?? "",
       country: initial?.country ?? "",
+      timeZone: initial?.timeZone ?? null,
     },
   });
 
   const { dirtyFields } = form.formState;
-  const changed = fields.some((field) => dirtyFields[field]);
+  const changed = fields.some((field) => dirtyFields[field]) || Boolean(dirtyFields.timeZone);
   const country = useWatch({ control: form.control, name: "country" });
   const disabled = !editable || busy;
 
@@ -43,7 +60,9 @@ export function BranchForm({ initial, busy, editable, onCancel, onSubmit }: Bran
     for (const field of fields) {
       if (dirtyFields[field]) patch[field] = draft[field];
     }
-    onSubmit(draft, patch);
+    if (dirtyFields.timeZone) patch.timeZone = draft.timeZone ?? null;
+    const { timeZone, ...place } = draft;
+    onSubmit(timeZone ? { ...place, timeZone } : place, patch);
   }
 
   return (
@@ -128,6 +147,34 @@ export function BranchForm({ initial, busy, editable, onCancel, onSubmit }: Bran
           </div>
         );
       })}
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-1.5">
+          <Label htmlFor="branch-timeZone">{t("branches.field.timeZone")}</Label>
+          <InfoTip label={t("branches.timeZone.infoLabel")}>{t("branches.timeZone.info")}</InfoTip>
+        </div>
+        <Controller
+          name="timeZone"
+          control={form.control}
+          render={({ field }) => (
+            <TimeZoneSelect
+              id="branch-timeZone"
+              value={field.value ?? null}
+              onChange={field.onChange}
+              inheritLabel={t("branches.timeZone.inherit")}
+              placeholder={t("timeZone.choose")}
+              searchPlaceholder={t("timeZone.search")}
+              emptyText={t("timeZone.empty")}
+              disabled={disabled || zoneLocked}
+              aria-describedby={zoneLocked ? "branch-timeZone-locked" : undefined}
+            />
+          )}
+        />
+        {zoneLocked ? (
+          <p id="branch-timeZone-locked" className="text-xs text-[var(--color-text-muted)]">
+            {t("timeZone.delegateReadOnly")}
+          </p>
+        ) : null}
+      </div>
       <div className="flex flex-wrap justify-end gap-2">
         <Button intent="dismissive" onClick={onCancel} disabled={busy}>
           {t("state.cancel")}

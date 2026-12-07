@@ -174,5 +174,8 @@
   "subscriptionDemo.status.TRIAL": "تجريبي",
   "subscriptionDemo.status.FROZEN": "مجمّد",
   "subscriptionDemo.status.CANCELLED": "ملغى",
-  "subscriptionDemo.status.EXPIRED": "منتهي"
+  "subscriptionDemo.status.EXPIRED": "منتهي",
+  "field.timeZone": "المنطقة الزمنية للشركة",
+  "field.timeZoneInfoLabel": "عن المنطقة الزمنية للشركة في المنصة",
+  "field.timeZoneInfo": "تضبطها الشركة من ملفها؛ ويمكن للمنصة قراءتها فقط. تحدد أي يوم هو \"اليوم\" للشركة وللفروع التي ليس لها منطقة زمنية خاصة."
 }

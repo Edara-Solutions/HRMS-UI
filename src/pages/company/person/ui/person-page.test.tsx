@@ -540,7 +540,16 @@ describe("Company person leaving and rehire", () => {
     net.on("GET /api/v1/company/branches", () => ({
       status: 200,
       body: {
-        items: [{ ...cairo, city: "Cairo", country: "Egypt", createdAt: at, updatedAt: at }],
+        items: [
+          {
+            ...cairo,
+            city: "Cairo",
+            country: "Egypt",
+            timeZone: null,
+            createdAt: at,
+            updatedAt: at,
+          },
+        ],
       },
     }));
     net.on("PATCH /api/v1/company/users/{publicId}", () => ({

@@ -1,3 +1,4 @@
+import { usePreferencesStore } from "@/shared/config";
 import type { SupportedLocale } from "@/shared/i18n";
 
 const longDateOptions: Intl.DateTimeFormatOptions = {
@@ -45,9 +46,15 @@ export function formatCalendarDate(value: string, locale: SupportedLocale): stri
   return calendarDateFormatters[locale].format(new Date(`${value.slice(0, 10)}T00:00:00Z`));
 }
 
-/** Today as a calendar date (`YYYY-MM-DD`) in the viewer's own timezone. */
-export function todayCalendarDate(date: Date = new Date()): string {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
+/**
+ * Today as a calendar date (`YYYY-MM-DD`) on a zone's clock: an employee's effective timezone when
+ * the date is theirs, else the viewer's display timezone (the browser's before sign-in).
+ */
+export function todayCalendarDate(timeZone?: string, now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: timeZone ?? usePreferencesStore.getState().displayTimeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
 }

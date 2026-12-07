@@ -313,7 +313,9 @@ export function PersonProfileForm({
                     // A return starts a new Employment Period: offer today as its first day, and
                     // take the offer back if the return is undone.
                     if (isReactivation(person.status, value))
-                      form.setValue("hireDate", todayCalendarDate(), { shouldDirty: true });
+                      form.setValue("hireDate", todayCalendarDate(person.effectiveTimeZone), {
+                        shouldDirty: true,
+                      });
                     else if (isFormerStatus(person.status)) form.resetField("hireDate");
                   }}
                 />

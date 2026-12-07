@@ -88,7 +88,7 @@ async function open(
     if (path === root)
       return request.method() === "DELETE"
         ? route.fulfill({ status: 204 })
-        : route.fulfill({ json: companyBody({ lifecycleStatus: "ONBOARDING" }) });
+        : route.fulfill({ json: companyBody({ lifecycleStatus: "ONBOARDING", timeZone: "UTC" }) });
     if (path === `${root}/access-policy`)
       return route.fulfill({
         json: request.method() === "PATCH" ? companyPolicyBody().policy : companyPolicyBody(),

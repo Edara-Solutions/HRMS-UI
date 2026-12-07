@@ -30,11 +30,20 @@ const branch = {
   name: "HQ",
   city: "Cairo",
   country: "Egypt",
+  timeZone: null as string | null,
   createdAt: "2026-04-01T00:00:00.000Z",
   updatedAt: "2026-04-01T00:00:00.000Z",
 };
 
-function renderBranches(items: (typeof branch)[], mode = "NORMAL") {
+const supportDelegation = {
+  accessSessionPublicId: "5d2f7b0e-31a4-4c55-9a0e-0d6f3c2b1a90",
+  companyName: "Edara Labs",
+  reason: "SUPPORT_REQUEST",
+  scope: "CHANGE",
+  expiresAt: "2099-01-01T00:00:00.000Z",
+} as const;
+
+function renderBranches(items: (typeof branch)[], mode = "NORMAL", delegated = false) {
   operationNetwork.install();
   const network = operationNetwork.current;
   network.on(catalogRead, () => ({ status: 200, body: { items } }));
@@ -51,6 +60,7 @@ function renderBranches(items: (typeof branch)[], mode = "NORMAL") {
         "company-branches:create",
         "company-branches:update",
       ],
+      ...(delegated ? { delegation: supportDelegation } : {}),
     }),
   );
   const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -182,6 +192,63 @@ describe("Company Branches", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       "A branch with this name already exists.",
+    );
+  });
+});
+
+describe("Branch timezones", () => {
+  const dubai = {
+    ...branch,
+    publicId: "b1d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+    name: "Dubai",
+    timeZone: "Asia/Dubai",
+  };
+
+  it("shows which Branches keep the Company timezone", async () => {
+    renderBranches([branch, dubai]);
+    const rows = await screen.findAllByRole("row");
+    expect(rows.find((row) => row.textContent?.includes("HQ"))).toHaveTextContent(
+      "Company timezone",
+    );
+    expect(rows.find((row) => row.textContent?.includes("Dubai"))).toHaveTextContent("Asia/Dubai");
+  });
+
+  it("applies one timezone to every Branch after naming how many change", async () => {
+    const network = renderBranches([branch, dubai]);
+    network.on("PUT /api/v1/company/branches/time-zone", () => ({
+      status: 200,
+      body: { changed: 1 },
+    }));
+    expect(
+      await screen.findByRole("img", { name: "About applying one timezone to all branches" }),
+    ).toBeVisible();
+    fireEvent.click(await screen.findByRole("button", { name: "Apply one timezone to all" }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("combobox", { name: "Timezone for all branches" }));
+    fireEvent.change(screen.getByPlaceholderText("Search timezones"), {
+      target: { value: "dubai" },
+    });
+    fireEvent.click(await screen.findByRole("option", { name: /^Asia\/Dubai \(UTC/ }));
+    expect(within(dialog).getByText("1 of 2 branches will change.")).toBeVisible();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Apply to all branches" }));
+
+    await waitFor(() =>
+      expect(
+        network.calls.find((call) => call.key === "PUT /api/v1/company/branches/time-zone")?.input,
+      ).toEqual({ body: { timeZone: "Asia/Dubai" } }),
+    );
+  });
+
+  it("keeps Branch timezones read-only during a support access session, and says why", async () => {
+    renderBranches([branch, dubai], "NORMAL", true);
+    expect(await screen.findByRole("button", { name: "Apply one timezone to all" })).toBeDisabled();
+    expect(
+      screen.getByText("Support access can read timezones but not change them."),
+    ).toBeVisible();
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0] as HTMLElement);
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() =>
+      expect(within(dialog).getByRole("combobox", { name: "Timezone" })).toBeDisabled(),
     );
   });
 });

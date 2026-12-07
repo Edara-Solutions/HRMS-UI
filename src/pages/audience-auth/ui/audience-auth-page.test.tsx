@@ -86,6 +86,7 @@ const session: CompanySession = {
     photoUrl: null,
     locale: "en",
     timezone: "UTC",
+    displayTimeZone: "UTC",
   },
 };
 

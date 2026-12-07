@@ -52,7 +52,7 @@ function open(
   net.on("GET /api/v1/platform/me", () => ({ status: 200, body: session.user }));
   net.on("GET /api/v1/platform/companies/{publicId}", () => ({
     status: 200,
-    body: companyBody({ lifecycleStatus: options.status ?? "ACTIVE" }),
+    body: companyBody({ lifecycleStatus: options.status ?? "ACTIVE", timeZone: "Africa/Cairo" }),
   }));
   net.on("GET /api/v1/platform/companies/{publicId}/access-policy", () => ({
     status: 200,
@@ -128,11 +128,20 @@ describe("Platform Company workspace", () => {
         ),
     ).toBe(true);
   });
+  it("shows the Company timezone read-only, since the Company sets it", async () => {
+    open();
+    expect(await screen.findByText("Company timezone")).toBeVisible();
+    expect(screen.getByText("Africa/Cairo")).toBeVisible();
+    expect(
+      screen.getByRole("img", { name: "About the Company timezone on the Platform" }),
+    ).toBeVisible();
+  });
+
   it("saves only safe registry fields", async () => {
     const { net } = open();
     net.on("PATCH /api/v1/platform/companies/{publicId}", () => ({
       status: 200,
-      body: companyBody(),
+      body: companyBody({ timeZone: "Africa/Cairo" }),
     }));
     await click("Edit Company");
     const input = await screen.findByLabelText("Company name");

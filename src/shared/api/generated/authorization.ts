@@ -355,6 +355,11 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-branches:delete",
   },
+  "PUT /api/v1/company/branches/time-zone": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-branches:update",
+  },
   "GET /api/v1/company/departments": {
     audience: "company",
     authorization: "C",

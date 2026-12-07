@@ -17,6 +17,7 @@ export const responseSchemas = {
       addressLine: z.union([z.string(), z.null()]),
       taxNumber: z.union([z.string(), z.null()]),
       commercialNumber: z.union([z.string(), z.null()]),
+      timeZone: z.string(),
       status: z.union([z.literal("INCOMPLETE"), z.literal("COMPLETE")]),
       createdAt: z.string().datetime({ offset: true }),
       updatedAt: z.string().datetime({ offset: true }),

@@ -1,7 +1,10 @@
+import { usePreferencesStore } from "@/shared/config";
 import type { SupportedLocale } from "@/shared/i18n";
 
 interface FormatInstantOptions {
   now?: Date;
+  /** The zone to read the clock in; defaults to the signed-in person's display timezone. */
+  timeZone?: string;
 }
 
 const localeTags: Record<SupportedLocale, string> = {
@@ -17,35 +20,57 @@ const relativeLabels: Record<
   ar: { today: "اليوم", yesterday: "أمس", justNow: "الآن", unknownTime: "وقت غير معروف" },
 };
 
-function isSameDay(left: Date, right: Date): boolean {
-  return (
-    left.getFullYear() === right.getFullYear() &&
-    left.getMonth() === right.getMonth() &&
-    left.getDate() === right.getDate()
-  );
+/**
+ * Instants are stored in UTC and shown on the viewer's clock: their display timezone, which the
+ * portal shell publishes once the identity is known. Before that, the browser's zone stands in.
+ */
+function viewerTimeZone(timeZone?: string): string | undefined {
+  return timeZone ?? usePreferencesStore.getState().displayTimeZone;
 }
 
-function isYesterday(date: Date, now: Date): boolean {
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  return isSameDay(date, yesterday);
+/** The calendar day an instant falls on in a zone, as `YYYY-MM-DD`. */
+function dayIn(date: Date, timeZone: string | undefined): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(date);
 }
 
-function formatClock(date: Date, locale: SupportedLocale, includeSeconds: boolean): string {
+/** The calendar day before `day`. */
+function dayBefore(day: string): string {
+  return new Date(Date.parse(`${day}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+}
+
+function formatClock(
+  date: Date,
+  locale: SupportedLocale,
+  timeZone: string | undefined,
+  includeSeconds: boolean,
+): string {
   const value = new Intl.DateTimeFormat(localeTags[locale], {
     hour: "numeric",
     minute: "2-digit",
     second: includeSeconds ? "2-digit" : undefined,
     hour12: true,
+    timeZone,
   }).format(date);
 
   return value.replace(/\b(AM|PM)\b/g, (period) => period.toLowerCase());
 }
 
-function formatCalendarDate(date: Date, locale: SupportedLocale, includeYear: boolean): string {
+function formatCalendarDate(
+  date: Date,
+  locale: SupportedLocale,
+  timeZone: string | undefined,
+  includeYear: boolean,
+): string {
   return new Intl.DateTimeFormat(localeTags[locale], {
     day: "numeric",
     month: "short",
     year: includeYear ? "numeric" : undefined,
+    timeZone,
   }).format(date);
 }
 
@@ -65,25 +90,34 @@ export function formatInstant(
   const now = options.now ?? new Date();
   if (Math.abs(now.getTime() - date.getTime()) < 60_000) return relativeLabels[locale].justNow;
 
-  const clock = formatClock(date, locale, false);
-  if (isSameDay(date, now)) return `${relativeLabels[locale].today}, ${clock}`;
-  if (isYesterday(date, now)) return `${relativeLabels[locale].yesterday}, ${clock}`;
+  const timeZone = viewerTimeZone(options.timeZone);
+  const day = dayIn(date, timeZone);
+  const today = dayIn(now, timeZone);
+  const clock = formatClock(date, locale, timeZone, false);
+  if (day === today) return `${relativeLabels[locale].today}, ${clock}`;
+  if (day === dayBefore(today)) return `${relativeLabels[locale].yesterday}, ${clock}`;
 
-  const calendarDate = formatCalendarDate(date, locale, date.getFullYear() !== now.getFullYear());
-  return `${calendarDate}, ${clock}`;
+  const includeYear = day.slice(0, 4) !== today.slice(0, 4);
+  return `${formatCalendarDate(date, locale, timeZone, includeYear)}, ${clock}`;
 }
 
-export function formatFullInstant(value: string, locale: SupportedLocale): string {
+export function formatFullInstant(
+  value: string,
+  locale: SupportedLocale,
+  timeZone?: string,
+): string {
   const date = parseInstant(value);
   if (!date) return relativeLabels[locale].unknownTime;
 
-  const datePart = formatCalendarDate(date, locale, true);
+  const zone = viewerTimeZone(timeZone);
+  const datePart = formatCalendarDate(date, locale, zone, true);
   const timePart = new Intl.DateTimeFormat(localeTags[locale], {
     hour: "numeric",
     minute: "2-digit",
     second: "2-digit",
     hour12: true,
     timeZoneName: "long",
+    timeZone: zone,
   })
     .format(date)
     .replace(/\b(AM|PM)\b/g, (period) => period.toLowerCase());
