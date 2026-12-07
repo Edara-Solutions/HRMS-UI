@@ -15,6 +15,7 @@ export const requestSchema = z
         addressLine: z.union([z.string(), z.null()]).optional(),
         taxNumber: z.union([z.string(), z.null()]).optional(),
         commercialNumber: z.union([z.string(), z.null()]).optional(),
+        timeZone: z.string().min(1).max(64).optional(),
       })
       .strict(),
   })
@@ -33,6 +34,7 @@ export const responseSchemas = {
       addressLine: z.union([z.string(), z.null()]),
       taxNumber: z.union([z.string(), z.null()]),
       commercialNumber: z.union([z.string(), z.null()]),
+      timeZone: z.string(),
       status: z.union([z.literal("INCOMPLETE"), z.literal("COMPLETE")]),
       createdAt: z.string().datetime({ offset: true }),
       updatedAt: z.string().datetime({ offset: true }),

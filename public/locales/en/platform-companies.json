@@ -175,5 +175,8 @@
   "subscriptionDemo.status.TRIAL": "Trial",
   "subscriptionDemo.status.FROZEN": "Frozen",
   "subscriptionDemo.status.CANCELLED": "Cancelled",
-  "subscriptionDemo.status.EXPIRED": "Expired"
+  "subscriptionDemo.status.EXPIRED": "Expired",
+  "field.timeZone": "Company timezone",
+  "field.timeZoneInfoLabel": "About the Company timezone on the Platform",
+  "field.timeZoneInfo": "The Company sets this on its own profile; the Platform can only read it. It decides which day is \"today\" for the Company and for branches without their own timezone."
 }

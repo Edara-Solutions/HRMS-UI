@@ -37,6 +37,27 @@ describe("formatInstant", () => {
   });
 });
 
+describe("in the viewer's display timezone", () => {
+  // 20:30 UTC on 19 Aug is 00:30 on 20 Aug in Dubai, where it is already 01:00.
+  const now = new Date("2026-08-19T21:00:30Z");
+  const instant = "2026-08-19T20:30:00Z";
+
+  it("reads the clock and the day on the viewer's zone", () => {
+    expect(formatInstant(instant, "en", { now, timeZone: "Asia/Dubai" })).toBe("Today, 12:30 am");
+    expect(formatInstant(instant, "en", { now, timeZone: "UTC" })).toBe("Today, 8:30 pm");
+    expect(
+      formatInstant(instant, "en", {
+        now: new Date("2026-08-20T21:00:00Z"),
+        timeZone: "Asia/Dubai",
+      }),
+    ).toBe("Yesterday, 12:30 am");
+  });
+
+  it("names the viewer's zone in the full form", () => {
+    expect(formatFullInstant(instant, "en", "Asia/Dubai")).toMatch(/^20 Aug 2026, 12:30:00 am /);
+  });
+});
+
 describe("formatFullInstant", () => {
   it("includes seconds and an explicit local timezone", () => {
     const formatted = formatFullInstant(localInstant(2026, 7, 18, 9, 12), "en");

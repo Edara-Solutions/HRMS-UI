@@ -18,6 +18,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Dialog, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
+import { InfoTip } from "@/shared/ui/info-tip";
 import { PageHeader } from "@/shared/ui/page-header";
 import { PageTabs } from "@/shared/ui/page-tabs";
 import { companyQueries } from "../api/company-detail";
@@ -210,6 +211,17 @@ export function PlatformCompanyDetailPage({ publicId, section, onSectionChange }
                     <Field
                       label={t("field.logo")}
                       value={<bdi>{record.logo ?? t("notProvided")}</bdi>}
+                    />
+                    <Field
+                      label={
+                        <span className="inline-flex items-center gap-1.5">
+                          {t("field.timeZone")}
+                          <InfoTip label={t("field.timeZoneInfoLabel")}>
+                            {t("field.timeZoneInfo")}
+                          </InfoTip>
+                        </span>
+                      }
+                      value={<bdi>{record.timeZone}</bdi>}
                     />
                   </dl>
                   <section className="space-y-3 border-t border-[var(--color-border)] pt-4">

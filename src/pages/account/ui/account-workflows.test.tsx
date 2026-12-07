@@ -264,3 +264,18 @@ describe("SELF employment history", () => {
     expect(screen.queryByRole("region", { name: "Employment history" })).toBeNull();
   });
 });
+
+describe("SELF display timezone", () => {
+  it("lets a Company employee follow their Branch's timezone again", async () => {
+    const service = companyService();
+    service.readProfile.mockResolvedValue({ ...profile, timezone: "Europe/London" });
+    renderWorkflow(<ProfileEditor identity={identity} service={service} />);
+    expect(await screen.findByRole("img", { name: "About your timezone" })).toBeVisible();
+    const zone = screen.getByRole("combobox", { name: "Time zone" });
+    await waitFor(() => expect(zone).toHaveTextContent("Europe/London"));
+    fireEvent.click(zone);
+    fireEvent.click(await screen.findByRole("option", { name: "Follow my branch" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(service.updateProfile).toHaveBeenCalledWith({ timezone: null }));
+  });
+});

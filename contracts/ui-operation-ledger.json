@@ -660,6 +660,11 @@
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]
   },
   {
+    "key": "PUT /api/v1/company/branches/time-zone",
+    "audience": "company",
+    "consumers": ["src/pages/company/branches/api/company-branches.ts"]
+  },
+  {
     "key": "PATCH /api/v1/company/departments/{departmentPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]

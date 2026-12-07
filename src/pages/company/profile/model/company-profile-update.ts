@@ -41,6 +41,7 @@ export const profileFormSchema = z.object({
   logoUrl: z.string().trim().url("url").or(z.literal("")),
   taxNumber: z.string().trim(),
   commercialNumber: z.string().trim(),
+  timeZone: z.string().min(1, "required"),
 });
 
 export type ProfileFormValues = z.infer<typeof profileFormSchema>;
@@ -56,6 +57,7 @@ export function toFormValues(profile: OrganizationProfile): ProfileFormValues {
     logoUrl: profile.logoUrl ?? "",
     taxNumber: profile.taxNumber ?? "",
     commercialNumber: profile.commercialNumber ?? "",
+    timeZone: profile.timeZone,
   };
 }
 
@@ -66,9 +68,10 @@ export function isProfileFieldName(name: string): name is ProfileFieldName {
 /** Only edited fields are sent; a cleared optional field is `null`, never an empty string. */
 export function buildProfileUpdate(
   values: ProfileFormValues,
-  dirtyFields: Partial<Record<ProfileFieldName, boolean>>,
+  dirtyFields: Partial<Record<keyof ProfileFormValues, boolean>>,
 ): OrganizationProfileUpdate {
   const update: OrganizationProfileUpdate = {};
+  if (dirtyFields.timeZone) update.timeZone = values.timeZone;
   for (const name of profileFieldNames) {
     if (!dirtyFields[name]) continue;
     const value = values[name].trim();

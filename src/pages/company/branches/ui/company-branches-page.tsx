@@ -9,6 +9,7 @@ import {
   useCompanyAccess,
   useCompanyMutationRecovery,
 } from "@/shared/api";
+import { useCompanyDelegation } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
@@ -16,8 +17,10 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { DataTable } from "@/shared/ui/data-table";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
+import { InfoTip } from "@/shared/ui/info-tip";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { type Branch, companyBranchQuery, runBranchMutation } from "../api/company-branches";
+import { ApplyTimeZoneDialog } from "./apply-time-zone-dialog";
 import { BranchForm } from "./branch-form";
 
 type BranchDialog = { kind: "add" } | { kind: "view"; branch: Branch };
@@ -31,6 +34,8 @@ export function CompanyBranchesPage() {
   const identity = access.user?.publicId ?? "";
   const [dialog, setDialog] = useState<BranchDialog | null>(null);
   const [deleting, setDeleting] = useState<Branch | null>(null);
+  const [applyingZone, setApplyingZone] = useState(false);
+  const delegated = useCompanyDelegation() !== null;
   const [failure, setFailure] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const listQuery = companyBranchesQuery(identity);
@@ -116,7 +121,25 @@ export function CompanyBranchesPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("branches.title")}</h1>
+        <h1 className="me-auto text-2xl font-semibold tracking-tight">{t("branches.title")}</h1>
+        {update.state !== "hidden" && items.length > 0 ? (
+          <div className="flex items-center gap-1.5">
+            <Button
+              intent="action"
+              disabled={update.state !== "enabled" || delegated}
+              aria-describedby={delegated ? "branch-zone-locked" : undefined}
+              onClick={() => {
+                clearFeedback();
+                setApplyingZone(true);
+              }}
+            >
+              {t("branches.timeZone.applyAll")}
+            </Button>
+            <InfoTip label={t("branches.timeZone.applyInfoLabel")}>
+              {t("branches.timeZone.applyInfo")}
+            </InfoTip>
+          </div>
+        ) : null}
         {create.state !== "hidden" && (
           <Button
             intent="cta"
@@ -130,6 +153,11 @@ export function CompanyBranchesPage() {
       </header>
 
       {access.policy && <CompanyAccessNotice {...access.policy} />}
+      {delegated ? (
+        <p id="branch-zone-locked" className="text-sm text-[var(--color-text-muted)]">
+          {t("timeZone.delegateReadOnly")}
+        </p>
+      ) : null}
       {list.isPending ? (
         <Skeleton className="h-36 w-full" />
       ) : list.isError ? (
@@ -158,6 +186,16 @@ export function CompanyBranchesPage() {
                 id: "country",
                 header: t("branches.field.country"),
                 cell: (branch) => branch.country,
+              },
+              {
+                id: "timeZone",
+                header: t("branches.field.timeZone"),
+                cell: (branch) =>
+                  branch.timeZone ?? (
+                    <span className="text-[var(--color-text-muted)]">
+                      {t("branches.timeZone.inherits")}
+                    </span>
+                  ),
               },
               { id: "actions", header: t("branches.actions"), cell: rowActions, align: "end" },
             ]}
@@ -206,6 +244,12 @@ export function CompanyBranchesPage() {
               <dt>{t("branches.field.country")}</dt>
               <dd className="font-medium">{detail.data.country}</dd>
             </div>
+            <div>
+              <dt>{t("branches.field.timeZone")}</dt>
+              <dd className="font-medium">
+                {detail.data.timeZone ?? t("branches.timeZone.inherits")}
+              </dd>
+            </div>
           </dl>
         )}
         {canEdit && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
@@ -214,6 +258,7 @@ export function CompanyBranchesPage() {
             initial={branchId ? detail.data : undefined}
             busy={mutation.isPending}
             editable={canEdit}
+            zoneLocked={delegated}
             onCancel={() => setDialog(null)}
             onSubmit={(draft, patch) => {
               clearFeedback();
@@ -229,6 +274,18 @@ export function CompanyBranchesPage() {
           </p>
         )}
       </Dialog>
+
+      <ApplyTimeZoneDialog
+        key={String(applyingZone)}
+        open={applyingZone}
+        branches={items}
+        onClose={() => setApplyingZone(false)}
+        onApplied={(changed) => {
+          setApplyingZone(false);
+          setSuccess(t("branches.timeZone.applied", { count: changed }));
+          void queryClient.invalidateQueries({ queryKey: listQuery.queryKey });
+        }}
+      />
 
       <ConfirmDialog
         open={deleting !== null}

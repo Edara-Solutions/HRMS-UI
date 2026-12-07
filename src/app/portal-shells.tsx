@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Shield } from "lucide-react";
-import { type ReactNode, useMemo } from "react";
+import { Fragment, type ReactNode, useLayoutEffect, useMemo } from "react";
 import { accessRequestQueries } from "@/features/access-request";
 import { CommandPalette, HelpMenu, type PaletteIdentity } from "@/features/command-palette";
 import { NotificationBell, NotificationToaster } from "@/features/notification";
@@ -21,6 +21,19 @@ const showUpcoming = isUpcomingModulesEnabled();
 const platformBadgeReads = ["companies:read", "leads:read", "lead-conversion-requests:read"];
 const notifications = <NotificationBell />;
 const help = <HelpMenu />;
+
+/**
+ * Publishes the signed-in person's display timezone for the instant formatters, before paint, and
+ * clears it on sign-out. Keying the content by zone re-renders every visible time when it changes.
+ */
+function useDisplayTimeZone(timeZone: string | undefined): string {
+  const publish = usePreferencesStore((state) => state.setDisplayTimeZone);
+  useLayoutEffect(() => {
+    publish(timeZone);
+    return () => publish(undefined);
+  }, [publish, timeZone]);
+  return timeZone ?? "";
+}
 
 function palettePages(groups: readonly NavGroup[]) {
   return groups.flatMap((group) =>
@@ -63,6 +76,7 @@ export function CompanyShell({ children }: { children: ReactNode }) {
     [session],
   );
   const people = overview?.people?.total;
+  const zoneKey = useDisplayTimeZone(session?.user.displayTimeZone);
   const groups = useMemo(
     () =>
       identity
@@ -87,7 +101,7 @@ export function CompanyShell({ children }: { children: ReactNode }) {
       identity={(collapsed) => <SessionFooter collapsed={collapsed} />}
     >
       {delegation && <SupportAccessBanner delegation={delegation} />}
-      {children}
+      <Fragment key={zoneKey}>{children}</Fragment>
       {delegation === null && <NotificationToaster />}
     </AppShell>
   );
@@ -118,6 +132,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
   const companies = overview?.companies?.total;
   const leads = overview?.leads?.open;
   const pending = overview?.conversionRequests?.pending;
+  const zoneKey = useDisplayTimeZone(session?.user.timezone);
   const awaitingDecision = accessReview?.items.filter(
     (request) => request.requester.publicId !== session?.user.publicId,
   ).length;
@@ -149,7 +164,7 @@ export function PlatformShell({ children }: { children: ReactNode }) {
       header={<ShellHeader identity={identity} groups={groups} />}
       identity={(collapsed) => <SessionFooter collapsed={collapsed} />}
     >
-      {children}
+      <Fragment key={zoneKey}>{children}</Fragment>
       <NotificationToaster />
     </AppShell>
   );

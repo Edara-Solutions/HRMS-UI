@@ -105,6 +105,7 @@ export const responseSchemas = {
       hireDate: z.string(),
       terminationDate: z.union([z.string(), z.null()]),
       terminationNote: z.union([z.string(), z.null()]),
+      effectiveTimeZone: z.string(),
       level: z.union([z.string(), z.null()]),
       dateOfBirth: z.union([z.string(), z.null()]),
       maritalStatus: z.union([z.string(), z.null()]),

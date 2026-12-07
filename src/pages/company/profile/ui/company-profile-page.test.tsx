@@ -26,7 +26,7 @@ const readKey = "GET /api/v1/company/profile";
 const updateKey = "PATCH /api/v1/company/profile";
 const editor = ["company-profiles:read", "company-profiles:update", "company-access-policies:read"];
 
-function renderProfile({ permissions = editor, mode = "NORMAL" } = {}) {
+function renderProfile({ permissions = editor, mode = "NORMAL", delegated = false } = {}) {
   operationNetwork.install();
   const net = operationNetwork.current;
   net.on(readKey, () => ({ status: 200, body: profileBody() }));
@@ -40,7 +40,22 @@ function renderProfile({ permissions = editor, mode = "NORMAL" } = {}) {
     "GET /api/v1/company/registry",
   ])
     net.on(key, () => ({ status: 200, body: {} }));
-  useCompanySession.getState().setSession(companySessionFixture({ permissions }));
+  useCompanySession.getState().setSession(
+    companySessionFixture({
+      permissions,
+      ...(delegated
+        ? {
+            delegation: {
+              accessSessionPublicId: "5d2f7b0e-31a4-4c55-9a0e-0d6f3c2b1a90",
+              companyName: "Edara Labs",
+              reason: "SUPPORT_REQUEST",
+              scope: "CHANGE",
+              expiresAt: "2099-01-01T00:00:00.000Z",
+            },
+          }
+        : {}),
+    }),
+  );
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -92,6 +107,35 @@ describe("Company organization profile", () => {
       key: updateKey,
       input: { body: { email: null, phone: "+20 100 000 0000" } },
     });
+  });
+
+  it("sets the Company timezone from the searchable list and explains it", async () => {
+    const net = renderProfile();
+    net.on(updateKey, () => ({ status: 200, body: profileBody({ timeZone: "Africa/Cairo" }) }));
+    expect(await screen.findByRole("img", { name: "About the Company timezone" })).toBeVisible();
+    const zone = screen.getByRole("combobox", { name: "Company timezone" });
+    await waitFor(() => expect(zone).toBeEnabled());
+    fireEvent.click(zone);
+    fireEvent.change(screen.getByPlaceholderText("Search timezones"), {
+      target: { value: "cairo" },
+    });
+    fireEvent.click(await screen.findByRole("option", { name: /^Africa\/Cairo \(UTC/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Save profile" }));
+
+    await waitFor(() =>
+      expect(net.calls.find((call) => call.key === updateKey)?.input).toEqual({
+        body: { timeZone: "Africa/Cairo" },
+      }),
+    );
+  });
+
+  it("keeps the Company timezone read-only during a support access session", async () => {
+    renderProfile({ delegated: true });
+    await waitFor(() => expect(screen.getByLabelText("Company phone")).toBeEnabled());
+    expect(screen.getByRole("combobox", { name: "Company timezone" })).toBeDisabled();
+    expect(
+      screen.getByText("Support access can read timezones but not change them."),
+    ).toBeVisible();
   });
 
   it("maps declared invalid fields without rendering backend text", async () => {

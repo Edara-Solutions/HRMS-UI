@@ -39,6 +39,7 @@ export const responseSchemas = {
       activatedAt: z.union([z.string().datetime({ offset: true }), z.null()]),
       createdAt: z.string().datetime({ offset: true }),
       updatedAt: z.string().datetime({ offset: true }),
+      timeZone: z.string(),
     })
     .strict(),
   "400": z.object({

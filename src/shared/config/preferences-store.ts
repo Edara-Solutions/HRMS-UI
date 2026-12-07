@@ -28,6 +28,12 @@ interface PreferencesState {
   locale: SupportedLocale;
   theme: ThemeMode;
   scopes: Record<string, z.infer<typeof presentationSchema>>;
+  /**
+   * The zone the signed-in person sees instants in, published by the portal shell from their
+   * identity. Not persisted: it belongs to the identity, not the device.
+   */
+  displayTimeZone: string | undefined;
+  setDisplayTimeZone: (timeZone: string | undefined) => void;
   setLocale: (locale: SupportedLocale) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
@@ -41,6 +47,8 @@ export const usePreferencesStore = create<PreferencesState>()(
   persist(
     (set) => ({
       ...defaults,
+      displayTimeZone: undefined,
+      setDisplayTimeZone: (displayTimeZone) => set({ displayTimeZone }),
       setLocale: (locale) => set({ locale }),
       setTheme: (theme) => set({ theme }),
       toggleTheme: () => set((state) => ({ theme: state.theme === "light" ? "dark" : "light" })),

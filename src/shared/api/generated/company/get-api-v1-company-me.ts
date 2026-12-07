@@ -19,7 +19,8 @@ export const responseSchemas = {
       mustChangePassword: z.boolean(),
       photoUrl: z.union([z.string(), z.null()]),
       locale: z.string(),
-      timezone: z.string(),
+      timezone: z.union([z.string(), z.null()]),
+      displayTimeZone: z.string(),
       delegation: z
         .object({
           accessSessionPublicId: z.string().uuid(),

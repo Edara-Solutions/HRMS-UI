@@ -19,6 +19,8 @@ interface SearchableSelectProps {
   onValueChange: (value: string | undefined) => void;
   allowClear?: boolean;
   disabled?: boolean;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }
 
 export function SearchableSelect({
@@ -31,6 +33,8 @@ export function SearchableSelect({
   onValueChange,
   allowClear = false,
   disabled = false,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
 }: SearchableSelectProps) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -80,6 +84,8 @@ export function SearchableSelect({
         role="combobox"
         aria-expanded={open}
         aria-controls={listboxId}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
         disabled={disabled}
         onClick={() => setOpen((previous) => !previous)}
         className={cn(

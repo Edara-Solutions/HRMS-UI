@@ -24,6 +24,7 @@ const identity = {
   photoUrl: null,
   locale: "en",
   timezone: "UTC",
+  displayTimeZone: "UTC",
   permissions: [],
 };
 const company: CompanySession = {

@@ -11,7 +11,7 @@ export const responseSchemas = {
       level: z.union([z.string(), z.null()]),
       hireDate: z.union([z.string(), z.null()]),
       locale: z.string(),
-      timezone: z.string(),
+      timezone: z.union([z.string(), z.null()]),
       photoUrl: z.union([z.string(), z.null()]),
     })
     .strict(),
