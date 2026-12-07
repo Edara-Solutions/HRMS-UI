@@ -101,7 +101,7 @@ async function open(
         json: rosterBody([peopleIds.actor, peopleIds.colleague, peopleIds.owner]),
       });
     const personMatch = path.match(
-      /^\/api\/v1\/company\/users\/([0-9a-f-]{36})(\/role|\/sessions)?$/,
+      /^\/api\/v1\/company\/users\/([0-9a-f-]{36})(\/role|\/sessions|\/employment-periods)?$/,
     );
     if (request.method() === "GET" && personMatch) {
       const id = personMatch[1] ?? "";
@@ -113,6 +113,7 @@ async function open(
           ),
         });
       if (personMatch[2] === "/sessions") return route.fulfill({ json: sessionsBody() });
+      if (personMatch[2] === "/employment-periods") return route.fulfill({ json: { items: [] } });
       return route.fulfill({
         json: personBody(id, id === peopleIds.owner ? lastUsableOwner : {}),
       });
