@@ -9,6 +9,7 @@ import { operation as role } from "./generated/company/get-api-v1-company-roles-
 import { operation as users } from "./generated/company/get-api-v1-company-users";
 import { operation as employeeCode } from "./generated/company/get-api-v1-company-users-generate-code";
 import { operation as user } from "./generated/company/get-api-v1-company-users-publicid";
+import { operation as userEmploymentPeriods } from "./generated/company/get-api-v1-company-users-publicid-employment-periods";
 import { operation as userRole } from "./generated/company/get-api-v1-company-users-publicid-role";
 import { operation as userSessions } from "./generated/company/get-api-v1-company-users-publicid-sessions";
 import { operation as updateRole } from "./generated/company/patch-api-v1-company-roles-publicid";
@@ -37,6 +38,7 @@ export const companyPeopleOperations = {
   reissueInvitation,
   resetUserPassword,
   userSessions,
+  userEmploymentPeriods,
   revokeUserSession,
   userRole,
   assignUserRole,

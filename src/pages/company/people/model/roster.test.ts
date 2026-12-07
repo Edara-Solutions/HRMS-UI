@@ -14,18 +14,8 @@ describe("bulk Owner continuity", () => {
 
   it("flags only removals or non-working statuses of an Owner", () => {
     expect(mayBreakOwnerContinuity({ kind: "delete" }, owner)).toBe(true);
-    expect(
-      mayBreakOwnerContinuity(
-        { kind: "status", status: "RESIGNED", terminationDate: "2026-10-31" },
-        owner,
-      ),
-    ).toBe(true);
-    expect(
-      mayBreakOwnerContinuity(
-        { kind: "status", status: "PROBATION", terminationDate: null },
-        owner,
-      ),
-    ).toBe(false);
+    expect(mayBreakOwnerContinuity({ kind: "status", status: "RESIGNED" }, owner)).toBe(true);
+    expect(mayBreakOwnerContinuity({ kind: "status", status: "PROBATION" }, owner)).toBe(false);
     expect(mayBreakOwnerContinuity({ kind: "delete" }, colleague)).toBe(false);
   });
 });
@@ -49,9 +39,12 @@ describe("bulk add rows", () => {
     expect(
       parseBulkRows(
         "Sara, Ahmed, sara@edara.test\n\nOmar,,omar@edara.test\nA, B, not-an-email\nX, Y, x@e.test, extra",
+        "2026-12-01",
       ),
     ).toEqual({
-      rows: [{ firstName: "Sara", lastName: "Ahmed", email: "sara@edara.test" }],
+      rows: [
+        { firstName: "Sara", lastName: "Ahmed", email: "sara@edara.test", hireDate: "2026-12-01" },
+      ],
       invalidLines: [3, 4, 5],
     });
   });

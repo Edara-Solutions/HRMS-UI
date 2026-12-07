@@ -11,6 +11,8 @@ import {
   useCompanyMutationRecovery,
 } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
+import { cn } from "@/shared/lib/cn";
+import { formatCalendarDate, todayCalendarDate } from "@/shared/lib/format-date";
 import { formatInstant } from "@/shared/lib/format-instant";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -23,16 +25,19 @@ import { EnumSelect } from "@/shared/ui/enum-select";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { employmentNoteMaxLength } from "@/widgets/employment-history";
 import { changePeopleStatus, deletePeople, rosterQuery, rosterRoot } from "../api/people";
 import {
   type BulkAction,
   type BulkSummary,
   isFormerStatus,
+  latestLeavingDateOf,
   mayBreakOwnerContinuity,
   type Person,
   type PersonStatus,
   personStatuses,
   type RosterSearch,
+  statusChangeItems,
   summarizeBulk,
 } from "../model/roster";
 import { BulkAddDialog } from "./bulk-add-dialog";
@@ -59,6 +64,8 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [bulkStatus, setBulkStatus] = useState<PersonStatus>();
   const [bulkTerminationDate, setBulkTerminationDate] = useState("");
+  const [bulkNote, setBulkNote] = useState("");
+  const [bulkReturnDate, setBulkReturnDate] = useState(todayCalendarDate);
   const needsTerminationDate = bulkStatus !== undefined && isFormerStatus(bulkStatus);
   const [pendingBulk, setPendingBulk] = useState<BulkAction | null>(null);
   const [summary, setSummary] = useState<{
@@ -78,10 +85,9 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
   const bulk = useMutation({
     retry: false,
     mutationFn: async ({ action, targets }: { action: BulkAction; targets: Person[] }) => {
-      const ids = targets.map((person) => person.publicId);
       return action.kind === "status"
-        ? changePeopleStatus(ids, action.status, action.terminationDate)
-        : deletePeople(ids);
+        ? changePeopleStatus(statusChangeItems(targets, action))
+        : deletePeople(targets.map((person) => person.publicId));
     },
     onSuccess: (result, { action, targets }) => {
       setSummary({
@@ -94,6 +100,9 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
         ),
       });
       setSelected(new Set());
+      setBulkTerminationDate("");
+      setBulkNote("");
+      setBulkReturnDate(todayCalendarDate());
     },
     onError: async (mutationError) => {
       const outcome = await recover(mutationError);
@@ -111,6 +120,13 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
   const totalPages = data?.meta.totalPages ?? 1;
   const filtered = Boolean(search.q || search.status);
   const selectedPeople = people.filter((person) => selected.has(person.publicId));
+  const needsReturnDate =
+    bulkStatus !== undefined &&
+    !isFormerStatus(bulkStatus) &&
+    selectedPeople.some((person) => isFormerStatus(person.status));
+  const latestLeavingDate = needsReturnDate ? latestLeavingDateOf(selectedPeople) : null;
+  const returnTooEarly =
+    latestLeavingDate !== null && bulkReturnDate !== "" && bulkReturnDate <= latestLeavingDate;
 
   function applySearch(next: RosterSearch) {
     setSelected(new Set());
@@ -249,12 +265,55 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
                   />
                 </div>
               )}
+              {needsTerminationDate && (
+                <div className="w-64 space-y-1.5">
+                  <Label htmlFor="bulk-termination-note">{t("field.terminationNote")}</Label>
+                  <Input
+                    id="bulk-termination-note"
+                    value={bulkNote}
+                    maxLength={employmentNoteMaxLength}
+                    disabled={canBulkUpdate.state === "disabled"}
+                    onChange={(event) => setBulkNote(event.target.value)}
+                  />
+                </div>
+              )}
+              {needsReturnDate && (
+                <div className="w-44 space-y-1.5">
+                  <Label htmlFor="bulk-return-date">{t("bulk.returnDate")}</Label>
+                  <Input
+                    id="bulk-return-date"
+                    type="date"
+                    value={bulkReturnDate}
+                    disabled={canBulkUpdate.state === "disabled"}
+                    aria-invalid={returnTooEarly}
+                    aria-describedby={latestLeavingDate ? "bulk-return-date-hint" : undefined}
+                    onChange={(event) => setBulkReturnDate(event.target.value)}
+                  />
+                  {latestLeavingDate && (
+                    <p
+                      id="bulk-return-date-hint"
+                      className={cn(
+                        "text-xs",
+                        returnTooEarly
+                          ? "text-[var(--color-danger)]"
+                          : "text-[var(--color-text-muted)]",
+                      )}
+                    >
+                      {t("bulk.returnDateHint", {
+                        date: formatCalendarDate(latestLeavingDate, locale),
+                      })}
+                    </p>
+                  )}
+                </div>
+              )}
               <Button
                 intent="action"
                 disabled={
                   canBulkUpdate.state === "disabled" ||
                   !bulkStatus ||
                   (needsTerminationDate && bulkTerminationDate === "") ||
+                  (needsReturnDate && bulkReturnDate === "") ||
+                  returnTooEarly ||
                   bulk.isPending
                 }
                 onClick={() =>
@@ -263,6 +322,8 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
                     kind: "status",
                     status: bulkStatus,
                     terminationDate: needsTerminationDate ? bulkTerminationDate : null,
+                    terminationNote: bulkNote,
+                    returnDate: bulkReturnDate,
                   })
                 }
               >

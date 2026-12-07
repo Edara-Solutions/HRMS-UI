@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useCompanySession } from "@/shared/auth";
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
@@ -39,6 +39,7 @@ interface RenderPersonOptions {
   mode?: string;
   status?: string;
   person?: Record<string, unknown>;
+  periods?: Record<string, unknown>[];
 }
 
 function renderPerson({
@@ -49,8 +50,13 @@ function renderPerson({
   mode = "NORMAL",
   status = "ACTIVE",
   person,
+  periods = [],
 }: RenderPersonOptions = {}) {
   const net = operationNetwork.install();
+  net.on("GET /api/v1/company/users/{publicId}/employment-periods", () => ({
+    status: 200,
+    body: { items: periods },
+  }));
   net.on("GET /api/v1/company/users/{publicId}", () => ({
     status: 200,
     body: personBody(target, { status, ...person }),
@@ -101,6 +107,15 @@ async function confirmIn(name: string, typed?: string) {
   const dialog = await screen.findByRole("dialog");
   if (typed) fireEvent.change(within(dialog).getByRole("textbox"), { target: { value: typed } });
   fireEvent.click(within(dialog).getByRole("button", { name }));
+}
+
+const at = "2026-04-01T00:00:00.000Z";
+
+async function chooseOption(combobox: string, option: string) {
+  const trigger = await screen.findByRole("combobox", { name: combobox });
+  await waitFor(() => expect(trigger).toBeEnabled());
+  fireEvent.click(trigger);
+  fireEvent.click(await screen.findByRole("option", { name: option }));
 }
 
 describe("Company person detail", () => {
@@ -405,10 +420,19 @@ describe("Company person detail", () => {
   });
 });
 
+/** Pins today's date, the hire date a return is offered, without faking React Query's timers. */
+function returnOn(day: string) {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${day}T09:00:00`));
+  });
+  afterEach(() => vi.useRealTimers());
+}
+
 describe("Company person leaving and rehire", () => {
+  returnOn("2026-11-15");
   const retired = { publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Fax Operator" };
   const archiveClerk = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Archive Clerk" };
-  const at = "2026-04-01T00:00:00.000Z";
   const formerHolder = {
     status: "RESIGNED",
     terminationDate: "2026-06-30",
@@ -426,13 +450,6 @@ describe("Company person leaving and rehire", () => {
       body: { items: [{ ...archiveClerk, createdAt: at, updatedAt: at }] },
     }));
     return net;
-  }
-
-  async function chooseOption(combobox: string, option: string) {
-    const trigger = await screen.findByRole("combobox", { name: combobox });
-    await waitFor(() => expect(trigger).toBeEnabled());
-    fireEvent.click(trigger);
-    fireEvent.click(await screen.findByRole("option", { name: option }));
   }
 
   it("shows a former employee's deleted job by name with no forced choice", async () => {
@@ -477,7 +494,12 @@ describe("Company person leaving and rehire", () => {
     expect(await screen.findByText("Details saved.")).toBeInTheDocument();
     expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toEqual({
       params: { publicId: peopleIds.colleague },
-      body: { status: "ACTIVE", terminationDate: null, jobPublicId: archiveClerk.publicId },
+      body: {
+        status: "ACTIVE",
+        hireDate: "2026-11-15",
+        terminationDate: null,
+        jobPublicId: archiveClerk.publicId,
+      },
     });
   });
 
@@ -494,7 +516,12 @@ describe("Company person leaving and rehire", () => {
 
     expect(await screen.findByText("Details saved.")).toBeInTheDocument();
     expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
-      body: { status: "PROBATION", terminationDate: null, jobPublicId: null },
+      body: {
+        status: "PROBATION",
+        hireDate: "2026-11-15",
+        terminationDate: null,
+        jobPublicId: null,
+      },
     });
   });
 
@@ -587,5 +614,91 @@ describe("Company person leaving and rehire", () => {
     expect(
       await screen.findByText("Select an active job. This one is no longer available."),
     ).toBeVisible();
+  });
+});
+
+describe("Company person employment history", () => {
+  returnOn("2025-09-01");
+  const period = (overrides: Record<string, unknown>) => ({
+    publicId: crypto.randomUUID(),
+    startDate: "2024-01-15",
+    endDate: null,
+    endReason: null,
+    note: null,
+    createdAt: at,
+    updatedAt: at,
+    ...overrides,
+  });
+
+  it("lists each stint newest first with its reason and note", async () => {
+    renderPerson({
+      periods: [
+        period({ startDate: "2025-09-01" }),
+        period({ endDate: "2025-03-31", endReason: "RESIGNED", note: "Moved abroad" }),
+      ],
+    });
+
+    const history = await screen.findByRole("region", { name: "Employment history" });
+    const stints = await within(history).findAllByRole("listitem");
+    expect(stints).toHaveLength(2);
+    expect(stints[0]).toHaveTextContent("1 Sept 2025 – Present");
+    expect(stints[1]).toHaveTextContent("15 Jan 2024 – 31 Mar 2025");
+    expect(stints[1]).toHaveTextContent("Resigned");
+    expect(stints[1]).toHaveTextContent("Moved abroad");
+  });
+
+  it("offers today as the return date and refuses one before the leaving date", async () => {
+    const net = renderPerson({
+      person: { status: "RESIGNED", terminationDate: "2025-03-31" },
+    });
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague, { hireDate: "2025-09-15" }),
+    }));
+
+    await chooseOption("Status", "Active");
+    const hireDate = screen.getByLabelText("Hire date");
+    expect(hireDate).toHaveValue("2025-09-01");
+
+    fireEvent.change(hireDate, { target: { value: "2025-03-31" } });
+    expect(
+      await screen.findByText("Enter the day they return, after their leaving date (31 Mar 2025)."),
+    ).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save details" })).toBeDisabled();
+
+    fireEvent.change(hireDate, { target: { value: "2025-09-15" } });
+    const save = screen.getByRole("button", { name: "Save details" });
+    await waitFor(() => expect(save).toBeEnabled());
+    fireEvent.click(save);
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
+      body: { status: "ACTIVE", hireDate: "2025-09-15", terminationDate: null },
+    });
+  });
+
+  it("takes an optional leaving note when someone leaves", async () => {
+    const net = renderPerson();
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague, {
+        status: "RESIGNED",
+        terminationDate: "2026-10-31",
+        terminationNote: "Moved abroad",
+      }),
+    }));
+    expect(screen.queryByLabelText("Leaving note")).not.toBeInTheDocument();
+
+    await chooseOption("Status", "Resigned");
+    fireEvent.change(await screen.findByLabelText("Termination date"), {
+      target: { value: "2026-10-31" },
+    });
+    fireEvent.change(screen.getByLabelText("Leaving note"), { target: { value: "Moved abroad" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
+      body: { status: "RESIGNED", terminationDate: "2026-10-31", terminationNote: "Moved abroad" },
+    });
   });
 });

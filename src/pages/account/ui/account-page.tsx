@@ -5,6 +5,7 @@ import { OperationRefusal } from "@/shared/api";
 import { type AudienceName, useAudienceSession } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import { loadSelfService } from "../api/self-service";
+import { OwnEmploymentHistory } from "./own-employment-history";
 import { ProfileEditor } from "./profile-editor";
 import { SecurityPanel } from "./security-panel";
 import { SessionList } from "./session-list";
@@ -71,7 +72,10 @@ export function AccountPage({ audience, section }: AccountPageProps) {
       ) : (
         <div key={`${audience}:${identity.publicId}`}>
           {section === "profile" ? (
-            <ProfileEditor identity={identity} service={service.data} />
+            <div className="space-y-6">
+              <ProfileEditor identity={identity} service={service.data} />
+              <OwnEmploymentHistory identity={identity} service={service.data} />
+            </div>
           ) : section === "security" ? (
             <SecurityPanel identity={identity} service={service.data} />
           ) : (

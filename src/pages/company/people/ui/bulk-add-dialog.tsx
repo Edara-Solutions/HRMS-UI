@@ -3,8 +3,10 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
+import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
+import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { createPeople, rosterRoot } from "../api/people";
@@ -28,6 +30,7 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   const userPublicId = access.user?.publicId ?? "";
   const [text, setText] = useState("");
   const [jobPublicId, setJobPublicId] = useState<string | null>(null);
+  const [hireDate, setHireDate] = useState(todayCalendarDate);
   const [problem, setProblem] = useState<string | null>(null);
   const [result, setResult] = useState<{ summary: BulkSummary; labels: string[] } | null>(null);
   const create = useMutation({
@@ -39,6 +42,7 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   function close() {
     setText("");
     setJobPublicId(null);
+    setHireDate(todayCalendarDate());
     setProblem(null);
     setResult(null);
     onClose();
@@ -47,7 +51,11 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   async function submit() {
     setProblem(null);
     setResult(null);
-    const parsed = parseBulkRows(text);
+    if (hireDate === "") {
+      setProblem(t("bulkAdd.hireDateRequired"));
+      return;
+    }
+    const parsed = parseBulkRows(text, hireDate);
     if (parsed.invalidLines.length > 0) {
       setProblem(t("bulkAdd.invalidLines", { lines: parsed.invalidLines.join(", ") }));
       return;
@@ -102,6 +110,24 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
                 disabled={create.isPending}
                 onChange={(event) => setText(event.target.value)}
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={`${inputId}-hire-date`}>{t("field.hireDate")}</Label>
+              <Input
+                id={`${inputId}-hire-date`}
+                type="date"
+                className="w-44"
+                value={hireDate}
+                aria-describedby={`${inputId}-hire-date-hint`}
+                disabled={create.isPending}
+                onChange={(event) => setHireDate(event.target.value)}
+              />
+              <p
+                id={`${inputId}-hire-date-hint`}
+                className="text-xs text-[var(--color-text-muted)]"
+              >
+                {t("bulkAdd.hireDateHint")}
+              </p>
             </div>
             <div className="space-y-1">
               <CompanyJobPicker

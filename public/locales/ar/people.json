@@ -188,5 +188,17 @@
   "restriction.access-session-read-only": "جلسة الوصول هذه للقراءة فقط.",
   "person.rehireWarning": "لا يمكن إعادة تفعيل {{name}} مع تعيينات محذوفة. اختر بدائل نشطة أو امسحها.",
   "field.terminationDate": "تاريخ انتهاء الخدمة",
-  "bulkAdd.jobHint": "اختياري. يحصل كل من في هذه القائمة على الوظيفة المختارة."
+  "bulkAdd.jobHint": "اختياري. يحصل كل من في هذه القائمة على الوظيفة المختارة.",
+  "employment.title": "سجل التوظيف",
+  "employment.empty": "لا توجد فترات توظيف مسجلة.",
+  "employment.present": "حتى الآن",
+  "field.terminationNote": "ملاحظة المغادرة",
+  "person.terminationNoteHint": "اختيارية. تظهر لمن يمكنه الاطلاع على سجلات الموظفين، ولا تظهر للموظف نفسه.",
+  "error.returnDate": "أدخل تاريخ عودته، بعد تاريخ مغادرته ({{date}}).",
+  "bulk.returnDate": "تاريخ العودة",
+  "bulkAdd.hireDateHint": "يبدأ جميع من في القائمة في هذا اليوم.",
+  "bulkAdd.hireDateRequired": "أدخل تاريخ التعيين لجميع من في القائمة.",
+  "person.returnDateHint": "يوم عودته. غادر في {{date}}.",
+  "error.leavingDateMissing": "لا يحتوي هذا السجل على تاريخ مغادرة. حدده واحفظ، ثم غيّر الحالة.",
+  "bulk.returnDateHint": "بعد آخر تاريخ مغادرة بين المحددين ({{date}})."
 }

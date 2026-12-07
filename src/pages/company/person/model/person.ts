@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { companyPeopleOperations } from "@/shared/api";
 import type { AccessFacts, CompanyUser } from "@/shared/auth";
+import { employmentNoteMaxLength } from "@/widgets/employment-history";
 
 type Operations = typeof companyPeopleOperations;
 export type PersonRecord = z.output<Operations["user"]["responses"]["200"]>;
@@ -44,8 +45,9 @@ export const personFormSchema = z
     departmentPublicId: z.string().uuid().nullable(),
     jobPublicId: z.string().uuid().nullable(),
     level: z.string().trim().max(80, "tooLong"),
-    hireDate: z.string().trim(),
+    hireDate: z.string().trim().min(1, "required"),
     terminationDate: z.string().trim(),
+    terminationNote: z.string().trim().max(employmentNoteMaxLength, "tooLong"),
     status: z.enum(personStatuses),
     employmentType: z.enum(employmentTypes).nullable(),
     workLocation: z.enum(workLocations).nullable(),
@@ -74,8 +76,9 @@ export function toPersonForm(person: PersonRecord): PersonFormValues {
     departmentPublicId: person.departmentPublicId ?? null,
     jobPublicId: person.job?.publicId ?? null,
     level: person.level ?? "",
-    hireDate: person.hireDate?.slice(0, 10) ?? "",
+    hireDate: person.hireDate.slice(0, 10),
     terminationDate: person.terminationDate?.slice(0, 10) ?? "",
+    terminationNote: person.terminationNote ?? "",
     status: person.status,
     employmentType: person.employmentType,
     workLocation: person.workLocation,
@@ -120,8 +123,8 @@ export function deletedAssignmentsToReplace(
 
 /**
  * Only edited allow-listed fields are sent; an emptied optional text field becomes null. The
- * termination date belongs to former employees only: it is sent when one is set or changed, and a
- * reactivation clears it.
+ * termination date and leaving note belong to former employees only: they are sent when set or
+ * changed, and a reactivation clears the date.
  */
 export function buildPersonUpdate(
   values: PersonFormValues,
@@ -138,15 +141,31 @@ export function buildPersonUpdate(
   if (dirty.departmentPublicId) update.departmentPublicId = values.departmentPublicId;
   if (dirty.jobPublicId) update.jobPublicId = values.jobPublicId;
   if (dirty.level) update.level = values.level || null;
-  if (dirty.hireDate) update.hireDate = values.hireDate || null;
+  if (dirty.hireDate) update.hireDate = values.hireDate;
   if (dirty.status) update.status = values.status;
   if (dirty.employmentType) update.employmentType = values.employmentType;
   if (dirty.workLocation) update.workLocation = values.workLocation;
   if (isFormerStatus(values.status) && dirty.terminationDate)
     update.terminationDate = values.terminationDate;
+  if (isFormerStatus(values.status) && dirty.terminationNote)
+    update.terminationNote = values.terminationNote.trim() || null;
   if (dirty.status && before && isReactivation(before.status, values.status))
     update.terminationDate = null;
   return update;
+}
+
+/**
+ * A returning employee starts a new Employment Period, so the move back needs the day they return:
+ * a hire date after the day they left. Returns the problem to show on the hire date, if any.
+ */
+export function returnDateProblem(
+  person: Pick<PersonRecord, "status" | "terminationDate">,
+  values: Pick<PersonFormValues, "status" | "hireDate">,
+): "returnDate" | "leavingDateMissing" | null {
+  if (!isReactivation(person.status, values.status)) return null;
+  // A record from before Employment Periods may have no leaving date; it must be set first.
+  if (!person.terminationDate) return "leavingDateMissing";
+  return values.hireDate > person.terminationDate.slice(0, 10) ? null : "returnDate";
 }
 
 const usableStatuses: readonly PersonRecord["status"][] = ["ACTIVE", "ONBOARDING", "PROBATION"];

@@ -6,9 +6,9 @@ import {
 } from "@/shared/api";
 import {
   type NewPerson,
-  type PersonStatus,
   type RosterSearch,
   rosterPageSize,
+  type StatusItem,
 } from "../model/roster";
 
 export function rosterQuery(userPublicId: string, search: RosterSearch) {
@@ -50,18 +50,9 @@ export function createPeople(body: NewPerson[]) {
   return requestCompanyOperation(operations.createUsers, { body });
 }
 
-/**
- * Moves everyone to one status. A former status needs the termination date; any other status sends
- * `null` so a reactivated person's old date is cleared in the same update, as the server requires.
- */
-export function changePeopleStatus(
-  publicIds: readonly string[],
-  status: PersonStatus,
-  terminationDate: string | null,
-) {
-  return requestCompanyOperation(operations.updateUsers, {
-    body: publicIds.map((publicId) => ({ publicId, status, terminationDate })),
-  });
+/** Moves everyone to one status, each with their own update from `statusChangeItems`. */
+export function changePeopleStatus(items: StatusItem[]) {
+  return requestCompanyOperation(operations.updateUsers, { body: items });
 }
 
 export function deletePeople(publicIds: readonly string[]) {

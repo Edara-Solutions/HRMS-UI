@@ -68,6 +68,9 @@
   "user.lifecycle.created": "إنشاء مستخدم",
   "user.lifecycle.deleted": "حذف مستخدم",
   "user.lifecycle.updated": "تحديث مستخدم",
+  "user.employment.started": "بدء التوظيف",
+  "user.employment.ended": "انتهاء التوظيف",
+  "user.employment.corrected": "تصحيح فترة التوظيف",
   "field.accessMode": "وضع الوصول",
   "field.activatedAt": "تاريخ التفعيل",
   "field.addressLine": "العنوان",
@@ -341,5 +344,12 @@
   "company.job.created": "تم إنشاء الوظيفة",
   "company.job.updated": "تم تعديل الوظيفة",
   "company.job.deleted": "تم حذف الوظيفة",
-  "field.previousName": "الاسم السابق"
+  "field.previousName": "الاسم السابق",
+  "field.periodPublicId": "فترة التوظيف",
+  "field.startDate": "تاريخ البدء",
+  "field.endDate": "تاريخ الانتهاء",
+  "field.endReason": "سبب الانتهاء",
+  "field.kind": "النوع",
+  "field.previous": "السابق",
+  "field.current": "الحالي"
 }

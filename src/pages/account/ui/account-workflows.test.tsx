@@ -8,6 +8,7 @@ import { companySelfSchemas } from "@/shared/company-self";
 import { platformSelfSchemas } from "@/shared/platform-self";
 import { companySessionFixture } from "../../../test/audience-fixtures";
 import type { SelfService } from "../api/self-service";
+import { OwnEmploymentHistory } from "./own-employment-history";
 import { ProfileEditor } from "./profile-editor";
 import { SessionList } from "./session-list";
 
@@ -48,6 +49,7 @@ function companyService() {
       meta: { mode: "page", page: 1, pageSize: 20, totalItems: 1, totalPages: 1 },
     }),
     revokeSession: vi.fn().mockResolvedValue(undefined),
+    readEmploymentHistory: vi.fn().mockResolvedValue({ items: [] }),
     canRevokeCurrent: true,
     signOut: vi.fn().mockResolvedValue({ remoteConfirmed: true }),
   } satisfies SelfService;
@@ -68,7 +70,12 @@ function sessionPage(items: Array<typeof row>) {
 }
 
 function platformService() {
-  return { ...companyService(), schemas: platformSelfSchemas, canRevokeCurrent: false };
+  return {
+    ...companyService(),
+    schemas: platformSelfSchemas,
+    readEmploymentHistory: null,
+    canRevokeCurrent: false,
+  };
 }
 
 function listOtherSessionThenItsRemoval(
@@ -216,5 +223,44 @@ describe("SELF sessions workflow", () => {
     renderWorkflow(<SessionList identity={identity} service={service} />);
     expect(await screen.findByText("No sessions to show.")).toBeInTheDocument();
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+});
+
+describe("SELF employment history", () => {
+  const stint = (overrides: Record<string, unknown>) => ({
+    publicId: crypto.randomUUID(),
+    startDate: "2024-01-15",
+    endDate: null,
+    endReason: null,
+    createdAt: "2026-09-27T00:00:00Z",
+    updatedAt: "2026-09-27T00:00:00Z",
+    ...overrides,
+  });
+
+  it("shows a Company employee their own stints, newest first and read-only", async () => {
+    const service = companyService();
+    service.readEmploymentHistory.mockResolvedValue({
+      items: [
+        stint({ startDate: "2025-09-01" }),
+        stint({ endDate: "2025-03-31", endReason: "RESIGNED" }),
+      ],
+    });
+    renderWorkflow(<OwnEmploymentHistory identity={identity} service={service} />);
+
+    const history = await screen.findByRole("region", { name: "Employment history" });
+    const stints = await within(history).findAllByRole("listitem");
+    expect(stints.map((item) => item.textContent)).toEqual([
+      "1 Sept 2025 – Present",
+      "15 Jan 2024 – 31 Mar 2025Resigned",
+    ]);
+    expect(within(history).queryByRole("button")).toBeNull();
+    expect(within(history).queryByRole("textbox")).toBeNull();
+  });
+
+  it("has no employment history for a Platform account", () => {
+    renderWorkflow(
+      <OwnEmploymentHistory identity={platformIdentity} service={platformService()} />,
+    );
+    expect(screen.queryByRole("region", { name: "Employment history" })).toBeNull();
   });
 });
