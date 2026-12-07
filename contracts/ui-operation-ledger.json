@@ -208,6 +208,11 @@
     "consumers": ["src/shared/api/company-api.ts", "src/shared/company-auth/index.ts"]
   },
   {
+    "key": "GET /api/v1/company/me/employment-periods",
+    "audience": "company",
+    "consumers": ["src/shared/company-self/index.ts"]
+  },
+  {
     "key": "GET /api/v1/company/me/profile",
     "audience": "company",
     "consumers": ["src/shared/company-self/index.ts"]
@@ -309,6 +314,11 @@
   },
   {
     "key": "GET /api/v1/company/users/{publicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/person/api/person.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/users/{publicId}/employment-periods",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
   },
