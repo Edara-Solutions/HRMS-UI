@@ -51,6 +51,7 @@ const baseUser: CompanyUser = {
   locale: "en",
   timezone: "UTC",
   displayTimeZone: "UTC",
+  companyTimeZone: "UTC",
   photoUrl: null,
 };
 

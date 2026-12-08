@@ -25,6 +25,7 @@ const identity = {
   locale: "en",
   timezone: "UTC",
   displayTimeZone: "UTC",
+  companyTimeZone: "UTC",
   permissions: [],
 };
 const company: CompanySession = {

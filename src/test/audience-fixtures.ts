@@ -36,6 +36,7 @@ export function companySessionFixture(
       locale: "en",
       timezone: null,
       displayTimeZone: "UTC",
+      companyTimeZone: "UTC",
       photoUrl: null,
       ...user,
     },

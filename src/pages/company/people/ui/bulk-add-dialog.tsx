@@ -30,7 +30,9 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   const userPublicId = access.user?.publicId ?? "";
   const [text, setText] = useState("");
   const [jobPublicId, setJobPublicId] = useState<string | null>(null);
-  const [hireDate, setHireDate] = useState(todayCalendarDate);
+  // Bulk-added people join with no Branch, so their "today" is the Company's.
+  const companyToday = () => todayCalendarDate(access.user?.companyTimeZone);
+  const [hireDate, setHireDate] = useState(companyToday);
   const [problem, setProblem] = useState<string | null>(null);
   const [result, setResult] = useState<{ summary: BulkSummary; labels: string[] } | null>(null);
   const create = useMutation({
@@ -42,7 +44,7 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   function close() {
     setText("");
     setJobPublicId(null);
-    setHireDate(todayCalendarDate());
+    setHireDate(companyToday());
     setProblem(null);
     setResult(null);
     onClose();
