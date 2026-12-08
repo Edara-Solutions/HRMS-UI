@@ -10,7 +10,6 @@ test-results/
 .env.production
 *.tsbuildinfo
 .vite-dev.*.log
-dist-e2e
 
 .claude/*
 # !.claude/skills/
