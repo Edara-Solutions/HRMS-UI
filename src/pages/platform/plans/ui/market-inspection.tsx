@@ -145,7 +145,7 @@ export function MarketInspection({ publicId, search }: Props) {
         <Button
           type="submit"
           variant="secondary"
-          className="justify-self-start whitespace-nowrap"
+          className="h-auto min-h-9 max-w-full justify-self-start whitespace-normal py-2 text-start"
           leadingIcon={<Search size={14} aria-hidden="true" />}
         >
           {t("inspect")}

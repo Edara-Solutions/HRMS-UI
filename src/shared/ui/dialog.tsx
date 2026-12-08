@@ -20,6 +20,31 @@ function nextPhaseOnOpenChange(open: boolean, currentPhase: Phase): Phase {
   return currentPhase === "closed" ? "closed" : "closing";
 }
 
+/** How long focus return keeps waiting for a trigger that is disabled while its work settles. */
+const FOCUS_RETURN_WAIT_MS = 2_000;
+
+/**
+ * Returns focus to the element that opened the dialog. A trigger is often disabled while the
+ * command the dialog started is still settling, and a disabled element cannot take focus, so
+ * this keeps trying each frame until it can. It stops as soon as focus lands anywhere but the
+ * page body or the closing panel: the person has moved on.
+ */
+function returnFocus(target: HTMLElement, closingPanel: HTMLElement | null) {
+  const deadline = performance.now() + FOCUS_RETURN_WAIT_MS;
+  const stillWaiting = () => {
+    const active = document.activeElement;
+    return active === null || active === document.body || closingPanel?.contains(active) === true;
+  };
+  const attempt = () => {
+    if (!target.isConnected || !stillWaiting()) return;
+    target.focus();
+    if (document.activeElement !== target && performance.now() < deadline) {
+      requestAnimationFrame(attempt);
+    }
+  };
+  attempt();
+}
+
 function trapTabFocus(panel: HTMLElement, event: KeyboardEvent) {
   const focusable = panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
   if (focusable.length === 0) {
@@ -111,7 +136,7 @@ export function Dialog({
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      previouslyFocused?.focus();
+      if (previouslyFocused) returnFocus(previouslyFocused, panelRef.current);
     };
   }, [open]);
 

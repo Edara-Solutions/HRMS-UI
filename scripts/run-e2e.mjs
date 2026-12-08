@@ -6,15 +6,24 @@ const require = createRequire(import.meta.url);
 const serverUrl = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
 const serverAddress = new URL(serverUrl);
 const serverTimeoutMs = 60_000;
-const serverCommand = [
-  "bun",
-  resolve(dirname(require.resolve("vite/package.json")), "bin/vite.js"),
+const vite = resolve(dirname(require.resolve("vite/package.json")), "bin/vite.js");
+const outDir = "dist-e2e";
+/**
+ * E2E runs against a production build served by `vite preview`. The dev server transforms
+ * hundreds of modules per page on demand, and with parallel workers a page can take longer
+ * to mount than an assertion waits. `E2E_DEV_SERVER=1` keeps the dev server for debugging.
+ */
+const useDevServer = process.env.E2E_DEV_SERVER === "1";
+const listen = [
   "--host",
   serverAddress.hostname,
   "--port",
   serverAddress.port || "3000",
   "--strictPort",
 ];
+const serverCommand = useDevServer
+  ? ["bun", vite, ...listen]
+  : ["bun", vite, "preview", "--outDir", outDir, ...listen];
 const playwrightCommand = [
   "node",
   resolve(dirname(require.resolve("@playwright/test/package.json")), "cli.js"),
@@ -85,6 +94,15 @@ async function stopProcess(child) {
 
     taskkill.once("exit", resolve);
   });
+}
+
+if (!useDevServer) {
+  const build = spawnProcess("bun", [vite, "build", "--outDir", outDir, "--emptyOutDir"]);
+  const { code } = await waitForExit(build);
+  if (code !== 0) {
+    console.error("The E2E build failed.");
+    process.exit(code ?? 1);
+  }
 }
 
 const server = spawnProcess(serverCommand[0], serverCommand.slice(1), {

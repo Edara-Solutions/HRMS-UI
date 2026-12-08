@@ -39,3 +39,64 @@ describe("Dialog focus management", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });
+
+/** A trigger that stays disabled while the work its dialog started is still settling. */
+function SavingHarness() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { titleId } = useDialogIds();
+
+  return (
+    <>
+      <button type="button" disabled={busy} onClick={() => setOpen(true)}>
+        Add contact
+      </button>
+      <button type="button" onClick={() => setBusy(false)}>
+        Finish saving
+      </button>
+      <Dialog open={open} onClose={() => setOpen(false)} titleId={titleId}>
+        <DialogTitle id={titleId}>New contact</DialogTitle>
+        <button
+          type="button"
+          onClick={() => {
+            setBusy(true);
+            setOpen(false);
+          }}
+        >
+          Save
+        </button>
+      </Dialog>
+    </>
+  );
+}
+
+describe("Dialog focus return to a trigger that is briefly disabled", () => {
+  it("lands on the trigger once it can take focus again", async () => {
+    render(<SavingHarness />);
+    const trigger = screen.getByRole("button", { name: "Add contact" });
+    trigger.focus();
+    fireEvent.click(trigger);
+
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect(trigger).toBeDisabled();
+    expect(trigger).not.toHaveFocus();
+
+    fireEvent.click(screen.getByRole("button", { name: "Finish saving", hidden: true }));
+    await waitFor(() => expect(trigger).toHaveFocus());
+  });
+
+  it("does not take focus back once the person has moved on", async () => {
+    render(<SavingHarness />);
+    const trigger = screen.getByRole("button", { name: "Add contact" });
+    trigger.focus();
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    const elsewhere = screen.getByRole("button", { name: "Finish saving", hidden: true });
+    elsewhere.focus();
+    fireEvent.click(elsewhere);
+
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(elsewhere).toHaveFocus();
+  });
+});
