@@ -18,7 +18,5 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
     setupFiles: ["./src/test/setup.ts"],
     css: true,
-    // Above the async-wait ceiling set in src/test/setup.ts, so a slow wait fails as a wait.
-    testTimeout: 15_000,
   },
 });

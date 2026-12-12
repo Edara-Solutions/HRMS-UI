@@ -1,6 +1,6 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Dialog, DialogTitle, useDialogIds } from "./dialog";
 
 afterEach(cleanup);
@@ -98,5 +98,29 @@ describe("Dialog focus return to a trigger that is briefly disabled", () => {
 
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(elsewhere).toHaveFocus();
+  });
+});
+
+describe("Dialog open and close transitions", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("still unmounts when the entrance frame lands after the dialog has closed", async () => {
+    // Under concurrent rendering the entrance frame can fire after `open` has flipped back,
+    // before the effect that would cancel it runs. Replay that order directly.
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    render(<DialogHarness />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+    act(() => {
+      for (const frame of frames.splice(0)) frame(performance.now());
+    });
+
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 });

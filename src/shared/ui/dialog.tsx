@@ -93,10 +93,12 @@ export function Dialog({
 
   // Adjusted synchronously during render (not in an effect) so the very same commit that flips
   // `open` also mounts the panel DOM node — otherwise the focus-management effect below would run
-  // one commit too early and find `panelRef.current` still null.
-  const prevOpenRef = useRef(open);
-  if (open !== prevOpenRef.current) {
-    prevOpenRef.current = open;
+  // one commit too early and find `panelRef.current` still null. The previous value lives in
+  // state, not a ref: React can discard an interrupted render, and a ref written during it would
+  // keep the new value while the phase update is thrown away, stranding the dialog on screen.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
     setPhase(nextPhaseOnOpenChange(open, phase));
   }
 
@@ -106,13 +108,20 @@ export function Dialog({
 
   useEffect(() => {
     if (phase !== "entering") return;
-    const raf = requestAnimationFrame(() => setPhase("open"));
+    // Each scheduled step only advances the phase it was scheduled for: under concurrent
+    // rendering the callback can fire after `open` has already flipped again.
+    const raf = requestAnimationFrame(() =>
+      setPhase((current) => (current === "entering" ? "open" : current)),
+    );
     return () => cancelAnimationFrame(raf);
   }, [phase]);
 
   useEffect(() => {
     if (phase !== "closing") return;
-    const timeout = setTimeout(() => setPhase("closed"), EXIT_DURATION_MS);
+    const timeout = setTimeout(
+      () => setPhase((current) => (current === "closing" ? "closed" : current)),
+      EXIT_DURATION_MS,
+    );
     return () => clearTimeout(timeout);
   }, [phase]);
 

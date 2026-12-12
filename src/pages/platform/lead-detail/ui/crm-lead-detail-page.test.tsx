@@ -253,9 +253,9 @@ describe("Platform lead workspace", () => {
     expect(net.count(operations.addContact.key)).toBe(0);
     fireEvent.change(email, { target: { value: "new@example.test" } });
     fireEvent.click(dialog.getByRole("button", { name: "Add contact" }));
-    // The dialog closes only once the save has refetched every lead read and the exit
-    // transition has ended, so this waits on the suite's async ceiling, not a local guess.
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    // The dialog closes after the save settles and its exit transition ends; slow CI runners
+    // need longer than the default wait.
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 3_000 });
     expect(net.calls.find(({ key }) => key === operations.addContact.key)?.input).toEqual({
       params: { publicId: leadIds.lead },
       body: { name: "New contact", email: "new@example.test", isPrimary: false },

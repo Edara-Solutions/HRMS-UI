@@ -1,5 +1,4 @@
 import "@testing-library/jest-dom/vitest";
-import { configure } from "@testing-library/react";
 import { vi } from "vitest";
 import { i18next } from "@/shared/i18n";
 import arAudit from "../../public/locales/ar/audit.json";
@@ -114,11 +113,6 @@ i18next.addResourceBundle("ar", "platform-email-deliveries", arplatformemaildeli
 
 import arPlatformAccessSession from "../../public/locales/ar/platform-access-session.json";
 import enPlatformAccessSession from "../../public/locales/en/platform-access-session.json";
-
-// `findBy*` and `waitFor` give up after 1 s by default. Several flows (save, refetch, close)
-// chain more async steps than a busy CI runner finishes in that time; 5 s keeps them honest
-// without hiding a real failure, which still fails, only later.
-configure({ asyncUtilTimeout: 5_000 });
 
 i18next.addResourceBundle("en", "platform-access-session", enPlatformAccessSession);
 i18next.addResourceBundle("ar", "platform-access-session", arPlatformAccessSession);
