@@ -88,6 +88,7 @@
   "create": "Create Company",
   "activatedAt": "Activated at",
   "field.logo": "Logo",
+  "missingCommercialConfig": "Freeze and Suspend are unavailable because this Company has no commercial configuration.",
   "transitionUnavailable": "This transition is unavailable in the verified current state.",
   "back": "Back to Companies",
   "loading": "Loading Company records…",

@@ -42,7 +42,13 @@ function Workspace() {
 }
 
 function open(
-  options: { status?: string; permissions?: string[]; frozen?: boolean; ready?: boolean } = {},
+  options: {
+    missingConfig?: boolean;
+    status?: string;
+    permissions?: string[];
+    frozen?: boolean;
+    ready?: boolean;
+  } = {},
 ) {
   const net = operationNetwork.install();
   const session = platformSessionFixture({
@@ -62,16 +68,20 @@ function open(
     status: 200,
     body: companyActivationBody(options.ready ?? false),
   }));
-  net.on("GET /api/v1/platform/companies/{publicId}/commercial-config", () => ({
-    status: 200,
-    body: {
-      ...companyCommercialBody(options.frozen),
-      siteStatus: {
-        ...companyCommercialBody(options.frozen).siteStatus,
-        isBlocked: options.status === "SUSPENDED",
-      },
-    },
-  }));
+  net.on("GET /api/v1/platform/companies/{publicId}/commercial-config", () =>
+    options.missingConfig
+      ? { status: 404, body: problemBody(404) }
+      : {
+          status: 200,
+          body: {
+            ...companyCommercialBody(options.frozen),
+            siteStatus: {
+              ...companyCommercialBody(options.frozen).siteStatus,
+              isBlocked: options.status === "SUSPENDED",
+            },
+          },
+        },
+  );
   net.on("GET /api/v1/platform/companies/{publicId}/subscription", () => ({
     status: 200,
     body: companySubscriptionBody(),
@@ -156,6 +166,22 @@ describe("Platform Company workspace", () => {
       },
     });
     expect(screen.queryByLabelText("isActive")).toBeNull();
+  });
+  it("explains missing configuration and prevents site commands without blocking deletion", async () => {
+    const { net } = open({ missingConfig: true });
+    await selectSection("Access & lifecycle");
+    expect(
+      await screen.findByText(
+        "Freeze and Suspend are unavailable because this Company has no commercial configuration.",
+      ),
+    ).toBeVisible();
+    for (const name of ["Freeze", "Unfreeze", "Suspend", "Unsuspend"]) {
+      const button = screen.getByRole("button", { name });
+      expect(button).toBeDisabled();
+      fireEvent.click(button);
+      expect(net.count(`POST /api/v1/platform/companies/{publicId}/${name.toLowerCase()}`)).toBe(0);
+    }
+    expect(screen.getByRole("button", { name: "Delete Company" })).toBeEnabled();
   });
   it.each([
     ["Freeze", "freeze", "ACTIVE", false],

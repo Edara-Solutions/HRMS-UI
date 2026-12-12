@@ -8,11 +8,12 @@ import type { useCompanyCommands } from "../model/use-company-commands";
 interface Props {
   company: CompanyRecord;
   commercial?: { isFrozen: boolean; isBlocked: boolean };
+  missingConfig: boolean;
   blocked: boolean;
   commands: ReturnType<typeof useCompanyCommands>;
 }
 const actions = ["freeze", "unfreeze", "suspend", "unsuspend", "remove"] as const;
-export function LifecycleCard({ company, commercial, blocked, commands }: Props) {
+export function LifecycleCard({ company, commercial, missingConfig, blocked, commands }: Props) {
   const { t } = useTranslation("platform-companies");
   const access = usePlatformAccess();
   return (
@@ -21,6 +22,11 @@ export function LifecycleCard({ company, commercial, blocked, commands }: Props)
         <CardTitle>{t("lifecycle.title")}</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-wrap gap-3 p-4">
+        {missingConfig && (
+          <p role="status" className="w-full text-sm text-[var(--color-text-muted)]">
+            {t("missingCommercialConfig")}
+          </p>
+        )}
         {actions.map((key) => {
           const available = access.availability(operations[key].key, {
             target: { lifecycleAllowed: lifecycleAllowed(key, company, commercial) },
@@ -34,7 +40,7 @@ export function LifecycleCard({ company, commercial, blocked, commands }: Props)
               >
                 {t(`action.${key}`)}
               </Button>
-              {available.state === "disabled" && (
+              {available.state === "disabled" && (!missingConfig || key === "remove") && (
                 <p className="text-xs text-[var(--color-text-muted)]">
                   {t("transitionUnavailable")}
                 </p>
