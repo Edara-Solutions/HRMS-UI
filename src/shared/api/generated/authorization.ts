@@ -255,6 +255,16 @@ export const operationAuthorization = {
     authorization: "SELF",
     permission: null,
   },
+  "GET /api/v1/company/users/{publicId}/assignments": {
+    audience: "company",
+    authorization: "C",
+    permission: "users:read",
+  },
+  "GET /api/v1/company/me/assignments": {
+    audience: "company",
+    authorization: "SELF",
+    permission: null,
+  },
   "POST /api/v1/company/users/{publicId}/password-reset": {
     audience: "company",
     authorization: "C",

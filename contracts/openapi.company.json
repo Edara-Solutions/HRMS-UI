@@ -10492,6 +10492,538 @@
                   }
                 },
                 {
+                  "description": "An employee's Organization Assignment changed: the fields that moved, from the day it took effect.",
+                  "x-audit-lifecycle": "ACTIVE",
+                  "x-audit-outcome-policy": "SUCCESS_ONLY",
+                  "x-audit-personal-data": "erase",
+                  "x-audit-actors": [
+                    "USER",
+                    "PLATFORM_USER",
+                    "ATTRIBUTION_FAILED"
+                  ],
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "eventType",
+                    "eventVersion",
+                    "occurredAt",
+                    "outcome",
+                    "traceId",
+                    "targets",
+                    "details"
+                  ],
+                  "properties": {
+                    "eventType": {
+                      "type": "string",
+                      "enum": [
+                        "user.assignment.changed"
+                      ]
+                    },
+                    "eventVersion": {
+                      "type": "number",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    "occurredAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "outcome": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "SUCCESS"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FAILURE"
+                          ]
+                        }
+                      ]
+                    },
+                    "actor": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "kind",
+                            "publicId",
+                            "name"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "USER"
+                              ]
+                            },
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "name": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "kind",
+                            "component"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "SYSTEM"
+                              ]
+                            },
+                            "component": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "EMAIL_WORKER"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "SCHEDULER"
+                                  ]
+                                },
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "SCRIPT"
+                                  ]
+                                }
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "kind"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "ANONYMOUS"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "kind"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "ATTRIBUTION_FAILED"
+                              ]
+                            }
+                          }
+                        },
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "kind"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "ERASED_USER"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "traceId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "origin": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "ip",
+                        "userAgent",
+                        "country",
+                        "city"
+                      ],
+                      "properties": {
+                        "ip": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "userAgent": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "country": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "city": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "targets": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "targetType",
+                          "publicId"
+                        ],
+                        "properties": {
+                          "targetType": {
+                            "type": "string"
+                          },
+                          "publicId": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "details": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "assignmentPublicId",
+                        "effectiveFrom",
+                        "timeZone",
+                        "changes"
+                      ],
+                      "properties": {
+                        "assignmentPublicId": {
+                          "type": "string"
+                        },
+                        "effectiveFrom": {
+                          "type": "string"
+                        },
+                        "timeZone": {
+                          "type": "string"
+                        },
+                        "changes": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "properties": {
+                            "branch": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "department": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "job": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "level": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "employmentType": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "workLocation": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "manager": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            "hr": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "previous",
+                                "current"
+                              ],
+                              "properties": {
+                                "previous": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "current": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
                   "description": "A Company was assigned a Template Variant for an Email Type.",
                   "x-audit-lifecycle": "ACTIVE",
                   "x-audit-outcome-policy": "SUCCESS_ONLY",
@@ -14774,6 +15306,71 @@
                   },
                   "expiresAt": {
                     "format": "date-time",
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "effectiveFrom"
+                ],
+                "properties": {
+                  "effectiveFrom": {
+                    "format": "date",
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "effectiveFrom"
+                ],
+                "properties": {
+                  "effectiveFrom": {
+                    "format": "date",
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "effectiveFrom"
+                ],
+                "properties": {
+                  "effectiveFrom": {
+                    "format": "date",
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "date"
+                ],
+                "properties": {
+                  "date": {
+                    "format": "date",
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "date"
+                ],
+                "properties": {
+                  "date": {
+                    "format": "date",
                     "type": "string"
                   }
                 }
@@ -33690,6 +34287,12 @@
                   {
                     "type": "string",
                     "enum": [
+                      "user.assignment.changed"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
                       "email.template_assignment.assigned"
                     ]
                   },
@@ -35476,6 +36079,8 @@
                           "department",
                           "jobPublicId",
                           "job",
+                          "manager",
+                          "hr",
                           "firstName",
                           "lastName",
                           "email",
@@ -35616,6 +36221,70 @@
                                     "type": "string"
                                   },
                                   "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "manager": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hr": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
                                     "type": "boolean"
                                   }
                                 }
@@ -36891,6 +37560,32 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "managerPublicId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hrPublicId": {
+                      "anyOf": [
+                        {
+                          "format": "uuid",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "assignmentEffectiveDate": {
+                      "format": "date",
+                      "type": "string"
                     }
                   }
                 }
@@ -36926,6 +37621,8 @@
                           "department",
                           "jobPublicId",
                           "job",
+                          "manager",
+                          "hr",
                           "firstName",
                           "lastName",
                           "email",
@@ -37066,6 +37763,70 @@
                                     "type": "string"
                                   },
                                   "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "manager": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hr": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
                                     "type": "boolean"
                                   }
                                 }
@@ -39034,6 +39795,8 @@
                     "department",
                     "jobPublicId",
                     "job",
+                    "manager",
+                    "hr",
                     "firstName",
                     "lastName",
                     "email",
@@ -39174,6 +39937,70 @@
                               "type": "string"
                             },
                             "deleted": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "manager": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "firstName",
+                            "lastName",
+                            "former"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "former": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hr": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "firstName",
+                            "lastName",
+                            "former"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "former": {
                               "type": "boolean"
                             }
                           }
@@ -40329,6 +41156,8 @@
                           "department",
                           "jobPublicId",
                           "job",
+                          "manager",
+                          "hr",
                           "firstName",
                           "lastName",
                           "email",
@@ -40469,6 +41298,70 @@
                                     "type": "string"
                                   },
                                   "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "manager": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hr": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
                                     "type": "boolean"
                                   }
                                 }
@@ -41484,6 +42377,8 @@
                     "department",
                     "jobPublicId",
                     "job",
+                    "manager",
+                    "hr",
                     "firstName",
                     "lastName",
                     "email",
@@ -41624,6 +42519,70 @@
                               "type": "string"
                             },
                             "deleted": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "manager": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "firstName",
+                            "lastName",
+                            "former"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "former": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hr": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "firstName",
+                            "lastName",
+                            "former"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "former": {
                               "type": "boolean"
                             }
                           }
@@ -42863,6 +43822,32 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "managerPublicId": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "hrPublicId": {
+                    "anyOf": [
+                      {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "assignmentEffectiveDate": {
+                    "format": "date",
+                    "type": "string"
                   }
                 }
               }
@@ -42898,6 +43883,8 @@
                     "department",
                     "jobPublicId",
                     "job",
+                    "manager",
+                    "hr",
                     "firstName",
                     "lastName",
                     "email",
@@ -43038,6 +44025,70 @@
                               "type": "string"
                             },
                             "deleted": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "manager": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "firstName",
+                            "lastName",
+                            "former"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "former": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hr": {
+                      "anyOf": [
+                        {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "publicId",
+                            "firstName",
+                            "lastName",
+                            "former"
+                          ],
+                          "properties": {
+                            "publicId": {
+                              "format": "uuid",
+                              "type": "string"
+                            },
+                            "firstName": {
+                              "type": "string"
+                            },
+                            "lastName": {
+                              "type": "string"
+                            },
+                            "former": {
                               "type": "boolean"
                             }
                           }
@@ -45539,6 +46590,1526 @@
                                     ]
                                   }
                                 ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company/users/{publicId}/assignments": {
+      "get": {
+        "summary": "List an employee's organization assignments",
+        "tags": [
+          "Company Users"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "publicId",
+            "required": true
+          }
+        ],
+        "x-edara-audience": "COMPANY",
+        "x-edara-authorization": "C",
+        "x-edara-permission": "users:read",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "publicId",
+                          "effectiveFrom",
+                          "effectiveTo",
+                          "timeZone",
+                          "effectiveToTimeZone",
+                          "branch",
+                          "department",
+                          "job",
+                          "level",
+                          "employmentType",
+                          "workLocation",
+                          "manager",
+                          "hr"
+                        ],
+                        "properties": {
+                          "publicId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "effectiveFrom": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "effectiveTo": {
+                            "anyOf": [
+                              {
+                                "format": "date",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "timeZone": {
+                            "type": "string"
+                          },
+                          "effectiveToTimeZone": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "branch": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "department": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "job": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "employmentType": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FULL_TIME"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "PART_TIME"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "CONTRACTOR"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "INTERN"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "workLocation": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "ONSITE"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "REMOTE"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "HYBRID"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "manager": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hr": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company/me/assignments": {
+      "get": {
+        "summary": "List one's own organization assignments",
+        "tags": [
+          "Company Users"
+        ],
+        "x-edara-audience": "COMPANY",
+        "x-edara-authorization": "SELF",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "items"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "publicId",
+                          "effectiveFrom",
+                          "effectiveTo",
+                          "timeZone",
+                          "effectiveToTimeZone",
+                          "branch",
+                          "department",
+                          "job",
+                          "level",
+                          "employmentType",
+                          "workLocation",
+                          "manager",
+                          "hr"
+                        ],
+                        "properties": {
+                          "publicId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "effectiveFrom": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "effectiveTo": {
+                            "anyOf": [
+                              {
+                                "format": "date",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "timeZone": {
+                            "type": "string"
+                          },
+                          "effectiveToTimeZone": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "branch": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "department": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "job": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "level": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "employmentType": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FULL_TIME"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "PART_TIME"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "CONTRACTOR"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "INTERN"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "workLocation": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "ONSITE"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "REMOTE"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "HYBRID"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "manager": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hr": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "firstName",
+                                  "lastName",
+                                  "former"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "firstName": {
+                                    "type": "string"
+                                  },
+                                  "lastName": {
+                                    "type": "string"
+                                  },
+                                  "former": {
+                                    "type": "boolean"
+                                  }
+                                }
                               },
                               {
                                 "type": "null"
@@ -84138,6 +86709,538 @@
                                         }
                                       },
                                       "note": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "description": "An employee's Organization Assignment changed: the fields that moved, from the day it took effect.",
+                            "x-audit-lifecycle": "ACTIVE",
+                            "x-audit-outcome-policy": "SUCCESS_ONLY",
+                            "x-audit-personal-data": "erase",
+                            "x-audit-actors": [
+                              "USER",
+                              "PLATFORM_USER",
+                              "ATTRIBUTION_FAILED"
+                            ],
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "eventType",
+                              "eventVersion",
+                              "occurredAt",
+                              "outcome",
+                              "traceId",
+                              "targets",
+                              "details"
+                            ],
+                            "properties": {
+                              "eventType": {
+                                "type": "string",
+                                "enum": [
+                                  "user.assignment.changed"
+                                ]
+                              },
+                              "eventVersion": {
+                                "type": "number",
+                                "enum": [
+                                  1
+                                ]
+                              },
+                              "occurredAt": {
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              "outcome": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "SUCCESS"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "FAILURE"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "actor": {
+                                "anyOf": [
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "kind",
+                                      "publicId",
+                                      "name"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "USER"
+                                        ]
+                                      },
+                                      "publicId": {
+                                        "format": "uuid",
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string"
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "kind",
+                                      "component"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "SYSTEM"
+                                        ]
+                                      },
+                                      "component": {
+                                        "anyOf": [
+                                          {
+                                            "type": "string",
+                                            "enum": [
+                                              "EMAIL_WORKER"
+                                            ]
+                                          },
+                                          {
+                                            "type": "string",
+                                            "enum": [
+                                              "SCHEDULER"
+                                            ]
+                                          },
+                                          {
+                                            "type": "string",
+                                            "enum": [
+                                              "SCRIPT"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "kind"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "ANONYMOUS"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "kind"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "ATTRIBUTION_FAILED"
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "kind"
+                                    ],
+                                    "properties": {
+                                      "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                          "ERASED_USER"
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              "traceId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "origin": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "ip",
+                                  "userAgent",
+                                  "country",
+                                  "city"
+                                ],
+                                "properties": {
+                                  "ip": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "userAgent": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "country": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "city": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              "targets": {
+                                "type": "array",
+                                "items": {
+                                  "additionalProperties": false,
+                                  "type": "object",
+                                  "required": [
+                                    "targetType",
+                                    "publicId"
+                                  ],
+                                  "properties": {
+                                    "targetType": {
+                                      "type": "string"
+                                    },
+                                    "publicId": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "null"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "details": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "assignmentPublicId",
+                                  "effectiveFrom",
+                                  "timeZone",
+                                  "changes"
+                                ],
+                                "properties": {
+                                  "assignmentPublicId": {
+                                    "type": "string"
+                                  },
+                                  "effectiveFrom": {
+                                    "type": "string"
+                                  },
+                                  "timeZone": {
+                                    "type": "string"
+                                  },
+                                  "changes": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "properties": {
+                                      "branch": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "department": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "job": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "level": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "employmentType": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "workLocation": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "manager": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                          "previous",
+                                          "current"
+                                        ],
+                                        "properties": {
+                                          "previous": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "current": {
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      },
+                                      "hr": {
                                         "additionalProperties": false,
                                         "type": "object",
                                         "required": [

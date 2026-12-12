@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import type { SupportedLocale } from "@/shared/i18n";
+import { formatCalendarDate } from "@/shared/lib/format-date";
 import {
   ANNOUNCEMENT_TYPE_KEYS,
   announcementParamsSchema,
@@ -42,7 +43,11 @@ export function resolveNotificationCopy(
     }
   }
 
-  const values = localizeEnumParams(entry, readParams(entry, source.params), t);
+  const values = localizeDateParams(
+    entry,
+    localizeEnumParams(entry, readParams(entry, source.params), t),
+    locale,
+  );
 
   return {
     title: t(`${entry.copyKey}.title`, values),
@@ -61,6 +66,21 @@ function neutralCopy(t: TFunction): NotificationCopy {
 function readParams(entry: NotificationTypeEntry, raw: Record<string, unknown>) {
   const parsed = entry.paramsSchema.safeParse(raw);
   return parsed.success ? parsed.data : {};
+}
+
+/** Calendar-date params (`YYYY-MM-DD`) read in the reader's locale; they have no time or zone. */
+function localizeDateParams(
+  entry: NotificationTypeEntry,
+  params: Record<string, unknown>,
+  locale: SupportedLocale,
+): Record<string, unknown> {
+  if (!entry.dateParams) return params;
+  const localized: Record<string, unknown> = { ...params };
+  for (const name of entry.dateParams) {
+    const value = localized[name];
+    if (typeof value === "string") localized[name] = formatCalendarDate(value, locale);
+  }
+  return localized;
 }
 
 function localizeEnumParams(

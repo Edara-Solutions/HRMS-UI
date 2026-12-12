@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { companyPeopleOperations } from "@/shared/api";
 import type { AccessFacts, CompanyUser } from "@/shared/auth";
+import { todayCalendarDate } from "@/shared/lib/format-date";
 import { employmentNoteMaxLength } from "@/widgets/employment-history";
 
 type Operations = typeof companyPeopleOperations;
@@ -51,6 +52,10 @@ export const personFormSchema = z
     status: z.enum(personStatuses),
     employmentType: z.enum(employmentTypes).nullable(),
     workLocation: z.enum(workLocations).nullable(),
+    managerPublicId: z.string().uuid().nullable(),
+    hrPublicId: z.string().uuid().nullable(),
+    /** The day an assignment change takes effect; today in the employee's zone unless changed. */
+    assignmentEffectiveDate: z.string().trim(),
   })
   // A resigned or terminated employee needs the date they left; the server refuses one without it.
   .refine((values) => !isFormerStatus(values.status) || values.terminationDate !== "", {
@@ -82,7 +87,27 @@ export function toPersonForm(person: PersonRecord): PersonFormValues {
     status: person.status,
     employmentType: person.employmentType,
     workLocation: person.workLocation,
+    managerPublicId: person.manager?.publicId ?? null,
+    hrPublicId: person.hr?.publicId ?? null,
+    assignmentEffectiveDate: todayCalendarDate(person.effectiveTimeZone),
   };
+}
+
+/** The fields an Organization Assignment holds: changing any one dates a new assignment. */
+const assignmentFields = [
+  "branchPublicId",
+  "departmentPublicId",
+  "jobPublicId",
+  "level",
+  "employmentType",
+  "workLocation",
+  "managerPublicId",
+  "hrPublicId",
+] as const satisfies readonly PersonField[];
+
+/** Whether the edit changes the employee's Organization Assignment, so it needs a date. */
+export function changesAssignment(dirty: Partial<Record<PersonField, boolean>>): boolean {
+  return assignmentFields.some((field) => dirty[field]);
 }
 
 const currentStatuses: readonly PersonRecord["status"][] = [
@@ -145,6 +170,13 @@ export function buildPersonUpdate(
   if (dirty.status) update.status = values.status;
   if (dirty.employmentType) update.employmentType = values.employmentType;
   if (dirty.workLocation) update.workLocation = values.workLocation;
+  if (dirty.managerPublicId) update.managerPublicId = values.managerPublicId;
+  if (dirty.hrPublicId) update.hrPublicId = values.hrPublicId;
+  // A return starts its assignment on the new hire date, so only an ongoing change carries a date;
+  // left untouched, the server dates it today on the employee's own clock.
+  const returning = dirty.status && before && isReactivation(before.status, values.status);
+  if (dirty.assignmentEffectiveDate && changesAssignment(dirty) && !returning)
+    update.assignmentEffectiveDate = values.assignmentEffectiveDate;
   if (isFormerStatus(values.status) && dirty.terminationDate)
     update.terminationDate = values.terminationDate;
   if (isFormerStatus(values.status) && dirty.terminationNote)

@@ -48,6 +48,11 @@ export function personQueries(userPublicId: string, publicId: string) {
       queryFn: ({ signal }) =>
         requestCompanyOperation(operations.userEmploymentPeriods, { params: { publicId } }, signal),
     }),
+    assignments: queryOptions({
+      queryKey: companyQueryKey(userPublicId, operations.userAssignments, publicId),
+      queryFn: ({ signal }) =>
+        requestCompanyOperation(operations.userAssignments, { params: { publicId } }, signal),
+    }),
     roles: queryOptions({
       queryKey: companyQueryKey(userPublicId, operations.roles, "assignable"),
       queryFn: ({ signal }) =>
@@ -64,6 +69,7 @@ export function personRoots(userPublicId: string) {
     companyQueryKey(userPublicId, operations.userRole),
     companyQueryKey(userPublicId, operations.userSessions),
     companyQueryKey(userPublicId, operations.userEmploymentPeriods),
+    companyQueryKey(userPublicId, operations.userAssignments),
     companyQueryKey(userPublicId, operations.roles),
   ];
 }

@@ -39,6 +39,8 @@ export function personBody(publicId: string, overrides: Record<string, unknown> 
     department: null,
     jobPublicId: null,
     job: null,
+    manager: null,
+    hr: null,
     status: "ACTIVE",
     employmentType: "FULL_TIME",
     workLocation: null,

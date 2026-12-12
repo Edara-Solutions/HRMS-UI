@@ -328,3 +328,57 @@ describe("Company roster", () => {
     await waitFor(() => expect(screen.queryByRole("checkbox")).toBeNull());
   });
 });
+
+describe("Bulk assignment change", () => {
+  const auditor = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Auditor" };
+  const at = "2026-04-01T00:00:00.000Z";
+
+  it("moves everyone chosen to one Job from one effective date and names who was refused", async () => {
+    const net = renderRoster();
+    net.on("GET /api/v1/company/jobs", () => ({
+      status: 200,
+      body: { items: [{ ...auditor, createdAt: at, updatedAt: at }] },
+    }));
+    net.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [] } }));
+    net.on("GET /api/v1/company/departments", () => ({ status: 200, body: { items: [] } }));
+    net.on(bulkUpdateKey, () => ({
+      status: 200,
+      body: {
+        success: [personBody(peopleIds.colleague)],
+        errors: [{ index: 1, publicId: peopleIds.owner, error: "bulk-error-canary" }],
+      },
+    }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select Laila Hassan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change assignment" }));
+
+    const dialog = within(await screen.findByRole("dialog"));
+    const apply = dialog.getByRole("button", { name: "Apply change" });
+    expect(apply).toBeDisabled();
+    expect(dialog.getByRole("img", { name: "About the effective date" })).toBeInTheDocument();
+    const job = dialog.getByRole("combobox", { name: "Job" });
+    await waitFor(() => expect(job).toBeEnabled());
+    fireEvent.click(job);
+    fireEvent.click(await screen.findByRole("option", { name: "Auditor" }));
+    fireEvent.change(dialog.getByLabelText("Effective from"), { target: { value: "2026-03-01" } });
+    fireEvent.click(apply);
+
+    expect(await screen.findByText(/1 person's assignment changed/)).toBeInTheDocument();
+    expect(within(screen.getByRole("alert")).getByText("Laila Hassan")).toBeInTheDocument();
+    expect(screen.queryByText("bulk-error-canary")).not.toBeInTheDocument();
+    expect(net.calls.find((call) => call.key === bulkUpdateKey)?.input).toEqual({
+      body: [
+        {
+          publicId: peopleIds.colleague,
+          jobPublicId: auditor.publicId,
+          assignmentEffectiveDate: "2026-03-01",
+        },
+        {
+          publicId: peopleIds.owner,
+          jobPublicId: auditor.publicId,
+          assignmentEffectiveDate: "2026-03-01",
+        },
+      ],
+    });
+  });
+});

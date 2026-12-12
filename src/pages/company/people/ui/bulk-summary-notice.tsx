@@ -3,7 +3,7 @@ import { Button } from "@/shared/ui/button";
 import type { BulkSummary } from "../model/roster";
 
 interface BulkSummaryNoticeProps {
-  action: "create" | "status" | "delete";
+  action: "create" | "status" | "assignment" | "delete";
   summary: BulkSummary;
   /** Display label for each submitted position, in submission order. */
   labels: readonly string[];

@@ -949,6 +949,17 @@ export const auditEventCatalog: readonly AuditEventMetadata[] = [
     audience: "PLATFORM",
   },
   {
+    eventType: "user.assignment.changed",
+    description:
+      "An employee's Organization Assignment changed: the fields that moved, from the day it took effect.",
+    lifecycle: "ACTIVE",
+    outcomePolicy: "SUCCESS_ONLY",
+    personalData: "erase",
+    actors: ["ATTRIBUTION_FAILED", "PLATFORM_USER", "USER"],
+    scope: "COMPANY",
+    audience: "COMPANY",
+  },
+  {
     eventType: "user.employment.corrected",
     description: "An Employment Period's dates, reason or note were corrected.",
     lifecycle: "ACTIVE",

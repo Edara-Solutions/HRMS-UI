@@ -21,6 +21,7 @@ import { type PersonCommand, type PersonRecord, personTarget, targetFacts } from
 import { useConfirmedCommand } from "../model/use-confirmed-command";
 import { PersonAccessCard } from "./person-access-card";
 import { PersonAccountCard } from "./person-account-card";
+import { PersonAssignmentsCard } from "./person-assignments-card";
 import { PersonEmploymentCard } from "./person-employment-card";
 import { PersonProfileForm } from "./person-profile-form";
 import { PersonSessionsCard } from "./person-sessions-card";
@@ -102,6 +103,9 @@ function PersonWorkspace({
   const canReadEmployment = access.availability(
     "GET /api/v1/company/users/{publicId}/employment-periods",
   );
+  const canReadAssignments = access.availability(
+    "GET /api/v1/company/users/{publicId}/assignments",
+  );
   const { data: assignment, isPending: assignmentPending } = useQuery(queries.role);
   const { data: roles } = useQuery({ ...queries.roles, enabled: canReadRoles });
   const commands = useConfirmedCommand(personRoots(userPublicId));
@@ -125,6 +129,7 @@ function PersonWorkspace({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <PersonProfileForm person={person} target={target} />
+          {canReadAssignments.state !== "hidden" && <PersonAssignmentsCard person={person} />}
           {canReadEmployment.state !== "hidden" && <PersonEmploymentCard person={person} />}
           {canReadSessions.state !== "hidden" && (
             <PersonSessionsCard

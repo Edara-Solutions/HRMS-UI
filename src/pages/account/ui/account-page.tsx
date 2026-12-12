@@ -5,6 +5,7 @@ import { OperationRefusal } from "@/shared/api";
 import { type AudienceName, useAudienceSession } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import { loadSelfService } from "../api/self-service";
+import { OwnAssignmentHistory } from "./own-assignment-history";
 import { OwnEmploymentHistory } from "./own-employment-history";
 import { ProfileEditor } from "./profile-editor";
 import { SecurityPanel } from "./security-panel";
@@ -74,6 +75,7 @@ export function AccountPage({ audience, section }: AccountPageProps) {
           {section === "profile" ? (
             <div className="space-y-6">
               <ProfileEditor identity={identity} service={service.data} />
+              <OwnAssignmentHistory identity={identity} service={service.data} />
               <OwnEmploymentHistory identity={identity} service={service.data} />
             </div>
           ) : section === "security" ? (

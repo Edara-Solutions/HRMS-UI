@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
+
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { formatCalendarDate, todayCalendarDate } from "@/shared/lib/format-date";
@@ -14,6 +15,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EnumSelect } from "@/shared/ui/enum-select";
+import { InfoTip } from "@/shared/ui/info-tip";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
@@ -21,6 +23,7 @@ import { employmentNoteMaxLength } from "@/widgets/employment-history";
 import { personQueries, personRoots, updatePerson } from "../api/person";
 import {
   buildPersonUpdate,
+  changesAssignment,
   deletedAssignmentsToReplace,
   employmentTypes,
   type HeldField,
@@ -37,6 +40,7 @@ import {
   toPersonForm,
   workLocations,
 } from "../model/person";
+import { CompanyPersonPicker } from "./company-person-picker";
 
 const textFields = [
   "firstName",
@@ -113,6 +117,17 @@ export function PersonProfileForm({
     return undefined;
   }
   const terminationError = form.formState.errors.terminationDate?.message;
+  // An ongoing assignment change takes effect on a date: today on the employee's clock unless HR
+  // backdates it. A return or a leaving already carries its own date.
+  const today = todayCalendarDate(person.effectiveTimeZone);
+  const datesAssignment =
+    changesAssignment(form.formState.dirtyFields) &&
+    !isFormerStatus(status) &&
+    !isReactivation(person.status, status);
+  const effectiveDateRejected = form.formState.errors.assignmentEffectiveDate !== undefined;
+  function contactError(field: "managerPublicId" | "hrPublicId") {
+    return form.formState.errors[field] ? t("reporting.rejected") : undefined;
+  }
   const noteError = form.formState.errors.terminationNote?.message;
 
   async function submit(values: PersonFormValues) {
@@ -293,6 +308,80 @@ export function PersonProfileForm({
               />
             )}
           />
+          <Controller
+            name="managerPublicId"
+            control={form.control}
+            render={({ field }) => (
+              <CompanyPersonPicker
+                id="person-manager"
+                role="manager"
+                value={field.value}
+                held={person.manager}
+                subjectPublicId={person.publicId}
+                onChange={field.onChange}
+                error={contactError("managerPublicId")}
+                disabled={!editable || access.facts.supportDelegate}
+                hint={
+                  <InfoTip label={t("reporting.manager.helpLabel")}>
+                    {t("reporting.manager.help")}
+                  </InfoTip>
+                }
+              />
+            )}
+          />
+          <Controller
+            name="hrPublicId"
+            control={form.control}
+            render={({ field }) => (
+              <CompanyPersonPicker
+                id="person-hr"
+                role="hr"
+                value={field.value}
+                held={person.hr}
+                subjectPublicId={person.publicId}
+                onChange={field.onChange}
+                error={contactError("hrPublicId")}
+                disabled={!editable || access.facts.supportDelegate}
+                hint={
+                  <InfoTip label={t("reporting.hr.helpLabel")}>{t("reporting.hr.help")}</InfoTip>
+                }
+              />
+            )}
+          />
+          {datesAssignment && !access.facts.supportDelegate && (
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <Label htmlFor="person-assignmentEffectiveDate">
+                  {t("field.assignmentEffectiveDate")}
+                </Label>
+                <InfoTip label={t("assignments.effectiveHelpLabel")}>
+                  {t("assignments.effectiveHelp")}
+                </InfoTip>
+              </div>
+              <Input
+                id="person-assignmentEffectiveDate"
+                type="date"
+                dir="ltr"
+                max={today}
+                disabled={!editable}
+                aria-invalid={effectiveDateRejected}
+                aria-describedby="person-assignmentEffectiveDate-hint"
+                {...form.register("assignmentEffectiveDate")}
+              />
+              <p
+                id="person-assignmentEffectiveDate-hint"
+                className={
+                  effectiveDateRejected
+                    ? "text-xs text-[var(--color-danger)]"
+                    : "text-xs text-[var(--color-text-muted)]"
+                }
+              >
+                {effectiveDateRejected
+                  ? t("assignments.effectiveRejected")
+                  : t("assignments.effectiveHint")}
+              </p>
+            </div>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="person-status">{t("field.status")}</Label>
             <Controller

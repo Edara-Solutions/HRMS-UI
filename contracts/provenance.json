@@ -1,23 +1,23 @@
 {
-  "commit": "f96b1a9f9a3c2ba7c009fcbeb3291eaa70760dbe",
+  "commit": "67d6cb72d38b4da529d797259c6be1dcee13edae",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "3c708bf5d738305b0cbb08105defd4e07f04b3f6dc94733aa8f65b0a0f62d725"
+      "sha256": "4866a2a00c8e48c0583b0f1fe707ab9b584b515de154337b72db6df7ac5579cd"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "bfd753129599cfe7368ae76c134009e8c351e950ef51784b915385df8ae7b0ac"
+      "sha256": "fc1bbebe3b034ee8818a2098ee3a79536ed35140e8e446d5f12745215e3240e7"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "8f41b412e328ce06ec5a1a9d7cfd7797505df8ef63a1edd5be9ff6874affec2e"
+      "sha256": "c00112feb37e9d261a52b488b1cf2a5dbb961f3b4f44f0b40255a9af60b667c8"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "5c1df0f6c647dba6a1814cbcacbd48b51a625cb8e7896f4d20a7e47d7827c804"
+      "sha256": "db350dce38cbe3c82d33688f4474dd407e2031f3c41f75648ee4bbd967da2872"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -143,6 +143,10 @@
         "key": "GET /api/v1/company/me"
       },
       {
+        "file": "get-api-v1-company-me-assignments.ts",
+        "key": "GET /api/v1/company/me/assignments"
+      },
+      {
         "file": "get-api-v1-company-me-employment-periods.ts",
         "key": "GET /api/v1/company/me/employment-periods"
       },
@@ -213,6 +217,10 @@
       {
         "file": "get-api-v1-company-users-publicid.ts",
         "key": "GET /api/v1/company/users/{publicId}"
+      },
+      {
+        "file": "get-api-v1-company-users-publicid-assignments.ts",
+        "key": "GET /api/v1/company/users/{publicId}/assignments"
       },
       {
         "file": "get-api-v1-company-users-publicid-employment-periods.ts",
