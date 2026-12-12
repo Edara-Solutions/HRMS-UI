@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { CompanyBranchPicker } from "@/features/company-branch-picker";
+import { CompanyBranchPicker, companyBranchesQuery } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
@@ -52,19 +52,34 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   const userPublicId = access.user?.publicId ?? "";
   const [failure, setFailure] = useState<string | null>(null);
   const preview = useQuery({ ...employeeCodePreviewQuery(userPublicId), enabled: open });
+  const branches = useQuery({
+    ...companyBranchesQuery(userPublicId),
+    enabled: open && access.availability("GET /api/v1/company/branches").state === "enabled",
+  });
+
+  /**
+   * "Today" for a new hire is read on their effective timezone: the picked Branch's own zone,
+   * else the Company's (also for no Branch).
+   */
+  function hireDayFor(branchPublicId: string | null): string {
+    const branch = branches.data?.items.find((item) => item.publicId === branchPublicId);
+    return todayCalendarDate(branch?.timeZone ?? access.user?.companyTimeZone);
+  }
+
+  const emptyValues = (): CreateValues => ({
+    firstName: "",
+    lastName: "",
+    email: "",
+    employeeCode: "",
+    phone: "",
+    hireDate: hireDayFor(null),
+    branchPublicId: null,
+    departmentPublicId: null,
+    jobPublicId: null,
+  });
   const form = useForm<CreateValues>({
     resolver: zodResolver(createSchema),
-    defaultValues: {
-      firstName: "",
-      lastName: "",
-      email: "",
-      employeeCode: "",
-      phone: "",
-      hireDate: todayCalendarDate(),
-      branchPublicId: null,
-      departmentPublicId: null,
-      jobPublicId: null,
-    },
+    defaultValues: emptyValues(),
   });
   const create = useMutation({
     retry: false,
@@ -73,7 +88,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   });
 
   function close() {
-    form.reset();
+    form.reset(emptyValues());
     setFailure(null);
     onClose();
   }
@@ -163,7 +178,13 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
             <CompanyBranchPicker
               id="create-branch"
               value={field.value}
-              onChange={field.onChange}
+              onChange={(next) => {
+                field.onChange(next);
+                // The suggested day follows the Branch until the person picks a date themselves.
+                if (!form.getFieldState("hireDate").isDirty) {
+                  form.setValue("hireDate", hireDayFor(next));
+                }
+              }}
               disabled={create.isPending}
             />
           )}

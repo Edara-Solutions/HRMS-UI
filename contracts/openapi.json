@@ -94335,7 +94335,8 @@
                     "photoUrl",
                     "locale",
                     "timezone",
-                    "displayTimeZone"
+                    "displayTimeZone",
+                    "companyTimeZone"
                   ],
                   "properties": {
                     "publicId": {
@@ -94400,6 +94401,10 @@
                       ]
                     },
                     "displayTimeZone": {
+                      "type": "string"
+                    },
+                    "companyTimeZone": {
+                      "description": "The Company timezone, which decides \"today\" for people it applies to.",
                       "type": "string"
                     },
                     "delegation": {

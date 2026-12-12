@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { useCompanySession } from "@/shared/auth";
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
@@ -11,7 +11,7 @@ import { BulkAddDialog } from "./bulk-add-dialog";
 const at = "2026-04-01T00:00:00.000Z";
 const recruiter = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Recruiter" };
 
-function renderBulkAdd(permissions: string[]) {
+function renderBulkAdd(permissions: string[], companyTimeZone = "UTC") {
   const net = operationNetwork.install();
   net.on("GET /api/v1/company/jobs", () => ({
     status: 200,
@@ -28,6 +28,7 @@ function renderBulkAdd(permissions: string[]) {
   useCompanySession.getState().setSession(
     companySessionFixture({
       publicId: peopleIds.actor,
+      companyTimeZone,
       permissions: ["users:create", "company-access-policies:read", ...permissions],
     }),
   );
@@ -95,3 +96,17 @@ function requestRows(input: unknown): Array<Record<string, unknown>> {
   if (typeof input !== "object" || input === null || !("body" in input)) return [];
   return Array.isArray(input.body) ? input.body : [];
 }
+
+describe("Bulk add hire date", () => {
+  it("defaults to today in the Company timezone", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // 21:30 UTC on 1 March is already 2 March in Dubai.
+    vi.setSystemTime(new Date("2026-03-01T21:30:00Z"));
+    try {
+      renderBulkAdd([], "Asia/Dubai");
+      expect(screen.getByLabelText("Hire date")).toHaveValue("2026-03-02");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

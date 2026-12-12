@@ -21,6 +21,7 @@ export const responseSchemas = {
       locale: z.string(),
       timezone: z.union([z.string(), z.null()]),
       displayTimeZone: z.string(),
+      companyTimeZone: z.string(),
       delegation: z
         .object({
           accessSessionPublicId: z.string().uuid(),

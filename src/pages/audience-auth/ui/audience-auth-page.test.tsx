@@ -87,6 +87,7 @@ const session: CompanySession = {
     locale: "en",
     timezone: "UTC",
     displayTimeZone: "UTC",
+    companyTimeZone: "UTC",
   },
 };
 
