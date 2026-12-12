@@ -19,6 +19,13 @@ interface SearchableSelectProps {
   onValueChange: (value: string | undefined) => void;
   allowClear?: boolean;
   disabled?: boolean;
+  /**
+   * Searches on the server instead: each keystroke is reported and `options` are shown as given,
+   * already matched. Used when the full list is too large to load.
+   */
+  onQueryChange?: (query: string) => void;
+  /** The chosen value's label when `options` (one page of matches) may not contain it. */
+  selectedLabel?: string;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
 }
@@ -33,6 +40,8 @@ export function SearchableSelect({
   onValueChange,
   allowClear = false,
   disabled = false,
+  onQueryChange,
+  selectedLabel,
   "aria-invalid": invalid,
   "aria-describedby": describedBy,
 }: SearchableSelectProps) {
@@ -42,13 +51,20 @@ export function SearchableSelect({
   const [query, setQuery] = useState("");
   const selectedOption = options.find((option) => option.value === value);
   const normalizedQuery = query.trim().toLowerCase();
-  const visibleOptions = normalizedQuery
-    ? options.filter(
-        (option) =>
-          option.value.toLowerCase().includes(normalizedQuery) ||
-          option.label.toLowerCase().includes(normalizedQuery),
-      )
-    : options;
+  const visibleOptions =
+    normalizedQuery && !onQueryChange
+      ? options.filter(
+          (option) =>
+            option.value.toLowerCase().includes(normalizedQuery) ||
+            option.label.toLowerCase().includes(normalizedQuery),
+        )
+      : options;
+  const shownLabel = selectedOption?.label ?? selectedLabel;
+
+  function changeQuery(next: string) {
+    setQuery(next);
+    onQueryChange?.(next);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -66,13 +82,13 @@ export function SearchableSelect({
 
   function selectOption(nextValue: string) {
     onValueChange(nextValue);
-    setQuery("");
+    changeQuery("");
     setOpen(false);
   }
 
   function clearValue() {
     onValueChange(undefined);
-    setQuery("");
+    changeQuery("");
     setOpen(false);
   }
 
@@ -96,10 +112,10 @@ export function SearchableSelect({
         <span
           className={cn(
             "min-w-0 flex-1 truncate text-start",
-            !selectedOption && "text-[var(--color-text-faint)]",
+            !shownLabel && "text-[var(--color-text-faint)]",
           )}
         >
-          {selectedOption?.label ?? placeholder}
+          {shownLabel ?? placeholder}
         </span>
         <ChevronDown
           size={14}
@@ -129,7 +145,7 @@ export function SearchableSelect({
               placeholder={searchPlaceholder}
               autoFocus
               className="ps-7"
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => changeQuery(event.target.value)}
             />
           </div>
 

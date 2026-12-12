@@ -254,5 +254,7 @@
   "assignments.field.employmentType": "Employment type",
   "assignments.field.workLocation": "Work location",
   "assignments.field.manager": "Manager",
-  "assignments.field.hr": "HR contact"
+  "assignments.field.hr": "HR contact",
+  "reporting.search": "Search people by name or email",
+  "reporting.noMatch": "No current employee matches"
 }

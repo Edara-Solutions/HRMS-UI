@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 import { useCompanySession } from "@/shared/auth";
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
@@ -42,6 +43,11 @@ interface RenderPersonOptions {
   periods?: Record<string, unknown>[];
   assignments?: Record<string, unknown>[];
   roster?: Record<string, unknown>[];
+  /** Answers the roster read by its search and page, for a Company too large to list whole. */
+  rosterPage?: (
+    search: string | undefined,
+    page: number,
+  ) => { items: unknown[]; totalPages: number };
 }
 
 function renderPerson({
@@ -55,6 +61,7 @@ function renderPerson({
   periods = [],
   assignments = [],
   roster = [],
+  rosterPage,
 }: RenderPersonOptions = {}) {
   const net = operationNetwork.install();
   net.on("GET /api/v1/company/users/{publicId}/assignments", () => ({
@@ -79,19 +86,41 @@ function renderPerson({
     body: sessionsBody(),
   }));
   net.on("GET /api/v1/company/roles", () => ({ status: 200, body: rolesBody() }));
-  net.on("GET /api/v1/company/users", () => ({
-    status: 200,
-    body: {
-      items: roster,
-      meta: {
-        mode: "page",
-        page: 1,
-        pageSize: 100,
-        totalItems: roster.length,
-        totalPages: roster.length > 0 ? 1 : 0,
+  net.on("GET /api/v1/company/users", (input) => {
+    if (!rosterPage) return rosterReply(roster);
+    const query = z
+      .object({ query: z.object({ search: z.string().optional(), page: z.number() }) })
+      .parse(input).query;
+    const { items, totalPages } = rosterPage(query.search, query.page);
+    return {
+      status: 200,
+      body: {
+        items,
+        meta: {
+          mode: "page",
+          page: query.page,
+          pageSize: 100,
+          totalItems: totalPages * 100,
+          totalPages,
+        },
       },
-    },
-  }));
+    };
+  });
+  function rosterReply(items: unknown[]) {
+    return {
+      status: 200,
+      body: {
+        items,
+        meta: {
+          mode: "page",
+          page: 1,
+          pageSize: 100,
+          totalItems: roster.length,
+          totalPages: roster.length > 0 ? 1 : 0,
+        },
+      },
+    };
+  }
   net.on("GET /api/v1/company/access-policy", () => ({
     status: 200,
     body: accessPolicyBody(mode),
@@ -848,6 +877,42 @@ describe("Company person assignments", () => {
       body: { managerPublicId: peopleIds.owner },
     });
   });
+
+  it("finds a Manager in a Company too large to list by searching the roster on the server", async () => {
+    const filler = (page: number) =>
+      Array.from({ length: 5 }, (_, index) =>
+        personBody(`00000000-0000-4000-8000-${String(page * 1000 + index).padStart(12, "0")}`),
+      );
+    const zayn = personBody("9c8b7a6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", {
+      firstName: "Zayn",
+      lastName: "Fathy",
+    });
+    const net = renderPerson({
+      rosterPage: (search, page) =>
+        search?.toLowerCase().startsWith("zay")
+          ? { items: [zayn], totalPages: 1 }
+          : { items: filler(page), totalPages: 12 },
+    });
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague),
+    }));
+    const trigger = await screen.findByRole("combobox", { name: "Manager" });
+    await waitFor(() => expect(trigger).toBeEnabled());
+    fireEvent.click(trigger);
+    fireEvent.change(await screen.findByPlaceholderText("Search people by name or email"), {
+      target: { value: "Zay" },
+    });
+    // The search waits for typing to pause, then asks the server: allow for both under load.
+    fireEvent.click(await screen.findByRole("option", { name: "Zayn Fathy" }, { timeout: 5000 }));
+    expect(trigger).toHaveTextContent("Zayn Fathy");
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
+      body: { managerPublicId: zayn.publicId },
+    });
+  }, 15_000);
 
   it("shows a held Manager who has left by name with a Former employee flag", async () => {
     renderPerson({ person: { manager: contact(peopleIds.owner, "Karim", true) } });
