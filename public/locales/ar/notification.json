@@ -66,5 +66,15 @@
   "values.scope.READ": "القراءة فقط",
   "values.scope.CHANGE": "القراءة والتعديل",
   "values.cause.EXPIRED": "انتهى وقتها",
-  "values.cause.ENDED_BY_APPROVER": "أنهاها معتمِد"
+  "values.cause.ENDED_BY_APPROVER": "أنهاها معتمِد",
+  "notifications.company.assignment-changed.title": "تغيّر تعيينك",
+  "notifications.company.assignment-changed.body": "تغيّرت وظيفتك أو قسمك أو فرعك أو مستواك أو مديرك أو مسؤول الموارد البشرية الخاص بك اعتبارًا من {{effectiveFrom}}. راجع ملفك الشخصي للتفاصيل.",
+  "notifications.company.report-assigned.title": "أصبح موظف يتبعك",
+  "notifications.company.report-assigned.body": "أصبح موظف يتبعك بصفتك مديرًا أو مسؤول موارد بشرية اعتبارًا من {{effectiveFrom}}.",
+  "notifications.company.report-removed.title": "لم يعد موظف يتبعك",
+  "notifications.company.report-removed.body": "توقّف موظف عن التبعية لك بصفتك مديرًا أو مسؤول موارد بشرية اعتبارًا من {{effectiveFrom}}.",
+  "notifications.company.employment-started.title": "عاد موظف يتبعك",
+  "notifications.company.employment-started.body": "عاد موظف يتبعك إلى الشركة في {{date}}.",
+  "notifications.company.employment-ended.title": "غادر موظف يتبعك",
+  "notifications.company.employment-ended.body": "غادر موظف يتبعك الشركة. كان آخر يوم عمل له {{date}}."
 }

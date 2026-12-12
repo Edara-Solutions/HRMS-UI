@@ -70,6 +70,28 @@ export const responseSchemas = {
         z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
         z.null(),
       ]),
+      manager: z.union([
+        z
+          .object({
+            publicId: z.string().uuid(),
+            firstName: z.string(),
+            lastName: z.string(),
+            former: z.boolean(),
+          })
+          .strict(),
+        z.null(),
+      ]),
+      hr: z.union([
+        z
+          .object({
+            publicId: z.string().uuid(),
+            firstName: z.string(),
+            lastName: z.string(),
+            former: z.boolean(),
+          })
+          .strict(),
+        z.null(),
+      ]),
       firstName: z.string(),
       lastName: z.string(),
       email: z.string(),

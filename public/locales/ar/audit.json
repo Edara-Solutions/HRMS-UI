@@ -353,5 +353,15 @@
   "field.endReason": "سبب الانتهاء",
   "field.kind": "النوع",
   "field.previous": "السابق",
-  "field.current": "الحالي"
+  "field.current": "الحالي",
+  "user.assignment.changed": "تغيير التعيين",
+  "field.branch": "الفرع",
+  "field.department": "القسم",
+  "field.employmentType": "نوع التوظيف",
+  "field.hr": "مسؤول الموارد البشرية",
+  "field.job": "الوظيفة",
+  "field.level": "المستوى",
+  "field.manager": "المدير",
+  "field.timeZone": "المنطقة الزمنية",
+  "field.workLocation": "مكان العمل"
 }

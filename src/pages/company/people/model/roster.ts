@@ -139,3 +139,31 @@ export function latestLeavingDateOf(
     return left !== null && (latest === null || left > latest) ? left : latest;
   }, null);
 }
+
+/**
+ * One Organization Assignment change for everyone chosen: each catalog field is left as each person
+ * holds it (`undefined`), cleared (`null`), or set to an entry. Without an effective date the server
+ * dates each change today on that person's own clock.
+ */
+export interface AssignmentChange {
+  branchPublicId?: string | null;
+  departmentPublicId?: string | null;
+  jobPublicId?: string | null;
+  effectiveDate: string;
+}
+
+/** The update for each chosen person: only the fields the change sets, and its date if given. */
+export function assignmentChangeItems(
+  targets: readonly Pick<Person, "publicId">[],
+  change: AssignmentChange,
+): StatusItem[] {
+  return targets.map(({ publicId }) => ({
+    publicId,
+    ...(change.branchPublicId !== undefined && { branchPublicId: change.branchPublicId }),
+    ...(change.departmentPublicId !== undefined && {
+      departmentPublicId: change.departmentPublicId,
+    }),
+    ...(change.jobPublicId !== undefined && { jobPublicId: change.jobPublicId }),
+    ...(change.effectiveDate !== "" && { assignmentEffectiveDate: change.effectiveDate }),
+  }));
+}

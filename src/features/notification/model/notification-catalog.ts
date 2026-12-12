@@ -53,6 +53,8 @@ export interface NotificationTypeEntry {
    * `values.<param>.<value>` before interpolation, so Arabic copy never shows an English literal.
    */
   readonly enumParams?: readonly string[];
+  /** Params holding a calendar date (`YYYY-MM-DD`), shown in the reader's locale. */
+  readonly dateParams?: readonly string[];
   /** `null` marks an informational type — the row renders without a navigation affordance. */
   readonly route: ((subject: NotificationSubject | null) => NotificationRoute | null) | null;
 }
@@ -183,6 +185,46 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: ShieldCheck,
     paramsSchema: z.object({ roleName: z.string() }),
     route: () => ({ to: "/company/me/profile" }),
+  }),
+  catalogEntry("company.assignment-changed", {
+    importance: "normal",
+    tone: "info",
+    icon: ArrowRightLeft,
+    paramsSchema: z.object({ effectiveFrom: z.string() }),
+    dateParams: ["effectiveFrom"],
+    route: () => ({ to: "/company/me/profile" }),
+  }),
+  catalogEntry("company.report-assigned", {
+    importance: "normal",
+    tone: "info",
+    icon: UserPlus,
+    paramsSchema: z.object({ effectiveFrom: z.string() }),
+    dateParams: ["effectiveFrom"],
+    route: null,
+  }),
+  catalogEntry("company.report-removed", {
+    importance: "normal",
+    tone: "info",
+    icon: Users,
+    paramsSchema: z.object({ effectiveFrom: z.string() }),
+    dateParams: ["effectiveFrom"],
+    route: null,
+  }),
+  catalogEntry("company.employment-started", {
+    importance: "normal",
+    tone: "success",
+    icon: UserPlus,
+    paramsSchema: z.object({ date: z.string() }),
+    dateParams: ["date"],
+    route: null,
+  }),
+  catalogEntry("company.employment-ended", {
+    importance: "normal",
+    tone: "info",
+    icon: Users,
+    paramsSchema: z.object({ date: z.string() }),
+    dateParams: ["date"],
+    route: null,
   }),
   catalogEntry("company.user-joined", {
     importance: "normal",

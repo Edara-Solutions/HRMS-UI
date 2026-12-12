@@ -341,5 +341,15 @@
   "field.endReason": "End reason",
   "field.kind": "Kind",
   "field.previous": "Previous",
-  "field.current": "Current"
+  "field.current": "Current",
+  "user.assignment.changed": "Assignment changed",
+  "field.branch": "Branch",
+  "field.department": "Department",
+  "field.employmentType": "Employment type",
+  "field.hr": "HR contact",
+  "field.job": "Job",
+  "field.level": "Level",
+  "field.manager": "Manager",
+  "field.timeZone": "Timezone",
+  "field.workLocation": "Work location"
 }

@@ -41,6 +41,7 @@ import {
   summarizeBulk,
 } from "../model/roster";
 import { BulkAddDialog } from "./bulk-add-dialog";
+import { BulkAssignmentDialog } from "./bulk-assignment-dialog";
 import { BulkSummaryNotice } from "./bulk-summary-notice";
 import { CreatePersonDialog } from "./create-person-dialog";
 
@@ -69,13 +70,14 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
   const needsTerminationDate = bulkStatus !== undefined && isFormerStatus(bulkStatus);
   const [pendingBulk, setPendingBulk] = useState<BulkAction | null>(null);
   const [summary, setSummary] = useState<{
-    action: "status" | "delete";
+    action: "status" | "assignment" | "delete";
     result: BulkSummary;
     labels: string[];
   } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [bulkAdding, setBulkAdding] = useState(false);
+  const [reassigning, setReassigning] = useState(false);
   const canCreate = access.availability("POST /api/v1/company/users");
   const canBulkCreate = access.availability("POST /api/v1/company/users/bulk");
   const canBulkUpdate = access.availability("PATCH /api/v1/company/users/bulk");
@@ -331,6 +333,15 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
               </Button>
             </>
           )}
+          {canBulkUpdate.state !== "hidden" && (
+            <Button
+              intent="action"
+              disabled={canBulkUpdate.state === "disabled" || bulk.isPending}
+              onClick={() => setReassigning(true)}
+            >
+              {t("bulkAssignment.open")}
+            </Button>
+          )}
           {canBulkDelete.state !== "hidden" && (
             <Button
               intent="destructive-trigger"
@@ -546,6 +557,19 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
           setFailure(null);
           bulk.mutate({ action: pendingBulk, targets: selectedPeople });
           setPendingBulk(null);
+        }}
+      />
+      <BulkAssignmentDialog
+        open={reassigning}
+        targets={selectedPeople}
+        onClose={() => setReassigning(false)}
+        onDone={(result, targets) => {
+          setSummary({
+            action: "assignment",
+            result,
+            labels: targets.map((person) => `${person.firstName} ${person.lastName}`),
+          });
+          setSelected(new Set());
         }}
       />
     </div>

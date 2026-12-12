@@ -40,6 +40,8 @@ interface RenderPersonOptions {
   status?: string;
   person?: Record<string, unknown>;
   periods?: Record<string, unknown>[];
+  assignments?: Record<string, unknown>[];
+  roster?: Record<string, unknown>[];
 }
 
 function renderPerson({
@@ -51,8 +53,14 @@ function renderPerson({
   status = "ACTIVE",
   person,
   periods = [],
+  assignments = [],
+  roster = [],
 }: RenderPersonOptions = {}) {
   const net = operationNetwork.install();
+  net.on("GET /api/v1/company/users/{publicId}/assignments", () => ({
+    status: 200,
+    body: { items: assignments },
+  }));
   net.on("GET /api/v1/company/users/{publicId}/employment-periods", () => ({
     status: 200,
     body: { items: periods },
@@ -74,8 +82,14 @@ function renderPerson({
   net.on("GET /api/v1/company/users", () => ({
     status: 200,
     body: {
-      items: [],
-      meta: { mode: "page", page: 1, pageSize: 20, totalItems: 0, totalPages: 0 },
+      items: roster,
+      meta: {
+        mode: "page",
+        page: 1,
+        pageSize: 100,
+        totalItems: roster.length,
+        totalPages: roster.length > 0 ? 1 : 0,
+      },
     },
   }));
   net.on("GET /api/v1/company/access-policy", () => ({
@@ -709,5 +723,135 @@ describe("Company person employment history", () => {
     expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
       body: { status: "RESIGNED", terminationDate: "2026-10-31", terminationNote: "Moved abroad" },
     });
+  });
+});
+
+/** One Organization Assignment as the history read returns it. */
+function assignmentEntry(overrides: Record<string, unknown> = {}) {
+  return {
+    publicId: "a0000000-0000-4000-8000-000000000001",
+    effectiveFrom: "2024-01-15",
+    effectiveTo: null,
+    timeZone: "UTC",
+    effectiveToTimeZone: null,
+    branch: null,
+    department: null,
+    job: null,
+    level: null,
+    employmentType: "FULL_TIME",
+    workLocation: null,
+    manager: null,
+    hr: null,
+    ...overrides,
+  };
+}
+
+const contact = (publicId: string, firstName: string, former = false) => ({
+  publicId,
+  firstName,
+  lastName: "Kamal",
+  former,
+});
+
+describe("Company person assignments", () => {
+  it("lists assignments newest first, marking what changed, deleted entries, former contacts and another zone", async () => {
+    renderPerson({
+      assignments: [
+        assignmentEntry({
+          publicId: "a0000000-0000-4000-8000-000000000002",
+          effectiveFrom: "2026-03-01",
+          timeZone: "Asia/Dubai",
+          job: { publicId: peopleIds.employeeRole, name: "Auditor", deleted: true },
+          manager: contact(peopleIds.owner, "Karim", true),
+        }),
+        assignmentEntry({
+          effectiveTo: "2026-03-01",
+          job: { publicId: peopleIds.managerRole, name: "Accountant", deleted: false },
+          manager: contact(peopleIds.owner, "Karim"),
+        }),
+      ],
+    });
+
+    const history = await screen.findByRole("region", { name: "Assignment history" });
+    const [current, earlier] = await within(history).findAllByRole("listitem");
+    expect(current).toHaveTextContent("1 Mar 2026 – Present");
+    // The earlier one ended the day before the current one began.
+    expect(earlier).toHaveTextContent("15 Jan 2024 – 28 Feb 2026");
+    expect(within(current).getByText("Asia/Dubai")).toBeInTheDocument();
+    expect(within(current).getByRole("img", { name: "About this timezone" })).toBeInTheDocument();
+    expect(within(earlier).queryByText("UTC")).not.toBeInTheDocument();
+    expect(within(current).getByText("Deleted")).toBeInTheDocument();
+    expect(within(current).getByText("Former employee")).toBeInTheDocument();
+    const job = within(current).getByText("Job").nextElementSibling;
+    expect(job).toHaveTextContent("AuditorDeleted (changed)");
+    expect(within(current).getByText("Level").nextElementSibling).not.toHaveTextContent(
+      "(changed)",
+    );
+  });
+
+  it("dates an assignment change from today unless HR backdates it, and sends only a backdated day", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-04-10T12:00:00Z"));
+    try {
+      const net = renderPerson();
+      net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+        status: 200,
+        body: personBody(peopleIds.colleague, { level: "L3" }),
+      }));
+      const level = await screen.findByLabelText("Level");
+      await waitFor(() => expect(level).toBeEnabled());
+      expect(screen.queryByLabelText("Effective from")).not.toBeInTheDocument();
+
+      fireEvent.change(level, { target: { value: "L3" } });
+      const effective = await screen.findByLabelText("Effective from");
+      expect(effective).toHaveValue("2026-04-10");
+      expect(effective).toHaveAttribute("max", "2026-04-10");
+      expect(screen.getByRole("img", { name: "About the effective date" })).toBeInTheDocument();
+      fireEvent.change(effective, { target: { value: "2026-03-15" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+      expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+      expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toEqual({
+        params: { publicId: peopleIds.colleague },
+        body: { level: "L3", assignmentEffectiveDate: "2026-03-15" },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("offers only current employees other than the person as Manager and sends the choice", async () => {
+    const net = renderPerson({
+      roster: [
+        personBody(peopleIds.owner),
+        personBody(peopleIds.actor, { status: "RESIGNED", terminationDate: "2025-01-31" }),
+        personBody(peopleIds.colleague),
+      ],
+    });
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague),
+    }));
+    expect(await screen.findByRole("img", { name: "About the manager" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "About the HR contact" })).toBeInTheDocument();
+
+    const trigger = await screen.findByRole("combobox", { name: "Manager" });
+    await waitFor(() => expect(trigger).toBeEnabled());
+    fireEvent.click(trigger);
+    const options = (await screen.findAllByRole("option")).map((option) => option.textContent);
+    expect(options).toEqual(["No manager", "Laila Hassan"]);
+    fireEvent.click(screen.getByRole("option", { name: "Laila Hassan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toMatchObject({
+      body: { managerPublicId: peopleIds.owner },
+    });
+  });
+
+  it("shows a held Manager who has left by name with a Former employee flag", async () => {
+    renderPerson({ person: { manager: contact(peopleIds.owner, "Karim", true) } });
+    expect(await screen.findByText("Karim Kamal")).toBeInTheDocument();
+    expect(screen.getAllByText("Former employee").length).toBeGreaterThan(0);
   });
 });

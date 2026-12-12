@@ -66,5 +66,15 @@
   "values.scope.READ": "read only",
   "values.scope.CHANGE": "read and change",
   "values.cause.EXPIRED": "reached its end time",
-  "values.cause.ENDED_BY_APPROVER": "was ended by an approver"
+  "values.cause.ENDED_BY_APPROVER": "was ended by an approver",
+  "notifications.company.assignment-changed.title": "Your assignment changed",
+  "notifications.company.assignment-changed.body": "Your Job, Department, Branch, Level, Manager or HR contact changed from {{effectiveFrom}}. See your profile for the details.",
+  "notifications.company.report-assigned.title": "Someone now reports to you",
+  "notifications.company.report-assigned.body": "An employee reports to you as Manager or HR contact from {{effectiveFrom}}.",
+  "notifications.company.report-removed.title": "Someone no longer reports to you",
+  "notifications.company.report-removed.body": "An employee stopped reporting to you as Manager or HR contact from {{effectiveFrom}}.",
+  "notifications.company.employment-started.title": "A report returned",
+  "notifications.company.employment-started.body": "An employee who reports to you returned to the Company on {{date}}.",
+  "notifications.company.employment-ended.title": "A report left",
+  "notifications.company.employment-ended.body": "An employee who reports to you left the Company. Their last day was {{date}}."
 }

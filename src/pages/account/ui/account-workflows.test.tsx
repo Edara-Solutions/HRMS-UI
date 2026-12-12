@@ -8,6 +8,7 @@ import { companySelfSchemas } from "@/shared/company-self";
 import { platformSelfSchemas } from "@/shared/platform-self";
 import { companySessionFixture } from "../../../test/audience-fixtures";
 import type { SelfService } from "../api/self-service";
+import { OwnAssignmentHistory } from "./own-assignment-history";
 import { OwnEmploymentHistory } from "./own-employment-history";
 import { ProfileEditor } from "./profile-editor";
 import { SessionList } from "./session-list";
@@ -50,6 +51,7 @@ function companyService() {
     }),
     revokeSession: vi.fn().mockResolvedValue(undefined),
     readEmploymentHistory: vi.fn().mockResolvedValue({ items: [] }),
+    readAssignmentHistory: vi.fn().mockResolvedValue({ items: [] }),
     canRevokeCurrent: true,
     signOut: vi.fn().mockResolvedValue({ remoteConfirmed: true }),
   } satisfies SelfService;
@@ -74,6 +76,7 @@ function platformService() {
     ...companyService(),
     schemas: platformSelfSchemas,
     readEmploymentHistory: null,
+    readAssignmentHistory: null,
     canRevokeCurrent: false,
   };
 }
@@ -262,6 +265,61 @@ describe("SELF employment history", () => {
       <OwnEmploymentHistory identity={platformIdentity} service={platformService()} />,
     );
     expect(screen.queryByRole("region", { name: "Employment history" })).toBeNull();
+  });
+});
+
+describe("SELF assignment history", () => {
+  it("shows a Company employee their own assignments read-only, with their Manager and HR by name", async () => {
+    const service = companyService();
+    service.readAssignmentHistory.mockResolvedValue({
+      items: [
+        {
+          publicId: "a0000000-0000-4000-8000-000000000001",
+          effectiveFrom: "2026-03-01",
+          effectiveTo: null,
+          timeZone: "UTC",
+          effectiveToTimeZone: null,
+          branch: null,
+          department: null,
+          job: {
+            publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
+            name: "Auditor",
+            deleted: false,
+          },
+          level: "L2",
+          employmentType: "FULL_TIME",
+          workLocation: "REMOTE",
+          manager: {
+            publicId: "e2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
+            firstName: "Karim",
+            lastName: "Kamal",
+            former: false,
+          },
+          hr: {
+            publicId: "f2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
+            firstName: "Hala",
+            lastName: "Fouad",
+            former: false,
+          },
+        },
+      ],
+    });
+    renderWorkflow(<OwnAssignmentHistory identity={identity} service={service} />);
+
+    const history = await screen.findByRole("region", { name: "Assignment history" });
+    const [entry] = await within(history).findAllByRole("listitem");
+    expect(entry).toHaveTextContent("Auditor");
+    expect(entry).toHaveTextContent("Karim Kamal");
+    expect(entry).toHaveTextContent("Hala Fouad");
+    expect(within(history).queryByRole("button")).toBeNull();
+    expect(within(history).queryByRole("textbox")).toBeNull();
+  });
+
+  it("has no assignment history for a Platform account", () => {
+    renderWorkflow(
+      <OwnAssignmentHistory identity={platformIdentity} service={platformService()} />,
+    );
+    expect(screen.queryByRole("region", { name: "Assignment history" })).toBeNull();
   });
 });
 

@@ -53,6 +53,9 @@ export const requestSchema = z
         nationalId: z.union([z.string().max(80), z.null()]).optional(),
         photoUrl: z.union([z.string().max(500), z.null()]).optional(),
         bankAccount: z.union([z.string().max(120), z.null()]).optional(),
+        managerPublicId: z.union([z.string().uuid(), z.null()]).optional(),
+        hrPublicId: z.union([z.string().uuid(), z.null()]).optional(),
+        assignmentEffectiveDate: z.string().optional(),
       })
       .strict(),
   })
@@ -75,6 +78,28 @@ export const responseSchemas = {
       jobPublicId: z.union([z.string().uuid(), z.null()]),
       job: z.union([
         z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
+        z.null(),
+      ]),
+      manager: z.union([
+        z
+          .object({
+            publicId: z.string().uuid(),
+            firstName: z.string(),
+            lastName: z.string(),
+            former: z.boolean(),
+          })
+          .strict(),
+        z.null(),
+      ]),
+      hr: z.union([
+        z
+          .object({
+            publicId: z.string().uuid(),
+            firstName: z.string(),
+            lastName: z.string(),
+            former: z.boolean(),
+          })
+          .strict(),
         z.null(),
       ]),
       firstName: z.string(),

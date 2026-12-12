@@ -38,6 +38,11 @@ export const responseSchemas = {
                   expiresAt: z.string().datetime({ offset: true }),
                 })
                 .strict(),
+              z.object({ effectiveFrom: z.string() }).strict(),
+              z.object({ effectiveFrom: z.string() }).strict(),
+              z.object({ effectiveFrom: z.string() }).strict(),
+              z.object({ date: z.string() }).strict(),
+              z.object({ date: z.string() }).strict(),
               z
                 .object({
                   announcementPublicId: z.string(),

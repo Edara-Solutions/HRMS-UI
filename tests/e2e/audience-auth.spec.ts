@@ -96,7 +96,7 @@ test("signs into both audiences independently and signs out only the selected sl
     } else if (path.endsWith("/me")) {
       expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
       await route.fulfill({ json: own.user });
-    } else if (path.endsWith("/me/employment-periods")) {
+    } else if (/\/me\/(employment-periods|assignments)$/.test(path)) {
       await route.fulfill({ json: { items: [] } });
     } else if (path.endsWith("/me/profile")) {
       expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
@@ -161,7 +161,8 @@ test("quarantines persisted identity offline, hides cached authority, and permit
   await page.route("**/api/v1/company/**", async (route) => {
     if (offline) return route.abort();
     const path = new URL(route.request().url()).pathname;
-    if (path.endsWith("/me/employment-periods")) return route.fulfill({ json: { items: [] } });
+    if (/\/me\/(employment-periods|assignments)$/.test(path))
+      return route.fulfill({ json: { items: [] } });
     await route.fulfill({ json: path.endsWith("/me/profile") ? profile : company.user });
   });
   await page.goto("/company/me/profile");
@@ -279,7 +280,10 @@ for (const audience of ["company", "platform"] as const) {
         expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
         return route.fulfill({ json: own.user });
       }
-      if (path === `/api/v1/${audience}/me/employment-periods`)
+      if (
+        path === `/api/v1/${audience}/me/employment-periods` ||
+        path === `/api/v1/${audience}/me/assignments`
+      )
         return route.fulfill({ json: { items: [] } });
       if (path === `/api/v1/${audience}/me/profile`)
         return route.fulfill({ json: audience === "company" ? profile : platformProfile });

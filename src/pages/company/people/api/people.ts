@@ -55,6 +55,11 @@ export function changePeopleStatus(items: StatusItem[]) {
   return requestCompanyOperation(operations.updateUsers, { body: items });
 }
 
+/** Moves everyone to the same Branch, Department or Job, each from the same effective date. */
+export function changePeopleAssignment(items: StatusItem[]) {
+  return requestCompanyOperation(operations.updateUsers, { body: items });
+}
+
 export function deletePeople(publicIds: readonly string[]) {
   return requestCompanyOperation(operations.deleteUsers, { body: { publicIds: [...publicIds] } });
 }

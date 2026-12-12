@@ -1,6 +1,7 @@
 import { loadCompanyIdentity } from "../api/company-api";
 import { companyApiClient } from "../api/company-client";
 import { operation as revoke } from "../api/generated/company/delete-api-v1-company-me-sessions-sessionid";
+import { operation as assignments } from "../api/generated/company/get-api-v1-company-me-assignments";
 import { operation as employmentPeriods } from "../api/generated/company/get-api-v1-company-me-employment-periods";
 import { operation as profile } from "../api/generated/company/get-api-v1-company-me-profile";
 import { operation as sessions } from "../api/generated/company/get-api-v1-company-me-sessions";
@@ -62,4 +63,9 @@ export async function revokeCompanySession(sessionId: string) {
 /** The caller's own Employment Periods, newest first. The leaving notes are not theirs to read. */
 export async function readCompanyEmploymentHistory(signal?: AbortSignal) {
   return employmentPeriods.responses["200"].parse(await request(employmentPeriods, {}, signal));
+}
+
+/** The caller's own Organization Assignments, newest first, with their Manager and HR by name. */
+export async function readCompanyAssignmentHistory(signal?: AbortSignal) {
+  return assignments.responses["200"].parse(await request(assignments, {}, signal));
 }
