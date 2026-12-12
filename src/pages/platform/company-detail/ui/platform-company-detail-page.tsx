@@ -265,6 +265,11 @@ export function PlatformCompanyDetailPage({ publicId, section, onSectionChange }
               <LifecycleCard
                 company={record}
                 commercial={!commercialError ? commercial : undefined}
+                missingConfig={
+                  commercialEnabled &&
+                  commercialError instanceof OperationRefusal &&
+                  commercialError.status === 404
+                }
                 blocked={blocked}
                 commands={commands}
               />
