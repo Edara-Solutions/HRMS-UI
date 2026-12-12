@@ -244,5 +244,7 @@
   "assignments.field.manager": "المدير",
   "assignments.field.hr": "مسؤول الموارد البشرية",
   "bulkAssignment.title": "تغيير تعيين الأفراد المحددين ({{count}})",
-  "bulk.result.assignment": "تم تغيير التعيين: {{count}}"
+  "bulk.result.assignment": "تم تغيير التعيين: {{count}}",
+  "reporting.search": "ابحث عن الموظفين بالاسم أو البريد الإلكتروني",
+  "reporting.noMatch": "لا يوجد موظف حالي مطابق"
 }

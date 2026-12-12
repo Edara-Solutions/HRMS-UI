@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Badge } from "@/shared/ui/badge";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Label } from "@/shared/ui/label";
@@ -36,8 +35,6 @@ interface CatalogSelectProps {
   /** A translated message shown on the field when it needs the user's attention. */
   error?: string;
   disabled?: boolean;
-  /** An explanation beside the label, such as an info tip. */
-  labelHint?: ReactNode;
 }
 
 const NONE = "none";
@@ -56,7 +53,6 @@ export function CatalogSelect({
   held,
   error,
   disabled,
-  labelHint,
 }: CatalogSelectProps) {
   const holdsDeleted = held?.deleted === true && value === held.publicId;
   const heldId = `${id}-held`;
@@ -70,10 +66,7 @@ export function CatalogSelect({
 
   return (
     <div className="space-y-1.5">
-      <div className="flex items-center gap-1.5">
-        <Label htmlFor={id}>{text.label}</Label>
-        {labelHint}
-      </div>
+      <Label htmlFor={id}>{text.label}</Label>
       {holdsDeleted && (
         <p id={heldId} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
           <span className="break-words">{held.name}</span>
