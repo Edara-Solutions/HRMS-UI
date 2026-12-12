@@ -6,28 +6,9 @@ file never redefines one. The backend's `docs/domain-map.md` maps each domain
 section to its UI slices. Terms here are implementation-free; when code and this
 file disagree, one of them is wrong — fix it in the same change.
 
-The notification entries below predate that rule and conflict with the backend
-glossary (list style options, the meaning of Unread). They are under review in
-the split-tier reconciliation and will be reduced to presentation-only terms.
-
 ## Notification center
 
-**Notification** — a server-generated event card addressed to one identity scope
-(company member or platform platform). Carries a type key, importance, params, and
-lifecycle timestamps.
-
-**Unseen** — a notification the user's eyes never landed on (`seen_at` and
-`read_at` both null). Unseen notifications count toward the bell's badge number.
-
-**Unread** — a notification that has been presented (seen) but not yet acted on
-(`read_at` null). Renders with settled styling; does not count toward the badge.
-
-**Read** — a notification the user explicitly activated or bulk-marked
-(`read_at` set). Renders muted.
-
-**Seen** — the presentation write: stamping that a rendered row was shown to the
-user. Drains the badge for the rows it covers. Distinct from read — dismissing a
-toast is neither seen nor read.
+**Unread filter** — shows all notifications that have not been read, including unseen ones. A seen notification remains in this filter until it is read.
 
 **Badge count** — the number on the bell: exactly the unseen total from the
 unread-count endpoint. Never derived from the feed cache.

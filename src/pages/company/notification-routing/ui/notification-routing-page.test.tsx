@@ -9,7 +9,7 @@ import { catalogueBody, rolesBody } from "../../../../test/company-people-fixtur
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import { CompanyNotificationRoutingPage } from "./notification-routing-page";
 
-const router = ["notification-settings", "roles:read", "company-access-policies:read"];
+const router = ["notification-settings:manage", "roles:read", "company-access-policies:read"];
 const putKey = "PUT /api/v1/company/notification-settings/{typeKey}";
 
 function renderRouting({ permissions = router, mode = "NORMAL" } = {}) {
@@ -127,7 +127,7 @@ describe("Company notification routing", () => {
 
   it("offers no role or permission selectors without the role catalogue", async () => {
     const net = renderRouting({
-      permissions: ["notification-settings", "company-access-policies:read"],
+      permissions: ["notification-settings:manage", "company-access-policies:read"],
     });
     await change("Subscription updated");
     fireEvent.click(screen.getByRole("combobox", { name: "Send to" }));

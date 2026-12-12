@@ -30,7 +30,7 @@ export const platformCommunicationsPermissions = {
     "emails:delivery:retry",
   ],
   sending: ["emails:sending:read", "emails:sending:pause", "emails:sending:resume"],
-  notificationSettings: ["notification-settings"],
+  notificationSettings: ["notification-settings:manage"],
 };
 
 export function announcementBody(overrides: Record<string, unknown> = {}) {

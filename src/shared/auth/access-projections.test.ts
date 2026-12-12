@@ -231,7 +231,7 @@ describe("shared access projections", () => {
       permissions: [
         "companies:email-settings:read",
         "email-types:read",
-        "notification-settings",
+        "notification-settings:manage",
         "audit-events:read",
       ],
     };
@@ -310,7 +310,7 @@ describe("shared access projections", () => {
     expect(
       projectRouteAccess("/platform/conversion-requests", {
         ...reader,
-        permissions: ["APPROVE_LEAD_CONVERSION_REQUEST"],
+        permissions: ["lead-conversion-requests:approve"],
       }),
     ).toBe("forbidden");
     expect(projectRouteAccess("/platform/leads", company)).toBe("not-found");
