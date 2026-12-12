@@ -47,7 +47,7 @@ describe("sidebar group map", () => {
         "platform-users:read",
         "platform-roles:read",
         "announcements:read",
-        "notification-settings",
+        "notification-settings:manage",
         "email-types:read",
         "emails:delivery:list",
         "emails:sending:read",

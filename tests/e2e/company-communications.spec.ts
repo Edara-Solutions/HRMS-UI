@@ -33,7 +33,7 @@ const everyPermission = [
   "email-template-assignments:create",
   "email-template-assignments:delete",
   "emails:test-send",
-  "notification-settings",
+  "notification-settings:manage",
   "roles:read",
   "audit-events:read",
   "company-access-policies:read",

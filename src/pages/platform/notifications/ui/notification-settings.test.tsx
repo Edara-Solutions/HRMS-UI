@@ -39,7 +39,7 @@ const knownSettingsBody = platformNotificationSettingsBody({
 });
 
 async function open(
-  permissions = ["notification-settings", "platform-roles:read"],
+  permissions = ["notification-settings:manage", "platform-roles:read"],
   settingsBody = knownSettingsBody,
   rolesBody = platformRolesBody(),
 ) {
@@ -102,15 +102,15 @@ describe("Platform notification settings UI", () => {
 
   it("shows loading, empty, and error states", async () => {
     const net = operationNetwork.install();
-    usePlatformSession
-      .getState()
-      .setSession(
-        platformSessionFixture({ permissions: ["notification-settings", "platform-roles:read"] }),
-      );
+    usePlatformSession.getState().setSession(
+      platformSessionFixture({
+        permissions: ["notification-settings:manage", "platform-roles:read"],
+      }),
+    );
     net.on("GET /api/v1/platform/me", () => ({
       status: 200,
       body: platformSessionFixture({
-        permissions: ["notification-settings", "platform-roles:read"],
+        permissions: ["notification-settings:manage", "platform-roles:read"],
       }).user,
     }));
     let release: () => void = () => {};

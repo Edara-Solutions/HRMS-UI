@@ -1,15 +1,15 @@
 {
-  "commit": "67d6cb72d38b4da529d797259c6be1dcee13edae",
-  "ref": "dev",
+  "commit": "bd38f11f4b939b482d725c834a91af3834a91377",
+  "ref": "fix/reconcile-split-tier",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "4866a2a00c8e48c0583b0f1fe707ab9b584b515de154337b72db6df7ac5579cd"
+      "sha256": "dc1a0782cd86e76b2eff10b2daf9d7d7212fe0af772d2b7c962a8ac9cd3c6a47"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "fc1bbebe3b034ee8818a2098ee3a79536ed35140e8e446d5f12745215e3240e7"
+      "sha256": "a17d54c3e4739598060c7702543e4dbdb414a9f75dc5880c389e8315c6e88ea0"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
@@ -17,7 +17,7 @@
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "db350dce38cbe3c82d33688f4474dd407e2031f3c41f75648ee4bbd967da2872"
+      "sha256": "9c23d2cab9d9d8239b361265f19ffaa21a925ae83ea9b26d4d197b1011223141"
     },
     "public": {
       "file": "contracts/openapi.public.json",

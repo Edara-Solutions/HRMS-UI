@@ -101793,7 +101793,7 @@
         },
         "x-edara-audience": "PLATFORM",
         "x-edara-authorization": "P",
-        "x-edara-permission": "REQUEST_LEAD_CONVERSION",
+        "x-edara-permission": "lead-conversion-requests:request",
         "responses": {
           "201": {
             "description": "Default Response",
@@ -103277,7 +103277,7 @@
         },
         "x-edara-audience": "PLATFORM",
         "x-edara-authorization": "P",
-        "x-edara-permission": "AUTO_APPROVE_LEAD_CONVERSION",
+        "x-edara-permission": "lead-conversion-requests:auto-approve",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -103975,7 +103975,7 @@
         ],
         "x-edara-audience": "PLATFORM",
         "x-edara-authorization": "P",
-        "x-edara-permission": "APPROVE_LEAD_CONVERSION_REQUEST",
+        "x-edara-permission": "lead-conversion-requests:approve",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -104674,7 +104674,7 @@
         ],
         "x-edara-audience": "PLATFORM",
         "x-edara-authorization": "P",
-        "x-edara-permission": "APPROVE_LEAD_CONVERSION_REQUEST",
+        "x-edara-permission": "lead-conversion-requests:approve",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -105416,7 +105416,7 @@
         ],
         "x-edara-audience": "PLATFORM",
         "x-edara-authorization": "P",
-        "x-edara-permission": "APPROVE_LEAD_CONVERSION_REQUEST",
+        "x-edara-permission": "lead-conversion-requests:approve",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -124646,7 +124646,7 @@
         ],
         "x-edara-audience": "COMPANY",
         "x-edara-authorization": "C",
-        "x-edara-permission": "notification-settings",
+        "x-edara-permission": "notification-settings:manage",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -125312,7 +125312,7 @@
         },
         "x-edara-audience": "COMPANY",
         "x-edara-authorization": "C",
-        "x-edara-permission": "notification-settings",
+        "x-edara-permission": "notification-settings:manage",
         "parameters": [
           {
             "schema": {
@@ -125897,7 +125897,7 @@
         ],
         "x-edara-audience": "PLATFORM",
         "x-edara-authorization": "P",
-        "x-edara-permission": "notification-settings",
+        "x-edara-permission": "notification-settings:manage",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -126548,7 +126548,7 @@
         },
         "x-edara-audience": "PLATFORM",
         "x-edara-authorization": "P",
-        "x-edara-permission": "notification-settings",
+        "x-edara-permission": "notification-settings:manage",
         "parameters": [
           {
             "schema": {

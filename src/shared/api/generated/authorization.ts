@@ -183,12 +183,12 @@ export const operationAuthorization = {
   "GET /api/v1/company/notification-settings": {
     audience: "company",
     authorization: "C",
-    permission: "notification-settings",
+    permission: "notification-settings:manage",
   },
   "PUT /api/v1/company/notification-settings/{typeKey}": {
     audience: "company",
     authorization: "C",
-    permission: "notification-settings",
+    permission: "notification-settings:manage",
   },
   "GET /api/v1/company/audit-trail": {
     audience: "company",
@@ -844,7 +844,7 @@ export const operationAuthorization = {
   "POST /api/v1/platform/lead-conversion-requests": {
     audience: "platform",
     authorization: "P",
-    permission: "REQUEST_LEAD_CONVERSION",
+    permission: "lead-conversion-requests:request",
   },
   "GET /api/v1/platform/lead-conversion-requests": {
     audience: "platform",
@@ -854,22 +854,22 @@ export const operationAuthorization = {
   "POST /api/v1/platform/lead-conversion-requests/immediate": {
     audience: "platform",
     authorization: "P",
-    permission: "AUTO_APPROVE_LEAD_CONVERSION",
+    permission: "lead-conversion-requests:auto-approve",
   },
   "PATCH /api/v1/platform/lead-conversion-requests/{publicId}/plan": {
     audience: "platform",
     authorization: "P",
-    permission: "APPROVE_LEAD_CONVERSION_REQUEST",
+    permission: "lead-conversion-requests:approve",
   },
   "POST /api/v1/platform/lead-conversion-requests/{publicId}/reject": {
     audience: "platform",
     authorization: "P",
-    permission: "APPROVE_LEAD_CONVERSION_REQUEST",
+    permission: "lead-conversion-requests:approve",
   },
   "POST /api/v1/platform/lead-conversion-requests/{publicId}/approve": {
     audience: "platform",
     authorization: "P",
-    permission: "APPROVE_LEAD_CONVERSION_REQUEST",
+    permission: "lead-conversion-requests:approve",
   },
   "GET /api/v1/platform/lead-conversion-requests/{publicId}/onboarding-delivery": {
     audience: "platform",
@@ -954,12 +954,12 @@ export const operationAuthorization = {
   "GET /api/v1/platform/notification-settings": {
     audience: "platform",
     authorization: "P",
-    permission: "notification-settings",
+    permission: "notification-settings:manage",
   },
   "PUT /api/v1/platform/notification-settings/{typeKey}": {
     audience: "platform",
     authorization: "P",
-    permission: "notification-settings",
+    permission: "notification-settings:manage",
   },
   "POST /api/v1/platform/announcements": {
     audience: "platform",

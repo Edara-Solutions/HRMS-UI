@@ -32,7 +32,7 @@ describe("Platform notification settings API", () => {
   beforeEach(() => {
     usePlatformSession
       .getState()
-      .setSession(platformSessionFixture({ permissions: ["notification-settings"] }));
+      .setSession(platformSessionFixture({ permissions: ["notification-settings:manage"] }));
   });
 
   afterEach(() => {
@@ -82,7 +82,7 @@ describe("Platform notification settings API", () => {
     const net = operationNetwork.install();
     net.on("GET /api/v1/platform/me", () => ({
       status: 200,
-      body: platformSessionFixture({ permissions: ["notification-settings"] }).user,
+      body: platformSessionFixture({ permissions: ["notification-settings:manage"] }).user,
     }));
     net.on(operations.updateNotificationRouting.key, () => ({ status: 204 }));
 
@@ -100,7 +100,7 @@ describe("Platform notification settings API", () => {
     const net = operationNetwork.install();
     net.on("GET /api/v1/platform/me", () => ({
       status: 200,
-      body: platformSessionFixture({ permissions: ["notification-settings"] }).user,
+      body: platformSessionFixture({ permissions: ["notification-settings:manage"] }).user,
     }));
     net.on(operations.updateNotificationRouting.key, () => ({ status: 204 }));
 
@@ -117,7 +117,7 @@ describe("Platform notification settings API", () => {
     const net = operationNetwork.install();
     net.on("GET /api/v1/platform/me", () => ({
       status: 200,
-      body: platformSessionFixture({ permissions: ["notification-settings"] }).user,
+      body: platformSessionFixture({ permissions: ["notification-settings:manage"] }).user,
     }));
     net.on(operations.updateNotificationRouting.key, () => ({
       status: 429,
@@ -133,7 +133,7 @@ describe("Platform notification settings API", () => {
     const net = operationNetwork.install();
     net.on("GET /api/v1/platform/me", () => ({
       status: 200,
-      body: platformSessionFixture({ permissions: ["notification-settings"] }).user,
+      body: platformSessionFixture({ permissions: ["notification-settings:manage"] }).user,
     }));
     net.on(operations.updateNotificationRouting.key, () => ({
       status: 204,
@@ -149,7 +149,7 @@ describe("Platform notification settings API", () => {
     const net = operationNetwork.install();
     net.on("GET /api/v1/platform/me", () => ({
       status: 200,
-      body: platformSessionFixture({ permissions: ["notification-settings"] }).user,
+      body: platformSessionFixture({ permissions: ["notification-settings:manage"] }).user,
     }));
     net.on(operations.updateNotificationRouting.key, () => ({ status: 204 }));
 

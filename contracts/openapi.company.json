@@ -32732,7 +32732,7 @@
         ],
         "x-edara-audience": "COMPANY",
         "x-edara-authorization": "C",
-        "x-edara-permission": "notification-settings",
+        "x-edara-permission": "notification-settings:manage",
         "responses": {
           "200": {
             "description": "Default Response",
@@ -33398,7 +33398,7 @@
         },
         "x-edara-audience": "COMPANY",
         "x-edara-authorization": "C",
-        "x-edara-permission": "notification-settings",
+        "x-edara-permission": "notification-settings:manage",
         "parameters": [
           {
             "schema": {

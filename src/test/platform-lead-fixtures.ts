@@ -15,10 +15,10 @@ export const leadPermissions = [
   "leads:delete",
   "sending-domains:read",
   "sending-domains:manage",
-  "REQUEST_LEAD_CONVERSION",
-  "AUTO_APPROVE_LEAD_CONVERSION",
+  "lead-conversion-requests:request",
+  "lead-conversion-requests:auto-approve",
   "lead-conversion-requests:read",
-  "APPROVE_LEAD_CONVERSION_REQUEST",
+  "lead-conversion-requests:approve",
   "company-onboarding:retry",
   "plans:read",
 ];
