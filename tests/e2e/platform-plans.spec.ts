@@ -248,9 +248,6 @@ test("delivers all catalogue commands and explicit price inspection", async ({ p
   await dialog.getByRole("button", { name: copy["feature.ANALYTICS"], exact: true }).click();
   await dialog.getByRole("button", { name: copy.createPlan, exact: true }).click();
   await expect(dialog).not.toBeVisible();
-  // A saved command refetches every Platform read; let that settle before the next editor
-  // opens, or a late refetch lands on the freshly opened dialog.
-  await page.waitForLoadState("networkidle");
   await page.getByRole("link", { name: "Growth خطة" }).click();
   await page.getByRole("button", { name: copy.editPlan, exact: true }).click();
   dialog = page.getByRole("dialog");
