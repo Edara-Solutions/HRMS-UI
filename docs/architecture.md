@@ -12,7 +12,7 @@ Use [the frontend architecture guide](frontend-architecture.md) for layer direct
 
 ## Rules for new code
 
-- Keep `@/generated/` imports, including type-only and lazy imports, in shared infrastructure. Never edit `contracts/generated/` by hand. Update the producer or generator and verify the regenerated diff. Keep the handwritten [runtime](../src/shared/api/contract-runtime.ts) in source.
+- Keep `@/generated/` imports, including type-only and lazy imports, in shared infrastructure. Never edit `contracts/generated/` by hand. Update the producer or generator and verify the regenerated diff. Keep the handwritten [runtime](../src/shared/api/contracts/contract-runtime.ts) in source.
 - Use shared adapters for HTTP. Outside `src/shared/` the checker rejects direct generated references, `ky` imports and direct calls to `fetch`, `window.fetch` or `globalThis.fetch`. It also flags named transport calls in `ui/` segments and TSX files. The [sender list](../scripts/check-architecture.mjs) covers audience requests and commands, public requests and low-level execution. Update it when introducing a sender.
 - Derive payloads from the owning operation. Use the request schema's input for caller values and parsed output for results. Keep list rows, detail responses and UI drafts distinct when they have different meanings. Never copy backend domain or database interfaces.
 - Name files by responsibility, such as `company-jobs.ts` or `job-form.tsx`. Avoid bare `types`, `utils`, `helpers` and `common` filenames.

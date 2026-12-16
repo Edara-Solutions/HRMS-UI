@@ -1,7 +1,7 @@
 import type { z } from "zod";
-import type { AudienceName } from "../auth/audience-session";
-import { useCompanySession } from "../auth/company-session";
-import { usePlatformSession } from "../auth/platform-session";
+import type { AudienceName } from "../../auth/audience-session";
+import { useCompanySession } from "../../auth/company-session";
+import { usePlatformSession } from "../../auth/platform-session";
 import type { AudienceClient } from "./audience-client";
 import { companyApiClient } from "./company-client";
 import { executeOperationRequest, type RequestContract } from "./operation-request";

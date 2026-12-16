@@ -11,8 +11,10 @@ vi.hoisted(() => {
 });
 
 import { useCompanySession } from "@/shared/auth";
-import { companySessionFixture } from "../../test/audience-fixtures";
-import { json, stubNetwork } from "../../test/network-fixtures";
+import { companySessionFixture } from "../../../test/audience-fixtures";
+import { json, stubNetwork } from "../../../test/network-fixtures";
+import { ContractViolation } from "../contracts/contract-runtime";
+import { companyOrganizationOperations as operations } from "../operations/company-organization-operations";
 import { AudienceSessionChanged } from "./audience-operation";
 import {
   companyOverviewQuery,
@@ -20,8 +22,6 @@ import {
   companyReadQuery,
   requestCompanyOperation,
 } from "./company-operation";
-import { companyOrganizationOperations as operations } from "./company-operations";
-import { ContractViolation } from "./contract-runtime";
 
 const registry = {
   publicId: "8a9c1c8e-6a51-4c5f-9f0d-8b6b5d1b2c3d",
@@ -40,6 +40,11 @@ afterEach(() => {
 });
 
 describe("session-scoped Company operations", () => {
+  /**
+   * @given A Company user has a live session.
+   * @when The Company transport reads the profile.
+   * @then The request uses the session token and omits an explicit Company identifier.
+   */
   it("reads through the Company client with the session token and no Company identifier", async () => {
     const requests = stubNetwork({ "GET /api/v1/company/registry": () => json(registry) });
     await expect(requestCompanyOperation(operations.registry, {})).resolves.toEqual(registry);
@@ -52,6 +57,11 @@ describe("session-scoped Company operations", () => {
     ]);
   });
 
+  /**
+   * @given A Company query needs an identity-scoped cache key.
+   * @when The wrapper builds that key.
+   * @then It includes the audience and identity without session credentials.
+   */
   it("roots cache keys at audience and identity, never at a token or Company ID", () => {
     const user = companySessionFixture().user;
     const key = companyReadQuery(user.publicId, operations.registry).queryKey;
@@ -61,6 +71,11 @@ describe("session-scoped Company operations", () => {
     expect(companyQueryKey("other-user", operations.registry)).not.toEqual(key);
   });
 
+  /**
+   * @given A read is pending for the initial Company identity.
+   * @when The identity changes before the response arrives.
+   * @then The wrapper rejects the old response.
+   */
   it("drops a response that settles after the identity was replaced", async () => {
     stubNetwork({
       "GET /api/v1/company/registry": () => {
@@ -75,6 +90,11 @@ describe("session-scoped Company operations", () => {
     );
   });
 
+  /**
+   * @given There is no live Company session.
+   * @when The caller tries to read through the Company transport.
+   * @then The transport rejects the call before sending.
+   */
   it("refuses to send without a live session", async () => {
     useCompanySession.getState().clearSession();
     const requests = stubNetwork({});
@@ -84,6 +104,11 @@ describe("session-scoped Company operations", () => {
     expect(requests).toEqual([]);
   });
 
+  /**
+   * @given A Company response includes an undeclared field.
+   * @when The wrapper validates the response.
+   * @then It raises a contract violation.
+   */
   it("rejects an undeclared field as a contract violation instead of rendering it", async () => {
     stubNetwork({
       "GET /api/v1/company/registry": () => json({ ...registry, internalId: 7 }),
@@ -93,6 +118,11 @@ describe("session-scoped Company operations", () => {
     );
   });
 
+  /**
+   * @given Company overview accepts an optional include parameter.
+   * @when The caller requests an overview variant.
+   * @then The generated operation formats and parses the request and response.
+   */
   it.each([
     [undefined, ""],
     ["recentActivity", "?include=recentActivity"],

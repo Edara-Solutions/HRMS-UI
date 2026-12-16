@@ -34,7 +34,7 @@ it("keeps contract failures bounded", async () => {
 
 import { operationNetwork } from "../../../../test/operation-request-mock";
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">

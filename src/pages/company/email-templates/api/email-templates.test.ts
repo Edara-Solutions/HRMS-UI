@@ -7,7 +7,7 @@ import { emailTypesBody } from "../../../../test/company-communications-fixtures
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import { emailTemplateQueries } from "./email-templates";
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">

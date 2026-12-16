@@ -48,12 +48,12 @@ export default defineConfig(({ mode }) => ({
           if (path.includes("/node_modules/")) return "vendor";
           if (
             path.includes("/src/shared/public-api/") ||
-            /\/src\/shared\/api\/(public-api|config)\.ts$/.test(path)
+            /\/src\/shared\/api\/transport\/(public-api|config)\.ts$/.test(path)
           )
             return "public-transport";
           if (/\/src\/shared\/(ui|lib|config|i18n)\//.test(path)) return "presentation";
           if (
-            path.endsWith("/src/shared/api/contract-runtime.ts") ||
+            path.endsWith("/src/shared/api/contracts/contract-runtime.ts") ||
             path.endsWith("/contracts/generated/metadata.ts")
           )
             return "contract-runtime";

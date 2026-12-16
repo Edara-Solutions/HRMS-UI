@@ -4,10 +4,10 @@ import { operation as logout } from "@/generated/company/post-api-v1-company-aut
 import { operation as logoutAll } from "@/generated/company/post-api-v1-company-auth-logout-all";
 import { operation as resetConfirm } from "@/generated/company/post-api-v1-company-auth-password-reset-confirm";
 import { operation as resetRequest } from "@/generated/company/post-api-v1-company-auth-password-reset-request";
-import { loadCompanyIdentity, loginCompany } from "../api/company-api";
-import { companyApiClient } from "../api/company-client";
-import { ContractViolation } from "../api/contract-runtime";
-import { executeOperationRequest } from "../api/operation-request";
+import { ContractViolation } from "../api/contracts/contract-runtime";
+import { loadCompanyIdentity, loginCompany } from "../api/transport/company-api";
+import { companyApiClient } from "../api/transport/company-client";
+import { executeOperationRequest } from "../api/transport/operation-request";
 import { type CompanySession, isSupportDelegate, useCompanySession } from "../auth/company-session";
 
 export const companyCredentialSchemas = {

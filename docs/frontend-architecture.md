@@ -192,12 +192,19 @@ export const Route = createFileRoute("/platform/companies/")({
 
 Keep generated API modules in `contracts/generated/`. The generator replaces audience
 directories on every run. The handwritten parser and its tests belong in
-`src/shared/api/contract-runtime.ts` and `contract-runtime.test.ts`. Shared adapters
+`src/shared/api/contracts/contract-runtime.ts` and its colocated tests. Shared adapters
 use `@/generated/<audience>/<operation>` and expose named operations through
 `@/shared/api`. Preserve the separate public entry point and lazy imports.
 Only shared infrastructure imports generated modules directly, including type-only
 and lazy imports. Pages consume named operations via their slice's `api/` code.
 Views call slice queries or commands. Keep transport calls out of rendering code.
+
+Use `shared/api/operations/` for named, audience-specific operation maps. Request
+execution, audience clients and identity-aware request wrappers live in
+`shared/api/transport/`. Query clients live in `cache/`, access projections and
+refusal recovery hooks in `access/`, and error interpretation in `errors/`.
+Use `@/shared/api` for authenticated consumers and `@/shared/public-api` for
+public consumers. Internal modules import the specific file they depend on.
 
 For a field change, search `contracts/ui-operation-ledger.json` by HTTP method
 and path for the caller and `contracts/provenance.json` for the generated file.

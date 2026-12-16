@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { operation, responseSchemas } from "@/generated/public/get-api-v1-public-plans";
 import { useCompanySession as useAuthStore, usePlatformSession } from "@/shared/auth";
-import { companySessionFixture, platformSessionFixture } from "../../test/audience-fixtures";
+import { companySessionFixture, platformSessionFixture } from "../../../test/audience-fixtures";
 import { executePublicRequest } from "./public-api";
 
 afterEach(() => {
@@ -13,6 +13,11 @@ afterEach(() => {
 });
 
 describe("publicApi", () => {
+  /**
+   * @given A public plans operation needs no user session.
+   * @when The client sends the request.
+   * @then It omits credentials and the Authorization header.
+   */
   it("never sends credentials or an Authorization header", async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = input instanceof Request ? input : new Request(input, init);
@@ -35,6 +40,11 @@ describe("publicApi", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  /**
+   * @given Company and Platform sessions are established.
+   * @when The public plans endpoint returns a 401.
+   * @then The caller gets a failure after one request and both sessions survive.
+   */
   it("does not refresh, clear a session, or redirect after a 401", async () => {
     const session = companySessionFixture();
     const platform = platformSessionFixture();

@@ -1,6 +1,6 @@
 import type { RefusalMode } from "@/generated/authorization";
-import { ContractViolation } from "./contract-runtime";
-import { OperationRefusal } from "./operation-request";
+import { ContractViolation } from "../contracts/contract-runtime";
+import { OperationRefusal } from "../transport/operation-request";
 
 /**
  * What a failed mutation lets the UI claim. `invalid` (a 400, or a 422 business-rule refusal that

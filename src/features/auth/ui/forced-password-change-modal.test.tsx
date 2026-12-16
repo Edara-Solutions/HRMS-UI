@@ -16,7 +16,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 
 // `ky` (the audience client's HTTP layer) constructs AbortSignals that jsdom's fetch
 // rejects as cross-realm — stub the client boundary instead of the network.
-vi.mock("@/shared/api/company-client", () => ({
+vi.mock("@/shared/api/transport/company-client", () => ({
   companyApiClient: Object.assign(
     (path: string, options: { method: string }) =>
       options.method === "POST" ? changePasswordPostMock(path, options) : meGetMock(path, options),

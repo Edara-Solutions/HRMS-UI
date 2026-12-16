@@ -5,23 +5,54 @@ export type {
 } from "@/generated/authorization";
 export { operationAuthorization } from "@/generated/authorization";
 export {
+  isCompanyBlocked,
+  useCompanyAccess,
+  useCompanyMutationRecovery,
+} from "./access/company-access";
+export {
+  delegationOpenPermission,
+  platformRootRoleName,
+  rootReservedPermissions,
+  usePlatformAccess,
+  usePlatformMutationRecovery,
+} from "./access/platform-access";
+export { companyQueryClient } from "./cache/company-query-client";
+export { platformQueryClient } from "./cache/platform-query-client";
+export { queryClient } from "./cache/query-client";
+export { ContractViolation } from "./contracts/contract-runtime";
+export {
+  type AppError,
+  type LoginError,
+  type LoginErrorKind,
+  mapHttpStatusToAppError,
+  mapLoginError,
+  readBackendErrorMessage,
+} from "./errors/error-mapper";
+export { classifyMutationFailure, type MutationOutcome } from "./errors/mutation-outcome";
+export {
   accessRequestOperations,
   accessSessionOperations,
   delegatedCompanyOperations,
-} from "./access-session-operations";
+} from "./operations/access-session-operations";
+export { companyCommunicationsOperations } from "./operations/company-communications-operations";
+export { companyOrganizationOperations } from "./operations/company-organization-operations";
+export { companyPeopleOperations } from "./operations/company-people-operations";
+export {
+  companyNotificationOperations,
+  platformNotificationOperations,
+} from "./operations/notification-operations";
+export { platformCommunicationsOperations } from "./operations/platform-communications-operations";
+export { platformCompanyOperations } from "./operations/platform-company-operations";
+export { platformLeadOperations } from "./operations/platform-lead-operations";
+export { platformPeopleOperations } from "./operations/platform-people-operations";
+export { platformPlanOperations } from "./operations/platform-plan-operations";
 export {
   AudienceSessionChanged,
   requestAudienceOperation,
   sendAudienceCommand,
-} from "./audience-operation";
-export {
-  isCompanyBlocked,
-  useCompanyAccess,
-  useCompanyMutationRecovery,
-} from "./company-access";
-export { loadCompanyIdentity, loginCompany } from "./company-api";
-export { companyApiClient } from "./company-client";
-export { companyCommunicationsOperations } from "./company-communications-operations";
+} from "./transport/audience-operation";
+export { loadCompanyIdentity, loginCompany } from "./transport/company-api";
+export { companyApiClient } from "./transport/company-client";
 export {
   type CompanyOverview,
   companyAccessPolicyQuery,
@@ -31,44 +62,17 @@ export {
   companyReadQuery,
   requestCompanyOperation,
   sendCompanyCommand,
-} from "./company-operation";
-export { companyOrganizationOperations } from "./company-operations";
-export { companyPeopleOperations } from "./company-people-operations";
-export { companyQueryClient } from "./company-query-client";
-export { apiBaseUrl } from "./config";
-export { ContractViolation } from "./contract-runtime";
+} from "./transport/company-operation";
+export { apiBaseUrl } from "./transport/config";
 export {
   delegatedQueryKey,
   requestDelegatedOperation,
   sendDelegatedCommand,
-} from "./delegated-operation";
-export {
-  type AppError,
-  type LoginError,
-  type LoginErrorKind,
-  mapHttpStatusToAppError,
-  mapLoginError,
-  readBackendErrorMessage,
-} from "./error-mapper";
-export { classifyMutationFailure, type MutationOutcome } from "./mutation-outcome";
-export {
-  companyNotificationOperations,
-  platformNotificationOperations,
-} from "./notification-operations";
-export { executeOperationRequest, OperationRefusal } from "./operation-request";
-export { readOperationResponse } from "./operation-response";
-export {
-  delegationOpenPermission,
-  platformRootRoleName,
-  rootReservedPermissions,
-  usePlatformAccess,
-  usePlatformMutationRecovery,
-} from "./platform-access";
-export { loadPlatformIdentity, loginPlatform } from "./platform-api";
-export { delegatedApiClient, platformApiClient } from "./platform-client";
-export { platformCommunicationsOperations } from "./platform-communications-operations";
-export { platformCompanyOperations } from "./platform-company-operations";
-export { platformLeadOperations } from "./platform-lead-operations";
+} from "./transport/delegated-operation";
+export { executeOperationRequest, OperationRefusal } from "./transport/operation-request";
+export { readOperationResponse } from "./transport/operation-response";
+export { loadPlatformIdentity, loginPlatform } from "./transport/platform-api";
+export { delegatedApiClient, platformApiClient } from "./transport/platform-client";
 export {
   type PlatformOverview,
   platformOverviewQuery,
@@ -76,11 +80,7 @@ export {
   platformReadQuery,
   requestPlatformOperation,
   sendPlatformCommand,
-} from "./platform-operation";
-export { platformPeopleOperations } from "./platform-people-operations";
-export { platformPlanOperations } from "./platform-plan-operations";
-export { platformQueryClient } from "./platform-query-client";
-export { queryClient } from "./query-client";
+} from "./transport/platform-operation";
 
 export async function loadCompanyPasswordContract() {
   return import("@/generated/company/post-api-v1-company-me-password");

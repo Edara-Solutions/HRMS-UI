@@ -1,11 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { OperationKey, RefusalMode } from "@/generated/authorization";
-import { type AccessFacts, projectActionAvailability } from "../auth/access-projections";
-import { isSupportDelegate, useCompanySession } from "../auth/company-session";
-import { loadCompanyIdentity } from "./company-api";
-import { companyAccessPolicyQuery } from "./company-operation";
-import { classifyMutationFailure, type MutationOutcome } from "./mutation-outcome";
-import { OperationRefusal } from "./operation-request";
+import { type AccessFacts, projectActionAvailability } from "../../auth/access-projections";
+import { isSupportDelegate, useCompanySession } from "../../auth/company-session";
+import { classifyMutationFailure, type MutationOutcome } from "../errors/mutation-outcome";
+import { loadCompanyIdentity } from "../transport/company-api";
+import { companyAccessPolicyQuery } from "../transport/company-operation";
+import { OperationRefusal } from "../transport/operation-request";
 
 /**
  * The live Company identity and its access facts. The effective mode comes from the access-policy

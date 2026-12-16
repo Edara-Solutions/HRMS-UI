@@ -11,19 +11,19 @@ vi.hoisted(() => {
 });
 
 import { usePlatformSession } from "@/shared/auth";
-import { platformSessionFixture } from "../../test/audience-fixtures";
+import { platformSessionFixture } from "../../../test/audience-fixtures";
 import {
   diagnosticCatalogueBody,
   diagnosticPreviewBody,
   diagnosticReceiptBody,
-} from "../../test/email-diagnostics-fixtures";
-import { json, problem, stubNetwork } from "../../test/network-fixtures";
+} from "../../../test/email-diagnostics-fixtures";
+import { json, problem, stubNetwork } from "../../../test/network-fixtures";
+import { ContractViolation } from "../contracts/contract-runtime";
 import {
   accessSessionOperations,
   delegatedCompanyOperations as operations,
-} from "./access-session-operations";
+} from "../operations/access-session-operations";
 import { AudienceSessionChanged } from "./audience-operation";
-import { ContractViolation } from "./contract-runtime";
 import { delegatedQueryKey, requestDelegatedOperation } from "./delegated-operation";
 import { executeOperationRequest, OperationRefusal } from "./operation-request";
 import { delegatedApiClient, platformApiClient } from "./platform-client";
@@ -37,6 +37,11 @@ afterEach(() => {
 });
 
 describe("delegated Company operations", () => {
+  /**
+   * @given Four generated diagnostics accept delegated access.
+   * @when The caller sends each one with a live Platform session.
+   * @then The requests use the expected methods, session path, Platform token and payloads.
+   */
   it("sends all four diagnostics with exact Platform token, method, fixed session and closed input", async () => {
     const root = `/api/v1/platform/access-sessions/${sessionPublicId}/email-diagnostics`;
     const requestId = "77777777-7777-4777-8777-777777777777";
@@ -82,6 +87,11 @@ describe("delegated Company operations", () => {
     expect(requests).toEqual([]);
   });
 
+  /**
+   * @given A Platform operator has a live session.
+   * @when The operator calls a delegated diagnostic.
+   * @then The request carries the Platform sign-in token.
+   */
   it("sends through the delegated client with the Platform sign-in token", async () => {
     const requests = stubNetwork({
       [`GET /api/v1/platform/access-sessions/${sessionPublicId}/email-diagnostics/types`]: () =>
@@ -99,6 +109,11 @@ describe("delegated Company operations", () => {
     ]);
   });
 
+  /**
+   * @given Direct Platform and delegated operations use separate clients.
+   * @when Each client receives the other audience's operation.
+   * @then Neither client sends a request.
+   */
   it("keeps the delegated and direct Platform clients from crossing audiences", async () => {
     const requests = stubNetwork({});
     const input = { params: { sessionPublicId } };
@@ -111,6 +126,11 @@ describe("delegated Company operations", () => {
     expect(requests).toEqual([]);
   });
 
+  /**
+   * @given A caller supplies an invalid Access Session ID.
+   * @when The wrapper parses the delegated diagnostic inputs.
+   * @then It rejects the inputs before sending.
+   */
   it("refuses a malformed session identifier before any request", async () => {
     const requests = stubNetwork({});
     await expect(
@@ -121,6 +141,11 @@ describe("delegated Company operations", () => {
     expect(requests).toEqual([]);
   });
 
+  /**
+   * @given An Access Session is inactive.
+   * @when The API refuses a delegated request with status 403.
+   * @then The refusal retains the delegated audience and status while omitting raw detail.
+   */
   it("keeps an inactive session refusal distinct and free of backend text", async () => {
     stubNetwork({
       [`GET /api/v1/platform/access-sessions/${sessionPublicId}/email-diagnostics/types`]: () =>
@@ -134,6 +159,11 @@ describe("delegated Company operations", () => {
     expect(JSON.stringify(refusal)).not.toContain("canary");
   });
 
+  /**
+   * @given A delegated response is pending for the current Platform user.
+   * @when The Platform identity changes first.
+   * @then The transport rejects the stale response.
+   */
   it("drops a response that settles after the Platform identity was replaced", async () => {
     stubNetwork({
       [`GET /api/v1/platform/access-sessions/${sessionPublicId}/email-diagnostics/types`]: () => {
@@ -148,6 +178,11 @@ describe("delegated Company operations", () => {
     ).rejects.toBeInstanceOf(AudienceSessionChanged);
   });
 
+  /**
+   * @given A cache contains delegated work for a Platform operator.
+   * @when The wrapper builds the operation key and its prefix.
+   * @then Both include the operator and Access Session while omitting credentials.
+   */
   it("roots cache keys at the delegated audience, operator and Access Session", () => {
     const key = delegatedQueryKey("operator", sessionPublicId, operations.auditTrail, "1");
     expect(key).toEqual([

@@ -1,9 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
+import { ContractViolation } from "../contracts/contract-runtime";
 import { companyQueryClient } from "./company-query-client";
-import { ContractViolation } from "./contract-runtime";
 import { platformQueryClient } from "./platform-query-client";
 
 describe("audience query clients", () => {
+  /**
+   * @given A Company query throws a contract error.
+   * @when The Company query client fetches the resource.
+   * @then The error propagates after one attempt.
+   */
   it("does not retry an invalid Company operation contract", async () => {
     const queryFn = vi.fn(async () => {
       throw new ContractViolation({
@@ -24,6 +29,11 @@ describe("audience query clients", () => {
     companyQueryClient.clear();
   });
 
+  /**
+   * @given The Company and Platform caches use the same profile key.
+   * @when The Company cache is cleared.
+   * @then The Platform profile is still present.
+   */
   it("keeps equal resource keys isolated across audiences", () => {
     companyQueryClient.setQueryData(["profile"], { firstName: "Company reader" });
     platformQueryClient.setQueryData(["profile"], { firstName: "Platform reader" });

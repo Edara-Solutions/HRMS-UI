@@ -27,6 +27,11 @@ function clientFixture() {
 }
 
 describe("audience-bound transport", () => {
+  /**
+   * @given A Company request is unauthorized and rotation requires a password change.
+   * @when The client processes the refusal.
+   * @then The original request runs once.
+   */
   it("does not replay protected work after rotation reports a forced password change", async () => {
     let accessToken = "old-access";
     let refreshToken = "old-refresh";
@@ -53,6 +58,11 @@ describe("audience-bound transport", () => {
     await expect(client.get("api/v1/company/me/profile")).rejects.toThrow();
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+  /**
+   * @given An authenticated read receives two unauthorized responses.
+   * @when The client retries once after rotation.
+   * @then It clears the bound session and surfaces the refusal.
+   */
   it("clears only the bound session when a replay remains unauthorized", async () => {
     let accessToken = "company-token";
     let refreshToken = "refresh";
@@ -81,6 +91,11 @@ describe("audience-bound transport", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(clearSession).toHaveBeenCalledOnce();
   });
+  /**
+   * @given Two reads use the same expired Company token.
+   * @when They both receive unauthorized responses.
+   * @then One rotation serves both successful replays.
+   */
   it("shares one rotation and replays both concurrent reads once", async () => {
     let accessToken = "company-token";
     let refreshToken = "refresh";
@@ -127,6 +142,11 @@ describe("audience-bound transport", () => {
       "Bearer rotated",
     ]);
   });
+  /**
+   * @given A user has an established Company session.
+   * @when Transient credential validation returns unauthorized.
+   * @then The client leaves the established session unrefreshed.
+   */
   it("does not refresh an established session for transient credential validation", async () => {
     vi.stubGlobal(
       "fetch",
@@ -139,6 +159,11 @@ describe("audience-bound transport", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given A session changes while a request is pending.
+   * @when The old request returns unauthorized.
+   * @then The client surfaces the response without refreshing the replacement.
+   */
   it("does not refresh a replacement session after an old request returns unauthorized", async () => {
     let accessToken = "old-access";
     let resolveResponse: (response: Response) => void = () => {};
@@ -167,6 +192,11 @@ describe("audience-bound transport", () => {
     await result;
     expect(refresh).not.toHaveBeenCalled();
   });
+  /**
+   * @given A Company client receives a Platform path.
+   * @when The caller attempts the request.
+   * @then The audience mismatch stops it before fetch.
+   */
   it("rejects a foreign audience before sending any token", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
@@ -175,6 +205,11 @@ describe("audience-bound transport", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given A mutation receives an unauthorized response.
+   * @when The client handles the refusal.
+   * @then The request is sent once.
+   */
   it("does not replay a mutation on unauthorized response", async () => {
     const fetchMock = vi.fn(async () => new Response(null, { status: 401 }));
     vi.stubGlobal("fetch", fetchMock);
@@ -184,6 +219,11 @@ describe("audience-bound transport", () => {
     expect(refresh).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given A client already has an access token.
+   * @when The caller requests an auth endpoint.
+   * @then The request omits the established token.
+   */
   it("keeps auth requests free of established bearer tokens", async () => {
     vi.stubGlobal(
       "fetch",

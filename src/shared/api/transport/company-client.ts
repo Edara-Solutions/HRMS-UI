@@ -1,5 +1,5 @@
-import { endSupportAccess, isSupportDelegate, useCompanySession } from "../auth/company-session";
-import { refreshCompanyTokens } from "../auth/company-session-api";
+import { endSupportAccess, isSupportDelegate, useCompanySession } from "../../auth/company-session";
+import { refreshCompanyTokens } from "../../auth/company-session-api";
 import { createAudienceClient } from "./audience-client";
 
 function currentSession() {

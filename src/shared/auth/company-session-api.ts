@@ -1,7 +1,7 @@
 import type { SuccessResponse as CompanyRefreshResponse } from "@/generated/company/post-api-v1-company-auth-refresh";
 import { operation as refreshOperation } from "@/generated/company/post-api-v1-company-auth-refresh";
-import { companyApiClient } from "@/shared/api/company-client";
-import { executeOperationRequest } from "../api/operation-request";
+import { companyApiClient } from "@/shared/api/transport/company-client";
+import { executeOperationRequest } from "../api/transport/operation-request";
 import { useCompanySession } from "./company-session";
 
 export async function refreshCompanyTokens(refreshToken: string): Promise<CompanyRefreshResponse> {

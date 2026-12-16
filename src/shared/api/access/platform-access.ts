@@ -3,10 +3,10 @@ import {
   type OperationPermission,
   operationAuthorization,
 } from "@/generated/authorization";
-import { type AccessFacts, projectActionAvailability } from "../auth/access-projections";
-import { usePlatformSession } from "../auth/platform-session";
-import { classifyMutationFailure, type MutationOutcome } from "./mutation-outcome";
-import { loadPlatformIdentity } from "./platform-api";
+import { type AccessFacts, projectActionAvailability } from "../../auth/access-projections";
+import { usePlatformSession } from "../../auth/platform-session";
+import { classifyMutationFailure, type MutationOutcome } from "../errors/mutation-outcome";
+import { loadPlatformIdentity } from "../transport/platform-api";
 
 /** The protected root role. Its name is a prerequisite fact from `/me`, never a permission by itself. */
 export const platformRootRoleName = "SUPER_ADMIN";

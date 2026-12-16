@@ -1,5 +1,5 @@
-import { usePlatformSession } from "../auth/platform-session";
-import { refreshPlatformTokens } from "../auth/platform-session-api";
+import { usePlatformSession } from "../../auth/platform-session";
+import { refreshPlatformTokens } from "../../auth/platform-session-api";
 import { type AudienceClient, createAudienceClient } from "./audience-client";
 
 function currentSession() {

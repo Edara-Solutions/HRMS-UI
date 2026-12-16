@@ -5,9 +5,9 @@ import { operation as profile } from "@/generated/company/get-api-v1-company-me-
 import { operation as sessions } from "@/generated/company/get-api-v1-company-me-sessions";
 import { operation as updateProfile } from "@/generated/company/patch-api-v1-company-me-profile";
 import { operation as email } from "@/generated/company/post-api-v1-company-me-email";
-import { loadCompanyIdentity } from "../api/company-api";
-import { companyApiClient } from "../api/company-client";
-import { executeOperationRequest, type RequestContract } from "../api/operation-request";
+import { loadCompanyIdentity } from "../api/transport/company-api";
+import { companyApiClient } from "../api/transport/company-client";
+import { executeOperationRequest, type RequestContract } from "../api/transport/operation-request";
 import { useCompanySession } from "../auth/company-session";
 
 export const companySelfSchemas = {

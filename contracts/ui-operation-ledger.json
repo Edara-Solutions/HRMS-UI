@@ -112,7 +112,7 @@
   {
     "key": "GET /api/v1/company/access-policy",
     "audience": "company",
-    "consumers": ["src/shared/api/company-operation.ts"]
+    "consumers": ["src/shared/api/transport/company-operation.ts"]
   },
   {
     "key": "GET /api/v1/company/activation",
@@ -165,7 +165,7 @@
   {
     "key": "GET /api/v1/company/email-readiness",
     "audience": "company",
-    "consumers": ["src/shared/api/company-operation.ts"]
+    "consumers": ["src/shared/api/transport/company-operation.ts"]
   },
   {
     "key": "GET /api/v1/company/email-settings",
@@ -205,7 +205,7 @@
   {
     "key": "GET /api/v1/company/me",
     "audience": "company",
-    "consumers": ["src/shared/api/company-api.ts", "src/shared/company-auth/index.ts"]
+    "consumers": ["src/shared/api/transport/company-api.ts", "src/shared/company-auth/index.ts"]
   },
   {
     "key": "GET /api/v1/company/me/employment-periods",
@@ -245,7 +245,7 @@
   {
     "key": "GET /api/v1/company/overview",
     "audience": "company",
-    "consumers": ["src/shared/api/company-operation.ts"]
+    "consumers": ["src/shared/api/transport/company-operation.ts"]
   },
   {
     "key": "GET /api/v1/company/permissions",
@@ -554,7 +554,7 @@
   {
     "key": "GET /api/v1/platform/me",
     "audience": "platform",
-    "consumers": ["src/shared/api/platform-api.ts", "src/shared/platform-auth/index.ts"]
+    "consumers": ["src/shared/api/transport/platform-api.ts", "src/shared/platform-auth/index.ts"]
   },
   {
     "key": "GET /api/v1/platform/me/profile",
@@ -587,7 +587,7 @@
   {
     "key": "GET /api/v1/platform/overview",
     "audience": "platform",
-    "consumers": ["src/shared/api/platform-operation.ts"]
+    "consumers": ["src/shared/api/transport/platform-operation.ts"]
   },
   {
     "key": "GET /api/v1/platform/plan-prices/{publicId}",
@@ -776,7 +776,7 @@
   {
     "key": "POST /api/v1/company/auth/login",
     "audience": "company",
-    "consumers": ["src/shared/api/company-api.ts"]
+    "consumers": ["src/shared/api/transport/company-api.ts"]
   },
   {
     "key": "POST /api/v1/company/auth/logout",
@@ -969,7 +969,7 @@
   {
     "key": "POST /api/v1/platform/auth/login",
     "audience": "platform",
-    "consumers": ["src/shared/api/platform-api.ts"]
+    "consumers": ["src/shared/api/transport/platform-api.ts"]
   },
   {
     "key": "POST /api/v1/platform/auth/logout",

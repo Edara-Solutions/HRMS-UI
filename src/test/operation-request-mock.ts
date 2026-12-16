@@ -11,8 +11,8 @@ export const operationNetwork = {
 };
 
 // Importing this module swaps only the transport; contracts, refusals and callers stay real.
-vi.mock("../shared/api/operation-request", async (original) => {
-  const actual = await original<typeof import("../shared/api/operation-request")>();
+vi.mock("../shared/api/transport/operation-request", async (original) => {
+  const actual = await original<typeof import("../shared/api/transport/operation-request")>();
   return {
     ...actual,
     executeOperationRequest: (client: never, operation: never, input: unknown) =>

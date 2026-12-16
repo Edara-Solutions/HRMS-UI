@@ -5,8 +5,8 @@ import {
   type RefusalCode,
   type RefusalMode,
 } from "@/generated/authorization";
+import { ContractViolation } from "../contracts/contract-runtime";
 import type { AudienceClient } from "./audience-client";
-import { ContractViolation } from "./contract-runtime";
 import { type ResponseContract, readOperationResponse } from "./operation-response";
 
 export interface RequestContract extends ResponseContract {

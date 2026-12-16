@@ -14,7 +14,7 @@ import {
 } from "../../../../test/platform-lead-fixtures";
 import { canApprove, canRetry, runReviewCommand } from "./review";
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">
