@@ -1,10 +1,10 @@
+import { operation as companyMe } from "@/generated/company/get-api-v1-company-me";
+import type { Request as CompanyLoginRequest } from "@/generated/company/post-api-v1-company-auth-login";
+import { operation as companyLogin } from "@/generated/company/post-api-v1-company-auth-login";
 import type { CompanySession } from "../auth/company-session";
 import { useCompanySession } from "../auth/company-session";
 import { companyApiClient } from "./company-client";
-import { operation as companyMe } from "./generated/company/get-api-v1-company-me";
-import type { Request as CompanyLoginRequest } from "./generated/company/post-api-v1-company-auth-login";
-import { operation as companyLogin } from "./generated/company/post-api-v1-company-auth-login";
-import { ContractViolation } from "./generated/runtime";
+import { ContractViolation } from "./contract-runtime";
 import { executeOperationRequest } from "./operation-request";
 
 export async function loadCompanyIdentity(skipRefresh = false) {

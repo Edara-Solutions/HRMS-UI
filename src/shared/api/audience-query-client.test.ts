@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { companyQueryClient } from "./company-query-client";
-import { ContractViolation } from "./generated/runtime";
+import { ContractViolation } from "./contract-runtime";
 import { platformQueryClient } from "./platform-query-client";
 
 describe("audience query clients", () => {

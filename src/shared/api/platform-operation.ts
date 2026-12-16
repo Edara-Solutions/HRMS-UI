@@ -1,12 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { z } from "zod";
+import { operation as overview } from "@/generated/platform/get-api-v1-platform-overview";
 import {
   type AudienceCommand,
   type AudienceOperation,
   requestAudienceOperation,
   sendAudienceCommand,
 } from "./audience-operation";
-import { operation as overview } from "./generated/platform/get-api-v1-platform-overview";
 
 /** A Platform operation whose declared success (200, 201 or 202) carries a body. */
 export function requestPlatformOperation<Success extends z.ZodTypeAny>(

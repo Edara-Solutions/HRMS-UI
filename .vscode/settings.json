@@ -1,0 +1,6 @@
+{
+  "search.exclude": {
+    "contracts/generated/**": true,
+    "contracts/openapi*.json": true
+  }
+}

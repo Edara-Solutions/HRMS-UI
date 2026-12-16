@@ -23,8 +23,8 @@ import {
   delegatedCompanyOperations as operations,
 } from "./access-session-operations";
 import { AudienceSessionChanged } from "./audience-operation";
+import { ContractViolation } from "./contract-runtime";
 import { delegatedQueryKey, requestDelegatedOperation } from "./delegated-operation";
-import { ContractViolation } from "./generated/runtime";
 import { executeOperationRequest, OperationRefusal } from "./operation-request";
 import { delegatedApiClient, platformApiClient } from "./platform-client";
 

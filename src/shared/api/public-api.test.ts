@@ -1,9 +1,9 @@
 // @vitest-environment node
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { operation, responseSchemas } from "@/generated/public/get-api-v1-public-plans";
 import { useCompanySession as useAuthStore, usePlatformSession } from "@/shared/auth";
 import { companySessionFixture, platformSessionFixture } from "../../test/audience-fixtures";
-import { operation, responseSchemas } from "./generated/public/get-api-v1-public-plans";
 import { executePublicRequest } from "./public-api";
 
 afterEach(() => {

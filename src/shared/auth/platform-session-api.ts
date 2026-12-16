@@ -1,5 +1,5 @@
-import type { SuccessResponse as PlatformRefreshResponse } from "@/shared/api/generated/platform/post-api-v1-platform-auth-refresh";
-import { operation as refreshOperation } from "@/shared/api/generated/platform/post-api-v1-platform-auth-refresh";
+import type { SuccessResponse as PlatformRefreshResponse } from "@/generated/platform/post-api-v1-platform-auth-refresh";
+import { operation as refreshOperation } from "@/generated/platform/post-api-v1-platform-auth-refresh";
 import { platformApiClient } from "@/shared/api/platform-client";
 import { executeOperationRequest } from "../api/operation-request";
 

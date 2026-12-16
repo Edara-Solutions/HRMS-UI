@@ -1,4 +1,4 @@
-import { type ContractAudience, ContractViolation } from "./generated/runtime";
+import { type ContractAudience, ContractViolation } from "./contract-runtime";
 
 export interface ResponseContract {
   audience: ContractAudience;

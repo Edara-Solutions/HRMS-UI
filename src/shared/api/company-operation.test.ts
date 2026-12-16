@@ -21,7 +21,7 @@ import {
   requestCompanyOperation,
 } from "./company-operation";
 import { companyOrganizationOperations as operations } from "./company-operations";
-import { ContractViolation } from "./generated/runtime";
+import { ContractViolation } from "./contract-runtime";
 
 const registry = {
   publicId: "8a9c1c8e-6a51-4c5f-9f0d-8b6b5d1b2c3d",

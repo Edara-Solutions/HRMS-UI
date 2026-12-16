@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { assertNoRetiredBundleMarkers } from "./check-audience-boundaries.mjs";
+import { assertNoRetiredBundleMarkers, inspectPublicBundle } from "./check-audience-boundaries.mjs";
 
 const directories = [];
 afterEach(() => {
@@ -16,6 +16,22 @@ function assets(source) {
   return directory;
 }
 describe("production retired surface gate", () => {
+  /**
+   * @given The public plans entry imports a chunk containing a Company operation.
+   * @when The bundle check reads operation markers from the generated contracts.
+   * @then It identifies the imported chunk as a private contract leak.
+   */
+  it("finds a generated Company operation in a public dependency", () => {
+    const directory = assets('const key = "GET /api/v1/company/jobs";');
+    writeFileSync(
+      join(directory, "plans.js"),
+      'import "./platform-lazy.js"; const title = "Clear plans that grow with your team";',
+    );
+    expect(() => inspectPublicBundle(directory)).toThrow(
+      "Public route bundle contains a non-public generated contract: platform-lazy.js",
+    );
+  });
+
   it("checks a lazy authenticated chunk, not only the public entry", () => {
     expect(() => assertNoRetiredBundleMarkers(assets('fetch("/api/v1/users")'))).toThrow(
       "platform-lazy.js",

@@ -1,7 +1,7 @@
 import ky, { HTTPError, type KyInstance } from "ky";
 import type { AudienceTokens as LoginTokens } from "../auth/audience-session";
 import { apiBaseUrl } from "./config";
-import { ContractViolation } from "./generated/runtime";
+import { ContractViolation } from "./contract-runtime";
 import { OperationRefusal } from "./operation-request";
 import { type ResponseContract, readOperationResponse } from "./operation-response";
 

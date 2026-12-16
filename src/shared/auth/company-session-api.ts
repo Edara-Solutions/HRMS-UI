@@ -1,6 +1,6 @@
+import type { SuccessResponse as CompanyRefreshResponse } from "@/generated/company/post-api-v1-company-auth-refresh";
+import { operation as refreshOperation } from "@/generated/company/post-api-v1-company-auth-refresh";
 import { companyApiClient } from "@/shared/api/company-client";
-import type { SuccessResponse as CompanyRefreshResponse } from "@/shared/api/generated/company/post-api-v1-company-auth-refresh";
-import { operation as refreshOperation } from "@/shared/api/generated/company/post-api-v1-company-auth-refresh";
 import { executeOperationRequest } from "../api/operation-request";
 import { useCompanySession } from "./company-session";
 

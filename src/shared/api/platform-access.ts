@@ -1,10 +1,10 @@
-import { type AccessFacts, projectActionAvailability } from "../auth/access-projections";
-import { usePlatformSession } from "../auth/platform-session";
 import {
   type OperationKey,
   type OperationPermission,
   operationAuthorization,
-} from "./generated/authorization";
+} from "@/generated/authorization";
+import { type AccessFacts, projectActionAvailability } from "../auth/access-projections";
+import { usePlatformSession } from "../auth/platform-session";
 import { classifyMutationFailure, type MutationOutcome } from "./mutation-outcome";
 import { loadPlatformIdentity } from "./platform-api";
 

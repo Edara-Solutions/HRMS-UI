@@ -1,5 +1,5 @@
-import type { RefusalMode } from "./generated/authorization";
-import { ContractViolation } from "./generated/runtime";
+import type { RefusalMode } from "@/generated/authorization";
+import { ContractViolation } from "./contract-runtime";
 import { OperationRefusal } from "./operation-request";
 
 /**

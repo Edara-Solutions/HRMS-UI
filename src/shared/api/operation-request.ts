@@ -1,12 +1,12 @@
 import { z } from "zod";
-import type { AudienceClient } from "./audience-client";
 import {
   generatedRefusalCodes,
   generatedRefusalModes,
   type RefusalCode,
   type RefusalMode,
-} from "./generated/authorization";
-import { ContractViolation } from "./generated/runtime";
+} from "@/generated/authorization";
+import type { AudienceClient } from "./audience-client";
+import { ContractViolation } from "./contract-runtime";
 import { type ResponseContract, readOperationResponse } from "./operation-response";
 
 export interface RequestContract extends ResponseContract {

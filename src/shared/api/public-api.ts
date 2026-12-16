@@ -1,8 +1,8 @@
 import ky from "ky";
 import type { z } from "zod";
 import { apiBaseUrl } from "./config";
-import type { defineOperation } from "./generated/runtime";
-import { ContractViolation } from "./generated/runtime";
+import type { defineOperation } from "./contract-runtime";
+import { ContractViolation } from "./contract-runtime";
 
 type GeneratedOperation = ReturnType<typeof defineOperation>;
 

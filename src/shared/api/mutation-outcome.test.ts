@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { generatedRefusalModes } from "./generated/authorization";
-import { ContractViolation } from "./generated/runtime";
+import { generatedRefusalModes } from "@/generated/authorization";
+import { ContractViolation } from "./contract-runtime";
 import { classifyMutationFailure } from "./mutation-outcome";
 import { OperationRefusal } from "./operation-request";
 

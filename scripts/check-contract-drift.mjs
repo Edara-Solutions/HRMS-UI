@@ -10,7 +10,7 @@ import { execFileSync } from "node:child_process";
 import { relative } from "node:path";
 import { reportAuditLabels } from "./check-audit-labels.mjs";
 import { derivedArtifacts } from "./contract-artifacts.mjs";
-import { frontendRoot, readProvenance } from "./contract-provenance.mjs";
+import { frontendRoot, generatedContractsPath, readProvenance } from "./contract-provenance.mjs";
 
 const { commit, ref } = readProvenance();
 console.log(`contract provenance -> ${ref} @ ${commit}`);
@@ -19,25 +19,16 @@ for (const { generator } of derivedArtifacts) {
   execFileSync(process.execPath, ["run", generator], { cwd: frontendRoot, stdio: "inherit" });
 }
 
-const generatedContractPaths = execFileSync("git", ["ls-files", "--", "src/shared/api/generated"], {
-  cwd: frontendRoot,
-  encoding: "utf-8",
-})
-  .trim()
-  .split(/\r?\n/)
-  .filter(Boolean);
 const trackedPaths = [
-  ...new Set([
-    ...derivedArtifacts.flatMap(({ outputs }) =>
-      outputs.map((output) => relative(frontendRoot, output).replaceAll("\\", "/")),
-    ),
-    ...generatedContractPaths,
-  ]),
+  generatedContractsPath,
+  ...derivedArtifacts.flatMap(({ outputs }) =>
+    outputs.map((output) => relative(frontendRoot, output).replaceAll("\\", "/")),
+  ),
 ];
 
 const untracked = execFileSync(
   "git",
-  ["ls-files", "--others", "--exclude-standard", "--", "src/shared/api/generated", ...trackedPaths],
+  ["ls-files", "--others", "--exclude-standard", "--", ...trackedPaths],
   { cwd: frontendRoot, encoding: "utf-8" },
 ).trim();
 if (untracked) {

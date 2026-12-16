@@ -7,7 +7,13 @@
 > *looks*, load the `edara-hrms-ui` skill. This doc governs **where code goes**.
 
 We use a **pragmatic, minimal [Feature-Sliced Design](https://fsd.how)**.
-The split-tier existing-contract migration is complete through [S12's removal and reachability gate](s12-legacy-removal-reachability.md), extended by [bounded Company email diagnostics](company-email-diagnostics.md). The [exact operation ledger](../contracts/ui-operation-ledger.json) assigns 221 mounted UI operations and the health probe to consumers. Company and Platform portals remain isolated, with separate sessions, clients and identity cache roots. Delegated support uses its own operation audience under Platform identity and a live Access Session ([S11](s11-platform-access-sessions.md)). Synthetic diagnostics add four dedicated delegated operations from the pinned accepted backend runtime.
+The [operation ledger](../contracts/ui-operation-ledger.json) records each mounted
+consumer and explains the two exceptions for health and public lead intake.
+See [the reachability check](s12-legacy-removal-reachability.md) and
+[Company email diagnostics](company-email-diagnostics.md). Company and Platform
+use separate sessions, clients and identity cache roots. Delegated support uses
+its own operation audience under Platform identity and a live
+[Access Session](s11-platform-access-sessions.md).
 
 Platform pages use `requestPlatformOperation`/`platformQueryKey`; Company pages use `requestCompanyOperation`/`companyReadQuery`. Mutations reconcile refused authority through their audience recovery helpers. Root-reserved actions additionally require the current `SUPER_ADMIN` role. Rendered email HTML stays in `shared/ui/email-preview-frame` with sanitisation, an empty sandbox and deny-all CSP. Future workflows need a published owning contract and reviewed reachability before mounting.
 
@@ -16,6 +22,9 @@ the same code is *already* used in more than one place.** When unsure, keep it
 in the page.
 
 ---
+
+See the [architecture checks and cleanup guide](architecture.md) for enforced rules,
+the existing-code baseline and examples of migrating a view without changing behavior.
 
 ## 1. The layers we use
 
@@ -35,12 +44,16 @@ shared    → infrastructure with NO business logic: ui kit, lib, api client,
 ```
 
 **We do not use an `entities` layer.** Domain types come from the backend's
-generated OpenAPI schema in `shared/api` (see §5). This is a deliberate
+generated OpenAPI contracts in `contracts/generated/`, exposed through `shared/api` (see §5). This is a deliberate
 decision — do not create `entities/`.
 
 ### Target tree
 
 ```
+contracts/
+  generated/          # generated Company, Platform, delegated and public modules
+  provenance.json     # operation key to generated filename
+  ui-operation-ledger.json  # operation key to handwritten consumers
 src/
   app/
     routes/            # TanStack routesDirectory — thin route files only
@@ -71,7 +84,7 @@ src/
     audit-filters/     # the filter bar both Audit Trails render
   shared/
     ui/  lib/
-    api/               # audience clients, query clients and per-operation generated contracts
+    api/               # handwritten clients, runtime and friendly operation names
     auth/              # token/session store, permission checks
     i18n/  config/
 ```
@@ -177,6 +190,20 @@ export const Route = createFileRoute("/platform/companies/")({
 
 ## 5. Types come from the backend, not by hand
 
+Keep generated API modules in `contracts/generated/`. The generator replaces audience
+directories on every run. The handwritten parser and its tests belong in
+`src/shared/api/contract-runtime.ts` and `contract-runtime.test.ts`. Shared adapters
+use `@/generated/<audience>/<operation>` and expose named operations through
+`@/shared/api`. Preserve the separate public entry point and lazy imports.
+Only shared infrastructure imports generated modules directly, including type-only
+and lazy imports. Pages consume named operations via their slice's `api/` code.
+Views call slice queries or commands. Keep transport calls out of rendering code.
+
+For a field change, search `contracts/ui-operation-ledger.json` by HTTP method
+and path for the caller and `contracts/provenance.json` for the generated file.
+VS Code excludes generated API modules and OpenAPI snapshots from routine searches.
+Turn off **Use Exclude Settings and Ignore Files** to search those files directly.
+
 The backend owns the domain. **Do not hand-roll `Company`, `Lead`,
 `SubscriptionStatus`, … in a slice.** Generate them:
 
@@ -224,6 +251,7 @@ slice's `api/` segment and consume the generated types + the shared client.
 - [ ] No cross-slice or upward imports; no `platform ↔ company` import.
 - [ ] Single-use blocks stayed in the page (didn't pre-extract to widgets/features).
 - [ ] Domain types and validators come from the owning generated operation.
+- [ ] `bun run architecture:check` passes and resolved baseline entries have been removed.
 - [ ] Route file is thin (config + render page only).
 - [ ] Domain-based kebab-case filenames (no `types.ts`/`utils.ts`).
 - [ ] `bun run typecheck && bun run lint && bun run test` all green.
@@ -232,8 +260,7 @@ slice's `api/` segment and consume the generated types + the shared client.
 
 ## 8. Enforcement
 
-Three tools cooperate with **strictly disjoint ownership** — every concern has
-exactly one owner, so they never double-report or conflict:
+Use these checks together when reviewing a change.
 
 | Concern | Owner | Blocking? |
 | ------- | ----- | --------- |
@@ -241,6 +268,8 @@ exactly one owner, so they never double-report or conflict:
 | Imports (unused, `import type`, ordering) | **Biome** | ✅ `bun run lint` |
 | General TS correctness (`noExplicitAny`, unused vars) | **Biome** | ✅ `bun run lint` |
 | FSD layers / public API / portal isolation | **Steiger** | ✅ `bun run lint` |
+| Generated imports, raw clients, transport calls in views, generic filenames | **Architecture checker** | ✅ `bun run architecture:check` |
+| Snapshot drift and operation ownership | **Contract scripts** | ✅ `bun run openapi:check` and `bun run contract:check` |
 | React hooks (deps, rules-of-hooks) | **react-doctor** | ⚪ advisory scan |
 | Accessibility | **react-doctor** | ⚪ advisory scan |
 | React perf / component health | **react-doctor** | ⚪ advisory scan |
@@ -257,8 +286,8 @@ exactly one owner, so they never double-report or conflict:
   component health). Run as an advisory scan after frontend work
   (`bun run doctor` / `react-doctor`), **not** in the blocking gate. Do not add a
   React or a11y rule to Biome — it belongs here.
-- **TypeScript** — the generated schema makes backend-contract drift a compile
-  error.
+- **TypeScript** checks typed consumers against the current snapshot. Runtime validators
+  check actual payloads. Neither check establishes whether the snapshot is current.
 
 > **Rule for agents:** if a lint concern is React-specific or accessibility,
 > it is react-doctor's — never re-add it to Biome. If it is formatting or plain

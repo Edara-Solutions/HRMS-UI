@@ -1,3 +1,9 @@
+export type {
+  OperationKey,
+  OperationPermission,
+  RefusalMode,
+} from "@/generated/authorization";
+export { operationAuthorization } from "@/generated/authorization";
 export {
   accessRequestOperations,
   accessSessionOperations,
@@ -30,6 +36,7 @@ export { companyOrganizationOperations } from "./company-operations";
 export { companyPeopleOperations } from "./company-people-operations";
 export { companyQueryClient } from "./company-query-client";
 export { apiBaseUrl } from "./config";
+export { ContractViolation } from "./contract-runtime";
 export {
   delegatedQueryKey,
   requestDelegatedOperation,
@@ -43,13 +50,6 @@ export {
   mapLoginError,
   readBackendErrorMessage,
 } from "./error-mapper";
-export type {
-  OperationKey,
-  OperationPermission,
-  RefusalMode,
-} from "./generated/authorization";
-export { operationAuthorization } from "./generated/authorization";
-export { ContractViolation } from "./generated/runtime";
 export { classifyMutationFailure, type MutationOutcome } from "./mutation-outcome";
 export {
   companyNotificationOperations,
@@ -83,9 +83,9 @@ export { platformQueryClient } from "./platform-query-client";
 export { queryClient } from "./query-client";
 
 export async function loadCompanyPasswordContract() {
-  return import("./generated/company/post-api-v1-company-me-password");
+  return import("@/generated/company/post-api-v1-company-me-password");
 }
 
 export async function loadPlatformPasswordContract() {
-  return import("./generated/platform/post-api-v1-platform-me-password");
+  return import("@/generated/platform/post-api-v1-platform-me-password");
 }

@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { OperationKey, RefusalMode } from "@/generated/authorization";
 import { type AccessFacts, projectActionAvailability } from "../auth/access-projections";
 import { isSupportDelegate, useCompanySession } from "../auth/company-session";
 import { loadCompanyIdentity } from "./company-api";
 import { companyAccessPolicyQuery } from "./company-operation";
-import type { OperationKey, RefusalMode } from "./generated/authorization";
 import { classifyMutationFailure, type MutationOutcome } from "./mutation-outcome";
 import { OperationRefusal } from "./operation-request";
 

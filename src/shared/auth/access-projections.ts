@@ -1,5 +1,5 @@
-import { type OperationKey, operationAuthorization } from "@/shared/api/generated/authorization";
-import type { SuccessResponse as CompanyAccessPolicy } from "@/shared/api/generated/company/get-api-v1-company-access-policy";
+import { type OperationKey, operationAuthorization } from "@/generated/authorization";
+import type { SuccessResponse as CompanyAccessPolicy } from "@/generated/company/get-api-v1-company-access-policy";
 import type { AudienceName } from "./audience-session";
 
 const selfOperations = {
