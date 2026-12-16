@@ -20,6 +20,7 @@ export { companyQueryClient } from "./cache/company-query-client";
 export { platformQueryClient } from "./cache/platform-query-client";
 export { queryClient } from "./cache/query-client";
 export { ContractViolation } from "./contracts/contract-runtime";
+export type { OperationInput, OperationResult } from "./contracts/operation-types";
 export {
   type AppError,
   type LoginError,
@@ -35,7 +36,10 @@ export {
   delegatedCompanyOperations,
 } from "./operations/access-session-operations";
 export { companyCommunicationsOperations } from "./operations/company-communications-operations";
-export { companyOrganizationOperations } from "./operations/company-organization-operations";
+export {
+  type CompanySetup,
+  companyOrganizationOperations,
+} from "./operations/company-organization-operations";
 export { companyPeopleOperations } from "./operations/company-people-operations";
 export {
   companyNotificationOperations,

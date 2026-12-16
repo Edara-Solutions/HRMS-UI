@@ -6,6 +6,7 @@ import { companyBranchesQuery } from "@/features/company-branch-picker";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import { companyJobsQuery } from "@/features/company-job-picker";
 import {
+  type CompanySetup,
   ContractViolation,
   classifyMutationFailure,
   isCompanyBlocked,
@@ -25,7 +26,6 @@ import {
 } from "../api/company-setup";
 import {
   applyStepResult,
-  type CompanySetup,
   missingPrerequisite,
   orderSteps,
   type SetupStep,

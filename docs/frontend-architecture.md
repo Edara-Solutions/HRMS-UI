@@ -218,6 +218,14 @@ Regenerate the audience artifacts from the vendored contract with `bun run opena
 
 Derive request and response types from the owning operation module or its public audience export. Never import a combined runtime contract into UI. A generated operation owns its request/response validation, audience and authorization metadata; the typed audience transport executes it. This is why we need no `entities` layer.
 
+Use `OperationInput<typeof operation>` for caller inputs and
+`OperationResult<typeof operation>` for parsed success values. For example,
+Company Jobs uses `OperationInput<typeof operations.createJob>["body"]` for
+its draft. Company Setup shares its response type with the Dashboard through
+the Company organization operation map. The result helper includes all
+declared success bodies. Read the status-specific schema directly when a
+caller needs to distinguish between success statuses.
+
 Backend↔frontend ownership map:
 
 | Backend context | Frontend slice(s)                         |

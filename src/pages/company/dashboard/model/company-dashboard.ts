@@ -1,8 +1,7 @@
 import type { z } from "zod";
-import type { CompanyOverview, companyOrganizationOperations } from "@/shared/api";
+import type { CompanyOverview, CompanySetup, companyOrganizationOperations } from "@/shared/api";
 
 type Operations = typeof companyOrganizationOperations;
-export type CompanySetup = z.output<Operations["setup"]["responses"]["200"]>;
 export type CompanySubscription = z.output<Operations["subscription"]["responses"]["200"]>;
 export type { CompanyOverview };
 

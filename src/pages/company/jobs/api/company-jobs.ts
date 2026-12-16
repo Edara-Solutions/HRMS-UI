@@ -1,15 +1,16 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { z } from "zod";
 import {
   companyQueryKey,
+  type OperationInput,
+  type OperationResult,
   companyOrganizationOperations as operations,
   requestCompanyOperation,
   sendCompanyCommand,
 } from "@/shared/api";
 
-export type Job = z.output<(typeof operations.job)["responses"]["200"]>;
-export type JobDraft = z.input<(typeof operations.createJob)["requestSchema"]>["body"];
-export type JobPatch = z.input<(typeof operations.updateJob)["requestSchema"]>["body"];
+export type Job = OperationResult<typeof operations.job>;
+export type JobDraft = OperationInput<typeof operations.createJob>["body"];
+export type JobPatch = OperationInput<typeof operations.updateJob>["body"];
 
 export type JobMutation =
   | { kind: "create"; draft: JobDraft }
