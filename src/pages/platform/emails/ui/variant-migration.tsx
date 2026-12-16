@@ -5,14 +5,13 @@ import { usePlatformCommand } from "@/features/platform-communications-command";
 import {
   ContractViolation,
   platformCommunicationsOperations as operations,
-  requestPlatformOperation,
   usePlatformAccess,
 } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Input } from "@/shared/ui/input";
 import { QueryPanel } from "@/shared/ui/query-panel";
-import { emailQueries, migrateVariant } from "../api/emails";
+import { emailQueries, migrateVariant, readVariantMigrationState } from "../api/emails";
 import {
   type PlatformEmailType,
   type PlatformRemovalReadiness,
@@ -66,12 +65,7 @@ export function VariantMigration({ type }: Props) {
   const busy = command.pending || command.blocked;
   async function migrate(check: () => void) {
     if (!pending) return;
-    const [freshVariants, fresh] = await Promise.all([
-      requestPlatformOperation(operations.emailVariants, { params: { key: type.key } }),
-      requestPlatformOperation(operations.variantRemovalReadiness, {
-        params: { key: pending.source },
-      }),
-    ]);
+    const [freshVariants, fresh] = await readVariantMigrationState(type.key, pending.source);
     const valid = variantsForType(type, freshVariants.items);
     if (
       !valid.some((variant) => variant.key === pending.source) ||

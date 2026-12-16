@@ -451,10 +451,7 @@
   {
     "key": "GET /api/v1/platform/email-template-variants/{key}/removal-readiness",
     "audience": "platform",
-    "consumers": [
-      "src/pages/platform/emails/api/emails.ts",
-      "src/pages/platform/emails/ui/variant-migration.tsx"
-    ]
+    "consumers": ["src/pages/platform/emails/api/emails.ts"]
   },
   {
     "key": "GET /api/v1/platform/email-types",
@@ -477,10 +474,7 @@
   {
     "key": "GET /api/v1/platform/email-types/{key}/variants",
     "audience": "platform",
-    "consumers": [
-      "src/pages/platform/emails/api/emails.ts",
-      "src/pages/platform/emails/ui/variant-migration.tsx"
-    ]
+    "consumers": ["src/pages/platform/emails/api/emails.ts"]
   },
   {
     "key": "GET /api/v1/platform/emails/deliveries",

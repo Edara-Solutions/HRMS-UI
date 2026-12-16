@@ -20,6 +20,18 @@ export type MigrateResult = z.output<(typeof operations.migrateVariant.responses
 export type TestSendResult = z.output<(typeof operations.testSend.responses)["202"]>;
 export type PreviewLocale = EmailType["supportedLocales"][number];
 
+function readVariants(key: string, signal?: AbortSignal) {
+  return requestPlatformOperation(operations.emailVariants, { params: { key } }, signal);
+}
+
+function readRemovalReadiness(key: string, signal?: AbortSignal) {
+  return requestPlatformOperation(operations.variantRemovalReadiness, { params: { key } }, signal);
+}
+
+export function readVariantMigrationState(emailTypeKey: string, sourceVariantKey: string) {
+  return Promise.all([readVariants(emailTypeKey), readRemovalReadiness(sourceVariantKey)]);
+}
+
 export function emailQueries(userPublicId: string) {
   return {
     types: platformReadQuery(userPublicId, operations.emailTypes),
@@ -64,18 +76,12 @@ export function emailQueries(userPublicId: string) {
     variants: (key: string) =>
       queryOptions({
         queryKey: platformQueryKey(userPublicId, operations.emailVariants, key),
-        queryFn: ({ signal }) =>
-          requestPlatformOperation(operations.emailVariants, { params: { key } }, signal),
+        queryFn: ({ signal }) => readVariants(key, signal),
       }),
     readiness: (variantKey: string) =>
       queryOptions({
         queryKey: platformQueryKey(userPublicId, operations.variantRemovalReadiness, variantKey),
-        queryFn: ({ signal }) =>
-          requestPlatformOperation(
-            operations.variantRemovalReadiness,
-            { params: { key: variantKey } },
-            signal,
-          ),
+        queryFn: ({ signal }) => readRemovalReadiness(variantKey, signal),
       }),
   };
 }
