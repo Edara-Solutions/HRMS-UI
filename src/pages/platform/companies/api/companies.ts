@@ -3,7 +3,13 @@ import {
   platformCompanyOperations as operations,
   platformQueryKey,
   requestPlatformOperation,
+  sendPlatformCommand,
 } from "@/shared/api";
+
+export function restoreCompany(publicId: string) {
+  return sendPlatformCommand(operations.restore, { params: { publicId }, body: {} });
+}
+
 export function companiesQuery(userPublicId: string, page: number, limit: number, search?: string) {
   return queryOptions({
     queryKey: platformQueryKey(userPublicId, operations.companies, page, limit, search ?? ""),

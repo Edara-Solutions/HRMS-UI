@@ -1018,7 +1018,7 @@
     "key": "POST /api/v1/platform/companies/{publicId}/restore",
     "audience": "platform",
     "consumers": [
-      "src/pages/platform/companies/ui/restore-company.tsx",
+      "src/pages/platform/companies/api/companies.ts",
       "src/pages/platform/company-detail/api/company-detail.ts"
     ]
   },
@@ -1042,7 +1042,7 @@
     "audience": "platform",
     "consumers": [
       "src/pages/platform/company-detail/api/company-detail.ts",
-      "src/pages/platform/subscriptions/ui/platform-subscriptions-page.tsx"
+      "src/pages/platform/subscriptions/api/subscriptions.ts"
     ]
   },
   {

@@ -8,7 +8,6 @@ import {
   OperationRefusal,
   platformCompanyOperations as operations,
   platformQueryKey,
-  requestPlatformOperation,
   usePlatformAccess,
   usePlatformMutationRecovery,
 } from "@/shared/api";
@@ -21,7 +20,7 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
-import { registryCursorQuery } from "../api/subscriptions";
+import { expireTrials, registryCursorQuery } from "../api/subscriptions";
 import { PlatformSubscriptionsDemo } from "./platform-subscriptions-demo";
 
 const companyLink = (publicId: string, label: string) => (
@@ -75,7 +74,7 @@ export function PlatformSubscriptionsPage() {
     mutationFn: () => {
       if (access.availability(operations.expireTrials.key).state !== "enabled")
         throw new Error("Authority changed");
-      return requestPlatformOperation(operations.expireTrials, {});
+      return expireTrials();
     },
     onSuccess: (result) => setFeedback(t("expiry.done", { count: result.expiredCount })),
     // Every failed run is indeterminate, even a validation or contract error: previous transactions may have committed.

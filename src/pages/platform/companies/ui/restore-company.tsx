@@ -6,7 +6,6 @@ import { useTranslation } from "react-i18next";
 import {
   platformCompanyOperations as operations,
   platformQueryKey,
-  sendPlatformCommand,
   usePlatformAccess,
   usePlatformMutationRecovery,
 } from "@/shared/api";
@@ -14,6 +13,7 @@ import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { restoreCompany } from "../api/companies";
 /** Deleted records are absent from reads. Recovery requires a known public ID, without inferring deletion from CLOSED. */
 export function RestoreCompany() {
   const { t } = useTranslation("platform-companies");
@@ -37,7 +37,7 @@ export function RestoreCompany() {
     mutationFn: async () => {
       if (access.availability(operations.restore.key).state !== "enabled")
         throw new Error("Authority changed");
-      await sendPlatformCommand(operations.restore, { params: { publicId }, body: {} });
+      await restoreCompany(publicId);
     },
     onSuccess: async () => {
       setOpen(false);
