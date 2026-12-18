@@ -1,7 +1,5 @@
 transport-in-view | src/features/platform-company-registry/ui/registry-form.tsx | requestPlatformOperation operations.create
 transport-in-view | src/features/platform-company-registry/ui/registry-form.tsx | requestPlatformOperation operations.update
-transport-in-view | src/features/platform-lead-registry/ui/lead-registry-form.tsx | requestPlatformOperation operations.create
-transport-in-view | src/features/platform-lead-registry/ui/lead-registry-form.tsx | requestPlatformOperation operations.update
 transport-in-view | src/pages/platform/lead-detail/ui/lead-conversion.tsx | requestPlatformOperation operations.eligibility
 transport-in-view | src/pages/platform/lead-detail/ui/lead-conversion.tsx | requestPlatformOperation operations.immediate
 transport-in-view | src/pages/platform/lead-detail/ui/lead-conversion.tsx | requestPlatformOperation operations.submit

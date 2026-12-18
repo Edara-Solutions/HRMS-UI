@@ -730,7 +730,7 @@
   {
     "key": "PATCH /api/v1/platform/leads/{publicId}",
     "audience": "platform",
-    "consumers": ["src/features/platform-lead-registry/ui/lead-registry-form.tsx"]
+    "consumers": ["src/features/platform-lead-registry/api/lead-registry.ts"]
   },
   {
     "key": "PATCH /api/v1/platform/leads/{publicId}/contacts/{contactPublicId}",
@@ -1097,7 +1097,7 @@
   {
     "key": "POST /api/v1/platform/leads",
     "audience": "platform",
-    "consumers": ["src/features/platform-lead-registry/ui/lead-registry-form.tsx"]
+    "consumers": ["src/features/platform-lead-registry/api/lead-registry.ts"]
   },
   {
     "key": "POST /api/v1/platform/leads/{leadPublicId}/sending-domain",

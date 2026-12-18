@@ -4,11 +4,9 @@ import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import {
-  ContractViolation,
   OperationRefusal,
   platformLeadOperations as operations,
   platformQueryKey,
-  requestPlatformOperation,
   usePlatformAccess,
   usePlatformMutationRecovery,
 } from "@/shared/api";
@@ -17,6 +15,7 @@ import { CountrySelect } from "@/shared/ui/country-select";
 import { Label } from "@/shared/ui/label";
 import { type SchemaField, SchemaForm } from "@/shared/ui/schema-form";
 import { StateSelect } from "@/shared/ui/state-select";
+import { createLead, updateLead } from "../api/lead-registry";
 import { editableLeadStatuses } from "../model/status-transitions";
 
 type Lead = z.output<(typeof operations.lead.responses)["200"]>["lead"];
@@ -61,23 +60,10 @@ export function LeadRegistryForm({ lead, disabled, onPendingChange, onSaved, onC
     );
   const mutation = useMutation({
     retry: false,
-    mutationFn: async (body: unknown) => {
+    mutationFn: (body: unknown) => {
       if (access.availability(operation.key).state !== "enabled")
         throw new Error("Authority changed");
-      const result = lead
-        ? await requestPlatformOperation(operations.update, {
-            params: { publicId: lead.publicId },
-            body,
-          })
-        : await requestPlatformOperation(operations.create, { body });
-      if (lead && result.lead.publicId !== lead.publicId)
-        throw new ContractViolation({
-          audience: "platform",
-          key: operation.key,
-          phase: "response",
-          status: 200,
-        });
-      return result;
+      return lead ? updateLead(lead.publicId, body) : createLead(body);
     },
     onSuccess: async (result) => {
       const created = !lead ? operations.create.responses[201].safeParse(result) : null;

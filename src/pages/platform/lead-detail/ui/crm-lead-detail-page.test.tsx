@@ -237,6 +237,30 @@ describe("Platform lead workspace", () => {
         : { companyName: "Renamed Lead" },
     });
   });
+  /**
+   * @given The lead update endpoint returns a different lead's public ID.
+   * @when The operator saves a change to the current lead.
+   * @then The edit dialog stays open and shows that the response could not be verified.
+   */
+  it("keeps the lead editor open when the update returns a different lead", async () => {
+    const net = open();
+    net.on(operations.update.key, () => ({
+      status: 200,
+      body: { lead: leadBody({ publicId: leadIds.other }), contacts: [contactBody()] },
+    }));
+    fireEvent.click(await screen.findByRole("button", { name: "Edit lead" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit lead" });
+    fireEvent.change(within(dialog).getByLabelText("Company name"), {
+      target: { value: "Renamed Lead" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save changes" }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "The response could not be verified.",
+    );
+    expect(dialog).toBeVisible();
+    expect(net.count(operations.update.key)).toBe(1);
+  });
+
   it("validates an add contact draft and saves from the same modal", async () => {
     const net = open();
     net.on(operations.addContact.key, () => ({
