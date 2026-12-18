@@ -123,7 +123,7 @@ describe("generated audience credential journeys", () => {
         throw new Error("Unexpected request");
       }),
     );
-    const { loadCompanyIdentity } = await import("../api/company-api");
+    const { loadCompanyIdentity } = await import("../api/transport/company-api");
     await companyStore.getState().revalidate(loadCompanyIdentity);
     expect(paths).toEqual([
       "/api/v1/company/me",

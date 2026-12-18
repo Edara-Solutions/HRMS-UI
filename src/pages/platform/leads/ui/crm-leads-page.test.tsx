@@ -22,7 +22,7 @@ vi.mock("@/shared/ui/location-select-data", () => ({
   loadStates: async () => [{ id: 3235, name: "Cairo Governorate" }],
 }));
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">

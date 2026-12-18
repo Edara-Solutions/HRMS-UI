@@ -14,7 +14,7 @@ import { communicationsRender } from "../../../../test/platform-communications-r
 import { companyListBody } from "../../../../test/platform-company-fixtures";
 import { PlatformAnnouncementsPage } from "./platform-announcements-page";
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">

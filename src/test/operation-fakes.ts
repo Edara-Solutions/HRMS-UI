@@ -1,5 +1,5 @@
-import type { AudienceClient } from "@/shared/api/audience-client";
-import type { RequestContract } from "@/shared/api/operation-request";
+import type { AudienceClient } from "@/shared/api/transport/audience-client";
+import type { RequestContract } from "@/shared/api/transport/operation-request";
 
 export interface OperationReply {
   status: number;

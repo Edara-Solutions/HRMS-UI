@@ -4,6 +4,11 @@ import {
   platformQueryKey,
   requestPlatformOperation,
 } from "@/shared/api";
+
+export function expireTrials() {
+  return requestPlatformOperation(operations.expireTrials, {});
+}
+
 /** Cursor pages support the global console without inventing a subscription-list endpoint. */
 export function registryCursorQuery(userPublicId: string, limit: number, cursor?: string) {
   return queryOptions({

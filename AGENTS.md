@@ -8,4 +8,10 @@ For how the **UI** looks and how components are built (primitives, layout, token
 
 ## Architecture — where code goes (always, before adding UI)
 
+Read [the architecture checks and cleanup guide](docs/architecture.md). Keep generated
+imports in shared adapters and calls to the audience transport in the owning slice's
+`api/` segment. Use `bun run architecture:check` before handoff. Remove resolved baseline
+rows in the same change. Never add or transfer exceptions. Update instructions and scanner
+tests together when rules change.
+
 This frontend uses a minimal **Feature-Sliced Design**. Before creating, moving, or importing any UI code, read **[`docs/frontend-architecture.md`](docs/frontend-architecture.md)** — it is the source of truth for layers (`app / pages / widgets / features / shared`, no `entities`), the import rules Steiger enforces, thin directory-based routing, portal isolation (`platform` ↔ `company` never cross), and generating domain types from the backend OpenAPI schema. The rationale is in [`docs/adr/0001-frontend-fsd-architecture.md`](docs/adr/0001-frontend-fsd-architecture.md). When in doubt, keep code in its `pages/` slice.

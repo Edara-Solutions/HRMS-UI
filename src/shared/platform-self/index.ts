@@ -1,11 +1,11 @@
-import { operation as revoke } from "../api/generated/platform/delete-api-v1-platform-me-sessions-sessionid";
-import { operation as profile } from "../api/generated/platform/get-api-v1-platform-me-profile";
-import { operation as sessions } from "../api/generated/platform/get-api-v1-platform-me-sessions";
-import { operation as updateProfile } from "../api/generated/platform/patch-api-v1-platform-me-profile";
-import { operation as email } from "../api/generated/platform/post-api-v1-platform-me-email";
-import { executeOperationRequest, type RequestContract } from "../api/operation-request";
-import { loadPlatformIdentity } from "../api/platform-api";
-import { platformApiClient } from "../api/platform-client";
+import { operation as revoke } from "@/generated/platform/delete-api-v1-platform-me-sessions-sessionid";
+import { operation as profile } from "@/generated/platform/get-api-v1-platform-me-profile";
+import { operation as sessions } from "@/generated/platform/get-api-v1-platform-me-sessions";
+import { operation as updateProfile } from "@/generated/platform/patch-api-v1-platform-me-profile";
+import { operation as email } from "@/generated/platform/post-api-v1-platform-me-email";
+import { executeOperationRequest, type RequestContract } from "../api/transport/operation-request";
+import { loadPlatformIdentity } from "../api/transport/platform-api";
+import { platformApiClient } from "../api/transport/platform-client";
 import { usePlatformSession } from "../auth/platform-session";
 
 export const platformSelfSchemas = {

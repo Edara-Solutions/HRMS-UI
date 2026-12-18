@@ -27,14 +27,14 @@ const actions = vi.hoisted(() => ({
 
 const network = vi.hoisted(() => ({ respond: vi.fn() }));
 
-vi.mock("@/shared/api/company-client", () => ({
+vi.mock("@/shared/api/transport/company-client", () => ({
   companyApiClient: Object.assign(
     async (path: string, options: { method: string }) =>
       network.respond(`${options.method} /${path}`),
     { audience: "company" },
   ),
 }));
-vi.mock("@/shared/api/platform-client", () => {
+vi.mock("@/shared/api/transport/platform-client", () => {
   const client = async (path: string, options: { method: string }) =>
     network.respond(`${options.method} /${path}`);
   return {

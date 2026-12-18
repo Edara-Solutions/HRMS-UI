@@ -21,7 +21,7 @@ import {
 import { crmQueries, runLeadCommand } from "./crm";
 import { findPendingRequest } from "./submission";
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">

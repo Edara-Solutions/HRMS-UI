@@ -1,13 +1,13 @@
-import { loadCompanyIdentity } from "../api/company-api";
-import { companyApiClient } from "../api/company-client";
-import { operation as revoke } from "../api/generated/company/delete-api-v1-company-me-sessions-sessionid";
-import { operation as assignments } from "../api/generated/company/get-api-v1-company-me-assignments";
-import { operation as employmentPeriods } from "../api/generated/company/get-api-v1-company-me-employment-periods";
-import { operation as profile } from "../api/generated/company/get-api-v1-company-me-profile";
-import { operation as sessions } from "../api/generated/company/get-api-v1-company-me-sessions";
-import { operation as updateProfile } from "../api/generated/company/patch-api-v1-company-me-profile";
-import { operation as email } from "../api/generated/company/post-api-v1-company-me-email";
-import { executeOperationRequest, type RequestContract } from "../api/operation-request";
+import { operation as revoke } from "@/generated/company/delete-api-v1-company-me-sessions-sessionid";
+import { operation as assignments } from "@/generated/company/get-api-v1-company-me-assignments";
+import { operation as employmentPeriods } from "@/generated/company/get-api-v1-company-me-employment-periods";
+import { operation as profile } from "@/generated/company/get-api-v1-company-me-profile";
+import { operation as sessions } from "@/generated/company/get-api-v1-company-me-sessions";
+import { operation as updateProfile } from "@/generated/company/patch-api-v1-company-me-profile";
+import { operation as email } from "@/generated/company/post-api-v1-company-me-email";
+import { loadCompanyIdentity } from "../api/transport/company-api";
+import { companyApiClient } from "../api/transport/company-client";
+import { executeOperationRequest, type RequestContract } from "../api/transport/operation-request";
 import { useCompanySession } from "../auth/company-session";
 
 export const companySelfSchemas = {

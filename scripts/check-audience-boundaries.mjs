@@ -2,14 +2,20 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { generatedContractsDir } from "./contract-provenance.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoot = join(root, "src");
 const assetsRoot = join(root, "dist", "assets");
-const nonPublicOperationMarkers = sourceFiles(join(sourceRoot, "shared", "api", "generated"))
-  .filter((path) => !path.split(/[\\/]/).includes("public"))
-  .map((path) => readFileSync(path, "utf8").match(/key:\s*"([A-Z]+ [^"]+)"/)?.[1])
-  .filter((marker) => marker !== undefined);
+const generatedFiles = sourceFiles(generatedContractsDir);
+const nonPublicOperationMarkers = generatedFiles
+  .filter((path) => dirname(path) !== generatedContractsDir && basename(dirname(path)) !== "public")
+  .map((path) => {
+    const key = readFileSync(path, "utf8").match(/key:\s*"([A-Z]+ [^"]+)"/)?.[1];
+    if (!key) throw new Error("Missing operation key in " + path);
+    return key;
+  });
+if (!nonPublicOperationMarkers.length) throw new Error("Missing non-public contracts");
 
 function sourceFiles(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -19,7 +25,9 @@ function sourceFiles(directory) {
   });
 }
 
-export function assertNoInternalRuntimeImports(files = sourceFiles(sourceRoot)) {
+export function assertNoInternalRuntimeImports(
+  files = [...sourceFiles(sourceRoot), ...generatedFiles],
+) {
   const violations = [];
   for (const path of files) {
     const source = ts.createSourceFile(

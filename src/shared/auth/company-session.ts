@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { companyQueryClient } from "@/shared/api/company-query-client";
-import type { SuccessResponse as CompanyMeUser } from "@/shared/api/generated/company/get-api-v1-company-me";
-import { responseSchemas as meSchemas } from "@/shared/api/generated/company/get-api-v1-company-me";
-import { responseSchemas as tokenSchemas } from "@/shared/api/generated/company/post-api-v1-company-auth-login";
+import type { SuccessResponse as CompanyMeUser } from "@/generated/company/get-api-v1-company-me";
+import { responseSchemas as meSchemas } from "@/generated/company/get-api-v1-company-me";
+import { responseSchemas as tokenSchemas } from "@/generated/company/post-api-v1-company-auth-login";
+import { companyQueryClient } from "@/shared/api/cache/company-query-client";
 import { type AudienceSession, createAudienceSessionStore } from "./audience-session";
 import { clearCredentialContext } from "./credential-context";
 

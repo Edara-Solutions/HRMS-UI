@@ -1,13 +1,13 @@
-import { loadCompanyIdentity, loginCompany } from "../api/company-api";
-import { companyApiClient } from "../api/company-client";
-import { operation as invitation } from "../api/generated/company/post-api-v1-company-auth-accept-invitation";
-import { operation as login } from "../api/generated/company/post-api-v1-company-auth-login";
-import { operation as logout } from "../api/generated/company/post-api-v1-company-auth-logout";
-import { operation as logoutAll } from "../api/generated/company/post-api-v1-company-auth-logout-all";
-import { operation as resetConfirm } from "../api/generated/company/post-api-v1-company-auth-password-reset-confirm";
-import { operation as resetRequest } from "../api/generated/company/post-api-v1-company-auth-password-reset-request";
-import { ContractViolation } from "../api/generated/runtime";
-import { executeOperationRequest } from "../api/operation-request";
+import { operation as invitation } from "@/generated/company/post-api-v1-company-auth-accept-invitation";
+import { operation as login } from "@/generated/company/post-api-v1-company-auth-login";
+import { operation as logout } from "@/generated/company/post-api-v1-company-auth-logout";
+import { operation as logoutAll } from "@/generated/company/post-api-v1-company-auth-logout-all";
+import { operation as resetConfirm } from "@/generated/company/post-api-v1-company-auth-password-reset-confirm";
+import { operation as resetRequest } from "@/generated/company/post-api-v1-company-auth-password-reset-request";
+import { ContractViolation } from "../api/contracts/contract-runtime";
+import { loadCompanyIdentity, loginCompany } from "../api/transport/company-api";
+import { companyApiClient } from "../api/transport/company-client";
+import { executeOperationRequest } from "../api/transport/operation-request";
 import { type CompanySession, isSupportDelegate, useCompanySession } from "../auth/company-session";
 
 export const companyCredentialSchemas = {
@@ -29,7 +29,7 @@ export async function acceptCompanyInvitation(input: unknown) {
       body: invitationInput,
     });
     const tokens = invitation.responses["200"].parse(result);
-    const { operation: me } = await import("../api/generated/company/get-api-v1-company-me");
+    const { operation: me } = await import("@/generated/company/get-api-v1-company-me");
     const identity = await executeOperationRequest(
       companyApiClient,
       me,
@@ -83,7 +83,7 @@ export interface SupportAccessEntry {
 }
 
 async function loadSupportSession(entry: SupportAccessEntry): Promise<CompanySession> {
-  const { operation: me } = await import("../api/generated/company/get-api-v1-company-me");
+  const { operation: me } = await import("@/generated/company/get-api-v1-company-me");
   const identity = await executeOperationRequest(
     companyApiClient,
     me,

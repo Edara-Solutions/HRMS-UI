@@ -11,6 +11,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 export const frontendRoot = resolve(here, "..");
 export const contractsDir = join(frontendRoot, "contracts");
+export const generatedContractsPath = "contracts/generated";
+export const generatedContractsDir = join(frontendRoot, generatedContractsPath);
 export const openApiPath = join(contractsDir, "openapi.json");
 export const audienceOpenApiPaths = {
   company: join(contractsDir, "openapi.company.json"),

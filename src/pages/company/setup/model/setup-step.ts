@@ -1,11 +1,8 @@
-import type { z } from "zod";
-import type { companyOrganizationOperations } from "@/shared/api";
+import type { CompanySetup, companyOrganizationOperations, OperationResult } from "@/shared/api";
 import type { SetupCommand } from "../api/company-setup";
 
-type Operations = typeof companyOrganizationOperations;
-export type CompanySetup = z.output<Operations["setup"]["responses"]["200"]>;
 export type SetupStep = CompanySetup["steps"][number];
-type ProfileStatus = z.output<Operations["profile"]["responses"]["200"]>["status"];
+type ProfileStatus = OperationResult<typeof companyOrganizationOperations.profile>["status"];
 
 /** The transitions the backend accepts from each state; terminal steps offer none. */
 const commandsByStatus: Record<SetupStep["status"], readonly SetupCommand[]> = {

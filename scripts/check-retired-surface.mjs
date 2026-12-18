@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { generatedContractsPath } from "./contract-provenance.mjs";
 
 // Historical backend event keys remain wire constants, never UI identities.
 const historicalEvents = new Set([
@@ -16,8 +17,9 @@ const historicalEvents = new Set([
   "platform_admin.invitation.accepted",
 ]);
 const wirePaths = new Set([
-  "src/shared/api/generated/platform/get-api-v1-platform-audit-trail.ts",
-  "src/shared/api/generated/delegated/get-api-v1-platform-access-sessions-sessionpublicid-audit-trail.ts",
+  generatedContractsPath + "/platform/get-api-v1-platform-audit-trail.ts",
+  generatedContractsPath +
+    "/delegated/get-api-v1-platform-access-sessions-sessionpublicid-audit-trail.ts",
   "src/shared/audit-catalog/audit-event-catalog.ts",
   "public/locales/en/audit.json",
   "public/locales/ar/audit.json",
@@ -34,6 +36,7 @@ const negativeRouteLines = new Map([
   ["tests/e2e/platform-refusals.spec.ts", new Set(['"/admin/dashboard",'])],
 ]);
 const retiredFiles = [
+  "src/shared/api/generated",
   "src/pages/platform/dashboard",
   "src/pages/platform/home",
   "src/pages/platform/company-email-settings",
@@ -74,7 +77,11 @@ export function retiredSurfaceViolations(path, source) {
       !negativeRouteLines.get(path)?.has(line.trim())
     )
       report("retired route namespace");
-    if (path.startsWith("src/") && !/\.test\./.test(path) && /["'`]\/auth(?:[/"'`]|$)/.test(line))
+    if (
+      (path.startsWith("src/") || path.startsWith(generatedContractsPath + "/")) &&
+      !/\.test\./.test(path) &&
+      /["'`]\/auth(?:[/"'`]|$)/.test(line)
+    )
       report("mixed authentication route");
     if (
       /\bPLATFORM_ADMIN\b/.test(line) &&
@@ -111,6 +118,7 @@ export function assertRetiredSurfaceRemoved() {
   );
   const violations = [
     ...files("src"),
+    ...files(generatedContractsPath),
     ...files("tests/e2e"),
     ...files("public/locales"),
     ".env.example",

@@ -1,4 +1,4 @@
-import type { OperationPermission } from "@/shared/api/generated/authorization";
+import type { OperationPermission } from "@/generated/authorization";
 
 interface PermissionUser {
   permissions: readonly string[];

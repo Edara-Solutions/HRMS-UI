@@ -1,12 +1,12 @@
-import { operation as invitation } from "../api/generated/platform/post-api-v1-platform-auth-accept-invitation";
-import { operation as login } from "../api/generated/platform/post-api-v1-platform-auth-login";
-import { operation as logout } from "../api/generated/platform/post-api-v1-platform-auth-logout";
-import { operation as logoutAll } from "../api/generated/platform/post-api-v1-platform-auth-logout-all";
-import { operation as resetConfirm } from "../api/generated/platform/post-api-v1-platform-auth-password-reset-confirm";
-import { operation as resetRequest } from "../api/generated/platform/post-api-v1-platform-auth-password-reset-request";
-import { executeOperationRequest } from "../api/operation-request";
-import { loadPlatformIdentity, loginPlatform } from "../api/platform-api";
-import { platformApiClient } from "../api/platform-client";
+import { operation as invitation } from "@/generated/platform/post-api-v1-platform-auth-accept-invitation";
+import { operation as login } from "@/generated/platform/post-api-v1-platform-auth-login";
+import { operation as logout } from "@/generated/platform/post-api-v1-platform-auth-logout";
+import { operation as logoutAll } from "@/generated/platform/post-api-v1-platform-auth-logout-all";
+import { operation as resetConfirm } from "@/generated/platform/post-api-v1-platform-auth-password-reset-confirm";
+import { operation as resetRequest } from "@/generated/platform/post-api-v1-platform-auth-password-reset-request";
+import { executeOperationRequest } from "../api/transport/operation-request";
+import { loadPlatformIdentity, loginPlatform } from "../api/transport/platform-api";
+import { platformApiClient } from "../api/transport/platform-client";
 import { usePlatformSession } from "../auth/platform-session";
 
 export const platformCredentialSchemas = {
@@ -25,7 +25,7 @@ export async function acceptPlatformInvitation(input: unknown) {
   return usePlatformSession.getState().authenticate(async () => {
     const result = await executeOperationRequest(platformApiClient, invitation, { body: input });
     const tokens = invitation.responses["200"].parse(result);
-    const { operation: me } = await import("../api/generated/platform/get-api-v1-platform-me");
+    const { operation: me } = await import("@/generated/platform/get-api-v1-platform-me");
     const identity = await executeOperationRequest(
       platformApiClient,
       me,

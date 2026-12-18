@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
+import { generatedContractsPath } from "./contract-provenance.mjs";
 
 const senderArguments = {
   requestPlatformOperation: 0,
@@ -159,7 +160,7 @@ export function inspectOperationConsumers() {
   for (const source of program.getSourceFiles()) {
     const file = portable(source.fileName);
     const key = source.text.match(/key:\s*"([A-Z]+ [^"]+)"/)?.[1];
-    if (file.startsWith("src/shared/api/generated/") && key)
+    if (file.startsWith(generatedContractsPath + "/") && key)
       inventory.set(key, {
         key,
         audience: source.text.match(/audience:\s*"([^"]+)"/)?.[1],
@@ -168,7 +169,7 @@ export function inspectOperationConsumers() {
   }
   for (const source of program.getSourceFiles()) {
     const file = portable(source.fileName);
-    if (!productionSource(file) || file.startsWith("src/shared/api/generated/")) continue;
+    if (!productionSource(file)) continue;
     function visit(node) {
       if (ts.isCallExpression(node)) {
         const name = ts.isIdentifier(node.expression)

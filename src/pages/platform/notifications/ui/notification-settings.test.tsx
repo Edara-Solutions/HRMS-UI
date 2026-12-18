@@ -13,7 +13,7 @@ import { platformRolesBody } from "../../../../test/platform-people-fixtures";
 import { navigations } from "../../../../test/router-mock";
 import { PlatformNotificationSettingsPage } from "./platform-notification-settings-page";
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">

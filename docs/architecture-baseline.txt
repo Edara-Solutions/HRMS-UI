@@ -1,0 +1,14 @@
+transport-in-view | src/features/platform-company-registry/ui/registry-form.tsx | requestPlatformOperation operations.create
+transport-in-view | src/features/platform-company-registry/ui/registry-form.tsx | requestPlatformOperation operations.update
+transport-in-view | src/pages/platform/lead-detail/ui/lead-conversion.tsx | requestPlatformOperation operations.eligibility
+transport-in-view | src/pages/platform/lead-detail/ui/lead-conversion.tsx | requestPlatformOperation operations.immediate
+transport-in-view | src/pages/platform/lead-detail/ui/lead-conversion.tsx | requestPlatformOperation operations.submit
+transport-in-view | src/pages/platform/notifications/ui/platform-notification-settings-page.tsx | requestPlatformOperation communications.notificationSettings
+transport-in-view | src/pages/platform/plans/ui/catalogue-editor.tsx | requestPlatformOperation operations.create
+transport-in-view | src/pages/platform/plans/ui/catalogue-editor.tsx | requestPlatformOperation operations.createPrice
+transport-in-view | src/pages/platform/plans/ui/catalogue-editor.tsx | requestPlatformOperation operations.plan
+transport-in-view | src/pages/platform/plans/ui/catalogue-editor.tsx | requestPlatformOperation operations.update
+transport-in-view | src/pages/platform/plans/ui/catalogue-editor.tsx | requestPlatformOperation operations.updatePrice
+transport-in-view | src/pages/platform/plans/ui/plan-detail-page.tsx | requestPlatformOperation operations.plan
+transport-in-view | src/pages/platform/plans/ui/plan-detail-page.tsx | requestPlatformOperation operations.remove
+transport-in-view | src/pages/platform/plans/ui/plan-detail-page.tsx | requestPlatformOperation operations.removePrice

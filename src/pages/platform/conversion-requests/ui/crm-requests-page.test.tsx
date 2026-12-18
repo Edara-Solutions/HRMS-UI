@@ -16,7 +16,7 @@ import { navigations } from "../../../../test/router-mock";
 import type { RequestSearch } from "../model/page-search";
 import { PlatformConversionRequestsPage } from "./crm-requests-page";
 
-vi.mock("@/shared/api/operation-request", async (original) => {
+vi.mock("@/shared/api/transport/operation-request", async (original) => {
   const actual =
     await original<
       Pick<typeof import("@/shared/api"), "executeOperationRequest" | "OperationRefusal">

@@ -29,6 +29,7 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@/app": fileURLToPath(new URL("./src/app", import.meta.url)),
+      "@/generated": fileURLToPath(new URL("./contracts/generated", import.meta.url)),
       "@/features": fileURLToPath(new URL("./src/features", import.meta.url)),
       "@/pages": fileURLToPath(new URL("./src/pages", import.meta.url)),
       "@/routeTree.gen": fileURLToPath(new URL("./src/routeTree.gen.ts", import.meta.url)),
@@ -47,11 +48,14 @@ export default defineConfig(({ mode }) => ({
           if (path.includes("/node_modules/")) return "vendor";
           if (
             path.includes("/src/shared/public-api/") ||
-            /\/src\/shared\/api\/(public-api|config)\.ts$/.test(path)
+            /\/src\/shared\/api\/transport\/(public-api|config)\.ts$/.test(path)
           )
             return "public-transport";
           if (/\/src\/shared\/(ui|lib|config|i18n)\//.test(path)) return "presentation";
-          if (/\/src\/shared\/api\/generated\/(runtime|metadata)\.ts$/.test(path))
+          if (
+            path.endsWith("/src/shared/api/contracts/contract-runtime.ts") ||
+            path.endsWith("/contracts/generated/metadata.ts")
+          )
             return "contract-runtime";
         },
       },

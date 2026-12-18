@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { SuccessResponse as LoginTokens } from "../api/generated/company/post-api-v1-company-auth-login";
-import type { SuccessResponse as PlatformLoginTokens } from "../api/generated/platform/post-api-v1-platform-auth-login";
+import type { SuccessResponse as LoginTokens } from "@/generated/company/post-api-v1-company-auth-login";
+import type { SuccessResponse as PlatformLoginTokens } from "@/generated/platform/post-api-v1-platform-auth-login";
 
 export type AudienceName = "company" | "platform";
 export type AudienceTokens = LoginTokens | PlatformLoginTokens;
