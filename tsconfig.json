@@ -1,8 +1,18 @@
 {
   "compilerOptions": {
     "paths": {
+      "@/app": ["./src/app"],
+      "@/app/*": ["./src/app/*"],
       "@/generated/*": ["./contracts/generated/*"],
-      "@/shared/*": ["./src/shared/*"]
+      "@/features": ["./src/features"],
+      "@/features/*": ["./src/features/*"],
+      "@/pages": ["./src/pages"],
+      "@/pages/*": ["./src/pages/*"],
+      "@/routeTree.gen": ["./src/routeTree.gen.ts"],
+      "@/shared": ["./src/shared"],
+      "@/shared/*": ["./src/shared/*"],
+      "@/widgets": ["./src/widgets"],
+      "@/widgets/*": ["./src/widgets/*"]
     }
   },
   "files": [],
