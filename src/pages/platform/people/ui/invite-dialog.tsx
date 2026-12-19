@@ -4,17 +4,19 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformAccess, usePlatformMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import { invitePerson, rolesQuery, rosterRoot } from "../api/people";
 import {
   buildInvitation,
   type InviteField,
-  type InviteFormValues,
   inviteFormSchema,
+  type InviteFormValues,
   isInviteField,
 } from "../model/roster";
 

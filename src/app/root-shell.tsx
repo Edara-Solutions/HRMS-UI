@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
+
 import { ForcedPasswordChangeModal } from "@/features/auth";
 import { RefusalPage } from "@/pages/refusal";
 import { isPlatformPortalEnabled, routeDeclarations } from "@/shared/auth";

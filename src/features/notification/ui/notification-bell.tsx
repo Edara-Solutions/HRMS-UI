@@ -1,8 +1,10 @@
 import { Bell } from "lucide-react";
 import { type ComponentType, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import type { NotificationListStyle } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
+
 import { useUnreadNotificationCount } from "../api/unread-count";
 import { useNotificationCenter } from "../lib/use-notification-center";
 import type { NotificationCenterView, NotificationShapeProps } from "../model/notification-shape";

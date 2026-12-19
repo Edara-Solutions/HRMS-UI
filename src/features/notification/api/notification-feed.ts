@@ -1,5 +1,6 @@
 import { type QueryClient, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
+
 import { recordPresentedNotifications } from "../model/notification-arrivals";
 import { notificationKeys } from "../model/notification-keys";
 import { type NotificationScope, useNotificationScope } from "../model/notification-tier";

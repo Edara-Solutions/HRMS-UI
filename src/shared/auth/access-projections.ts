@@ -1,5 +1,6 @@
-import { type OperationKey, operationAuthorization } from "@/generated/authorization";
+import { operationAuthorization, type OperationKey } from "@/generated/authorization";
 import type { SuccessResponse as CompanyAccessPolicy } from "@/generated/company/get-api-v1-company-access-policy";
+
 import type { AudienceName } from "./audience-session";
 
 const selfOperations = {
@@ -40,9 +41,7 @@ export type ActionRestriction =
   | "access-session-read-only"
   | "company-blocked";
 export type ActionAvailability =
-  | { state: "hidden" }
-  | { state: "enabled" }
-  | { state: "disabled"; reason: ActionRestriction };
+  { state: "hidden" } | { state: "enabled" } | { state: "disabled"; reason: ActionRestriction };
 export interface AccessFacts {
   audience?: AudienceName;
   authenticated?: boolean;

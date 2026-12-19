@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { EmploymentHistoryList } from "@/widgets/employment-history";
+
 import type { SelfIdentity, SelfService } from "../api/self-service";
 
 interface OwnEmploymentHistoryProps {

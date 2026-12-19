@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { CircleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { platformCompanyOperations as operations, usePlatformAccess } from "@/shared/api";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+
 import type { companyQueries } from "../api/company-detail";
 import { type CompanyRecord, lifecycleAllowed } from "../model/company";
 import type { useCompanyCommands } from "../model/use-company-commands";

@@ -3,6 +3,7 @@ import {
   humanizeAuditKey,
   shortAuditIdentifier,
 } from "@/features/audit-filters";
+
 import type { CatalogAuditActor, CatalogAuditTarget } from "./audit-catalog";
 
 /** The trail an identity is being read in. It decides which targets have a destination. */
@@ -33,13 +34,7 @@ export interface AuditActorIdentity {
  * three different facts and are kept apart here so no renderer can collapse them by accident.
  */
 export type AuditActorState =
-  | "named"
-  | "unresolved"
-  | "system"
-  | "anonymous"
-  | "attribution-failed"
-  | "erased"
-  | "withheld";
+  "named" | "unresolved" | "system" | "anonymous" | "attribution-failed" | "erased" | "withheld";
 
 export interface AuditActorPresentation {
   state: AuditActorState;

@@ -1,6 +1,7 @@
 import { RotateCcw, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { platformLeadOperations as operations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { getDateEdgeDate, getDateEdgeType } from "@/shared/lib/date-edge";
@@ -9,6 +10,7 @@ import { CountrySelect } from "@/shared/ui/country-select";
 import { DatePicker, type DatePickerText } from "@/shared/ui/date-picker";
 import { Input } from "@/shared/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+
 import type { LeadsSearch } from "../model/page-search";
 
 const ALL = "ALL";

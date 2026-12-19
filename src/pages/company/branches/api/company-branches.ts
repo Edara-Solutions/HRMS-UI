@@ -1,8 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { z } from "zod";
+
 import {
-  companyQueryKey,
   companyOrganizationOperations as operations,
+  companyQueryKey,
   requestCompanyOperation,
   sendCompanyCommand,
 } from "@/shared/api";

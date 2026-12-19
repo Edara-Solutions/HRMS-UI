@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
+
 import type { AccessSessionWorkspace } from "../model/use-access-session-workspace";
 
 interface CompanyPortalCardProps {

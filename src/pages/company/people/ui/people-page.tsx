@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Plus, Search, Upload, Users } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   isCompanyBlocked,
@@ -26,6 +27,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { employmentNoteMaxLength } from "@/widgets/employment-history";
+
 import { changePeopleStatus, deletePeople, rosterQuery, rosterRoot } from "../api/people";
 import {
   type BulkAction,

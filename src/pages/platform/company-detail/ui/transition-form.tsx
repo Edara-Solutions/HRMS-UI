@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { platformCompanyOperations as operations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
 import { DateTimePicker, type DateTimePickerText } from "@/shared/ui/date-time-picker";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import type { PendingCommand } from "../model/use-company-commands";
 
 interface Props {

@@ -1,10 +1,12 @@
 import { useTranslation } from "react-i18next";
+
 import {
   platformPlanOperations as operations,
   requestPlatformOperation,
   usePlatformAccess,
 } from "@/shared/api";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
+
 import {
   type Plan,
   type Price,
@@ -17,8 +19,7 @@ import { PriceForm } from "./catalogue-form";
 import { CommandFeedback } from "./command-feedback";
 import { PlanForm } from "./plan-form";
 export type EditorTarget =
-  | { kind: "plan"; plan?: Plan }
-  | { kind: "price"; plan: Plan; price?: Price };
+  { kind: "plan"; plan?: Plan } | { kind: "price"; plan: Plan; price?: Price };
 interface Props {
   target: EditorTarget;
   close: () => void;

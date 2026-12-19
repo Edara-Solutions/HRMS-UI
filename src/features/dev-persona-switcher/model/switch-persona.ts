@@ -1,6 +1,7 @@
 import { loginCompany, loginPlatform, OperationRefusal } from "@/shared/api";
 import { signInCompany, signOutCompany } from "@/shared/company-auth";
 import { signInPlatform, signOutPlatform } from "@/shared/platform-auth";
+
 import {
   type Audience,
   COMPANY_PERSONA_PASSWORD,

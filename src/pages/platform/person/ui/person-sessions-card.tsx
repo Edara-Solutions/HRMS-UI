@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Monitor, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ContractViolation, usePlatformAccess } from "@/shared/api";
 import type { ActionAvailability } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
@@ -9,6 +10,7 @@ import { formatInstant } from "@/shared/lib/format-instant";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { personQueries, revokePersonSession, revokePersonSessions } from "../api/person";
 import type { PersonRecord } from "../model/person";
 import type { useConfirmedCommand } from "../model/use-confirmed-command";

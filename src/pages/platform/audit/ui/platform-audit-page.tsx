@@ -1,14 +1,15 @@
 import { BookOpen, ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
+  applyAuditFilterChange,
+  auditChipClassName,
   AuditFilterBar,
   AuditFilterChoice,
   AuditFilterCombobox,
-  AuditFilterTag,
-  applyAuditFilterChange,
-  auditChipClassName,
   auditFilterComboboxState,
+  AuditFilterTag,
   auditNamespace,
   clearedAuditFilters,
 } from "@/features/audit-filters";
@@ -27,11 +28,12 @@ import {
 } from "@/shared/lib/page-navigation";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
+
 import {
   isPlatformEventType,
+  platformAuditEventTypes,
   type PlatformAuditTrailParams,
   type PlatformAuditTrailScope,
-  platformAuditEventTypes,
   usePlatformAuditTrail,
 } from "../api/audit";
 import { searchPlatformAuditActors } from "../api/audit-actors";

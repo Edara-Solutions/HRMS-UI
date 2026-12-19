@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { createAudienceClient } from "./audience-client";
 
 afterEach(() => vi.unstubAllGlobals());

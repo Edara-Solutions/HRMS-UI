@@ -1,11 +1,13 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
+  companyPeopleOperations as operations,
   companyQueryKey,
   OperationRefusal,
-  companyPeopleOperations as operations,
   requestCompanyOperation,
   sendCompanyCommand,
 } from "@/shared/api";
+
 import type { PersonUpdate } from "../model/person";
 
 export const sessionsPageSize = 10;

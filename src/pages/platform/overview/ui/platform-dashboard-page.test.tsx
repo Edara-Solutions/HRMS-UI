@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import { PlatformDashboardPage } from "./platform-dashboard-page";

@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+
 import { Button } from "@/shared/ui/button";
 import { CountrySelect } from "@/shared/ui/country-select";
 import { InfoTip } from "@/shared/ui/info-tip";
@@ -9,6 +10,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { StateSelect } from "@/shared/ui/state-select";
 import { TimeZoneSelect } from "@/shared/ui/time-zone-select";
+
 import type { BranchDraft, BranchPatch } from "../api/company-branches";
 
 const branchField = z.string().trim().min(1, "required").max(120, "tooLong");

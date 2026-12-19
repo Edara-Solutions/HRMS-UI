@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import type { HTMLAttributes, ReactNode } from "react";
+
 import { cn } from "@/shared/lib/cn";
 
 interface EmptyStateProps extends HTMLAttributes<HTMLDivElement> {

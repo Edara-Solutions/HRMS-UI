@@ -8,6 +8,7 @@
 
 import { execFileSync } from "node:child_process";
 import { relative } from "node:path";
+
 import { reportAuditLabels } from "./check-audit-labels.mjs";
 import { derivedArtifacts } from "./contract-artifacts.mjs";
 import { frontendRoot, generatedContractsPath, readProvenance } from "./contract-provenance.mjs";

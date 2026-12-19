@@ -1,7 +1,9 @@
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+
 import { platformCommunicationsOperations as operations } from "@/shared/api";
+
 import { problemBody } from "../../../../test/operation-fakes";
 import {
   platformEmailTypesBody,

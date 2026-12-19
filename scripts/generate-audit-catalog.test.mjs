@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { auditEventCatalog, auditEventMetadata } from "../src/shared/audit-catalog";
 import { collectAuditCatalogMetadata } from "./audit-catalog-metadata.mjs";
 

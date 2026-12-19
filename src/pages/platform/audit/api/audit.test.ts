@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { ContractViolation, platformCommunicationsOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import { isPlatformEventType, platformAuditEventTypes, toQuery } from "./audit";

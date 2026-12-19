@@ -1,4 +1,5 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
+
 import arAudit from "../../public/locales/ar/audit.json" with { type: "json" };
 import ar from "../../public/locales/ar/communications.json" with { type: "json" };
 import arNotification from "../../public/locales/ar/notification.json" with { type: "json" };

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type KeyboardEvent, useId, useState } from "react";
+
 import {
   type CompanySession,
   isPlatformPortalEnabled,
@@ -9,6 +10,7 @@ import {
 } from "@/shared/auth";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+
 import {
   type Audience,
   groupPersonas,
@@ -19,8 +21,8 @@ import {
 } from "../model/personas";
 import {
   lastPersonaKeys,
-  type SwitchOutcome,
   signOutAllTiers,
+  type SwitchOutcome,
   switchPersona,
 } from "../model/switch-persona";
 

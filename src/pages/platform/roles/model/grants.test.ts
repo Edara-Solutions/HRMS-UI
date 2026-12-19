@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { grantableActions, grantChange, groupGrants, replacementActions } from "./grants";
 
 describe("Platform role grants", () => {

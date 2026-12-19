@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import type { SupportedLocale } from "@/shared/i18n";
+
 import { formatElapsed, formatFullInstant, formatInstant } from "./format-instant";
 
 function localInstant(year: number, month: number, day: number, hour: number, minute = 0): string {

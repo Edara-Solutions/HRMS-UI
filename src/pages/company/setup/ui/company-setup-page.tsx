@@ -2,13 +2,14 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { companyBranchesQuery } from "@/features/company-branch-picker";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import { companyJobsQuery } from "@/features/company-job-picker";
 import {
+  classifyMutationFailure,
   type CompanySetup,
   ContractViolation,
-  classifyMutationFailure,
   isCompanyBlocked,
   OperationRefusal,
   useCompanyAccess,
@@ -18,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import {
   companySetupQueries,
   runSetupCommand,

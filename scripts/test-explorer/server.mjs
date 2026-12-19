@@ -4,6 +4,7 @@ import { globSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+
 import { discover } from "./catalog.mjs";
 import { enrich, matchRequirements, readRequirements } from "./insights.mjs";
 import { applyDecisions, fingerprint, markdown, readDecisions, reviewCases } from "./review.mjs";

@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { AudienceSessionProvider, useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../test/audience-fixtures";
 import { buildNavGroups } from "../model/nav-items";
 import { SessionFooter, Sidebar } from "./sidebar";
@@ -44,16 +46,21 @@ function renderSidebar(collapsed: boolean) {
 }
 
 describe("sidebar", () => {
-  it.each([
-    false,
-    true,
-  ])("renders Soon entries as disabled text, never links (collapsed=%s)", (collapsed) => {
-    renderSidebar(collapsed);
-    const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/company/dashboard", "/company/people"]);
-    expect(screen.getByRole("link", { name: /People/ })).toHaveAttribute("aria-current", "page");
-    expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(10);
-  });
+  /**
+   * @given A Company user with users:read and upcoming entries enabled, in an expanded or collapsed sidebar.
+   * @when The sidebar renders.
+   * @then Only Dashboard and People are links, People is the current page and the ten Soon entries are disabled text.
+   */
+  it.each([false, true])(
+    "renders Soon entries as disabled text, never links (collapsed=%s)",
+    (collapsed) => {
+      renderSidebar(collapsed);
+      const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
+      expect(hrefs).toEqual(["/company/dashboard", "/company/people"]);
+      expect(screen.getByRole("link", { name: /People/ })).toHaveAttribute("aria-current", "page");
+      expect(document.querySelectorAll('[aria-disabled="true"]')).toHaveLength(10);
+    },
+  );
 
   it("shows the People count expanded and only a dot collapsed", () => {
     const count = (42).toLocaleString();

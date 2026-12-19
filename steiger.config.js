@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+
 import fsd from "@feature-sliced/steiger-plugin";
 import { defineConfig } from "steiger";
 

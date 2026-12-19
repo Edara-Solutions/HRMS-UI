@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+
 import { companySections, PlatformCompanyDetailPage } from "@/pages/platform/company-detail";
 export const Route = createFileRoute("/platform/companies/$publicId")({
   validateSearch: z.object({ section: z.enum(companySections).optional().catch(undefined) }).parse,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import { companyPeopleOperations as operations } from "@/shared/api";
+
 import { catalogueBody, peopleIds, roleDetailBody } from "../../../../test/company-people-fixtures";
 import { grantablePermissionIds, permissionChange } from "./role";
 

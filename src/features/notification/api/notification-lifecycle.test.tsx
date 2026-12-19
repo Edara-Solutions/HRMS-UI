@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import { AudienceSessionProvider, useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../test/audience-fixtures";
 import { notificationId, notificationItem } from "../../../test/notification-fixtures";
 import { operationNetwork } from "../../../test/operation-request-mock";

@@ -1,6 +1,7 @@
 import { ArrowLeft, Search, X } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   AuditFilterCombobox,
   auditFilterComboboxState,
@@ -8,7 +9,7 @@ import {
   auditNamespace,
   auditPageSize,
 } from "@/features/audit-filters";
-import { type AuditEventMetadata, auditEventCatalog } from "@/shared/audit-catalog";
+import { auditEventCatalog, type AuditEventMetadata } from "@/shared/audit-catalog";
 import { cn } from "@/shared/lib/cn";
 import {
   PageLink as Link,
@@ -19,6 +20,7 @@ import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardContent } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
+
 import { useAuditCompanyOptions } from "../api/audit-companies";
 import { pageSearchSchema } from "../model/catalog-search";
 

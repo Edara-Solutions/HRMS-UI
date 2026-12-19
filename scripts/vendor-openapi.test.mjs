@@ -1,5 +1,7 @@
 import { execFileSync } from "node:child_process";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { deriveDelegatedContract, readBackendSnapshot } from "./vendor-openapi.mjs";
 
 vi.mock("node:child_process", async (importOriginal) => {

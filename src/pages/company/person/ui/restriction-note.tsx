@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+
 import type { ActionAvailability } from "@/shared/auth";
 
 /** The localized safe reason for a present-but-restricted action; nothing for enabled or hidden. */

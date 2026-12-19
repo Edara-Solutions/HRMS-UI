@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+
 import { useCompanyAccess } from "@/shared/api";
 import { CatalogSelect, type HeldEntry } from "@/shared/ui/catalog-select";
+
 import { companyDepartmentsQuery } from "../api/company-departments";
 
 interface CompanyDepartmentPickerProps {

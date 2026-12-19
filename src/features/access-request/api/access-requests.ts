@@ -1,10 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
-  platformQueryKey,
-  requestPlatformOperation,
   accessRequestOperations as requests,
   accessSessionOperations as sessions,
+  platformQueryKey,
+  requestPlatformOperation,
 } from "@/shared/api";
+
 import type { AccessLength, AccessReason, AccessScope } from "../model/access-request";
 
 export type ReviewView = "review" | "history";

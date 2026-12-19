@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+
 import { ChangePasswordForm } from "@/features/auth";
 import type { AudienceName } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";

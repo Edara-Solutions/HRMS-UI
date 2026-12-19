@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformCommand } from "@/features/platform-communications-command";
 import {
   platformCommunicationsOperations as operations,
@@ -11,6 +12,7 @@ import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { QueryPanel } from "@/shared/ui/query-panel";
+
 import { companyOptionsQuery, createAnnouncement } from "../api/announcements";
 import type { AnnouncementFormData } from "../model/announcement-form";
 

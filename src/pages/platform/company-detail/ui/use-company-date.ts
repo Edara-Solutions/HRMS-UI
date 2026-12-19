@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+
 import { usePreferencesStore } from "@/shared/config";
 import { formatInstant } from "@/shared/lib/format-instant";
 

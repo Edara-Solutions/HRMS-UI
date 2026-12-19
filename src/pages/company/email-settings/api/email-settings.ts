@@ -1,12 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
+  companyCommunicationsOperations as operations,
   companyEmailReadinessQuery,
   companyQueryKey,
   companyReadQuery,
   OperationRefusal,
-  companyCommunicationsOperations as operations,
   requestCompanyOperation,
 } from "@/shared/api";
+
 import type { EmailSettingsBody } from "../model/email-settings";
 
 /** Every email-settings read, keyed under the live identity. */

@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { platformLeadOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -181,14 +183,20 @@ describe("Lead registry", () => {
     expect(await screen.findByText("No leads yet")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Convert immediately" })).toBeNull();
   });
-  it.each([
-    403, 429, 500,
-  ])("bounds a %s list failure without server diagnostics", async (status) => {
-    open(problemBody(status), status);
-    await screen.findByRole("alert");
-    expect(document.body.textContent).not.toMatch(/canary/);
-    expect(screen.getByRole("button", { name: "Create lead" })).toBeDisabled();
-  });
+  /**
+   * @given The leads list read fails with 403, 429 or 500 and a problem body.
+   * @when The leads page loads.
+   * @then An alert shows without server diagnostic text and Create lead is disabled.
+   */
+  it.each([403, 429, 500])(
+    "bounds a %s list failure without server diagnostics",
+    async (status) => {
+      open(problemBody(status), status);
+      await screen.findByRole("alert");
+      expect(document.body.textContent).not.toMatch(/canary/);
+      expect(screen.getByRole("button", { name: "Create lead" })).toBeDisabled();
+    },
+  );
   it("does not retry a malformed response or offer writes", async () => {
     const net = open({ data: [] });
     await screen.findByText("The response could not be verified. This section is unavailable.");

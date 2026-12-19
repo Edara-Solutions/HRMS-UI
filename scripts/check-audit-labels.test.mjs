@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { describe, expect, it } from "vitest";
+
 import { checkAuditLabels, diffAuditLabelKeys } from "./check-audit-labels.mjs";
 import { auditLabelArtifacts } from "./contract-artifacts.mjs";
 import { frontendRoot } from "./contract-provenance.mjs";

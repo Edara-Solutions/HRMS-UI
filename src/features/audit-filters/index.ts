@@ -1,9 +1,5 @@
 export { auditChipActiveClassName, auditChipClassName } from "./model/audit-chip";
-export {
-  type AuditDatePreset,
-  auditDatePresets,
-  auditPresetRange,
-} from "./model/audit-date-range";
+export { type AuditDatePreset, auditDatePresets, auditPresetRange } from "./model/audit-date-range";
 export {
   type AuditEventDomain,
   type AuditEventFamily,

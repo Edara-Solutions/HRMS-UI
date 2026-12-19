@@ -3,6 +3,7 @@
 // is covered by the drift gate the moment it is registered here.
 
 import { join } from "node:path";
+
 import { contractsDir, frontendRoot } from "./contract-provenance.mjs";
 
 /** The two artifacts derived from the Audit Trail label key set. */

@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
+
 import type { companyPeopleOperations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
@@ -13,14 +14,7 @@ export type AssignmentEntry = z.output<
 >["items"][number];
 
 type Field =
-  | "branch"
-  | "department"
-  | "job"
-  | "level"
-  | "employmentType"
-  | "workLocation"
-  | "manager"
-  | "hr";
+  "branch" | "department" | "job" | "level" | "employmentType" | "workLocation" | "manager" | "hr";
 
 const fields: readonly Field[] = [
   "branch",

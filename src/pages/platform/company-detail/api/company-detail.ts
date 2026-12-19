@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
   ContractViolation,
   platformCompanyOperations as operations,
@@ -6,6 +7,7 @@ import {
   requestPlatformOperation,
   sendPlatformCommand,
 } from "@/shared/api";
+
 import {
   type Command,
   projectActivation,

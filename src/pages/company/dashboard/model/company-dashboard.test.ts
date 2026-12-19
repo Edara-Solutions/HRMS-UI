@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import { companyOrganizationOperations as operations } from "@/shared/api";
+
 import {
   setupBody,
   setupStep,

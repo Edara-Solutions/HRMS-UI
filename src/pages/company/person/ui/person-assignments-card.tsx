@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+
 import { ContractViolation, useCompanyAccess } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { AssignmentHistoryList } from "@/widgets/assignment-history";
+
 import { personQueries } from "../api/person";
 import type { PersonRecord } from "../model/person";
 

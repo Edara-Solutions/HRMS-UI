@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import { companyCommunicationsOperations as operations } from "@/shared/api";
+
 import { emailTypesBody, variantsBody } from "../../../../test/company-communications-fixtures";
 import { companyEmailTypes, eligibleVariants, previewLocale } from "./email-templates";
 

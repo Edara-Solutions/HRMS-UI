@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import {
   confirmationMatches,
   projectActionAvailability,
@@ -128,19 +129,23 @@ describe("shared access projections", () => {
       state: "enabled",
     });
   });
-  it.each([
-    "READ_ONLY",
-    "FROZEN",
-    "MAINTENANCE",
-  ] as const)("preserves reads and SELF but disables writes in %s", (companyMode) => {
-    const facts = { ...company, companyMode, permissions: ["users:read", "users:delete"] };
-    expect(projectActionAvailability(read, facts).state).toBe("enabled");
-    expect(projectActionAvailability(write, facts)).toEqual({
-      state: "disabled",
-      reason: "restricted-mode",
-    });
-    expect(projectRouteAccess("/company/me/security", facts)).toBe("allow");
-  });
+  /**
+   * @given A Company identity with users:read and users:delete permissions in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when Action availability and route access are projected.
+   * @then The read action stays enabled, the write action is disabled as restricted-mode and the own security route is still allowed.
+   */
+  it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"] as const)(
+    "preserves reads and SELF but disables writes in %s",
+    (companyMode) => {
+      const facts = { ...company, companyMode, permissions: ["users:read", "users:delete"] };
+      expect(projectActionAvailability(read, facts).state).toBe("enabled");
+      expect(projectActionAvailability(write, facts)).toEqual({
+        state: "disabled",
+        reason: "restricted-mode",
+      });
+      expect(projectRouteAccess("/company/me/security", facts)).toBe("allow");
+    },
+  );
   it("separates blocked Company, owned inactive access and concealed foreign access", () => {
     expect(projectRouteAccess("/company/dashboard", { ...company, companyMode: "BLOCKED" })).toBe(
       "company-blocked",

@@ -1,9 +1,11 @@
 import { Rows2, Rows3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { auditNamespace } from "@/features/audit-filters";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Tooltip } from "@/shared/ui/tooltip";
+
 import type { AuditDensity } from "./audit-event-row";
 
 interface AuditDensityControlProps {

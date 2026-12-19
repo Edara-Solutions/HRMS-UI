@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Package } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   platformPlanOperations as operations,
@@ -18,6 +19,7 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { KpiCard } from "@/shared/ui/kpi-card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
+
 import { type Plan, plansQuery } from "../api/catalogue";
 import { supportedPlanFeatures } from "../model/catalogue-form";
 import type { CatalogueSearch } from "../model/catalogue-search";

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { buildNavGroups } from "./nav-items";
 
 const company = (permissions: string[], owner = false) =>
@@ -9,13 +10,18 @@ const outline = (groups: ReturnType<typeof buildNavGroups>) =>
   groups.map((group) => [group.title, group.items.map((item) => item.label)]);
 
 describe("sidebar group map", () => {
-  it.each([
-    "company",
-    "platform",
-  ] as const)("keeps %s me-pages out of the sidebar and hides empty groups", (audience) => {
-    const groups = buildNavGroups({ audience, authenticated: true, permissions: [] }, "en");
-    expect(outline(groups)).toEqual([["Overview", ["Dashboard"]]]);
-  });
+  /**
+   * @given A signed-in Company or Platform identity with no permissions.
+   * @when The sidebar groups are built.
+   * @then Only the Overview group with Dashboard remains, with no me-pages and no empty groups.
+   */
+  it.each(["company", "platform"] as const)(
+    "keeps %s me-pages out of the sidebar and hides empty groups",
+    (audience) => {
+      const groups = buildNavGroups({ audience, authenticated: true, permissions: [] }, "en");
+      expect(outline(groups)).toEqual([["Overview", ["Dashboard"]]]);
+    },
+  );
 
   it("places the Owner's Company workflows in the agreed groups with dev labels", () => {
     expect(outline(buildNavGroups(company([], true), "en"))).toEqual([

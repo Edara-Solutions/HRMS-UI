@@ -1,4 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
+
 import { ContractViolation } from "../contracts/contract-runtime";
 
 export function createAudienceQueryClient() {

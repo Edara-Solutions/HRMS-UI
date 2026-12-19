@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+
 import { isDelegatedOperation } from "./contract-audiences.mjs";
 import {
   audienceOpenApiPaths,
@@ -126,7 +127,7 @@ writeFileSync(
     2,
   )} as const;\n`,
 );
-execFileSync(process.execPath, ["x", "--no-install", "biome", "format", "--write", generatedRoot]);
+execFileSync(process.execPath, ["fmt", "--no-script", generatedRoot]);
 
 function readDocument(path) {
   if (!existsSync(path)) throw new Error(`Missing audience contract: ${path}`);

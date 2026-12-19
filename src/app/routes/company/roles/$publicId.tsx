@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+
 import { CompanyRolePage } from "@/pages/company/role";
 
 export const Route = createFileRoute("/company/roles/$publicId")({

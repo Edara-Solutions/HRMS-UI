@@ -1,6 +1,7 @@
 import { Pencil, Plus, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { platformLeadOperations as operations, usePlatformAccess } from "@/shared/api";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -8,6 +9,7 @@ import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/u
 import { EmptyState } from "@/shared/ui/empty-state";
 import { QueryPanel } from "@/shared/ui/query-panel";
 import { type SchemaField, SchemaForm } from "@/shared/ui/schema-form";
+
 import type { LeadDetail } from "../api/crm";
 import type { useLeadCommands } from "../model/use-lead-commands";
 

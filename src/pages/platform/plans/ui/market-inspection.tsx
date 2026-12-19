@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   platformPlanOperations as operations,
@@ -14,6 +15,7 @@ import { Label } from "@/shared/ui/label";
 import { SectionCard } from "@/shared/ui/section-card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { effectiveQuery, type Market } from "../api/catalogue";
 
 const INTERVALS = ["monthly", "quarterly", "biannual", "annually"] as const;

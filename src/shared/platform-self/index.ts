@@ -3,6 +3,7 @@ import { operation as profile } from "@/generated/platform/get-api-v1-platform-m
 import { operation as sessions } from "@/generated/platform/get-api-v1-platform-me-sessions";
 import { operation as updateProfile } from "@/generated/platform/patch-api-v1-platform-me-profile";
 import { operation as email } from "@/generated/platform/post-api-v1-platform-me-email";
+
 import { executeOperationRequest, type RequestContract } from "../api/transport/operation-request";
 import { loadPlatformIdentity } from "../api/transport/platform-api";
 import { platformApiClient } from "../api/transport/platform-client";

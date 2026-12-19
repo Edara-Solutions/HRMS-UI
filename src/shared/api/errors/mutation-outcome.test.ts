@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import { generatedRefusalModes } from "@/generated/authorization";
+
 import { ContractViolation } from "../contracts/contract-runtime";
 import { OperationRefusal } from "../transport/operation-request";
 import { classifyMutationFailure } from "./mutation-outcome";

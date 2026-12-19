@@ -3,7 +3,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+
 import { AudienceSessionProvider, usePlatformSession as useAuthStore } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../test/audience-fixtures";
 import { operationNetwork } from "../../../test/operation-request-mock";
 import { NotificationBell } from "./notification-bell";

@@ -1,9 +1,11 @@
 import { ChevronDown, X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { TruncatedText } from "@/shared/ui/truncated-text";
+
 import { auditChipActiveClassName, auditChipClassName } from "../model/audit-chip";
 import { auditNamespace } from "../model/audit-text";
 

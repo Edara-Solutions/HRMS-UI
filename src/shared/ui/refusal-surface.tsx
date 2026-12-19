@@ -1,12 +1,9 @@
 import type { ReactNode } from "react";
+
 import type { SupportedLocale } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 export type RefusalKind =
-  | "not-found"
-  | "forbidden"
-  | "company-blocked"
-  | "access-session-inactive"
-  | "no-work-access";
+  "not-found" | "forbidden" | "company-blocked" | "access-session-inactive" | "no-work-access";
 const copy = {
   "not-found": {
     status: "404",

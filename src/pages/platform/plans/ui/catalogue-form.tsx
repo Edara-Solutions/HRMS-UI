@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+
 import { platformPlanOperations as operations } from "@/shared/api";
 import { SchemaForm } from "@/shared/ui/schema-form";
+
 import type { Price } from "../api/catalogue";
 
 interface PriceProps {

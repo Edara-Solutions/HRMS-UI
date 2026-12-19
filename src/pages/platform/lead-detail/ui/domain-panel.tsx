@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Copy, Globe, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   OperationRefusal,
   platformLeadOperations as operations,
@@ -14,6 +15,7 @@ import { Button } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { QueryPanel } from "@/shared/ui/query-panel";
 import { SchemaForm } from "@/shared/ui/schema-form";
+
 import type { crmQueries } from "../api/crm";
 import type { useLeadCommands } from "../model/use-lead-commands";
 

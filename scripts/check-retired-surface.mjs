@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { generatedContractsPath } from "./contract-provenance.mjs";
 
 // Historical backend event keys remain wire constants, never UI identities.

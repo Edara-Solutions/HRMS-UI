@@ -23,6 +23,7 @@ import { operation as completeSetupStep } from "@/generated/company/post-api-v1-
 import { operation as skipSetupStep } from "@/generated/company/post-api-v1-company-setup-steppublicid-skip";
 import { operation as startSetupStep } from "@/generated/company/post-api-v1-company-setup-steppublicid-start";
 import { operation as applyBranchTimeZone } from "@/generated/company/put-api-v1-company-branches-time-zone";
+
 import type { OperationResult } from "../contracts/operation-types";
 
 export type CompanySetup = OperationResult<typeof setup>;

@@ -1,10 +1,12 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+
 import {
   platformPeopleOperations as operations,
   platformQueryKey,
   platformReadQuery,
   requestPlatformOperation,
 } from "@/shared/api";
+
 import { type Invitation, rosterPageSize } from "../model/roster";
 
 /** One roster page, kept visible while the next page of the same identity loads. */

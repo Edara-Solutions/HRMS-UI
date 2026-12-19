@@ -1,5 +1,7 @@
 import { z } from "zod";
+
 import { auditPageSize } from "@/features/audit-filters";
+
 import { isCompanyEventType } from "../api/audit";
 
 // The Company route scopes itself to the authenticated identity, so it carries the shared

@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from "react";
+
 import { cn } from "@/shared/lib/cn";
 
 export function DialogTitle({ className, children, ...props }: HTMLAttributes<HTMLHeadingElement>) {

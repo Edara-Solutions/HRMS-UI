@@ -2,8 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { Component, type ReactNode } from "react";
 import { afterEach, vi } from "vitest";
+
 import { useCompanySession, usePlatformSession } from "@/shared/auth";
 import { i18next } from "@/shared/i18n";
+
 import { platformSessionFixture } from "./audience-fixtures";
 import { operationNetwork } from "./operation-request-mock";
 

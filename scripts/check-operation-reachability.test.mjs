@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { assertOperationLedger } from "./check-operation-reachability.mjs";
 
 const key = "GET /api/v1/company/users";

@@ -1,4 +1,5 @@
 import type { z } from "zod";
+
 import type { platformCompanyOperations as operations } from "@/shared/api";
 export type CompanyRecord = z.output<(typeof operations.company.responses)["200"]>;
 export type Policy = z.output<(typeof operations.policy.responses)["200"]>;

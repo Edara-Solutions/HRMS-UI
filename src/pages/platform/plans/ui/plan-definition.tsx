@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import { Badge } from "@/shared/ui/badge";
 import { SectionCard } from "@/shared/ui/section-card";
+
 import type { Plan } from "../api/catalogue";
 import { supportedPlanFeatures } from "../model/catalogue-form";
 import { formatPlanDate } from "../model/plan-date";

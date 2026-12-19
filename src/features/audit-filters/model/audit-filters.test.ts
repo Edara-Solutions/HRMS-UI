@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+
 import {
-  type AuditOutcome,
   appendAuditFilterParams,
   applyAuditFilterChange,
+  type AuditOutcome,
   hasAuditFilters,
 } from "./audit-filters";
 

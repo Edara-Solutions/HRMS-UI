@@ -1,4 +1,5 @@
 import { type AuditTranslate, humanizeAuditKey } from "@/features/audit-filters";
+
 import { auditEnumFields } from "./audit-enum-fields";
 
 const enumFields = new Set(auditEnumFields);

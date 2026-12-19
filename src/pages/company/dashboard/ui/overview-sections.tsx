@@ -1,12 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { History, ListChecks } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { usePreferencesStore } from "@/shared/config";
 import { formatInstant } from "@/shared/lib/format-instant";
 import { ActivityFeed } from "@/shared/ui/activity-feed";
 import { BarList } from "@/shared/ui/bar-list";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { SectionCard } from "@/shared/ui/section-card";
+
 import type { CompanyOverview } from "../model/company-dashboard";
 
 const linkClassName =

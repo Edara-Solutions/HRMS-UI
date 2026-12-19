@@ -1,10 +1,12 @@
 import { CheckCheck, Settings2 } from "lucide-react";
 import { type KeyboardEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePreferencesStore } from "@/shared/config";
 import { getDirection } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
+
 import { focusRovingChoice, nextRovingChoice } from "../lib/roving-choice";
 import { useOverlayDismiss } from "../lib/use-overlay-dismiss";
 import type { NotificationShapeProps } from "../model/notification-shape";

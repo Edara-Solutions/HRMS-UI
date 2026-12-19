@@ -2,11 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Building2, History, LayoutDashboard, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
-  type PlatformOverview,
   platformCompanyOperations,
   platformLeadOperations,
+  type PlatformOverview,
   platformOverviewQuery,
   usePlatformAccess,
 } from "@/shared/api";
@@ -116,10 +117,10 @@ export function PlatformDashboardPage() {
     if (!data) return null;
     const hasAny = Boolean(
       data.companies ||
-        data.subscriptions ||
-        data.leads ||
-        data.conversionRequests ||
-        data.recentActivity,
+      data.subscriptions ||
+      data.leads ||
+      data.conversionRequests ||
+      data.recentActivity,
     );
     if (!hasAny)
       return (

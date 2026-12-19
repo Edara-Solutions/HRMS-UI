@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Tag } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   platformPlanOperations as operations,
@@ -15,6 +16,7 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { SectionCard } from "@/shared/ui/section-card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
+
 import { type Plan, type Price, pricesQuery } from "../api/catalogue";
 
 const nowrapBadge = "shrink-0 whitespace-nowrap";

@@ -1,12 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { fieldErrorMap, fieldErrors as toFieldErrors } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { InfoTip } from "@/shared/ui/info-tip";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { TimeZoneSelect } from "@/shared/ui/time-zone-select";
+
 import type { SelfIdentity, SelfService } from "../api/self-service";
 
 interface ProfileEditorProps {

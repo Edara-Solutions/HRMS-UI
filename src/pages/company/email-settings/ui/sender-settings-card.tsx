@@ -4,6 +4,7 @@ import { Save } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -11,12 +12,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import { emailSettingsQueries, emailSettingsRoots, saveEmailSettings } from "../api/email-settings";
 import {
   type EmailSettings,
-  type EmailSettingsFormValues,
   emailSettingsFields,
   emailSettingsFormSchema,
+  type EmailSettingsFormValues,
   toEmailSettingsBody,
   toEmailSettingsForm,
 } from "../model/email-settings";

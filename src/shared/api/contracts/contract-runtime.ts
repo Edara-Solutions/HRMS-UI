@@ -1,4 +1,5 @@
 import type { z } from "zod";
+
 import { generatedContractProvenance } from "@/generated/metadata";
 
 export type ContractAudience = "company" | "delegated" | "platform" | "public";

@@ -2,11 +2,13 @@ import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import { sendTestEmail } from "../api/email-templates";
 import { type EmailType, type PreviewLocale, previewLocale } from "../model/email-templates";
 

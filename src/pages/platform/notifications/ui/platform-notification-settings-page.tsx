@@ -2,12 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { BellRing } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformCommand } from "@/features/platform-communications-command";
 import {
   ContractViolation,
-  platformCommunicationsOperations as communications,
-  OperationRefusal,
   operationAuthorization,
+  OperationRefusal,
+  platformCommunicationsOperations as communications,
   requestPlatformOperation,
   usePlatformAccess,
 } from "@/shared/api";
@@ -20,12 +21,13 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { setRouting, settingsQueries } from "../api/notification-settings";
 import {
   type RoutingChoice,
+  routingChoice,
   type RoutingOverride,
   type RoutingSetting,
-  routingChoice,
   sameOverride,
   toOverride,
   validateReference,

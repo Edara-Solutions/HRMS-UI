@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import {
   communicationsCanaries,
@@ -151,16 +153,20 @@ describe("Company sender settings", () => {
     expect(net.calls.find((call) => call.key.startsWith("PUT"))?.input).toEqual({ body });
   });
 
-  it.each([
-    "READ_ONLY",
-    "FROZEN",
-    "MAINTENANCE",
-  ])("keeps settings readable but locked in %s", async (mode) => {
-    renderSettings({ mode });
-    const name = await screen.findByLabelText("Sender name");
-    await waitFor(() => expect(name).toBeDisabled());
-    expect(screen.queryByRole("button", { name: "Save settings" })).toBeNull();
-  });
+  /**
+   * @given A Company workspace in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when The email settings page opens.
+   * @then The Sender name field is shown but disabled and there is no Save settings button.
+   */
+  it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
+    "keeps settings readable but locked in %s",
+    async (mode) => {
+      renderSettings({ mode });
+      const name = await screen.findByLabelText("Sender name");
+      await waitFor(() => expect(name).toBeDisabled());
+      expect(screen.queryByRole("button", { name: "Save settings" })).toBeNull();
+    },
+  );
 
   it("shows read-only settings and no domain commands without manage permissions", async () => {
     renderSettings({

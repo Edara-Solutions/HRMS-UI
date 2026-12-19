@@ -1,16 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
 import {
   ContractViolation,
-  OperationRefusal,
   delegatedCompanyOperations as operations,
+  OperationRefusal,
   usePlatformAccess,
 } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { readDiagnostic, sendDiagnostic } from "../api/email-diagnostics";
 import {
+  diagnosticFailure,
   type DiagnosticState,
   type DiagnosticType,
-  diagnosticFailure,
   receiptMatches,
   replayAllowed,
 } from "./email-diagnostics";

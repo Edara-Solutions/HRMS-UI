@@ -4,14 +4,16 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformAccess, usePlatformMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
+
 import { createRole, roleRoots } from "../api/roles";
-import { type RoleFormValues, roleFormSchema } from "../model/grants";
+import { roleFormSchema, type RoleFormValues } from "../model/grants";
 
 interface CreateRoleDialogProps {
   open: boolean;

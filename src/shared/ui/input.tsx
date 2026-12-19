@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, Ref } from "react";
+
 import { cn } from "@/shared/lib/cn";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {

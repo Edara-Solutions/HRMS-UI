@@ -1,8 +1,10 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { z } from "zod";
+
 import { operation as accessPolicy } from "@/generated/company/get-api-v1-company-access-policy";
 import { operation as emailReadiness } from "@/generated/company/get-api-v1-company-email-readiness";
 import { operation as overview } from "@/generated/company/get-api-v1-company-overview";
+
 import {
   type AudienceCommand,
   type AudienceOperation,

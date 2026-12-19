@@ -1,5 +1,6 @@
 import { type ReactNode, type Ref, useEffect, useState } from "react";
 import type { State } from "react-country-state-city/dist/cjs/types/index";
+
 import { LocationSelectContent } from "@/shared/ui/location-select-content";
 import { loadCountries, loadStates } from "@/shared/ui/location-select-data";
 import { Select, SelectTrigger, SelectValue } from "@/shared/ui/select";

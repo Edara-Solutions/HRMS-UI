@@ -40,7 +40,7 @@ bun run doctor
 
 `pre-commit`:
 
-- runs Biome on staged supported files,
+- runs `bun lint --staged --fix` and `bun fmt --staged` on staged supported files,
 - writes safe fixes,
 - stages fixed files.
 

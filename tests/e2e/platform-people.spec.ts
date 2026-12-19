@@ -1,4 +1,5 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
+
 import ar from "../../public/locales/ar/platform-people.json" with { type: "json" };
 import en from "../../public/locales/en/platform-people.json" with { type: "json" };
 import { platformSessionFixture } from "../../src/test/audience-fixtures";

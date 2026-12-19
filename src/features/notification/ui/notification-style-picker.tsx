@@ -1,10 +1,12 @@
 import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { type NotificationListStyle, usePreferencesStore } from "@/shared/config";
 import { getDirection } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
+
 import { focusRovingChoice, nextRovingChoice } from "../lib/roving-choice";
 import { NOTIFICATION_LIST_STYLES } from "../model/notification-list-style";
 import { useNotificationPreference } from "../model/use-notification-preference";

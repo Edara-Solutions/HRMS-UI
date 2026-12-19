@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import { hasPermission } from "@/shared/auth";
+
 import { companySessionFixture, platformSessionFixture } from "../../test/audience-fixtures";
 
 const baseUser = companySessionFixture().user;

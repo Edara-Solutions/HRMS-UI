@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+
 import { concepts } from "./language.mjs";
 import { fingerprint } from "./review.mjs";
 

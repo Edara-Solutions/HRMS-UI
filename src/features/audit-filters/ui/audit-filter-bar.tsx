@@ -1,12 +1,14 @@
 import { SlidersHorizontal } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import { Button } from "@/shared/ui/button";
+
 import {
   type AuditActorMatch,
   type AuditOutcome,
-  type AuditTrailFilters,
   auditOutcomes,
+  type AuditTrailFilters,
   countAuditFilters,
 } from "../model/audit-filters";
 import { auditNamespace } from "../model/audit-text";

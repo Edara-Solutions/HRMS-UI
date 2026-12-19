@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import type { companyOrganizationOperations } from "@/shared/api";
 
 type Operations = typeof companyOrganizationOperations;

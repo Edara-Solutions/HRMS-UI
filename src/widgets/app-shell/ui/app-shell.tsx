@@ -1,5 +1,7 @@
 import { type ReactNode, useCallback, useSyncExternalStore } from "react";
+
 import { defaultPresentation, type PreferenceScope, usePreferencesStore } from "@/shared/config";
+
 import type { NavGroup } from "../model/nav-items";
 import { Sidebar } from "./sidebar";
 

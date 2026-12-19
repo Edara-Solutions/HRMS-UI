@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import { companyPeopleOperations as operations } from "@/shared/api";
+
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import {
   lastUsableOwner,

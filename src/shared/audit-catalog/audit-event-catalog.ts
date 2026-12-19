@@ -13,12 +13,7 @@ export interface AuditEventMetadata {
   personalData: "none" | "erase";
   /** The only Audit Actor kinds that can ever be attributed to this event (ADR-0005). */
   actors: readonly (
-    | "USER"
-    | "PLATFORM_USER"
-    | "SYSTEM"
-    | "ANONYMOUS"
-    | "ATTRIBUTION_FAILED"
-    | "ERASED_USER"
+    "USER" | "PLATFORM_USER" | "SYSTEM" | "ANONYMOUS" | "ATTRIBUTION_FAILED" | "ERASED_USER"
   )[];
   scope: "PLATFORM" | "COMPANY";
   /** Who may read it — a COMPANY event reaches the tenant's own trail as well. */

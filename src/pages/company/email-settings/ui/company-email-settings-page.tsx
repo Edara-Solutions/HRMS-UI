@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   isCompanyBlocked,
@@ -11,6 +12,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { emailSettingsQueries } from "../api/email-settings";
 import { SenderSettingsCard } from "./sender-settings-card";
 import { SendingDomainCard } from "./sending-domain-card";

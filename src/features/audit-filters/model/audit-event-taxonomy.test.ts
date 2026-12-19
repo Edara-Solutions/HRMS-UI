@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { buildAuditEventTaxonomy } from "./audit-event-taxonomy";
 
 describe("buildAuditEventTaxonomy", () => {

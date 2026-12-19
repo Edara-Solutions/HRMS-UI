@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { useCompanyAccess } from "@/shared/api";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { Badge } from "@/shared/ui/badge";
 import { Label } from "@/shared/ui/label";
 import { SearchableSelect } from "@/shared/ui/searchable-select";
+
 import { reportingCandidatesQuery } from "../api/reporting-candidates";
 
 const NONE = "none";

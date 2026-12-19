@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { tablePageSizeSchema } from "@/shared/config";
 
 export const pageSearchSchema = z.object({

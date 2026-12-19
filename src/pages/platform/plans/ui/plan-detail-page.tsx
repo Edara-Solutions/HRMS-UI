@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Package } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   platformPlanOperations as operations,
@@ -16,10 +17,11 @@ import { Card } from "@/shared/ui/card";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import {
   type Market,
-  type Price,
   planQuery,
+  type Price,
   recheckPrice,
   StaleCatalogue,
   verifyTarget,
@@ -37,7 +39,6 @@ interface Props {
 }
 
 const nowrapBadge = "shrink-0 whitespace-nowrap";
-("text-[11px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)]");
 
 export function PlatformPlanDetailPage({ publicId, search }: Props) {
   const { t } = useTranslation("platform-plans");

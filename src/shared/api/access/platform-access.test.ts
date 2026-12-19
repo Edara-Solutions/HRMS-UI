@@ -1,5 +1,6 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { platformSessionFixture } from "../../../test/audience-fixtures";
 import { usePlatformSession } from "../../auth/platform-session";
 import { usePlatformAccess } from "./platform-access";

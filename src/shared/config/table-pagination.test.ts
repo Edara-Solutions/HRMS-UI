@@ -9,13 +9,17 @@ afterEach(() => {
 });
 
 describe("table pagination configuration", () => {
+  /**
+   * @given The table page sizes are configured as 5, 15, 15, 30 with a default of 15.
+   * @when The pagination configuration module loads.
+   * @then The sizes are de-duplicated to 5, 15 and 30, the default is 15, and the schema accepts 30 but rejects 20.
+   */
   it("reads the configured options and default", async () => {
     vi.stubEnv("VITE_TABLE_PAGE_SIZES", "5, 15, 15, 30");
     vi.stubEnv("VITE_TABLE_DEFAULT_PAGE_SIZE", "15");
 
-    const { tablePageSizes, defaultTablePageSize, tablePageSizeSchema } = await import(
-      "./table-pagination"
-    );
+    const { tablePageSizes, defaultTablePageSize, tablePageSizeSchema } =
+      await import("./table-pagination");
     expect(tablePageSizes).toEqual([5, 15, 30]);
     expect(defaultTablePageSize).toBe(15);
     expect(tablePageSizeSchema.parse("30")).toBe(30);

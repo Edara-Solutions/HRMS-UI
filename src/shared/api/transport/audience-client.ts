@@ -1,9 +1,10 @@
 import ky, { HTTPError, type KyInstance } from "ky";
+
 import type { AudienceTokens as LoginTokens } from "../../auth/audience-session";
 import { ContractViolation } from "../contracts/contract-runtime";
 import { apiBaseUrl } from "./config";
 import { OperationRefusal } from "./operation-request";
-import { type ResponseContract, readOperationResponse } from "./operation-response";
+import { readOperationResponse, type ResponseContract } from "./operation-response";
 
 export interface AudienceClientOptions {
   audience: "company" | "platform";

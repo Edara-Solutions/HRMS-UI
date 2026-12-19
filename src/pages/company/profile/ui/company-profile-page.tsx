@@ -5,9 +5,10 @@ import { CheckCircle2, Circle, Save } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import {
-  ContractViolation,
   classifyMutationFailure,
+  ContractViolation,
   isCompanyBlocked,
   OperationRefusal,
   useCompanyAccess,
@@ -25,15 +26,16 @@ import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
 import { TimeZoneSelect } from "@/shared/ui/time-zone-select";
+
 import { companyProfileQueries, updateOrganizationProfile } from "../api/company-profile";
 import {
   buildProfileUpdate,
   isProfileFieldName,
   type OrganizationProfile,
   type ProfileFieldName,
-  type ProfileFormValues,
   profileFieldNames,
   profileFormSchema,
+  type ProfileFormValues,
   requiredProfileFieldNames,
   toFormValues,
 } from "../model/company-profile-update";

@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+
 import ts from "typescript";
 
 export const baselinePath = "docs/test-documentation-baseline.txt";

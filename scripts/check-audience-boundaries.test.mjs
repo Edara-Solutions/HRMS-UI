@@ -1,7 +1,9 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { afterEach, describe, expect, it } from "vitest";
+
 import { assertNoRetiredBundleMarkers, inspectPublicBundle } from "./check-audience-boundaries.mjs";
 
 const directories = [];
@@ -37,16 +39,19 @@ describe("production retired surface gate", () => {
       "platform-lazy.js",
     );
   });
-  it.each([
-    "hrms-auth",
-    "hrms-prefs",
-    "isPlatformAdmin",
-    "generated/internal",
-  ])("rejects emitted %s", (marker) => {
-    expect(() => assertNoRetiredBundleMarkers(assets(`const value = "${marker}"`))).toThrow(
-      "retired runtime",
-    );
-  });
+  /**
+   * @given A built public bundle contains one retired runtime marker: hrms-auth, hrms-prefs, isPlatformAdmin or generated/internal.
+   * @when The bundle is checked for retired markers.
+   * @then The check throws a retired-runtime error for each marker.
+   */
+  it.each(["hrms-auth", "hrms-prefs", "isPlatformAdmin", "generated/internal"])(
+    "rejects emitted %s",
+    (marker) => {
+      expect(() => assertNoRetiredBundleMarkers(assets(`const value = "${marker}"`))).toThrow(
+        "retired runtime",
+      );
+    },
+  );
   it("preserves supported audience operations and historical wire event constants", () => {
     expect(() =>
       assertNoRetiredBundleMarkers(

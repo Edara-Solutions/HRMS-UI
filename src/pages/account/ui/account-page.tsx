@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+
 import { OperationRefusal } from "@/shared/api";
 import { type AudienceName, useAudienceSession } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
+
 import { loadSelfService } from "../api/self-service";
 import { OwnAssignmentHistory } from "./own-assignment-history";
 import { OwnEmploymentHistory } from "./own-employment-history";

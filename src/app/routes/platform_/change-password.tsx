@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+
 import { AudienceSessionBoundary } from "@/app/guards/audience-session-boundary";
 import { requireAuthenticated, requirePlatformPortalEnabled } from "@/app/guards/auth-guards";
 import { AudiencePasswordPage } from "@/pages/audience-password";

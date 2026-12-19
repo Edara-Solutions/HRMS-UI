@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
+
 import i18next from "i18next";
 import { beforeAll, describe, expect, it } from "vitest";
+
 import type { SupportedLocale } from "@/shared/i18n";
+
 import { NOTIFICATION_CATALOG } from "./notification-catalog";
 import { resolveNotificationCopy } from "./notification-copy";
 

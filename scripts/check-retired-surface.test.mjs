@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { retiredSurfaceViolations } from "./check-retired-surface.mjs";
 
 describe("retired surface regression gate", () => {

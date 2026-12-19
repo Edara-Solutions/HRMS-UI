@@ -72,11 +72,11 @@ Generated from source. No test execution is implied. Screened entries have autom
 
 ## Needs review tests (3)
 
-- [uses request input types before schema defaults](http://127.0.0.1:4399/#d37a725d4e6705b5ed92) — ui/src/shared/api/contracts/operation-types.test.ts line 18
+- [uses request input types before schema defaults](http://127.0.0.1:4399/#d37a725d4e6705b5ed92) — ui/src/shared/api/contracts/operation-types.test.ts line 19
   - Verify the helper or expected exception. No direct assertion was found.
-- [matches the generated Job and Setup responses](http://127.0.0.1:4399/#31ff364bab2c0b772262) — ui/src/shared/api/contracts/operation-types.test.ts line 32
+- [matches the generated Job and Setup responses](http://127.0.0.1:4399/#31ff364bab2c0b772262) — ui/src/shared/api/contracts/operation-types.test.ts line 33
   - Verify the helper or expected exception. No direct assertion was found.
-- [derives only success shapes and handles empty responses](http://127.0.0.1:4399/#a2ab3239de9691291579) — ui/src/shared/api/contracts/operation-types.test.ts line 43
+- [derives only success shapes and handles empty responses](http://127.0.0.1:4399/#a2ab3239de9691291579) — ui/src/shared/api/contracts/operation-types.test.ts line 44
   - Verify the helper or expected exception. No direct assertion was found.
 
 ## Implemented behaviors
@@ -98,8 +98,8 @@ This curated index covers selected UI and backend behaviors. Each decision depen
   - The field cases check both writes at the limit, beyond it and with blank values. A separate assertion refuses an empty update.
   - [backend/src/modules/company-branches/domain/company-branch.ts L5](../../backend/src/modules/company-branches/domain/company-branch.ts#L5)
   - [lets the onboarding Owner manage active branches and protects normalized names](http://127.0.0.1:4399/#d5f95dcd96223522c697) — backend/tests/integration/company-branches/company-branches.api.test.ts line 39
-  - [creates a trimmed branch and updates the catalog](http://127.0.0.1:4399/#4c7f87c1fcd4aa821088) — ui/src/pages/company/branches/ui/company-branches-page.test.tsx line 96
-  - [renders withheld and unavailable audit history without inventing identity](http://127.0.0.1:4399/#8c4c475521158d560a98) — ui/tests/e2e/company-communications.spec.ts line 312
+  - [creates a trimmed branch and updates the catalog](http://127.0.0.1:4399/#4c7f87c1fcd4aa821088) — ui/src/pages/company/branches/ui/company-branches-page.test.tsx line 98
+  - [renders withheld and unavailable audit history without inventing identity](http://127.0.0.1:4399/#8c4c475521158d560a98) — ui/tests/e2e/company-communications.spec.ts line 313
   - [checks the branch name boundary on creation and edit](http://127.0.0.1:4399/#72ab65d7b6244c4f5783) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
   - [checks the branch city boundary on creation and edit](http://127.0.0.1:4399/#17a450f95233fda178ed) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
   - [checks the branch country boundary on creation and edit](http://127.0.0.1:4399/#c07ee78b1d0364e0412a) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
@@ -208,8 +208,8 @@ This curated index covers selected UI and backend behaviors. Each decision depen
   - The instant crosses a day boundary between zones. The hire date retains its calendar day.
   - [ui/src/shared/lib/format-date.ts L46](../src/shared/lib/format-date.ts#L46)
   - [ui/src/shared/lib/format-instant.ts L27](../src/shared/lib/format-instant.ts#L27)
-  - [reads the clock and the day on the viewer's zone](http://127.0.0.1:4399/#d23efc3f33939c8ea399) — ui/src/shared/lib/format-instant.test.ts line 45
-  - [preserves the hire date independently of the viewer's timezone](http://127.0.0.1:4399/#88350306028a7234b451) — ui/src/shared/lib/format-date.test.ts line 10
+  - [reads the clock and the day on the viewer's zone](http://127.0.0.1:4399/#d23efc3f33939c8ea399) — ui/src/shared/lib/format-instant.test.ts line 47
+  - [preserves the hire date independently of the viewer's timezone](http://127.0.0.1:4399/#88350306028a7234b451) — ui/src/shared/lib/format-date.test.ts line 12
 - **Employee employment periods** — Inserting an employee opens the first employment period on the hire date through a database trigger.
   - A fixture inserts the user directly. The database produces exactly one open period on the supplied hire date, linked to the first assignment.
   - [backend/drizzle/0054_create-employment-periods.sql L53](../../backend/drizzle/0054_create-employment-periods.sql#L53)
@@ -239,8 +239,8 @@ This curated index covers selected UI and backend behaviors. Each decision depen
   - [ui/src/pages/company/people/model/roster.ts L118](../src/pages/company/people/model/roster.ts#L118)
   - [ui/src/pages/company/people/ui/create-person-dialog.tsx L25](../src/pages/company/people/ui/create-person-dialog.tsx#L25)
   - [requires a hire date to create an employee](http://127.0.0.1:4399/#e055f23079b8f182207f) — backend/tests/integration/users/employment-periods.api.test.ts line 98
-  - [starts everyone in the list on the hire date given](http://127.0.0.1:4399/#68267cedf3ad31aa89ef) — ui/src/pages/company/people/ui/bulk-add-dialog.test.tsx line 78
-  - [asks for a return date and sends it only for the former employees selected](http://127.0.0.1:4399/#eb9cc3876921f60ada55) — ui/src/pages/company/people/ui/people-page.test.tsx line 148
+  - [starts everyone in the list on the hire date given](http://127.0.0.1:4399/#68267cedf3ad31aa89ef) — ui/src/pages/company/people/ui/bulk-add-dialog.test.tsx line 80
+  - [asks for a return date and sends it only for the former employees selected](http://127.0.0.1:4399/#eb9cc3876921f60ada55) — ui/src/pages/company/people/ui/people-page.test.tsx line 150
 - **Employee organization assignments** — The insert trigger opens an employee’s first organization assignment on the hire date.
   - Direct employee insertion opens one assignment on the hire date, linked to the same employee, Company and employment period.
   - [backend/drizzle/0056_create-organization-assignments.sql L124](../../backend/drizzle/0056_create-organization-assignments.sql#L124)
@@ -287,9 +287,9 @@ This curated index covers selected UI and backend behaviors. Each decision depen
   - [ui/src/pages/public-plans/api/public-plans.ts L23](../src/pages/public-plans/api/public-plans.ts#L23)
   - [backend/src/modules/plans/presentation/plans.routes.ts L249](../../backend/src/modules/plans/presentation/plans.routes.ts#L249)
   - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
-  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 394
+  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 395
   - [withdraws deactivated and deleted plans from fresh catalogs and price resolution](http://127.0.0.1:4399/#2ef6b25e5e98faba1568) — backend/tests/integration/plans/plans.api.test.ts line 72
-  - [refreshes the public catalog after withdrawal without sending an active filter](http://127.0.0.1:4399/#780c541c49559a1b1940) — ui/tests/e2e/platform-plans.spec.ts line 363
+  - [refreshes the public catalog after withdrawal without sending an active filter](http://127.0.0.1:4399/#780c541c49559a1b1940) — ui/tests/e2e/platform-plans.spec.ts line 364
 - **Plans** — After soft deletion, plan detail returns no plan and the platform list omits it.
   - After deletion, detail returns 404 and a fresh platform list is empty.
   - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L66](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L66)
@@ -352,14 +352,14 @@ This curated index covers selected UI and backend behaviors. Each decision depen
   - [backend/src/modules/plans/presentation/plans.routes.ts L245](../../backend/src/modules/plans/presentation/plans.routes.ts#L245)
   - [ui/src/pages/public-plans/api/public-plans.ts L24](../src/pages/public-plans/api/public-plans.ts#L24)
   - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
-  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 394
+  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 395
 - **Plans** — The customer-facing catalog uses the public route and exposes only published plan data.
   - The browser calls the public catalog. The endpoint checks the returned fields and excludes inactive and private rows.
   - [ui/src/pages/public-plans/api/public-plans.ts L23](../src/pages/public-plans/api/public-plans.ts#L23)
   - [backend/src/modules/plans/presentation/plans.schemas.ts L214](../../backend/src/modules/plans/presentation/plans.schemas.ts#L214)
   - [backend/src/modules/plans/presentation/plans.routes.ts L249](../../backend/src/modules/plans/presentation/plans.routes.ts#L249)
   - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
-  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 394
+  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 395
 - **Plans** — Pricing requires an active, undeleted parent plan and ignores inactive or deleted price rows.
   - An active price resolves before deactivation and after restoration. Inactive and deleted parents return 404. Separate cases exclude inactive and deleted price rows.
   - [backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts L215](../../backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts#L215)
@@ -371,7 +371,7 @@ This curated index covers selected UI and backend behaviors. Each decision depen
 - **Plans** — The dedicated effective-price endpoint requires both currency and billing interval.
   - Each missing parameter is refused at the HTTP boundary. The UI also withholds incomplete requests.
   - [backend/src/modules/plans/presentation/plans.schemas.ts L296](../../backend/src/modules/plans/presentation/plans.schemas.ts#L296)
-  - [requires explicit currency and interval for effective inspection](http://127.0.0.1:4399/#c5e41bb048c470250a98) — ui/src/pages/platform/plans/ui/catalogue.test.tsx line 163
+  - [requires explicit currency and interval for effective inspection](http://127.0.0.1:4399/#c5e41bb048c470250a98) — ui/src/pages/platform/plans/ui/catalogue.test.tsx line 165
   - [rejects unsupported billing intervals on every HTTP boundary](http://127.0.0.1:4399/#ac454f62b0fc2ecc3303) — backend/tests/integration/plans/plans.api.test.ts line 344
   - [handles incomplete price filters with currencyCode=USD](http://127.0.0.1:4399/#e2d489e84ee663cfaaef) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
   - [handles incomplete price filters with billingInterval=monthly](http://127.0.0.1:4399/#d2d0b20aa20c306c6de8) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
@@ -402,19 +402,19 @@ This curated index covers selected UI and backend behaviors. Each decision depen
 - **Authentication** — A session authenticates only its own audience. Company password completion leaves Platform access independent.
   - Each guard redirects the other identity to its own login and accepts the matching established session.
   - [ui/src/app/guards/auth-guards.tsx L84](../src/app/guards/auth-guards.tsx#L84)
-  - [requires Company authentication even when Platform is signed in](http://127.0.0.1:4399/#a38c137f1d1ee21fe469) — ui/src/app/guards/auth-guards.test.ts line 79
-  - [requires Platform authentication even when the Company Owner is signed in](http://127.0.0.1:4399/#a82c952a727c7aee8384) — ui/src/app/guards/auth-guards.test.ts line 91
-  - [admits only the route's matching established identity](http://127.0.0.1:4399/#27efccc38ebd5b26c5e9) — ui/src/app/guards/auth-guards.test.ts line 105
-  - [does not let Company password completion block the Platform identity](http://127.0.0.1:4399/#0c6ee1178ffbe573a742) — ui/src/app/guards/auth-guards.test.ts line 117
+  - [requires Company authentication even when Platform is signed in](http://127.0.0.1:4399/#a38c137f1d1ee21fe469) — ui/src/app/guards/auth-guards.test.ts line 81
+  - [requires Platform authentication even when the Company Owner is signed in](http://127.0.0.1:4399/#a82c952a727c7aee8384) — ui/src/app/guards/auth-guards.test.ts line 93
+  - [admits only the route's matching established identity](http://127.0.0.1:4399/#27efccc38ebd5b26c5e9) — ui/src/app/guards/auth-guards.test.ts line 107
+  - [does not let Company password completion block the Platform identity](http://127.0.0.1:4399/#0c6ee1178ffbe573a742) — ui/src/app/guards/auth-guards.test.ts line 119
 - **Authentication** — Return destinations stay within the signed-in audience and drop credential-bearing search and fragment data.
   - The tests preserve a safe profile path and reject external hosts, other audiences and encoded traversal.
   - [ui/src/shared/auth/return-destination.ts L14](../src/shared/auth/return-destination.ts#L14)
-  - [keeps a same-audience destination without credential-bearing search or fragment](http://127.0.0.1:4399/#36183463eb77efd3f8d7) — ui/src/shared/auth/return-destination.test.ts line 10
-  - [rejects unsafe or credential-completion destination https://attacker.invalid/company/dashboard](http://127.0.0.1:4399/#060c95b42e7b4b58265d) — ui/src/shared/auth/return-destination.test.ts line 21
-  - [rejects unsafe or credential-completion destination //attacker.invalid/company/dashboard](http://127.0.0.1:4399/#113ad279eff4a304d390) — ui/src/shared/auth/return-destination.test.ts line 21
-  - [rejects unsafe or credential-completion destination /platform/dashboard](http://127.0.0.1:4399/#6073e5707c99bd91cbcb) — ui/src/shared/auth/return-destination.test.ts line 21
-  - [rejects unsafe or credential-completion destination /admin/dashboard](http://127.0.0.1:4399/#841cd55e24e41f3ab40d) — ui/src/shared/auth/return-destination.test.ts line 21
-  - [rejects unsafe or credential-completion destination /company/%2e%2e/platform/dashboard](http://127.0.0.1:4399/#937e64c6de08f3eda84d) — ui/src/shared/auth/return-destination.test.ts line 21
+  - [keeps a same-audience destination without credential-bearing search or fragment](http://127.0.0.1:4399/#36183463eb77efd3f8d7) — ui/src/shared/auth/return-destination.test.ts line 11
+  - [rejects unsafe or credential-completion destination https://attacker.invalid/company/dashboard](http://127.0.0.1:4399/#060c95b42e7b4b58265d) — ui/src/shared/auth/return-destination.test.ts line 22
+  - [rejects unsafe or credential-completion destination //attacker.invalid/company/dashboard](http://127.0.0.1:4399/#113ad279eff4a304d390) — ui/src/shared/auth/return-destination.test.ts line 22
+  - [rejects unsafe or credential-completion destination /platform/dashboard](http://127.0.0.1:4399/#6073e5707c99bd91cbcb) — ui/src/shared/auth/return-destination.test.ts line 22
+  - [rejects unsafe or credential-completion destination /admin/dashboard](http://127.0.0.1:4399/#841cd55e24e41f3ab40d) — ui/src/shared/auth/return-destination.test.ts line 22
+  - [rejects unsafe or credential-completion destination /company/%2e%2e/platform/dashboard](http://127.0.0.1:4399/#937e64c6de08f3eda84d) — ui/src/shared/auth/return-destination.test.ts line 22
 - **Access & permissions** — Missing or expired assignments cannot authorize an operation. Expiration is checked before the Owner bypass.
   - The service returns specific denial reasons and skips permission lookup for missing, expired and active Owner roles.
   - [backend/src/modules/rbac/application/check-permission/check-user-permission.ts L22](../../backend/src/modules/rbac/application/check-permission/check-user-permission.ts#L22)
@@ -438,11 +438,11 @@ This curated index covers selected UI and backend behaviors. Each decision depen
 - **Access & permissions** — The UI uses explicit grants and never infers a permission from an Owner or Platform label.
   - The projection accepts a granted action and rejects absent grants, absent identities and role-only claims.
   - [ui/src/shared/auth/permissions.ts L8](../src/shared/auth/permissions.ts#L8)
-  - [returns false for a user without the permission, not owner, not platform admin](http://127.0.0.1:4399/#2ee22aed194097f3ce34) — ui/src/shared/auth/permissions.test.ts line 8
-  - [returns true when the permission is in the user's permissions array](http://127.0.0.1:4399/#bc405110d6eb079bed32) — ui/src/shared/auth/permissions.test.ts line 12
-  - [does not fabricate grants for a Company Owner](http://127.0.0.1:4399/#d5b75c8a7d4d25cb19c5) — ui/src/shared/auth/permissions.test.ts line 16
-  - [does not fabricate grants for a Platform role](http://127.0.0.1:4399/#aa36caa532b083ddcc0a) — ui/src/shared/auth/permissions.test.ts line 22
-  - [returns false for a null/undefined user](http://127.0.0.1:4399/#2215bf4276fdab16fb23) — ui/src/shared/auth/permissions.test.ts line 31
+  - [returns false for a user without the permission, not owner, not platform admin](http://127.0.0.1:4399/#2ee22aed194097f3ce34) — ui/src/shared/auth/permissions.test.ts line 10
+  - [returns true when the permission is in the user's permissions array](http://127.0.0.1:4399/#bc405110d6eb079bed32) — ui/src/shared/auth/permissions.test.ts line 14
+  - [does not fabricate grants for a Company Owner](http://127.0.0.1:4399/#d5b75c8a7d4d25cb19c5) — ui/src/shared/auth/permissions.test.ts line 18
+  - [does not fabricate grants for a Platform role](http://127.0.0.1:4399/#aa36caa532b083ddcc0a) — ui/src/shared/auth/permissions.test.ts line 24
+  - [returns false for a null/undefined user](http://127.0.0.1:4399/#2215bf4276fdab16fb23) — ui/src/shared/auth/permissions.test.ts line 33
 - **Access & permissions** — A frozen Company is denied even when writing the refusal audit event fails.
   - The allowed path records nothing. Frozen access records a denial or returns its audit fault while remaining denied.
   - [backend/src/modules/company-access-policies/application/authorize-tenant-operation.ts L95](../../backend/src/modules/company-access-policies/application/authorize-tenant-operation.ts#L95)
@@ -531,12 +531,12 @@ This curated index covers selected UI and backend behaviors. Each decision depen
 - **Overview** — Dashboard progress counts skipped steps as resolved but still counts skipped required work as remaining.
   - The dashboard fixture produces two resolved steps out of three with one required step outstanding.
   - [ui/src/pages/company/dashboard/model/company-dashboard.ts L26](../src/pages/company/dashboard/model/company-dashboard.ts#L26)
-  - [counts skipped steps as resolved but required ones as remaining until completed](http://127.0.0.1:4399/#1b89b1e984a7dbf57397) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 11
+  - [counts skipped steps as resolved but required ones as remaining until completed](http://127.0.0.1:4399/#1b89b1e984a7dbf57397) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 13
 - **Overview** — The dashboard rounds remaining trial days up, clamps them to zero and hides the count for non-trials.
   - The date cases check a fraction of a day, a past deadline and an active subscription.
   - [ui/src/pages/company/dashboard/model/company-dashboard.ts L41](../src/pages/company/dashboard/model/company-dashboard.ts#L41)
-  - [rounds partial days up and never goes negative](http://127.0.0.1:4399/#d690c4fb4a17eae4fc0d) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 26
-  - [is absent for a non-trial subscription](http://127.0.0.1:4399/#ffcda9f47e3d6f346211) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 31
+  - [rounds partial days up and never goes negative](http://127.0.0.1:4399/#d690c4fb4a17eae4fc0d) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 28
+  - [is absent for a non-trial subscription](http://127.0.0.1:4399/#ffcda9f47e3d6f346211) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 33
 - **Infrastructure** — HTTP diagnostics map success, rejection and system fault to INFO, WARN and ERROR and round elapsed milliseconds to two decimals.
   - The severity cases check each outcome and two noisy timing values round in opposite directions.
   - [backend/src/modules/diagnostic-signals/domain/http-outcome.ts L9](../../backend/src/modules/diagnostic-signals/domain/http-outcome.ts#L9)
@@ -573,27 +573,27 @@ This curated index covers selected UI and backend behaviors. Each decision depen
 - **Access & permissions** — Target restrictions disable a permitted action with a specific reason. Without the underlying permission the action stays hidden.
   - Eight fixtures distinguish self-targets, protected roles, Owner continuity and lifecycle restrictions. Each compares an authorized and an unauthorized caller.
   - [ui/src/shared/auth/access-projections.ts L442](../src/shared/auth/access-projections.ts#L442)
-  - [projects the self-target restriction independently of permission](http://127.0.0.1:4399/#07368542fbb87f86a551) — ui/src/shared/auth/access-projections.test.ts line 47
-  - [projects the protected-root restriction independently of permission](http://127.0.0.1:4399/#a05a3c469be7d278e74c) — ui/src/shared/auth/access-projections.test.ts line 47
-  - [projects the final-root restriction independently of permission](http://127.0.0.1:4399/#d3a8ac2d5e901a81734d) — ui/src/shared/auth/access-projections.test.ts line 47
-  - [projects the system-role restriction independently of permission](http://127.0.0.1:4399/#3cd78aca06a23b8baa15) — ui/src/shared/auth/access-projections.test.ts line 47
-  - [projects the self-held-role restriction independently of permission](http://127.0.0.1:4399/#3d224fb40a888a594b3b) — ui/src/shared/auth/access-projections.test.ts line 47
-  - [projects the owner-continuity restriction independently of permission](http://127.0.0.1:4399/#309da0c5cba998df6d67) — ui/src/shared/auth/access-projections.test.ts line 47
-  - [projects the last-usable-owner restriction independently of permission](http://127.0.0.1:4399/#4ca9d6be7d03a4702d16) — ui/src/shared/auth/access-projections.test.ts line 47
-  - [projects the lifecycle restriction independently of permission](http://127.0.0.1:4399/#80a538889f5a3ad32fa6) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the self-target restriction independently of permission](http://127.0.0.1:4399/#07368542fbb87f86a551) — ui/src/shared/auth/access-projections.test.ts line 48
+  - [projects the protected-root restriction independently of permission](http://127.0.0.1:4399/#a05a3c469be7d278e74c) — ui/src/shared/auth/access-projections.test.ts line 48
+  - [projects the final-root restriction independently of permission](http://127.0.0.1:4399/#d3a8ac2d5e901a81734d) — ui/src/shared/auth/access-projections.test.ts line 48
+  - [projects the system-role restriction independently of permission](http://127.0.0.1:4399/#3cd78aca06a23b8baa15) — ui/src/shared/auth/access-projections.test.ts line 48
+  - [projects the self-held-role restriction independently of permission](http://127.0.0.1:4399/#3d224fb40a888a594b3b) — ui/src/shared/auth/access-projections.test.ts line 48
+  - [projects the owner-continuity restriction independently of permission](http://127.0.0.1:4399/#309da0c5cba998df6d67) — ui/src/shared/auth/access-projections.test.ts line 48
+  - [projects the last-usable-owner restriction independently of permission](http://127.0.0.1:4399/#4ca9d6be7d03a4702d16) — ui/src/shared/auth/access-projections.test.ts line 48
+  - [projects the lifecycle restriction independently of permission](http://127.0.0.1:4399/#80a538889f5a3ad32fa6) — ui/src/shared/auth/access-projections.test.ts line 48
 - **Lead** — The review screen rechecks conversion eligibility before sending approval.
   - Already decided requests, an inactive plan, a missing contact and three ineligible lead states all report a changed request with zero approval calls.
   - [ui/src/pages/platform/conversion-requests/api/review.ts L155](../src/pages/platform/conversion-requests/api/review.ts#L155)
-  - [withholds approval for already approved](http://127.0.0.1:4399/#963ed14dfc9a5cdcaa2c) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
-  - [withholds approval for already rejected](http://127.0.0.1:4399/#33bed6b8105c361f77ac) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
-  - [withholds approval for inactive plan](http://127.0.0.1:4399/#2a6e021cf2620db75fd8) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
-  - [withholds approval for missing contact](http://127.0.0.1:4399/#8f64435fea41fab44ec7) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
-  - [withholds approval for archived lead](http://127.0.0.1:4399/#a0a8a0a6510941c175d8) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
-  - [withholds approval for converted lead](http://127.0.0.1:4399/#0aa50f178f1962d464e1) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
-  - [withholds approval for new lead](http://127.0.0.1:4399/#64bb33055815cfb70efd) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+  - [withholds approval for already approved](http://127.0.0.1:4399/#963ed14dfc9a5cdcaa2c) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 47
+  - [withholds approval for already rejected](http://127.0.0.1:4399/#33bed6b8105c361f77ac) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 47
+  - [withholds approval for inactive plan](http://127.0.0.1:4399/#2a6e021cf2620db75fd8) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 47
+  - [withholds approval for missing contact](http://127.0.0.1:4399/#8f64435fea41fab44ec7) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 47
+  - [withholds approval for archived lead](http://127.0.0.1:4399/#a0a8a0a6510941c175d8) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 47
+  - [withholds approval for converted lead](http://127.0.0.1:4399/#0aa50f178f1962d464e1) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 47
+  - [withholds approval for new lead](http://127.0.0.1:4399/#64bb33055815cfb70efd) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 47
 - **Shared** — Preferences fall back to defaults when stored JSON, its version or the identity scope is invalid.
   - Rehydration preserves an empty scope map and the default locale for malformed data, version one and an invalid scope.
   - [ui/src/shared/config/preferences-store.ts L77](../src/shared/config/preferences-store.ts#L77)
-  - [rejects stored preferences with malformed JSON](http://127.0.0.1:4399/#85b1b5fa551da8c202c4) — ui/src/shared/config/preferences-store.test.ts line 31
-  - [rejects stored preferences with an old version](http://127.0.0.1:4399/#2832e659e4a50b56147b) — ui/src/shared/config/preferences-store.test.ts line 31
-  - [rejects stored preferences with an invalid scope](http://127.0.0.1:4399/#20a7f556ee5625c0086a) — ui/src/shared/config/preferences-store.test.ts line 31
+  - [rejects stored preferences with malformed JSON](http://127.0.0.1:4399/#85b1b5fa551da8c202c4) — ui/src/shared/config/preferences-store.test.ts line 32
+  - [rejects stored preferences with an old version](http://127.0.0.1:4399/#2832e659e4a50b56147b) — ui/src/shared/config/preferences-store.test.ts line 32
+  - [rejects stored preferences with an invalid scope](http://127.0.0.1:4399/#20a7f556ee5625c0086a) — ui/src/shared/config/preferences-store.test.ts line 32

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+
 import { fetchNotificationFeed } from "../api/notification-transport";
 import {
   planArrivalToast,

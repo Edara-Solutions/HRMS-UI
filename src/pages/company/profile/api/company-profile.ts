@@ -1,8 +1,9 @@
 import {
-  companyReadQuery,
   companyOrganizationOperations as operations,
+  companyReadQuery,
   requestCompanyOperation,
 } from "@/shared/api";
+
 import type { OrganizationProfileUpdate } from "../model/company-profile-update";
 
 export function companyProfileQueries(userPublicId: string) {

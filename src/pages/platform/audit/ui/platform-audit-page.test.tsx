@@ -2,8 +2,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { platformCommunicationsOperations as operations } from "@/shared/api";
 import { RouteAccessRefusal, usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { navigationSearch } from "../../../../test/navigation-fixtures";
 import { operationNetwork } from "../../../../test/operation-request-mock";

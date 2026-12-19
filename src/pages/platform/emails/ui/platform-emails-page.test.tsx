@@ -1,6 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
+
 import { platformCommunicationsOperations as operations } from "@/shared/api";
+
 import { platformEmailTypesBody } from "../../../../test/platform-communications-fixtures";
 import { communicationsRender } from "../../../../test/platform-communications-render";
 import { PlatformEmailsPage } from "./platform-emails-page";

@@ -3,11 +3,12 @@ import { useNavigate } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   type AccessRequest,
+  accessRequestQueries,
   AccessRequestStatus,
   AccessScopeLength,
-  accessRequestQueries,
   DecideRequestDialog,
   type Decision,
   EndSessionDialog,
@@ -23,6 +24,7 @@ import { Card } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { PageTabs } from "@/shared/ui/page-tabs";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { type AccessRequestsSearch, type AccessTab, accessTabs } from "../model/page-search";
 
 const tabOperation: Record<AccessTab, { key: string }> = {

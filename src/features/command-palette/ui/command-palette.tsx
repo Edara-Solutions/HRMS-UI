@@ -2,12 +2,14 @@ import { useNavigate } from "@tanstack/react-router";
 import { CornerDownLeft, Search } from "lucide-react";
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { cn } from "@/shared/lib/cn";
 import { Dialog, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
+
 import { type PaletteGroupState, usePaletteSearch } from "../api/use-palette-search";
 import {
-  MIN_QUERY_LENGTH,
   matchPages,
+  MIN_QUERY_LENGTH,
   type PaletteHit,
   type PaletteIdentity,
   type PalettePage,

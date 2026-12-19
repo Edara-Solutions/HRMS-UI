@@ -1,12 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
-  ContractViolation,
+  companyCommunicationsOperations as operations,
   companyQueryKey,
   companyReadQuery,
-  companyCommunicationsOperations as operations,
+  ContractViolation,
   requestCompanyOperation,
   sendCompanyCommand,
 } from "@/shared/api";
+
 import type { PreviewLocale } from "../model/email-templates";
 
 /** Every template read, keyed under the live identity and the type or locale it concerns. */

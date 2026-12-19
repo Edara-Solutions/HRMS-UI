@@ -1,13 +1,14 @@
 import { expectTypeOf, it } from "vitest";
 import type { z } from "zod";
+
 import type { SuccessResponse as JobResponse } from "@/generated/company/get-api-v1-company-jobs-jobpublicid";
 import type { SuccessResponse as SetupResponse } from "@/generated/company/get-api-v1-company-setup";
 import type { operation as requestPasswordReset } from "@/generated/company/post-api-v1-company-auth-password-reset-request";
 import type {
+  companyOrganizationOperations as operations,
   CompanySetup,
   OperationInput,
   OperationResult,
-  companyOrganizationOperations as operations,
 } from "@/shared/api";
 
 /**

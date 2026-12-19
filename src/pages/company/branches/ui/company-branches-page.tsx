@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Building2, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { companyBranchesQuery } from "@/features/company-branch-picker";
 import {
   isCompanyBlocked,
@@ -19,6 +20,7 @@ import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/u
 import { EmptyState } from "@/shared/ui/empty-state";
 import { InfoTip } from "@/shared/ui/info-tip";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { type Branch, companyBranchQuery, runBranchMutation } from "../api/company-branches";
 import { ApplyTimeZoneDialog } from "./apply-time-zone-dialog";
 import { BranchForm } from "./branch-form";

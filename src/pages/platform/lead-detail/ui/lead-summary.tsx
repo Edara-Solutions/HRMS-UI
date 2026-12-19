@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+
 import { Badge } from "@/shared/ui/badge";
+
 import type { LeadDetail } from "../api/crm";
 
 const fields = ["website", "industry", "country", "city"] as const;

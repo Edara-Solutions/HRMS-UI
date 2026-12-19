@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+
 import {
   OperationRefusal,
   platformLeadOperations as operations,
@@ -15,6 +16,7 @@ import { CountrySelect } from "@/shared/ui/country-select";
 import { Label } from "@/shared/ui/label";
 import { type SchemaField, SchemaForm } from "@/shared/ui/schema-form";
 import { StateSelect } from "@/shared/ui/state-select";
+
 import { createLead, updateLead } from "../api/lead-registry";
 import { editableLeadStatuses } from "../model/status-transitions";
 

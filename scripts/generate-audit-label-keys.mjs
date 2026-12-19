@@ -4,6 +4,7 @@
 
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+
 import { collectAuditLabelKeys } from "./audit-label-keys.mjs";
 import { auditLabelArtifacts } from "./contract-artifacts.mjs";
 import { frontendRoot } from "./contract-provenance.mjs";
@@ -14,7 +15,7 @@ const { events, fields, enums } = collectAuditLabelKeys();
 writeFileSync(manifestPath, `${JSON.stringify({ events, fields, enums }, null, 2)}\n`, "utf-8");
 writeFileSync(enumFieldsPath, renderEnumFields(Object.keys(enums)), "utf-8");
 
-execFileSync(process.execPath, ["x", "biome", "format", "--write", enumFieldsPath], {
+execFileSync(process.execPath, ["fmt", "--no-script", enumFieldsPath], {
   cwd: frontendRoot,
   stdio: "inherit",
 });

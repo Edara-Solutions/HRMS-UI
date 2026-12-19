@@ -1,6 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from "vitest";
+
 import { readBackendErrorMessage } from "./error-mapper";
 
 describe("readBackendErrorMessage", () => {

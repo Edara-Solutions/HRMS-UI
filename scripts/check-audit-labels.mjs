@@ -6,6 +6,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+
 import { auditLabelArtifacts } from "./contract-artifacts.mjs";
 import { frontendRoot } from "./contract-provenance.mjs";
 

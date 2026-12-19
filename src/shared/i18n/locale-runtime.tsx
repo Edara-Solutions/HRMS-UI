@@ -1,5 +1,7 @@
 import { useEffect } from "react";
+
 import { usePreferencesStore } from "@/shared/config";
+
 import { i18next } from "./config";
 import { applyDocumentDirection } from "./direction";
 

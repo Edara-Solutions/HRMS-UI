@@ -1,10 +1,12 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { platformLeadOperations as operations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { DateTimePicker } from "@/shared/ui/date-time-picker";
 import { QueryPanel } from "@/shared/ui/query-panel";
 import { type SchemaField, SchemaForm } from "@/shared/ui/schema-form";
+
 import { useConversionPlans } from "../api/plans";
 import { type SetupStep, validSetup, validTrialEndDate } from "../model/setup";
 import { CustomSetupEditor } from "./custom-setup-editor";

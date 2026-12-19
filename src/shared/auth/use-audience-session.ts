@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+
 import type { AudienceName } from "./audience-session";
 import { useCompanySession } from "./company-session";
 import { usePlatformSession } from "./platform-session";

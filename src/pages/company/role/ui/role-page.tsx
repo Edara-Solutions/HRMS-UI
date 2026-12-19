@@ -5,6 +5,7 @@ import { ArrowLeft, Save } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   isCompanyBlocked,
@@ -22,6 +23,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
+
 import {
   deleteRole,
   replaceRolePermissions,
@@ -33,8 +35,8 @@ import {
   grantablePermissionIds,
   permissionChange,
   type RoleDetail,
-  type RoleFormValues,
   roleFormSchema,
+  type RoleFormValues,
 } from "../model/role";
 
 interface Feedback {

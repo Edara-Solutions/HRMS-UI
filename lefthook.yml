@@ -1,9 +1,9 @@
 pre-commit:
-  parallel: true
   commands:
-    biome:
-      glob: "*.{css,js,jsx,json,jsonc,ts,tsx}"
-      run: bun run lint:staged -- {staged_files}
+    format-lint:
+      glob: "*.{css,js,jsx,json,jsonc,mjs,ts,tsx}"
+      # `bun lint --fix` rewrites files; `bun fmt --staged` formats and re-stages them itself.
+      run: bun run lint:staged
       stage_fixed: true
 
 pre-push:

@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import ts from "typescript";
+
 import { generatedContractsDir } from "./contract-provenance.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");

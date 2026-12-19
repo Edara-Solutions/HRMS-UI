@@ -1,5 +1,7 @@
 import { useQueries } from "@tanstack/react-query";
+
 import { OperationRefusal } from "@/shared/api";
+
 import { useDebouncedValue } from "../lib/use-debounced-value";
 import { MIN_QUERY_LENGTH, type PaletteHit, type PaletteSource } from "../model/palette-sources";
 

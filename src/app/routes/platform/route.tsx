@@ -1,5 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+
 import { AudienceSessionBoundary } from "@/app/guards/audience-session-boundary";
 import { requireAuthenticated, requirePlatformPortalEnabled } from "@/app/guards/auth-guards";
 import { PlatformShell } from "@/app/portal-shells";

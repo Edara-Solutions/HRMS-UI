@@ -1,4 +1,5 @@
 import type { z } from "zod";
+
 import { ContractViolation, type delegatedCompanyOperations, OperationRefusal } from "@/shared/api";
 
 type Operations = typeof delegatedCompanyOperations;
@@ -16,14 +17,7 @@ export function isDiagnosticType(key: string): key is DiagnosticType {
 }
 
 export type DiagnosticPhase =
-  | "idle"
-  | "confirming"
-  | "pending"
-  | "unknown"
-  | "accepted"
-  | "refused"
-  | "conflict"
-  | "contract";
+  "idle" | "confirming" | "pending" | "unknown" | "accepted" | "refused" | "conflict" | "contract";
 export interface DiagnosticState {
   phase: DiagnosticPhase;
   command?: DiagnosticCommand;

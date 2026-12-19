@@ -4,19 +4,21 @@ import { Save } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformAccess, usePlatformMutationRecovery } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import { personQueries, personRoots, updatePerson } from "../api/person";
 import {
   buildProfileUpdate,
   isProfileField,
   type PersonRecord,
   type ProfileField,
-  type ProfileFormValues,
   profileFormSchema,
+  type ProfileFormValues,
   toProfileForm,
 } from "../model/person";
 

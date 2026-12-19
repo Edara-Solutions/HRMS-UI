@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+
 import { operation as plansOperation } from "@/generated/public/get-api-v1-public-plans";
 import { operation as healthOperation } from "@/generated/public/get-health";
+
 import { ContractViolation } from "./contract-runtime";
 
 describe("generated audience contracts", () => {

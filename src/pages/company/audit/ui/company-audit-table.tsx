@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { auditNamespace } from "@/features/audit-filters";
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
@@ -11,6 +12,7 @@ import {
   UnavailableAuditEventRow,
   useAuditRowExpansion,
 } from "@/widgets/audit-detail";
+
 import type { CompanyAuditTrailItem } from "../api/audit";
 
 function isUnavailable(

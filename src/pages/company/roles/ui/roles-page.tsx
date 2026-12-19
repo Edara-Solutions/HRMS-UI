@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+
 import {
   ContractViolation,
   isCompanyBlocked,
@@ -23,6 +24,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
+
 import { createRole, rolesQuery, rolesRoot } from "../api/roles";
 
 const roleFormSchema = z.object({

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useState } from "react";
+
 import {
   delegationOpenPermission,
   type MutationOutcome,
@@ -9,6 +10,7 @@ import {
 } from "@/shared/api";
 import { dropSupportAccess } from "@/shared/auth";
 import { enterSupportAccess } from "@/shared/company-auth";
+
 import {
   accessSessionQueries,
   closeAccessSession,

@@ -2,14 +2,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Save } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import type { ActionAvailability } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
+
 import { type RoleUpdate, updateRole } from "../api/roles";
-import { type PlatformRole, type RoleFormValues, roleFormSchema } from "../model/grants";
+import { type PlatformRole, roleFormSchema, type RoleFormValues } from "../model/grants";
 import { useRoleMutation } from "../model/use-role-mutation";
 import { RoleOutcome, RoleRestriction } from "./role-feedback";
 

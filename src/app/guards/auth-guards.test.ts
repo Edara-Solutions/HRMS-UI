@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import type { CompanySession, PlatformSession } from "@/shared/auth";
 import { useCompanySession, usePlatformSession } from "@/shared/auth";
+
 import {
   isPlatformPortalEnabled,
   redirectIfMustChangePassword,

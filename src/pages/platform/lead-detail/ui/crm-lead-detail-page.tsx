@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Archive, ArchiveRestore, ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { LeadRegistryForm } from "@/features/platform-lead-registry";
 import {
   OperationRefusal,
@@ -16,6 +17,7 @@ import { Dialog, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { PageHeader } from "@/shared/ui/page-header";
 import { PageTabs } from "@/shared/ui/page-tabs";
 import { QueryPanel } from "@/shared/ui/query-panel";
+
 import { crmQueries } from "../api/crm";
 import { useLeadCommands } from "../model/use-lead-commands";
 import { ActivityPanel } from "./activity-panel";

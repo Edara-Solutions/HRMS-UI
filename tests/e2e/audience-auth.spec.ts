@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+
 import ar from "../../public/locales/ar/auth.json" with { type: "json" };
 import en from "../../public/locales/en/auth.json" with { type: "json" };
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";

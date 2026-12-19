@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { AlertCircle, ArrowUpRight, ClipboardCheck, Zap } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ConversionPlanForm, ConversionSetupForm } from "@/features/platform-conversion-setup";
 import {
   ContractViolation,
@@ -18,6 +19,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { QueryPanel } from "@/shared/ui/query-panel";
+
 import type { crmQueries } from "../api/crm";
 import { findPendingRequest } from "../api/submission";
 

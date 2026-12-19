@@ -1,6 +1,8 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { i18next } from "@/shared/i18n";
+
 import { CredentialFrame } from "./credential-frame";
 
 vi.mock("@tanstack/react-router", async (original) => ({

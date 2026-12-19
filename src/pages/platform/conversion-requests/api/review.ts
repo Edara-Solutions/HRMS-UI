@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { z } from "zod";
+
 import {
   ContractViolation,
   platformLeadOperations as operations,
@@ -7,6 +8,7 @@ import {
   requestPlatformOperation,
 } from "@/shared/api";
 import { serializeDateEdgeValue } from "@/shared/lib/date-edge";
+
 import type { RequestSearch } from "../model/page-search";
 export type ConversionRequest = z.output<(typeof operations.request.responses)[200]>;
 export type Delivery = NonNullable<z.output<(typeof operations.delivery.responses)[200]>>;

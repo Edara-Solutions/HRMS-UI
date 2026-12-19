@@ -1,4 +1,5 @@
 import type { RefObject } from "react";
+
 import type { NotificationCenter } from "../lib/use-notification-center";
 
 /** Whether the open shape is showing the feed or the style picker swapped in over it. */
