@@ -1,4 +1,5 @@
-import { expectTypeOf, it } from "vitest";
+import { expectTypeOf, it } from "bun:test";
+
 import type { z } from "zod";
 
 import type { SuccessResponse as JobResponse } from "@/generated/company/get-api-v1-company-jobs-jobpublicid";

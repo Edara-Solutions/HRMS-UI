@@ -187,7 +187,7 @@ export function discover(file, text, helpers = new Map(), registration, constant
         : "Backend · Unit";
   const framework = layer.endsWith("E2E")
     ? "Playwright"
-    : layer.endsWith("Integration") || layer.endsWith("Runner")
+    : layer.startsWith("UI") || layer.endsWith("Integration") || layer.endsWith("Runner")
       ? "Bun"
       : "Vitest";
   const inferred = modules.find(([, pattern]) => pattern.test(file.toLowerCase()))?.[0] ?? "Shared";

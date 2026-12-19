@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 
 import { enrich, matchRequirements } from "./insights.mjs";
 import { concepts, searchScore } from "./language.mjs";

@@ -7,7 +7,7 @@
   "scripts": {
     "architecture:check": "bun scripts/check-architecture.mjs",
     "architecture:report": "bun scripts/check-architecture.mjs --report",
-    "architecture:test": "vitest run scripts/check-architecture.test.mjs",
+    "architecture:test": "bun test --isolate scripts/check-architecture.test.mjs",
     "dev": "bunx --bun vite",
     "build": "bun check -b && vite build",
     "typecheck": "bun check -b",
@@ -16,10 +16,10 @@
     "lint:fix": "bun lint --no-script --fix && bun fmt --no-script && steiger src --fix",
     "lint:staged": "bun lint --no-script --staged --fix && bun fmt --no-script --staged",
     "format": "bun fmt --no-script",
-    "test": "vitest run",
+    "test": "bun test --isolate",
     "test:explore": "node scripts/test-explorer/server.mjs",
     "test:docs": "node scripts/test-documentation.mjs",
-    "test:watch": "vitest",
+    "test:watch": "bun test --isolate --watch",
     "test:smart": "bun scripts/smart-tests.mjs",
     "test:e2e": "bun scripts/run-e2e.mjs",
     "quality": "bun run architecture:check && bun run typecheck && bun run lint && bun run test && bun run build",
@@ -58,6 +58,7 @@
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.2.0",
     "@testing-library/user-event": "^14.6.7",
+    "@types/bun": "^1.5.0",
     "@types/node": "^22.13.0",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
@@ -68,8 +69,7 @@
     "steiger": "^0.5.13",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.3",
-    "vite": "^5.4.14",
-    "vitest": "^3.2.6"
+    "vite": "^5.4.14"
   },
   "trustedDependencies": [
     "esbuild",

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import {
   ContractViolation,
@@ -137,7 +137,7 @@ describe("Platform lead contracts", () => {
   );
   it("uses identity/resource/page-bound query roots and strips provider failure fields", () => {
     const queries = crmQueries("actor", leadIds.lead, 2);
-    expect(queries.activities.queryKey).toEqual([
+    expect(queries.activities.queryKey).toEqual<unknown>([
       "platform",
       "actor",
       operations.activities.key,

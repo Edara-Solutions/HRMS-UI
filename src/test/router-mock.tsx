@@ -1,5 +1,6 @@
+import { vi } from "bun:test";
+
 import type { ReactNode } from "react";
-import { vi } from "vitest";
 
 /** Navigations the page asked for, in order; each test starts from an empty list. */
 export const navigations: unknown[] = [];

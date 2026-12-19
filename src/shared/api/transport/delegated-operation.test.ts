@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 vi.hoisted(() => {
   const storage = new Map<string, string>();
@@ -202,7 +202,7 @@ describe("delegated Company operations", () => {
       operations.auditTrail.key,
       "1",
     ]);
-    expect(delegatedQueryKey("operator", sessionPublicId)).toEqual(key.slice(0, 3));
+    expect(delegatedQueryKey("operator", sessionPublicId)).toEqual<unknown>(key.slice(0, 3));
     expect(JSON.stringify(key)).not.toMatch(/access-canary|refresh-canary/);
   });
 });

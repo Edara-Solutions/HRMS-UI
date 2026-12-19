@@ -1,8 +1,9 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { I18nextProvider } from "react-i18next";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { AudienceSessionProvider, usePlatformSession as useAuthStore } from "@/shared/auth";
 

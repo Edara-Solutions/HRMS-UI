@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { companySessionFixture } from "../../test/audience-fixtures";
 import { operationNetwork } from "../../test/operation-request-mock";

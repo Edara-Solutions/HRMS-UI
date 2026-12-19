@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { auditNamespace } from "@/features/audit-filters";
 import { i18next } from "@/shared/i18n";

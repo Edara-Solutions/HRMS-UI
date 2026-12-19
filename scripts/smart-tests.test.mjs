@@ -1,9 +1,8 @@
+import { describe, expect, it } from "bun:test";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-
-import { describe, expect, it } from "vitest";
 
 import {
   buildCommands,
@@ -126,7 +125,7 @@ describe("smart test selection", () => {
     "bun.lock",
     "tsconfig.app.json",
     "vite.config.ts",
-    "vitest.config.ts",
+    "bunfig.toml",
     "playwright.config.ts",
     "src/test/setup.ts",
     "contracts/openapi.company.json",
@@ -157,7 +156,7 @@ describe("smart test selection", () => {
   });
 
   /**
-   * @given Every unit test loads the i18n config through the Vitest setup file.
+   * @given Every unit test loads the i18n config through the `bun test` preload file.
    * @when That config changes.
    * @then All unit tests run but E2E specs do not.
    */
@@ -206,14 +205,15 @@ describe("smart test selection", () => {
   });
 
   /**
-   * @given vitest.config.ts declares the setup files.
+   * @given bunfig.toml declares the test preload files.
    * @when The selection constant is compared with it.
    * @then They list the same files, so setup dependencies stay global for unit tests.
    */
-  it("keeps the setup file list in step with vitest.config.ts", () => {
-    const config = readFileSync(join(process.cwd(), "vitest.config.ts"), "utf8");
+  it("keeps the setup file list in step with bunfig.toml", () => {
+    const config = readFileSync(join(process.cwd(), "bunfig.toml"), "utf8");
+    const testSection = config.slice(config.indexOf("[test]"));
     const declared = [
-      ...config.match(/setupFiles:\s*\[([^\]]*)\]/)[1].matchAll(/"\.\/([^"]+)"/g),
+      ...testSection.match(/preload\s*=\s*\[([^\]]*)\]/)[1].matchAll(/"\.\/([^"]+)"/g),
     ].map((match) => match[1]);
     expect(declared).toEqual(setupFiles);
   });
@@ -239,8 +239,8 @@ describe("smart test commands", () => {
     expect(commands[0].args).toEqual([
       "run",
       "test",
-      "src/pages/jobs/jobs-page.test.tsx",
-      "src/shared/lib/date.test.ts",
+      "./src/pages/jobs/jobs-page.test.tsx",
+      "./src/shared/lib/date.test.ts",
     ]);
     expect(commands[1]).toEqual({
       args: ["run", "test:e2e", "--reporter=line", "tests[\\\\/]e2e[\\\\/]people\\.spec\\.ts$"],
@@ -405,7 +405,7 @@ describe("smart test repository inspection", { timeout: 30_000 }, () => {
       write(
         "src/mid.test.ts",
         [
-          'import { describe } from "vitest";',
+          'import { describe } from "bun:test";',
           'import { mid } from "./mid";',
           'import en from "../public/locales/en.json" with { type: "json" };',
           'vi.mock("./shared/mocked");',
@@ -419,6 +419,6 @@ describe("smart test repository inspection", { timeout: 30_000 }, () => {
       expect([...graph.get("public/locales/en.json")]).toEqual(["src/mid.test.ts"]);
       expect([...graph.get("src/shared/lazy.ts")]).toEqual(["src/mid.test.ts"]);
       expect([...graph.get("src/shared/mocked.ts")]).toEqual(["src/mid.test.ts"]);
-      expect(graph.has("vitest")).toBe(false);
+      expect(graph.has("bun:test")).toBe(false);
     }));
 });

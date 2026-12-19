@@ -31,7 +31,7 @@
       "@/widgets": ["./src/widgets"],
       "@/widgets/*": ["./src/widgets/*"]
     },
-    "types": ["vite/client", "vitest/globals"]
+    "types": ["vite/client", "bun"]
   },
-  "include": ["src", "contracts/generated", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "contracts/generated", "vite.config.ts"]
 }

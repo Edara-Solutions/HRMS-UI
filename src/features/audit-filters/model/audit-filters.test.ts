@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import {
   appendAuditFilterParams,
@@ -14,7 +14,7 @@ describe("applyAuditFilterChange", () => {
       { outcome: "FAILURE" },
     );
 
-    expect(next).toEqual({ cursor: undefined, limit: 50, outcome: "FAILURE" });
+    expect(next).toEqual<unknown>({ cursor: undefined, limit: 50, outcome: "FAILURE" });
   });
 
   it("drops the cursor even when the change clears a filter", () => {

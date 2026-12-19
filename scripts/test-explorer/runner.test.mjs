@@ -1,8 +1,7 @@
+import { expect, it, vi } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-
-import { expect, it, vi } from "vitest";
 
 import { digest, verify } from "../test-coverage.mjs";
 import { createRuns, outcome, plan, selection } from "./runner.mjs";
@@ -23,7 +22,8 @@ const other = { ...testCase, id: "other", file: "backend/tests/integration/plans
  */
 it("plans exact names and keeps database selection inside the test runner", () => {
   const [unit, integration] = selection([testCase, other], ["first", "other"]).map(plan);
-  const pattern = new RegExp(unit.args[unit.args.indexOf("--testNamePattern") + 1]);
+  expect(unit.args.slice(0, 3)).toEqual(["test", "--isolate", "./src/price.test.ts"]);
+  const pattern = new RegExp(unit.args[unit.args.indexOf("--test-name-pattern") + 1]);
   expect(pattern.test(testCase.runnerName)).toBe(true);
   expect(pattern.test(testCase.runnerName + " extra")).toBe(false);
   expect(integration.args).toEqual(["run", "test:int"]);

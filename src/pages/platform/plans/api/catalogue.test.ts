@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ContractViolation, platformPlanOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
@@ -81,7 +82,7 @@ describe("catalogue contract ownership", () => {
   for (const [operation, status, input, body] of cases)
     it(`pins ${operation.key} to its declared contracts`, () => {
       expect(operation.audience).toBe("platform");
-      expect(operation.parseRequest(input)).toEqual(input);
+      expect(operation.parseRequest(input)).toEqual<unknown>(input);
       expect(operation.parseResponse(status, body)).toEqual(body);
       for (const failure of [400, 401, 403, 404])
         expect(operation.parseResponse(failure, problemBody(failure))).toMatchObject({
@@ -95,7 +96,7 @@ describe("catalogue contract ownership", () => {
   it("keys identity, resource and explicit market without credentials", () => {
     const query = { currencyCode: "USD", billingInterval: "monthly" as const };
     const first = effectiveQuery("operator-a", planId, query).queryKey;
-    expect(first).toEqual([
+    expect(first).toEqual<unknown>([
       "platform",
       "operator-a",
       operations.effective.key,

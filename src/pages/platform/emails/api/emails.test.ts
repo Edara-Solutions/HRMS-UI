@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ContractViolation, platformCommunicationsOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
@@ -103,7 +104,13 @@ describe("catalogue contract ownership", () => {
     const key = platformCommunicationsIds.emailTypeKey;
     const locale = "en";
     const first = emailQueries(userPublicId).preview(key, locale).queryKey;
-    expect(first).toEqual(["platform", userPublicId, operations.emailPreview.key, key, locale]);
+    expect(first).toEqual<unknown>([
+      "platform",
+      userPublicId,
+      operations.emailPreview.key,
+      key,
+      locale,
+    ]);
     expect(first).not.toEqual(emailQueries("operator-b").preview(key, locale).queryKey);
     expect(first).not.toEqual(emailQueries(userPublicId).preview("other-key", locale).queryKey);
     expect(first).not.toEqual(emailQueries(userPublicId).preview(key, "ar").queryKey);

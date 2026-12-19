@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { ContractViolation, platformCommunicationsOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
@@ -89,7 +89,7 @@ describe("auditTrail contract ownership", () => {
   it("pins auditTrail to its declared contracts (platform audience, request/response round-trip, undeclared status → ContractViolation, malformed body → ContractViolation)", () => {
     expect(auditTrailOp.audience).toBe("platform");
     const validInput = { query: { limit: 50, eventType: ["audit.trail.platform_read"] } };
-    expect(auditTrailOp.parseRequest(validInput)).toEqual(validInput);
+    expect(auditTrailOp.parseRequest(validInput)).toEqual<unknown>(validInput);
     for (const failure of [400, 401, 403]) {
       expect(auditTrailOp.parseResponse(failure, problemBody(failure))).toMatchObject({
         status: failure,

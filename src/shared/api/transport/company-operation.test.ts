@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 vi.hoisted(() => {
   const storage = new Map<string, string>();
@@ -48,7 +48,9 @@ describe("session-scoped Company operations", () => {
    */
   it("reads through the Company client with the session token and no Company identifier", async () => {
     const requests = stubNetwork({ "GET /api/v1/company/registry": () => json(registry) });
-    await expect(requestCompanyOperation(operations.registry, {})).resolves.toEqual(registry);
+    await expect(requestCompanyOperation(operations.registry, {})).resolves.toEqual<unknown>(
+      registry,
+    );
     expect(requests).toEqual([
       {
         key: "GET /api/v1/company/registry",
@@ -66,7 +68,7 @@ describe("session-scoped Company operations", () => {
   it("roots cache keys at audience and identity, never at a token or Company ID", () => {
     const user = companySessionFixture().user;
     const key = companyReadQuery(user.publicId, operations.registry).queryKey;
-    expect(key).toEqual(["company", user.publicId, "GET /api/v1/company/registry"]);
+    expect(key).toEqual<unknown>(["company", user.publicId, "GET /api/v1/company/registry"]);
     expect(JSON.stringify(key)).not.toMatch(/access-canary|refresh-canary/);
     expect(JSON.stringify(key)).not.toContain(user.companyPublicId);
     expect(companyQueryKey("other-user", operations.registry)).not.toEqual(key);

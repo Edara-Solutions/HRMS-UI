@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { operation as login } from "@/generated/company/post-api-v1-company-auth-login";
 import { operation as logout } from "@/generated/company/post-api-v1-company-auth-logout";

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { ContractViolation, platformLeadOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";

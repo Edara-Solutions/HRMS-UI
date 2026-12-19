@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import {
   platformCommunicationsOperations as operations,
@@ -43,14 +43,16 @@ describe("Platform notification settings API", () => {
   });
 
   it("owns identity/resource keys for settings read", () => {
-    expect(queries.settings.queryKey).toEqual(
+    expect(queries.settings.queryKey).toEqual<unknown>(
       platformQueryKey(userPublicId, operations.notificationSettings),
     );
     expect(queries.settings.queryFn).toBeDefined();
   });
 
   it("owns identity/resource keys for roles read", () => {
-    expect(queries.roles.queryKey).toEqual(platformQueryKey(userPublicId, people.roles, "routing"));
+    expect(queries.roles.queryKey).toEqual<unknown>(
+      platformQueryKey(userPublicId, people.roles, "routing"),
+    );
     expect(queries.roles.queryFn).toBeDefined();
   });
 
@@ -162,11 +164,9 @@ describe("Platform notification settings API", () => {
   });
 
   it("cache key for settings is parameterless per user", () => {
-    expect(platformReadQuery(userPublicId, operations.notificationSettings).queryKey).toEqual([
-      "platform",
-      userPublicId,
-      operations.notificationSettings.key,
-    ]);
+    expect(
+      platformReadQuery(userPublicId, operations.notificationSettings).queryKey,
+    ).toEqual<unknown>(["platform", userPublicId, operations.notificationSettings.key]);
   });
 
   it("cache key for roles includes routing suffix", () => {
