@@ -19,6 +19,7 @@ describe("publicApi", () => {
    * @given A public plans operation needs no user session.
    * @when The client sends the request.
    * @then It omits credentials and the Authorization header.
+   * @reviewed 808988f75bcab5dbbcf5f3ad
    */
   it("never sends credentials or an Authorization header", async () => {
     // Bun's Request always reports credentials "include", so the effective value cannot be read

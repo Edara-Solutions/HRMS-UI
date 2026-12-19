@@ -19,6 +19,7 @@ const other = { ...testCase, id: "other", file: "backend/tests/integration/plans
  * @given The catalog has a test with regex punctuation and an integration test.
  * @when A developer selects both IDs.
  * @then The name is literal and anchored and integration uses the guarded repository command.
+ * @reviewed 62634cb558198b8c1e3031a0
  */
 it("plans exact names and keeps database selection inside the test runner", () => {
   const [unit, integration] = selection([testCase, other], ["first", "other"]).map(plan);

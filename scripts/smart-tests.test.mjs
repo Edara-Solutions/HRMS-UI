@@ -119,6 +119,7 @@ describe("smart test selection", () => {
    * @given Package, lockfile, config, contract and pipeline files are shared inputs.
    * @when Any one of them changes.
    * @then Every unit and E2E test is selected with the shared input as the reason.
+   * @reviewed 2a13c97e3e59e9d9d398b5b0
    */
   it.each([
     "package.json",
@@ -226,6 +227,7 @@ describe("smart test commands", () => {
    * @given Two unit tests and one browser spec are selected out of a larger suite.
    * @when Commands are built for both kinds.
    * @then Unit tests share one bun run test call and the spec runs with the portal enabled.
+   * @reviewed 78ed054a5aaf4dc9b7b08591
    */
   it("builds filtered unit and browser commands", () => {
     const commands = buildCommands({
@@ -380,6 +382,7 @@ describe("smart test repository inspection", { timeout: 30_000 }, () => {
    * @given Files import each other by alias, relative path, JSON assertion, dynamic import and vi.mock.
    * @when The import graph is built.
    * @then Each imported project file records its importers, while packages are ignored.
+   * @reviewed 2b9fe1fc0c72db5ced64dbba
    */
   it("resolves aliases, assets, dynamic imports and mocks", () =>
     repository(({ dir, write }) => {

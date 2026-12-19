@@ -42,6 +42,11 @@ describe("Platform notification settings API", () => {
     usePlatformSession.getState().clearSession();
   });
 
+  /**
+   * @given An operator reads the notification settings.
+   * @when The settings query key is built.
+   * @then The key equals the platform key for that operator and operation, and the query has a fetch function.
+   */
   it("owns identity/resource keys for settings read", () => {
     expect(queries.settings.queryKey).toEqual<unknown>(
       platformQueryKey(userPublicId, operations.notificationSettings),
@@ -49,6 +54,11 @@ describe("Platform notification settings API", () => {
     expect(queries.settings.queryFn).toBeDefined();
   });
 
+  /**
+   * @given An operator reads the roles offered for notification routing.
+   * @when The roles query key is built.
+   * @then The key equals the platform roles key with the routing suffix for that operator, and the query has a fetch function.
+   */
   it("owns identity/resource keys for roles read", () => {
     expect(queries.roles.queryKey).toEqual<unknown>(
       platformQueryKey(userPublicId, people.roles, "routing"),
@@ -163,6 +173,11 @@ describe("Platform notification settings API", () => {
     expect(call?.audience).toBe("platform");
   });
 
+  /**
+   * @given Notification settings take no parameters.
+   * @when The settings read query key is built for an operator.
+   * @then The key holds only the platform audience, the operator and the operation key.
+   */
   it("cache key for settings is parameterless per user", () => {
     expect(
       platformReadQuery(userPublicId, operations.notificationSettings).queryKey,

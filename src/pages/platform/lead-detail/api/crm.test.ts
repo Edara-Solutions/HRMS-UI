@@ -135,6 +135,11 @@ describe("Platform lead contracts", () => {
       });
     },
   );
+  /**
+   * @given An operator opens one lead on a given page of its activities.
+   * @when The activities query key is built and the domain response is selected.
+   * @then The key is rooted at the operator, operation, lead and page, and the selected domain records omit provider failure fields.
+   */
   it("uses identity/resource/page-bound query roots and strips provider failure fields", () => {
     const queries = crmQueries("actor", leadIds.lead, 2);
     expect(queries.activities.queryKey).toEqual<unknown>([

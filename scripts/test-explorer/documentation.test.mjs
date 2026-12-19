@@ -38,6 +38,7 @@ it("catches stale written scenarios and accepts corrected text", () => {
  * @given An imported alias declares a table of cases.
  * @when A row changes but the body stays the same.
  * @then The fingerprint changes and the documentation requires review.
+ * @reviewed 588bd9fe692736591e46dbf1
  */
 it("checks table inputs and imported aliases", () => {
   const text =

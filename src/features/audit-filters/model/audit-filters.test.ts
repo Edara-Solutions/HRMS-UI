@@ -8,6 +8,11 @@ import {
 } from "./audit-filters";
 
 describe("applyAuditFilterChange", () => {
+  /**
+   * @given An audit filter set holds a cursor and an outcome.
+   * @when A different outcome is applied through the filter change.
+   * @then The next filters keep the limit, take the new outcome and drop the cursor.
+   */
   it("drops the cursor whenever a filter changes", () => {
     const next = applyAuditFilterChange(
       { cursor: "opaque-current", limit: 50, outcome: "SUCCESS" as AuditOutcome },

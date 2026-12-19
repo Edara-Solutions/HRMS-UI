@@ -45,6 +45,7 @@ describe("session-scoped Company operations", () => {
    * @given A Company user has a live session.
    * @when The Company transport reads the profile.
    * @then The request uses the session token and omits an explicit Company identifier.
+   * @reviewed e3adf2f4d2edf4e9e548c1e7
    */
   it("reads through the Company client with the session token and no Company identifier", async () => {
     const requests = stubNetwork({ "GET /api/v1/company/registry": () => json(registry) });
@@ -64,6 +65,7 @@ describe("session-scoped Company operations", () => {
    * @given A Company query needs an identity-scoped cache key.
    * @when The wrapper builds that key.
    * @then It includes the audience and identity without session credentials.
+   * @reviewed fe6a0d95de34da1cb428eb7a
    */
   it("roots cache keys at audience and identity, never at a token or Company ID", () => {
     const user = companySessionFixture().user;
