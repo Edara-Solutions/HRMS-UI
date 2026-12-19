@@ -4,6 +4,7 @@
 
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
+
 import {
   collectAuditCatalogMetadata,
   renderAuditCatalogMetadata,
@@ -15,7 +16,7 @@ const { metadataPath } = auditCatalogArtifact;
 
 writeFileSync(metadataPath, renderAuditCatalogMetadata(collectAuditCatalogMetadata()), "utf-8");
 
-execFileSync(process.execPath, ["x", "biome", "format", "--write", metadataPath], {
+execFileSync(process.execPath, ["fmt", "--no-script", metadataPath], {
   cwd: frontendRoot,
   stdio: "inherit",
 });

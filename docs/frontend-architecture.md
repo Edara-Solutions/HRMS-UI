@@ -279,9 +279,9 @@ Use these checks together when reviewing a change.
 
 | Concern | Owner | Blocking? |
 | ------- | ----- | --------- |
-| Formatting | **Biome** | ✅ `bun run lint` |
-| Imports (unused, `import type`, ordering) | **Biome** | ✅ `bun run lint` |
-| General TS correctness (`noExplicitAny`, unused vars) | **Biome** | ✅ `bun run lint` |
+| Formatting | **`bun fmt` / `bun lint`** | ✅ `bun run lint` |
+| Imports (unused, `import type`, ordering) | **`bun fmt` / `bun lint`** | ✅ `bun run lint` |
+| General TS correctness (`noExplicitAny`, unused vars) | **`bun fmt` / `bun lint`** | ✅ `bun run lint` |
 | FSD layers / public API / portal isolation | **Steiger** | ✅ `bun run lint` |
 | Generated imports, raw clients, transport calls in views, generic filenames | **Architecture checker** | ✅ `bun run architecture:check` |
 | Snapshot drift and operation ownership | **Contract scripts** | ✅ `bun run openapi:check` and `bun run contract:check` |
@@ -289,24 +289,27 @@ Use these checks together when reviewing a change.
 | Accessibility | **react-doctor** | ⚪ advisory scan |
 | React perf / component health | **react-doctor** | ⚪ advisory scan |
 
-- **Biome** — formatter + general TS linter. **Owns zero React/a11y rules** so it
-  cannot overlap react-doctor: `domains.react: "none"` disables React-domain
-  rules and `a11y.recommended: false` disables the a11y group. Severity policy is
-  binary — every rule is `error` (blocks) or `off` (gone); there is no `warn`
-  tier (a non-blocking warning is just noise that never gets fixed).
+- **`bun fmt` / `bun lint`** — formatter + general TS linter, configured in `bunfig.toml`
+  (`[fmt]`, `[lint]`). Run them with `bun run format` / `bun run lint` (the scripts pass
+  `--no-script`, because a package.json script named `fmt`/`lint` shadows the built-in
+  when calling `bun fmt`/`bun lint` directly). They **own no React/a11y rules** so they
+  cannot overlap react-doctor: the `react/*` and `react-hooks/*` rule sets are turned off in
+  `[lint.rules]`. Severity policy: prefer `error` or `off`; a non-blocking warning is
+  noise that never gets fixed. There is no Bun language server — format with
+  `bun fmt` (or `bun run format`) rather than on-save in the editor.
 - **Steiger** — the FSD architecture linter. Checks import direction, public-API
   violations, `insignificant-slice`, `excessive-slicing`. Runs in `bun run lint`
-  after Biome.
+  after `bun lint` and `bun fmt --check`.
 - **react-doctor** — the sole owner of React semantics (hooks, a11y, perf,
   component health). Run as an advisory scan after frontend work
   (`bun run doctor` / `react-doctor`), **not** in the blocking gate. Do not add a
-  React or a11y rule to Biome — it belongs here.
+  React or a11y rule to `bun lint` — it belongs here.
 - **TypeScript** checks typed consumers against the current snapshot. Runtime validators
   check actual payloads. Neither check establishes whether the snapshot is current.
 
 > **Rule for agents:** if a lint concern is React-specific or accessibility,
-> it is react-doctor's — never re-add it to Biome. If it is formatting or plain
-> TypeScript, it is Biome's. If it is file placement or import direction, it is
+> it is react-doctor's — never re-add it to `bun lint`. If it is formatting or plain
+> TypeScript, it is `bun fmt`/`bun lint`'s. If it is file placement or import direction, it is
 > Steiger's. This disjoint split is deliberate; keeping it is what makes the
 > three tools collaborate without conflict.
 

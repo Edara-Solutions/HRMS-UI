@@ -11,11 +11,11 @@
     "dev": "bunx --bun vite",
     "build": "bun check -b && vite build",
     "typecheck": "bun check -b",
-    "lint": "biome check . && steiger src",
-    "lint:ci": "biome ci . && steiger src",
-    "lint:fix": "biome check --write . && steiger src --fix",
-    "lint:staged": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
-    "format": "biome format --write .",
+    "lint": "bun lint --no-script && bun fmt --no-script --check && steiger src",
+    "lint:ci": "bun lint --no-script && bun fmt --no-script --check && steiger src",
+    "lint:fix": "bun lint --no-script --fix && bun fmt --no-script && steiger src --fix",
+    "lint:staged": "bun lint --no-script --staged --fix && bun fmt --no-script --staged",
+    "format": "bun fmt --no-script",
     "test": "vitest run",
     "test:explore": "node scripts/test-explorer/server.mjs",
     "test:docs": "node scripts/test-documentation.mjs",
@@ -52,7 +52,6 @@
     "zustand": "^5.0.3"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.5.2",
     "@playwright/test": "^1.50.0",
     "@tailwindcss/vite": "^4.0.0",
     "@tanstack/router-plugin": "^1.100.0",
@@ -73,7 +72,6 @@
     "vitest": "^3.2.6"
   },
   "trustedDependencies": [
-    "@biomejs/biome",
     "esbuild",
     "lefthook",
     "msgpackr-extract"

@@ -3,6 +3,7 @@
 // reads those annotations back out, so the table cannot drift from the catalog.
 
 import { readFileSync } from "node:fs";
+
 import { openApiPath } from "./contract-provenance.mjs";
 
 /** The projection's own placeholder — it stands for a row nobody recorded, so the catalog omits it. */
@@ -75,7 +76,7 @@ export function collectAuditCatalogMetadata() {
 }
 
 /**
- * The generated module's source. Biome formats it after the write, as every generator here
+ * The generated module's source. `bun fmt` formats it after the write, as every generator here
  * does, so this renders each entry as one literal rather than guessing at line breaks.
  */
 export function renderAuditCatalogMetadata(events) {

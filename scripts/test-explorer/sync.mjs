@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { digest } from "../test-coverage.mjs";
 import { fingerprint } from "./review.mjs";
 import { scan } from "./server.mjs";
@@ -47,15 +48,11 @@ for (const repo of ["backend", "ui"]) {
   const manifest = JSON.stringify({ behaviors, files }, null, indent) + "\n";
   const formatted =
     repo === "ui"
-      ? execFileSync(
-          process.execPath,
-          [
-            "node_modules/@biomejs/biome/bin/biome",
-            "format",
-            "--stdin-file-path=docs/test-coverage.json",
-          ],
-          { cwd: join(root, repo), input: manifest, encoding: "utf8" },
-        ).replaceAll("\r\n", "\n")
+      ? execFileSync("bun", ["fmt", "--no-script", "--stdin-filepath=docs/test-coverage.json"], {
+          cwd: join(root, repo),
+          input: manifest,
+          encoding: "utf8",
+        }).replaceAll("\r\n", "\n")
       : manifest;
   output.set(repo + "/docs/test-coverage.json", formatted);
 }
