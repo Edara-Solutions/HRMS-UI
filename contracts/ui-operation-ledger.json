@@ -708,7 +708,7 @@
     "key": "PATCH /api/v1/platform/companies/{publicId}",
     "audience": "platform",
     "consumers": [
-      "src/features/platform-company-registry/ui/registry-form.tsx",
+      "src/features/platform-company-registry/api/company-registry.ts",
       "src/pages/platform/company-detail/api/company-detail.ts"
     ]
   },
@@ -994,7 +994,7 @@
     "key": "POST /api/v1/platform/companies",
     "audience": "platform",
     "consumers": [
-      "src/features/platform-company-registry/ui/registry-form.tsx",
+      "src/features/platform-company-registry/api/company-registry.ts",
       "src/pages/platform/company-detail/api/company-detail.ts"
     ]
   },
