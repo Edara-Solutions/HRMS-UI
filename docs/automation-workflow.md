@@ -50,6 +50,8 @@ bun run doctor
 - runs lint,
 - runs unit tests.
 
+`pre-push` always runs the full unit suite. Only pull request CI selects tests by change.
+
 E2E does not run on every push because it starts a browser and a dev server. It belongs in CI and in focused local verification.
 
 ## CI
@@ -62,9 +64,15 @@ Blocking PR checks:
 - `bun run openapi:check`
 - `bun run typecheck`
 - `bun run lint:ci`
-- `bun run test`
+- `bun run test` (pull requests and merge groups run affected tests only, see below)
 - `bun run build`
-- `bun run test:e2e`
+- `bun run test:e2e` (affected specs only on pull requests and merge groups)
+
+### Smart tests
+
+Pull requests and merge groups run `bun scripts/smart-tests.mjs --only=unit|e2e --base=<base sha>` instead of the full unit and E2E suites. It diffs against the merge-base, follows the TypeScript import graph (path aliases, JSON, `vi.mock`) from each changed file to the unit tests and Playwright specs that reach it, and adds the tests linked by `docs/test-coverage.json` behaviors. Changes to shared inputs (`package.json`, lockfiles, tsconfig, Vite, Vitest and Playwright config, `index.html`, `src/test/setup.ts`, OpenAPI contracts, `.github/`), deleted or moved source files, and unresolvable bases select the full suite; a change to something the test setup imports selects every unit test. Changed source files that no test reaches are printed. Pushes to `main` and manual runs still run the full suites.
+
+Locally run `bun run test:smart --preview --base=origin/dev` to see the selection and reasons, or drop `--preview` to run it. The full suite remains the `pre-push` gate.
 
 Pushes to `main` upload the verified `dist` folder as a short-lived artifact. This is not deployment; it is a deployable build output.
 

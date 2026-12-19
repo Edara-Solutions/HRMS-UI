@@ -20,6 +20,7 @@
     "test:explore": "node scripts/test-explorer/server.mjs",
     "test:docs": "node scripts/test-documentation.mjs",
     "test:watch": "vitest",
+    "test:smart": "bun scripts/smart-tests.mjs",
     "test:e2e": "bun scripts/run-e2e.mjs",
     "quality": "bun run architecture:check && bun run typecheck && bun run lint && bun run test && bun run build",
     "prepare": "bun scripts/install-hooks.mjs",

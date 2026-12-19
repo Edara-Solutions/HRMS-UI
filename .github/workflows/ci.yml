@@ -67,7 +67,16 @@ jobs:
       - name: Lint
         run: bun run lint:ci
 
+      # Pull requests and merge groups run only the unit tests their change can reach.
+      # Everything else (push to main, manual runs) runs the full suite.
+      - name: Unit tests (affected)
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        run: bun scripts/smart-tests.mjs --only=unit --base="$SMART_TESTS_BASE"
+        env:
+          SMART_TESTS_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+
       - name: Unit tests
+        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         run: bun run test
 
       - name: Production build
@@ -96,6 +105,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -108,10 +118,20 @@ jobs:
       - name: Install Playwright Chromium
         run: bun run playwright install --with-deps chromium
 
+      # Pull requests and merge groups run only the specs their change can reach, including the
+      # disabled-Platform build when platform-disabled.spec.ts is selected.
+      - name: E2E tests (affected)
+        if: github.event_name == 'pull_request' || github.event_name == 'merge_group'
+        run: bun scripts/smart-tests.mjs --only=e2e --base="$SMART_TESTS_BASE"
+        env:
+          SMART_TESTS_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+
       - name: Run E2E tests
+        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         run: bun run test:e2e
 
       - name: Verify disabled Platform concealment
+        if: github.event_name != 'pull_request' && github.event_name != 'merge_group'
         run: bun run test:e2e platform-disabled.spec.ts
         env:
           VITE_ENABLE_PLATFORM_PORTAL: "false"

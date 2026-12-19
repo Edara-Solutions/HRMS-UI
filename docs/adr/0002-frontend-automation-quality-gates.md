@@ -22,7 +22,7 @@ Use a tiered quality pyramid.
 
 1. Local `pre-commit` hooks are fast feedback. They run only staged-file Biome checks and safe fixes.
 2. Local `pre-push` hooks run the developer gate: typecheck, lint, and unit tests.
-3. Pull request CI is the merge contract. It installs dependencies from `bun.lock`, then blocks on typecheck, Biome CI, unit tests, production build, and Playwright E2E.
+3. Pull request CI is the merge contract. It installs dependencies from `bun.lock`, then blocks on typecheck, Biome CI, unit tests, production build, and Playwright E2E. Pull requests run only the unit tests and E2E specs their change can reach (`scripts/smart-tests.mjs`); pushes to `main` run everything, and the local `pre-push` hook keeps running the full unit suite.
 4. React Doctor remains advisory at first. It can graduate to blocking only after the team has triaged the baseline and trusts the signal.
 5. CD stays platform-neutral for now. Pushes to `main` produce a verified `dist` artifact, but deployment is added only after the hosting target is known.
 
