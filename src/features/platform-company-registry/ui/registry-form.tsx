@@ -5,10 +5,8 @@ import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
 import {
-  ContractViolation,
   platformCompanyOperations as operations,
   platformQueryKey,
-  requestPlatformOperation,
   usePlatformAccess,
   usePlatformMutationRecovery,
 } from "@/shared/api";
@@ -16,6 +14,7 @@ import { Button } from "@/shared/ui/button";
 import { CountrySelect } from "@/shared/ui/country-select";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { createCompany, updateCompany } from "../api/company-registry";
 
 const fields = ["name", "logo", "website", "phoneNumber", "country", "addressLine"] as const;
 const readOperations = [
@@ -78,7 +77,7 @@ export function RegistryForm({
     );
   const mutation = useMutation({
     retry: false,
-    mutationFn: async (values: Values) => {
+    mutationFn: (values: Values) => {
       // Construct the body explicitly; no lifecycle, ownership, policy or credential may enter it.
       const body = {
         name: values.name,
@@ -99,20 +98,7 @@ export function RegistryForm({
       };
       if (access.availability(operation.key).state !== "enabled")
         throw new Error("Authority changed");
-      const result = company
-        ? await requestPlatformOperation(operations.update, {
-            params: { publicId: company.publicId },
-            body: update,
-          })
-        : await requestPlatformOperation(operations.create, { body });
-      if (company && result.publicId !== company.publicId)
-        throw new ContractViolation({
-          audience: "platform",
-          key: operations.update.key,
-          status: 200,
-          phase: "response",
-        });
-      return result;
+      return company ? updateCompany(company.publicId, update) : createCompany(body);
     },
     onSettled: async () => {
       await Promise.all(
