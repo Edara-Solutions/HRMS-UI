@@ -171,6 +171,11 @@ describe("Company organization profile", () => {
     expect(net.count(updateKey)).toBe(1);
   });
 
+  /**
+   * @given A Company profile page in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when The page loads.
+   * @then The Company name field is disabled, there is no Save profile button and the changes-paused notice is shown.
+   */
   it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
     "keeps the profile readable but not editable in %s mode",
     async (mode) => {

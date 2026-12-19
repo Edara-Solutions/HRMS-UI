@@ -39,6 +39,11 @@ describe("production retired surface gate", () => {
       "platform-lazy.js",
     );
   });
+  /**
+   * @given A built public bundle contains one retired runtime marker: hrms-auth, hrms-prefs, isPlatformAdmin or generated/internal.
+   * @when The bundle is checked for retired markers.
+   * @then The check throws a retired-runtime error for each marker.
+   */
   it.each(["hrms-auth", "hrms-prefs", "isPlatformAdmin", "generated/internal"])(
     "rejects emitted %s",
     (marker) => {

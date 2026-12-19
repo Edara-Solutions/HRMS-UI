@@ -56,6 +56,11 @@ describe("Platform lead contracts", () => {
       }),
     ).rejects.toBeInstanceOf(ContractViolation);
   });
+  /**
+   * @given A lead command to remove the lead, a contact or an activity, answered with 204.
+   * @when The command runs.
+   * @then One Platform request goes out with the lead ID in its route params and no request body.
+   */
   it.each(["remove", "removeContact", "removeActivity"] as const)(
     "%s uses bodyless 204 and route-bound target IDs",
     async (kind) => {
@@ -78,6 +83,11 @@ describe("Platform lead contracts", () => {
       ContractViolation,
     );
   });
+  /**
+   * @given A lead command to add a contact, update a contact or add an activity with a generated body.
+   * @when The command runs.
+   * @then The Platform request carries exactly that body.
+   */
   it.each(["addContact", "updateContact", "addActivity"] as const)(
     "%s sends only its exact generated command",
     async (kind) => {
@@ -101,6 +111,11 @@ describe("Platform lead contracts", () => {
       });
     },
   );
+  /**
+   * @given The provision or verify domain endpoint answers with a domain owned by a Company.
+   * @when The lead command runs.
+   * @then It rejects with a contract violation, and the request was bound to the lead ID in its route.
+   */
   it.each(["provision", "verify"] as const)(
     "%s rejects a Company-owned domain and binds the lead route",
     async (kind) => {
@@ -157,6 +172,11 @@ describe("Platform lead contracts", () => {
       ),
     ).toEqual([1, 2]);
   });
+  /**
+   * @given The verify domain endpoint answers 400, 403, 404, 409, 429 or 500.
+   * @when The lead command runs.
+   * @then It rejects and the endpoint was called exactly once, with no retry.
+   */
   it.each([400, 403, 404, 409, 429, 500])(
     "keeps %s failures observable with no command retry",
     async (status) => {

@@ -272,6 +272,11 @@ describe("Company roster", () => {
     await waitFor(() => expect(net.count(listKey)).toBeGreaterThanOrEqual(2));
   });
 
+  /**
+   * @given The Company roster in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when The roster loads and a person is selected.
+   * @then The roster stays readable, and both Add person and Delete selected are disabled.
+   */
   it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
     "keeps the roster readable but commands disabled in %s",
     async (mode) => {

@@ -37,6 +37,11 @@ describe("Company email type detail", () => {
     expect(net.calls[0]?.input).toEqual({ params: { key: type.key } });
     client.clear();
   });
+  /**
+   * @given The email type detail endpoint answers with a body whose key is other.type or whose context is EDARA instead of the requested key and Company context.
+   * @when The detail query is fetched.
+   * @then The query rejects with a contract violation.
+   */
   it.each([{ key: "other.type" }, { context: "EDARA" }])(
     "refuses a detail response that belongs to another key or context: %s",
     async (replacement) => {

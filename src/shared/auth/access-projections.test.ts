@@ -129,6 +129,11 @@ describe("shared access projections", () => {
       state: "enabled",
     });
   });
+  /**
+   * @given A Company identity with users:read and users:delete permissions in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when Action availability and route access are projected.
+   * @then The read action stays enabled, the write action is disabled as restricted-mode and the own security route is still allowed.
+   */
   it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"] as const)(
     "preserves reads and SELF but disables writes in %s",
     (companyMode) => {

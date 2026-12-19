@@ -445,6 +445,11 @@ describe("Company person detail", () => {
     for (const canary of peopleCanaries) expect(document.body.textContent).not.toContain(canary);
   });
 
+  /**
+   * @given A Company person page in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when The page loads.
+   * @then Resend invitation, the First name field and Delete person are all disabled.
+   */
   it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
     "disables every command in %s mode",
     async (mode) => {

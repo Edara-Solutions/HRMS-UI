@@ -183,6 +183,11 @@ describe("Lead registry", () => {
     expect(await screen.findByText("No leads yet")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Convert immediately" })).toBeNull();
   });
+  /**
+   * @given The leads list read fails with 403, 429 or 500 and a problem body.
+   * @when The leads page loads.
+   * @then An alert shows without server diagnostic text and Create lead is disabled.
+   */
   it.each([403, 429, 500])(
     "bounds a %s list failure without server diagnostics",
     async (status) => {

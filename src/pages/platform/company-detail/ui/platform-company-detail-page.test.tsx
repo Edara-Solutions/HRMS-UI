@@ -185,6 +185,11 @@ describe("Platform Company workspace", () => {
     }
     expect(screen.getByRole("button", { name: "Delete Company" })).toBeEnabled();
   });
+  /**
+   * @given A Company on which the Freeze, Unfreeze, Suspend or Unsuspend command is available.
+   * @when The operator selects the command and then confirms it.
+   * @then Nothing is sent before confirmation, then exactly one POST with the Company ID and an empty body is sent and Command confirmed is shown.
+   */
   it.each([
     ["Freeze", "freeze", "ACTIVE", false],
     ["Unfreeze", "unfreeze", "ACTIVE", true],
@@ -279,6 +284,11 @@ describe("Platform Company workspace", () => {
       expect(net.count("PATCH /api/v1/platform/companies/{publicId}/subscription/trial")).toBe(1),
     );
   });
+  /**
+   * @given The suspend endpoint answers 403, 409, 429 or 500 with a problem body.
+   * @when The operator confirms Suspend.
+   * @then An alert shows, the Company is re-read, Suspend is sent once and not retried, no raw error text appears and Suspend stays disabled; for 403 and 409 the Platform identity is re-read once.
+   */
   it.each([403, 409, 429, 500])(
     "reconciles %i without retry or raw error disclosure",
     async (status) => {

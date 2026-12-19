@@ -101,6 +101,11 @@ describe("Request inspection and delivery", () => {
     expect(screen.queryByRole("button", { name: "Retry original delivery" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/canary/);
   });
+  /**
+   * @given An approved conversion request whose delivery is PENDING, SUCCEEDED or EXHAUSTED and can be read.
+   * @when The request detail page opens.
+   * @then The Retry original delivery button is shown but disabled.
+   */
   it.each(["PENDING", "SUCCEEDED", "EXHAUSTED"])(
     "%s delivery is inspectable but cannot be retried",
     async (status) => {

@@ -4,6 +4,11 @@ import { describe, expect, it } from "vitest";
 import { RefusalSurface } from "./refusal-surface";
 
 describe("bounded refusal presentation", () => {
+  /**
+   * @given The refusal surface in English or Arabic for each of five refusal kinds, with a recovery link.
+   * @when Each kind is rendered.
+   * @then The five headings are all different, the recovery link points to the given destination and no trace ID, public ID or internal detail appears.
+   */
   it.each(["en", "ar"] as const)(
     "keeps distinct refusal meanings and safe recovery in %s",
     (locale) => {

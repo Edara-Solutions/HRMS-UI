@@ -186,6 +186,11 @@ describe("SELF sessions workflow", () => {
     );
   });
 
+  /**
+   * @given A signed-in Platform or Company user lists another session, and the revoke request is refused with 404 because that session has already ended.
+   * @when They confirm revoking that session.
+   * @then The list refreshes without the ended session, the already-ended notice shows, the dialog closes and no internal detail is displayed.
+   */
   it.each([
     ["Platform", platformService, platformIdentity],
     ["Company", companyService, identity],

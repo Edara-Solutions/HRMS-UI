@@ -306,6 +306,7 @@ describe("audience credential page", () => {
    * @given The Company sign-in action encounters {{cause}}.
    * @when The employee submits the form.
    * @then The page shows generic sign-in feedback and hides internal details.
+   * @reviewed 78ba77240c8acf2dedf05969
    */
   it.each(signInFailures)(
     "shows the neutral Company sign-in message after $cause",
@@ -323,6 +324,7 @@ describe("audience credential page", () => {
    * @given The Platform sign-in action encounters {{cause}}.
    * @when The operator submits the form.
    * @then The page shows generic sign-in feedback and hides internal details.
+   * @reviewed ec44230a7fc305beb0e0b48a
    */
   it.each(signInFailures)(
     "shows the neutral Platform sign-in message after $cause",

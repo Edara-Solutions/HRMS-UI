@@ -74,6 +74,11 @@ describe("Global Platform trial expiry", () => {
     });
     expect(net.count(key)).toBe(1);
   });
+  /**
+   * @given The due-trial expiry endpoint answers 400, 403, 409, 429 or 500.
+   * @when The operator runs due-trial expiry.
+   * @then An indeterminate-outcome alert shows, the company list is refreshed, the command is sent once without retry, no zero count or diagnostic text appears, the dialog closes and the run button is disabled.
+   */
   it.each([400, 403, 409, 429, 500])(
     "treats %i as indeterminate, refreshes and never retries",
     async (status) => {

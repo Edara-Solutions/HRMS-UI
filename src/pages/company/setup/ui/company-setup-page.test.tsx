@@ -212,6 +212,11 @@ describe("Company setup checklist", () => {
     );
   });
 
+  /**
+   * @given A Company setup checklist in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when The page loads.
+   * @then The Start Roles transition is disabled while the workspace heading stays visible.
+   */
   it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
     "keeps reads but disables every transition in %s mode",
     async (mode) => {

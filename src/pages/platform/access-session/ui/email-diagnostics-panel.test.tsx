@@ -253,6 +253,11 @@ describe("bounded Company email diagnostics", () => {
     ).toEqual([original, original]);
   });
 
+  /**
+   * @given The diagnostic send endpoint answers 409 with EMAIL_DIAGNOSTIC_NOT_READY or DIAGNOSTIC_REQUEST_CONFLICT.
+   * @when The operator confirms a synthetic test send.
+   * @then The panel shows different safe copy for each code, sent the request once without an automatic retry, offers no new send button and leaks no internal detail.
+   */
   it.each(["EMAIL_DIAGNOSTIC_NOT_READY", "DIAGNOSTIC_REQUEST_CONFLICT"])(
     "reconciles %s with safe distinct copy and no automatic send",
     async (code) => {
@@ -300,6 +305,11 @@ describe("bounded Company email diagnostics", () => {
     expect(second.net.count(operations.diagnosticPreview.key)).toBe(0);
   });
 
+  /**
+   * @given A delegated session shows Company email content, and the send endpoint answers 403 with ACCESS_SESSION_INACTIVE or PERMISSION_DENIED while the session metadata still says OPEN.
+   * @when The operator confirms a synthetic test send.
+   * @then The Company preview and send button disappear at once and cached delegated Company data is cleared.
+   */
   it.each(["ACCESS_SESSION_INACTIVE", "PERMISSION_DENIED"])(
     "clears Company content immediately on %s even if session metadata remains OPEN",
     async (code) => {

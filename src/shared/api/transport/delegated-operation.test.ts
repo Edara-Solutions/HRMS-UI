@@ -79,6 +79,7 @@ describe("delegated Company operations", () => {
    * @given A diagnostic operation requires delegated access.
    * @when A direct Platform client tries to call it.
    * @then The client rejects the operation before making a network request.
+   * @reviewed 27c4b9f44bd8af1a43e66f7d
    */
   it.each([
     ["types", operations.diagnosticTypes],

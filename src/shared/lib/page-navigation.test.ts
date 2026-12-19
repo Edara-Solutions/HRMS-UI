@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 import { pageDestination } from "./page-destination";
 
 describe("page navigation boundary", () => {
+  /**
+   * @given A page destination that is protocol-relative, uses a backslash or tab to hide a host, or is an absolute https URL.
+   * @when The destination is resolved.
+   * @then It throws an invalid page destination error.
+   */
   it.each(["//evil.example", "/\\evil.example", "/\t/evil.example", "https://evil.example"])(
     "rejects off-origin destination %s",
     (to) => {

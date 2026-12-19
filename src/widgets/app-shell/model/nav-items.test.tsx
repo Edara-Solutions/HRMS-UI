@@ -10,6 +10,11 @@ const outline = (groups: ReturnType<typeof buildNavGroups>) =>
   groups.map((group) => [group.title, group.items.map((item) => item.label)]);
 
 describe("sidebar group map", () => {
+  /**
+   * @given A signed-in Company or Platform identity with no permissions.
+   * @when The sidebar groups are built.
+   * @then Only the Overview group with Dashboard remains, with no me-pages and no empty groups.
+   */
   it.each(["company", "platform"] as const)(
     "keeps %s me-pages out of the sidebar and hides empty groups",
     (audience) => {

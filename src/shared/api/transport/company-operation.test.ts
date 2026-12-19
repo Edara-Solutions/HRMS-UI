@@ -123,6 +123,7 @@ describe("session-scoped Company operations", () => {
    * @given Company overview accepts an optional include parameter.
    * @when The caller requests an overview variant.
    * @then The generated operation formats and parses the request and response.
+   * @reviewed 090485e74855d32509f0d5da
    */
   it.each([
     [undefined, ""],

@@ -153,6 +153,11 @@ describe("Company sender settings", () => {
     expect(net.calls.find((call) => call.key.startsWith("PUT"))?.input).toEqual({ body });
   });
 
+  /**
+   * @given A Company workspace in READ_ONLY, FROZEN or MAINTENANCE access mode.
+   * @when The email settings page opens.
+   * @then The Sender name field is shown but disabled and there is no Save settings button.
+   */
   it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
     "keeps settings readable but locked in %s",
     async (mode) => {

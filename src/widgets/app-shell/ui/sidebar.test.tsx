@@ -46,6 +46,11 @@ function renderSidebar(collapsed: boolean) {
 }
 
 describe("sidebar", () => {
+  /**
+   * @given A Company user with users:read and upcoming entries enabled, in an expanded or collapsed sidebar.
+   * @when The sidebar renders.
+   * @then Only Dashboard and People are links, People is the current page and the ten Soon entries are disabled text.
+   */
   it.each([false, true])(
     "renders Soon entries as disabled text, never links (collapsed=%s)",
     (collapsed) => {

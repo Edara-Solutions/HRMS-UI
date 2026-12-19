@@ -82,6 +82,11 @@ describe("Conversion transitions and original delivery", () => {
       ),
     ).toBe(false);
   });
+  /**
+   * @given A pending conversion request that is still approvable.
+   * @when A review command (approve, reject or change plan) runs.
+   * @then The request is read again first, then the command is sent exactly once to the Platform with its exact body and the request ID.
+   */
   it.each(["approve", "reject", "changePlan"] as const)(
     "%s rechecks the request and sends its exact body once",
     async (kind) => {
@@ -110,6 +115,11 @@ describe("Conversion transitions and original delivery", () => {
       });
     },
   );
+  /**
+   * @given A conversion request whose owner-onboarding delivery is PENDING, SUCCEEDED or EXHAUSTED.
+   * @when Retry eligibility is evaluated.
+   * @then canRetry returns false.
+   */
   it.each(["PENDING", "SUCCEEDED", "EXHAUSTED"])(
     "%s delivery cannot be retried",
     async (status) => {

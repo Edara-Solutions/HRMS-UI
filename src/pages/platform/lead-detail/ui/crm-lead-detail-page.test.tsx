@@ -168,6 +168,11 @@ describe("Platform lead workspace", () => {
     });
     expect(form.getByRole("textbox", { name: "Activity note" })).toHaveValue("");
   });
+  /**
+   * @given A QUALIFIED lead is open with the lead status override disabled or enabled.
+   * @when The operator opens Edit lead.
+   * @then Status offers Negotiation in both cases and offers the earlier stage Contacted only when the override is enabled.
+   */
   it.each([false, true])(
     "shows the correct edit options with status override %s",
     async (override) => {
@@ -201,6 +206,11 @@ describe("Platform lead workspace", () => {
     await waitFor(() => expect(net.count(operations.eligibility.key)).toBeGreaterThan(1));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
+  /**
+   * @given The Edit lead dialog shows Egypt and Cairo, and the operator either changes the country to United States or only renames the company.
+   * @when They save the change.
+   * @then One update is sent with only the changed fields (country with city cleared, or the new name), and a country change switches the state options to US states.
+   */
   it.each([false, true])(
     "updates the saved lead location correctly when country changes: %s",
     async (changeCountry) => {

@@ -23,6 +23,11 @@ describe("Custom conversion setup prerequisites", () => {
     expect(validTrialEndDate("invalid", now)).toBe(false);
   });
   it("permits a ordered dependency graph", () => expect(validSetup([profile, roles])).toBe(true));
+  /**
+   * @given A custom conversion setup draft that is empty, repeats a step, repeats a sequence number, starts at sequence 0, uses a fractional sequence, omits a required dependency, or has a dependency cycle or self-dependency.
+   * @when The draft is validated.
+   * @then Validation returns false, so the setup is blocked.
+   */
   it.each(
     [
       [],
