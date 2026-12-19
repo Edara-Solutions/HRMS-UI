@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { accessSessionBody } from "../../../../test/platform-access-session-fixtures";
 import { type AccessSession, canClose, sessionLiveness, workspaceSearchSchema } from "./session";

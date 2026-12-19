@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { operation as plansOperation } from "@/generated/public/get-api-v1-public-plans";
 import { operation as healthOperation } from "@/generated/public/get-health";

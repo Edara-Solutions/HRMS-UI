@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { operation as companyMe } from "@/generated/company/get-api-v1-company-me";
 import { operation as logout } from "@/generated/company/post-api-v1-company-auth-logout";

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import {
   appendAuditFilterParams,
@@ -8,13 +8,18 @@ import {
 } from "./audit-filters";
 
 describe("applyAuditFilterChange", () => {
+  /**
+   * @given An audit filter set holds a cursor and an outcome.
+   * @when A different outcome is applied through the filter change.
+   * @then The next filters keep the limit, take the new outcome and drop the cursor.
+   */
   it("drops the cursor whenever a filter changes", () => {
     const next = applyAuditFilterChange(
       { cursor: "opaque-current", limit: 50, outcome: "SUCCESS" as AuditOutcome },
       { outcome: "FAILURE" },
     );
 
-    expect(next).toEqual({ cursor: undefined, limit: 50, outcome: "FAILURE" });
+    expect(next).toEqual<unknown>({ cursor: undefined, limit: 50, outcome: "FAILURE" });
   });
 
   it("drops the cursor even when the change clears a filter", () => {

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
 
 import { notificationRow } from "../../../test/notification-fixtures";
 import type { NotificationFeedItem } from "../api/notification-transport";

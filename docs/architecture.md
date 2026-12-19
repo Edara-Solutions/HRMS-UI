@@ -31,9 +31,6 @@ Run these from the repository root.
 | `bun run architecture:check` | Before handoff. Fails on a new violation, a duplicate or obsolete baseline row, or an added exemption. |
 | `bun run architecture:test` | When changing the checker. Add a failing example and a permitted example for each new rule. |
 
-If the local Vitest executable shim fails, run the same suite directly with
-`node node_modules/vitest/vitest.mjs run scripts/check-architecture.test.mjs`.
-
 1. Search [the baseline](architecture-baseline.txt) for the file you are changing. A row covers only the listed rule, source file and dependency or operation. Repeated occurrences have numbered entries. Blank lines and comments can move without changing the allowance.
 2. Keep unrelated cleanup separate. For a repair, capture current behavior in a test, change the owner or dependency, then remove only the resolved rows in the same change. A rename that moves a violation requires fixing it. Never regenerate the baseline to make CI green.
 3. Run the checker and relevant behavior tests. Review any changed public exports, caller paths and generated diffs. If a rule flags legitimate code, document the precise exception and test the rule change.

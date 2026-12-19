@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
 import { auditEventCatalog, auditEventMetadata } from "../src/shared/audit-catalog";
 import { collectAuditCatalogMetadata } from "./audit-catalog-metadata.mjs";

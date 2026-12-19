@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 
 import { ContractViolation, platformCommunicationsOperations as operations } from "@/shared/api";
 

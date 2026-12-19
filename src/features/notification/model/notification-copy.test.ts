@@ -1,7 +1,7 @@
+import { beforeAll, describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 
 import i18next from "i18next";
-import { beforeAll, describe, expect, it } from "vitest";
 
 import type { SupportedLocale } from "@/shared/i18n";
 

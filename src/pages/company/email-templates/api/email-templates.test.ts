@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ContractViolation } from "@/shared/api";
 import { useCompanySession } from "@/shared/auth";
@@ -24,6 +25,11 @@ vi.mock("@/shared/api/transport/operation-request", async (original) => {
 afterEach(() => useCompanySession.getState().clearSession());
 
 describe("Company email type detail", () => {
+  /**
+   * @given A Company session exists and the email type endpoint returns one type.
+   * @when The detail query for that key is fetched under the session user's identity.
+   * @then The type is returned and the request carries only the key as a path parameter.
+   */
   it("requests the selected key under the current Company identity", async () => {
     const net = operationNetwork.install();
     const type = emailTypesBody().items[0];
@@ -33,7 +39,7 @@ describe("Company email type detail", () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     expect(
       await client.fetchQuery(emailTemplateQueries(session.user.publicId).detail(type.key)),
-    ).toEqual(type);
+    ).toEqual<unknown>(type);
     expect(net.calls[0]?.input).toEqual({ params: { key: type.key } });
     client.clear();
   });

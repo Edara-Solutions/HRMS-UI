@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import {
   platformCommunicationsOperations as operations,
@@ -42,15 +42,27 @@ describe("Platform notification settings API", () => {
     usePlatformSession.getState().clearSession();
   });
 
+  /**
+   * @given An operator reads the notification settings.
+   * @when The settings query key is built.
+   * @then The key equals the platform key for that operator and operation, and the query has a fetch function.
+   */
   it("owns identity/resource keys for settings read", () => {
-    expect(queries.settings.queryKey).toEqual(
+    expect(queries.settings.queryKey).toEqual<unknown>(
       platformQueryKey(userPublicId, operations.notificationSettings),
     );
     expect(queries.settings.queryFn).toBeDefined();
   });
 
+  /**
+   * @given An operator reads the roles offered for notification routing.
+   * @when The roles query key is built.
+   * @then The key equals the platform roles key with the routing suffix for that operator, and the query has a fetch function.
+   */
   it("owns identity/resource keys for roles read", () => {
-    expect(queries.roles.queryKey).toEqual(platformQueryKey(userPublicId, people.roles, "routing"));
+    expect(queries.roles.queryKey).toEqual<unknown>(
+      platformQueryKey(userPublicId, people.roles, "routing"),
+    );
     expect(queries.roles.queryFn).toBeDefined();
   });
 
@@ -161,12 +173,15 @@ describe("Platform notification settings API", () => {
     expect(call?.audience).toBe("platform");
   });
 
+  /**
+   * @given Notification settings take no parameters.
+   * @when The settings read query key is built for an operator.
+   * @then The key holds only the platform audience, the operator and the operation key.
+   */
   it("cache key for settings is parameterless per user", () => {
-    expect(platformReadQuery(userPublicId, operations.notificationSettings).queryKey).toEqual([
-      "platform",
-      userPublicId,
-      operations.notificationSettings.key,
-    ]);
+    expect(
+      platformReadQuery(userPublicId, operations.notificationSettings).queryKey,
+    ).toEqual<unknown>(["platform", userPublicId, operations.notificationSettings.key]);
   });
 
   it("cache key for roles includes routing suffix", () => {

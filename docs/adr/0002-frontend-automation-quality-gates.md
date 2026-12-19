@@ -6,13 +6,13 @@ Accepted.
 
 ## Context
 
-The frontend needs automated checks that are strong enough to protect `main` but light enough that developers still commit in small, frequent slices. The stack is Bun, Vite, React, TypeScript, `bun fmt`, `bun lint`, Vitest, Playwright, and React Doctor.
+The frontend needs automated checks that are strong enough to protect `main` but light enough that developers still commit in small, frequent slices. The stack is Bun, Vite, React, TypeScript, `bun fmt`, `bun lint`, `bun test`, Playwright, and React Doctor.
 
 The existing local baseline has separate owners for different concerns:
 
 - TypeScript owns type correctness.
 - `bun fmt` and `bun lint` (Bun built-ins, configured in `bunfig.toml`) own formatting and general linting.
-- Vitest owns unit and component behavior.
+- `bun test` (with jsdom and Testing Library) owns unit and component behavior.
 - Playwright owns browser-level smoke coverage.
 - React Doctor owns React, accessibility, performance, and maintainability advice.
 

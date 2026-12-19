@@ -54,12 +54,26 @@ export function plan(test) {
       kind: "playwright",
     };
   }
-  const prefix =
-    repo === "backend" ? ["--env-file=.env.test", "vitest"] : ["node_modules/vitest/vitest.mjs"];
+  if (repo === "ui") {
+    return {
+      repo,
+      bin: "bun",
+      args: ["test", "--isolate", `./${file}`, "--test-name-pattern", exact],
+      kind: "bun",
+    };
+  }
   return {
     repo,
-    bin: repo === "backend" ? "bun" : process.execPath,
-    args: [...prefix, "run", file, "--testNamePattern", exact, "--reporter=default"],
+    bin: "bun",
+    args: [
+      "--env-file=.env.test",
+      "vitest",
+      "run",
+      file,
+      "--testNamePattern",
+      exact,
+      "--reporter=default",
+    ],
     kind: "vitest",
   };
 }

@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Dialog, DialogTitle, useDialogIds } from "./dialog";
 

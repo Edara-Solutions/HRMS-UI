@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 vi.hoisted(() => {
   const storage = new Map<string, string>();
@@ -192,6 +192,7 @@ describe("delegated Company operations", () => {
    * @given A cache contains delegated work for a Platform operator.
    * @when The wrapper builds the operation key and its prefix.
    * @then Both include the operator and Access Session while omitting credentials.
+   * @reviewed e282c6425d869d6c90f0b0e3
    */
   it("roots cache keys at the delegated audience, operator and Access Session", () => {
     const key = delegatedQueryKey("operator", sessionPublicId, operations.auditTrail, "1");
@@ -202,7 +203,7 @@ describe("delegated Company operations", () => {
       operations.auditTrail.key,
       "1",
     ]);
-    expect(delegatedQueryKey("operator", sessionPublicId)).toEqual(key.slice(0, 3));
+    expect(delegatedQueryKey("operator", sessionPublicId)).toEqual<unknown>(key.slice(0, 3));
     expect(JSON.stringify(key)).not.toMatch(/access-canary|refresh-canary/);
   });
 });

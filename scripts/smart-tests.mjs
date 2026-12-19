@@ -21,13 +21,16 @@ const testFile = /\.(?:spec|test)\.[cm]?[jt]sx?$/;
 const disabledSpec = /(?:^|\/)platform-disabled\.spec\.ts$/;
 // Paths whose change can alter any test: configuration, dependencies, contracts and the pipeline.
 const globalInput =
-  /^(?:package(?:-lock)?\.json$|bun\.lockb?$|(?:tsconfig|vitest|vite|playwright)\.[^/]*$|index\.html$|src\/test\/setup\.ts$|contracts\/openapi[^/]*$|scripts\/run-e2e\.mjs$|\.github\/)/;
+  /^(?:package(?:-lock)?\.json$|bun\.lockb?$|(?:bunfig|tsconfig|vite|playwright)\.[^/]*$|index\.html$|src\/test\/setup\.ts$|contracts\/openapi[^/]*$|scripts\/run-e2e\.mjs$|\.github\/)/;
 // Directories whose files are indexed, imported by tests, or served to the browser under test.
 const sourceScope = /^(?:src|public|tests|scripts|contracts\/generated)\//;
 const inventoryDirs = ["src", "tests", "scripts", "contracts/generated"];
-// Keep in step with `test.setupFiles` in vitest.config.ts (a unit test guards this).
+// Keep in step with `test.preload` in bunfig.toml (a unit test guards this).
 export const setupFiles = ["src/test/setup.ts"];
 const batchSize = 60;
+
+// `bun test` treats a bare argument as a substring filter; a `./` prefix selects that exact path.
+const exactPath = (file) => `./${file}`;
 
 const isE2e = (file) => file.startsWith("tests/e2e/");
 
@@ -232,7 +235,7 @@ export function buildCommands({ files, selected, only, ci = false }) {
     if (units.length === all.length && units.length) commands.push({ args: ["run", "test"] });
     else
       for (let i = 0; i < units.length; i += batchSize)
-        commands.push({ args: ["run", "test", ...units.slice(i, i + batchSize)] });
+        commands.push({ args: ["run", "test", ...units.slice(i, i + batchSize).map(exactPath)] });
   }
   if (only !== "unit") {
     const all = tests.filter(isE2e);

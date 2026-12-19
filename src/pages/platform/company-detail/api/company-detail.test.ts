@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ContractViolation } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";

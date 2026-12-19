@@ -1,6 +1,7 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
 import { act } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { createAudienceSessionStore } from "./audience-session";

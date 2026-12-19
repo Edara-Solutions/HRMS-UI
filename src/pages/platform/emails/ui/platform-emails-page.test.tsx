@@ -1,5 +1,6 @@
+import { expect, it, vi } from "bun:test";
+
 import { screen, within } from "@testing-library/react";
-import { expect, it, vi } from "vitest";
 
 import { platformCommunicationsOperations as operations } from "@/shared/api";
 

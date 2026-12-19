@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ContractViolation, platformCommunicationsOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
@@ -98,12 +99,23 @@ describe("catalogue contract ownership", () => {
         ContractViolation,
       );
     });
+  /**
+   * @given An operator reads the preview of one email type in one locale.
+   * @when The query keys for that preview and for other operators, keys, locales and email resources are compared.
+   * @then The key is rooted at the platform audience, operator, operation, key and locale, differs for each variation and holds no credentials.
+   */
   it("keys identity, resource and locale without credentials", () => {
     const userPublicId = "operator-a";
     const key = platformCommunicationsIds.emailTypeKey;
     const locale = "en";
     const first = emailQueries(userPublicId).preview(key, locale).queryKey;
-    expect(first).toEqual(["platform", userPublicId, operations.emailPreview.key, key, locale]);
+    expect(first).toEqual<unknown>([
+      "platform",
+      userPublicId,
+      operations.emailPreview.key,
+      key,
+      locale,
+    ]);
     expect(first).not.toEqual(emailQueries("operator-b").preview(key, locale).queryKey);
     expect(first).not.toEqual(emailQueries(userPublicId).preview("other-key", locale).queryKey);
     expect(first).not.toEqual(emailQueries(userPublicId).preview(key, "ar").queryKey);

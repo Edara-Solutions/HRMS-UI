@@ -1,6 +1,7 @@
+import { describe, expect, it, vi } from "bun:test";
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
 
 import { OperationRefusal } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";

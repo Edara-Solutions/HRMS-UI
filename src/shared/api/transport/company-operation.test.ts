@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 vi.hoisted(() => {
   const storage = new Map<string, string>();
@@ -45,10 +45,13 @@ describe("session-scoped Company operations", () => {
    * @given A Company user has a live session.
    * @when The Company transport reads the profile.
    * @then The request uses the session token and omits an explicit Company identifier.
+   * @reviewed e3adf2f4d2edf4e9e548c1e7
    */
   it("reads through the Company client with the session token and no Company identifier", async () => {
     const requests = stubNetwork({ "GET /api/v1/company/registry": () => json(registry) });
-    await expect(requestCompanyOperation(operations.registry, {})).resolves.toEqual(registry);
+    await expect(requestCompanyOperation(operations.registry, {})).resolves.toEqual<unknown>(
+      registry,
+    );
     expect(requests).toEqual([
       {
         key: "GET /api/v1/company/registry",
@@ -62,11 +65,12 @@ describe("session-scoped Company operations", () => {
    * @given A Company query needs an identity-scoped cache key.
    * @when The wrapper builds that key.
    * @then It includes the audience and identity without session credentials.
+   * @reviewed fe6a0d95de34da1cb428eb7a
    */
   it("roots cache keys at audience and identity, never at a token or Company ID", () => {
     const user = companySessionFixture().user;
     const key = companyReadQuery(user.publicId, operations.registry).queryKey;
-    expect(key).toEqual(["company", user.publicId, "GET /api/v1/company/registry"]);
+    expect(key).toEqual<unknown>(["company", user.publicId, "GET /api/v1/company/registry"]);
     expect(JSON.stringify(key)).not.toMatch(/access-canary|refresh-canary/);
     expect(JSON.stringify(key)).not.toContain(user.companyPublicId);
     expect(companyQueryKey("other-user", operations.registry)).not.toEqual(key);

@@ -1,5 +1,6 @@
-import "@testing-library/jest-dom/vitest";
-import { vi } from "vitest";
+import { expect, vi } from "bun:test";
+
+import * as jestDomMatchers from "@testing-library/jest-dom/matchers";
 
 import { i18next } from "@/shared/i18n";
 
@@ -21,6 +22,8 @@ import enNotification from "../../public/locales/en/notification.json";
 import enOrganization from "../../public/locales/en/organization.json";
 import enPeople from "../../public/locales/en/people.json";
 import enPlatformPeople from "../../public/locales/en/platform-people.json";
+
+expect.extend(jestDomMatchers);
 
 // Locale loading must not race transport tests that replace global fetch. The real
 // shipped resources below remain authoritative; browser tests exercise the HTTP backend.

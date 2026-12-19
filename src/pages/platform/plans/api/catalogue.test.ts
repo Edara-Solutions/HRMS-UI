@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it, vi } from "bun:test";
+
 import { QueryClient } from "@tanstack/react-query";
-import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ContractViolation, platformPlanOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
@@ -79,9 +80,14 @@ describe("catalogue contract ownership", () => {
     ],
   ] as const;
   for (const [operation, status, input, body] of cases)
+    /**
+     * @given A plan catalogue operation declares request and response contracts for the platform audience.
+     * @when A valid request, declared problem statuses, an undeclared status and a throttled problem are parsed.
+     * @then The request and response round-trip, declared problems keep their status, and an undeclared response or a 429 is a contract violation.
+     */
     it(`pins ${operation.key} to its declared contracts`, () => {
       expect(operation.audience).toBe("platform");
-      expect(operation.parseRequest(input)).toEqual(input);
+      expect(operation.parseRequest(input)).toEqual<unknown>(input);
       expect(operation.parseResponse(status, body)).toEqual(body);
       for (const failure of [400, 401, 403, 404])
         expect(operation.parseResponse(failure, problemBody(failure))).toMatchObject({
@@ -92,10 +98,15 @@ describe("catalogue contract ownership", () => {
       );
       expect(() => operation.parseResponse(429, problemBody(429))).toThrow(ContractViolation);
     });
+  /**
+   * @given An operator reads the effective price of a plan for an explicit market.
+   * @when The effective price query key is built and compared with keys for other operators, resources and markets.
+   * @then The key is rooted at the platform audience, operator, operation, plan and market, differs for each variation and holds no credentials.
+   */
   it("keys identity, resource and explicit market without credentials", () => {
     const query = { currencyCode: "USD", billingInterval: "monthly" as const };
     const first = effectiveQuery("operator-a", planId, query).queryKey;
-    expect(first).toEqual([
+    expect(first).toEqual<unknown>([
       "platform",
       "operator-a",
       operations.effective.key,

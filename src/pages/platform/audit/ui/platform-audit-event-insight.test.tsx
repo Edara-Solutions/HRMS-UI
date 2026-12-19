@@ -1,5 +1,6 @@
+import { describe, expect, it } from "bun:test";
+
 import { cleanup, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
 
 import { PlatformAuditEventInsight } from "./platform-audit-event-insight";
 

@@ -61,3 +61,9 @@ ignorePatterns = [
 # Cosmetic: flags a dead `let x = ""` initialiser; Biome recommended has no equivalent.
 "no-useless-assignment" = "off"
 "typescript/no-unused-expressions" = "error"
+
+[test]
+# Unit tests only: src and scripts. Playwright specs under tests/e2e are never collected.
+pathIgnorePatterns = ["tests/**", "contracts/**", "public/**"]
+preload = ["./src/test/setup.ts"]
+environment = "jsdom"

@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it } from "bun:test";
 
 import { inspect, statusOf } from "../test-documentation.mjs";
 
@@ -38,9 +38,10 @@ it("catches stale written scenarios and accepts corrected text", () => {
  * @given An imported alias declares a table of cases.
  * @when A row changes but the body stays the same.
  * @then The fingerprint changes and the documentation requires review.
+ * @reviewed 588bd9fe692736591e46dbf1
  */
 it("checks table inputs and imported aliases", () => {
   const text =
-    'import {it as check} from "vitest";\n' + notes + 'check.each([1,2])("item %i", () => {});';
+    'import {it as check} from "bun:test";\n' + notes + 'check.each([1,2])("item %i", () => {});';
   expect(statusOf(example(text.replace("[1,2]", "[1,3]")), new Map(), example(text))).toBe("stale");
 });
