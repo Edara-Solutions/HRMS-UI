@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -188,21 +190,24 @@ describe("Platform Company workspace", () => {
     ["Unfreeze", "unfreeze", "ACTIVE", true],
     ["Suspend", "suspend", "ACTIVE", false],
     ["Unsuspend", "unsuspend", "SUSPENDED", false],
-  ] as const)("confirms %s and sends exactly one bodyless transition", async (name, command, status, frozen) => {
-    const { net } = open({ status, frozen });
-    const key = `POST /api/v1/platform/companies/{publicId}/${command}`;
-    net.on(key, () => ({ status: 204 }));
-    await selectSection("Access & lifecycle");
-    await click(name);
-    expect(net.count(key)).toBe(0);
-    await confirm(name);
-    expect(await screen.findByRole("status")).toHaveTextContent("Command confirmed");
-    expect(net.calls.find((call) => call.key === key)?.input).toEqual({
-      params: { publicId: companyIds.company },
-      body: {},
-    });
-    expect(net.count(key)).toBe(1);
-  });
+  ] as const)(
+    "confirms %s and sends exactly one bodyless transition",
+    async (name, command, status, frozen) => {
+      const { net } = open({ status, frozen });
+      const key = `POST /api/v1/platform/companies/{publicId}/${command}`;
+      net.on(key, () => ({ status: 204 }));
+      await selectSection("Access & lifecycle");
+      await click(name);
+      expect(net.count(key)).toBe(0);
+      await confirm(name);
+      expect(await screen.findByRole("status")).toHaveTextContent("Command confirmed");
+      expect(net.calls.find((call) => call.key === key)?.input).toEqual({
+        params: { publicId: companyIds.company },
+        body: {},
+      });
+      expect(net.count(key)).toBe(1);
+    },
+  );
   it("activation GET is pure and evaluation requires explicit confirmation", async () => {
     const { net } = open({ status: "ONBOARDING", ready: true });
     const key = "POST /api/v1/platform/companies/{publicId}/activation/evaluate";
@@ -274,24 +279,25 @@ describe("Platform Company workspace", () => {
       expect(net.count("PATCH /api/v1/platform/companies/{publicId}/subscription/trial")).toBe(1),
     );
   });
-  it.each([
-    403, 409, 429, 500,
-  ])("reconciles %i without retry or raw error disclosure", async (status) => {
-    const { net } = open();
-    const key = "POST /api/v1/platform/companies/{publicId}/suspend";
-    net.on(key, () => ({ status, body: problemBody(status) }));
-    await selectSection("Access & lifecycle");
-    await click("Suspend");
-    await confirm("Suspend");
-    await screen.findByRole("alert");
-    await waitFor(() =>
-      expect(net.count("GET /api/v1/platform/companies/{publicId}")).toBeGreaterThan(1),
-    );
-    expect(net.count(key)).toBe(1);
-    expect(screen.queryByText(/canary/)).toBeNull();
-    expect(screen.getByRole("button", { name: "Suspend" })).toBeDisabled();
-    if (status === 403 || status === 409) expect(net.count("GET /api/v1/platform/me")).toBe(1);
-  });
+  it.each([403, 409, 429, 500])(
+    "reconciles %i without retry or raw error disclosure",
+    async (status) => {
+      const { net } = open();
+      const key = "POST /api/v1/platform/companies/{publicId}/suspend";
+      net.on(key, () => ({ status, body: problemBody(status) }));
+      await selectSection("Access & lifecycle");
+      await click("Suspend");
+      await confirm("Suspend");
+      await screen.findByRole("alert");
+      await waitFor(() =>
+        expect(net.count("GET /api/v1/platform/companies/{publicId}")).toBeGreaterThan(1),
+      );
+      expect(net.count(key)).toBe(1);
+      expect(screen.queryByText(/canary/)).toBeNull();
+      expect(screen.getByRole("button", { name: "Suspend" })).toBeDisabled();
+      if (status === 403 || status === 409) expect(net.count("GET /api/v1/platform/me")).toBe(1);
+    },
+  );
   it("hides operations and their reads without permissions", async () => {
     const { net } = open({ permissions: ["companies:read"] });
     await screen.findByText("Registry isActive (read-only)");

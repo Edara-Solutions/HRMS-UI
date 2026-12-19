@@ -1,6 +1,7 @@
 import { CreditCard } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { defaultTablePageSize } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";

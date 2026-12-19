@@ -1,11 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { z } from "zod";
+
 import {
   accessSessionOperations,
   ContractViolation,
+  delegatedCompanyOperations as operations,
   delegatedQueryKey,
   OperationRefusal,
-  delegatedCompanyOperations as operations,
   platformQueryKey,
   requestDelegatedOperation,
   requestPlatformOperation,

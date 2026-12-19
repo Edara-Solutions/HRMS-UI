@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { CompanyBranchPicker, companyBranchesQuery } from "@/features/company-branch-picker";
+
+import { companyBranchesQuery, CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
@@ -14,6 +15,7 @@ import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import { createPerson, employeeCodePreviewQuery, rosterRoot } from "../api/people";
 
 const createSchema = z.object({

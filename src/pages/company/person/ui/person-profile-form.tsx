@@ -4,10 +4,10 @@ import { Save, TriangleAlert } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+
 import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
-
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { formatCalendarDate, todayCalendarDate } from "@/shared/lib/format-date";
@@ -20,6 +20,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { employmentNoteMaxLength } from "@/widgets/employment-history";
+
 import { personQueries, personRoots, updatePerson } from "../api/person";
 import {
   buildPersonUpdate,
@@ -31,10 +32,10 @@ import {
   isPersonField,
   isReactivation,
   mayBreakOwnerContinuity,
+  personFormSchema,
   type PersonFormValues,
   type PersonRecord,
   type PersonTarget,
-  personFormSchema,
   returnDateProblem,
   statusOptionsFor,
   toPersonForm,

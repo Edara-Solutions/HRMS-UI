@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Building2, Mail, PauseCircle, PlayCircle, RefreshCw, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformCommand } from "@/features/platform-communications-command";
 import { platformCommunicationsOperations as operations, usePlatformAccess } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";
@@ -15,6 +16,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
+
 import { changeSending, type SendingContextStatus, sendingQuery } from "../api/email-sending";
 
 const CONTEXT_ORDER = ["EDARA", "COMPANY"] as const;

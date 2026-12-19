@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Mail } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   OperationRefusal,
@@ -17,6 +18,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { QueryPanel } from "@/shared/ui/query-panel";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { emailQueries } from "../api/emails";
 import { contextLabel, criticalityLabel, platformEmailTypes } from "../model/emails";
 import { TemplatePreview } from "./template-preview";

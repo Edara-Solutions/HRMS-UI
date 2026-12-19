@@ -1,4 +1,5 @@
 import { useRef } from "react";
+
 import { cn } from "@/shared/lib/cn";
 import { useClippedText } from "@/shared/lib/use-clipped-text";
 import { Tooltip, type TooltipPlacement } from "@/shared/ui/tooltip";

@@ -1,8 +1,10 @@
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
+
 import { useAutoDismiss } from "../lib/use-auto-dismiss";
 import { knownNotificationEntry } from "../model/notification-catalog";
 import { resolveNotificationCopy } from "../model/notification-copy";

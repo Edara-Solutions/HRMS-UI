@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import type { ActionAvailability } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { formatInstant } from "@/shared/lib/format-instant";
@@ -8,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { assignPersonRole, revokePersonRole, transferOwnership } from "../api/person";
 import type { PersonRecord, PersonTarget, RoleAssignment, RoleSummary } from "../model/person";
 import type { useConfirmedCommand } from "../model/use-confirmed-command";

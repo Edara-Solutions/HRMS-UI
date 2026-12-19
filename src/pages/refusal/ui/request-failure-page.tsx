@@ -1,8 +1,10 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
+
 import { OperationRefusal } from "@/shared/api";
 import { projectDenialResponse, RouteAccessRefusal } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
+
 import { RefusalPage } from "./refusal-page";
 
 /** A bounded application error boundary: no stack, raw problem, route or target identifier. */

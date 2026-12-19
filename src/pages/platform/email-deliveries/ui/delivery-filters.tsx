@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Filter, RotateCcw, Search } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   platformCommunicationsOperations as operations,
   platformCompanyOperations,
@@ -14,6 +15,7 @@ import { DateTimePicker, type DateTimePickerText } from "@/shared/ui/date-time-p
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui/select";
+
 import {
   companyFilterOptionsQuery,
   emailTypeFilterOptionsQuery,

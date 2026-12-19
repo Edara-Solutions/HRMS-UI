@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   platformLeadOperations as operations,
   platformQueryKey,
@@ -9,6 +10,7 @@ import {
   usePlatformMutationRecovery,
 } from "@/shared/api";
 import { defaultTablePageSize } from "@/shared/config";
+
 import { type LeadCommandInput, runLeadCommand } from "../api/crm";
 
 const readOperations = [

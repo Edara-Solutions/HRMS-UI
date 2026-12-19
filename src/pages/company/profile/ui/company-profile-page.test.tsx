@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import {
   accessPolicyBody,
@@ -169,19 +171,18 @@ describe("Company organization profile", () => {
     expect(net.count(updateKey)).toBe(1);
   });
 
-  it.each([
-    "READ_ONLY",
-    "FROZEN",
-    "MAINTENANCE",
-  ])("keeps the profile readable but not editable in %s mode", async (mode) => {
-    renderProfile({ mode });
-    const name = await screen.findByLabelText("Company name");
-    await waitFor(() => expect(name).toBeDisabled());
-    expect(screen.queryByRole("button", { name: "Save profile" })).toBeNull();
-    expect(
-      screen.getAllByText("Changes are paused for your company workspace.").length,
-    ).toBeGreaterThan(0);
-  });
+  it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
+    "keeps the profile readable but not editable in %s mode",
+    async (mode) => {
+      renderProfile({ mode });
+      const name = await screen.findByLabelText("Company name");
+      await waitFor(() => expect(name).toBeDisabled());
+      expect(screen.queryByRole("button", { name: "Save profile" })).toBeNull();
+      expect(
+        screen.getAllByText("Changes are paused for your company workspace.").length,
+      ).toBeGreaterThan(0);
+    },
+  );
 
   it("shows a read-only summary with no edit controls without the update permission", async () => {
     renderProfile({ permissions: ["company-profiles:read"] });

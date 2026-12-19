@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+
 import type { SupportedLocale } from "@/shared/i18n";
 
 export type ThemeMode = "light" | "dark";

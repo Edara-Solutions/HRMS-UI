@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ChangePasswordForm } from "@/features/auth";
 import { readCredentialContext, retainCredentialContext, useAudienceSession } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
@@ -9,6 +10,7 @@ import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/u
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { PasswordInput } from "@/shared/ui/password-input";
+
 import type { SelfIdentity, SelfService } from "../api/self-service";
 
 interface SecurityPanelProps {

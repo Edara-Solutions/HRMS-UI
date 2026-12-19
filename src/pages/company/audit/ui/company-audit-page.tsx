@@ -1,8 +1,9 @@
 import { ChevronLeft, ChevronRight, Shield } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import {
-  AuditFilterBar,
   applyAuditFilterChange,
+  AuditFilterBar,
   auditNamespace,
   clearedAuditFilters,
 } from "@/features/audit-filters";
@@ -18,13 +19,13 @@ import {
 } from "@/shared/lib/page-navigation";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
+
 import {
-  type CompanyAuditTrailParams,
   companyAuditEventTypes,
+  type CompanyAuditTrailParams,
   searchCompanyAuditActors,
   useCompanyAuditTrail,
 } from "../api/audit";
-
 import { pageSearchSchema } from "../model/page-search";
 import { CompanyAuditTable } from "./company-audit-table";
 

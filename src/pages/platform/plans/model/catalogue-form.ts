@@ -1,5 +1,7 @@
 import { z } from "zod";
+
 import { platformPlanOperations as operations } from "@/shared/api";
+
 import type { Plan } from "../api/catalogue";
 
 export const planFeatures = ["ATTENDANCE", "ANALYTICS", "OVERVIEW", "TEAM_MANAGEMENT"];

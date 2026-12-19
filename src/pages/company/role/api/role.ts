@@ -1,7 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
-  companyQueryKey,
   companyPeopleOperations as operations,
+  companyQueryKey,
   requestCompanyOperation,
   sendCompanyCommand,
 } from "@/shared/api";

@@ -1,4 +1,5 @@
 import type { RefusalMode } from "@/generated/authorization";
+
 import { ContractViolation } from "../contracts/contract-runtime";
 import { OperationRefusal } from "../transport/operation-request";
 

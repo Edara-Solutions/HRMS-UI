@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { platformLeadOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -166,20 +168,20 @@ describe("Platform lead workspace", () => {
     });
     expect(form.getByRole("textbox", { name: "Activity note" })).toHaveValue("");
   });
-  it.each([
-    false,
-    true,
-  ])("shows the correct edit options with status override %s", async (override) => {
-    vi.stubEnv("ALLOW_LEAD_STATUS_OVERRIDE", String(override));
-    open(leadPermissions, leadDetailBody({ lead: leadBody({ status: "QUALIFIED" }) }));
-    fireEvent.click(await screen.findByRole("button", { name: "Edit lead" }));
-    await waitFor(() =>
-      expect(screen.getByRole("combobox", { name: "State / Region" })).toBeEnabled(),
-    );
-    const options = within(screen.getByRole("combobox", { name: "Status" }));
-    expect(options.getByRole("option", { name: "Negotiation" })).toBeInTheDocument();
-    expect(!!options.queryByRole("option", { name: "Contacted" })).toBe(override);
-  });
+  it.each([false, true])(
+    "shows the correct edit options with status override %s",
+    async (override) => {
+      vi.stubEnv("ALLOW_LEAD_STATUS_OVERRIDE", String(override));
+      open(leadPermissions, leadDetailBody({ lead: leadBody({ status: "QUALIFIED" }) }));
+      fireEvent.click(await screen.findByRole("button", { name: "Edit lead" }));
+      await waitFor(() =>
+        expect(screen.getByRole("combobox", { name: "State / Region" })).toBeEnabled(),
+      );
+      const options = within(screen.getByRole("combobox", { name: "Status" }));
+      expect(options.getByRole("option", { name: "Negotiation" })).toBeInTheDocument();
+      expect(!!options.queryByRole("option", { name: "Contacted" })).toBe(override);
+    },
+  );
   it("prefills the edit contact modal, saves changed fields, and refreshes eligibility", async () => {
     const net = open();
     net.on(operations.updateContact.key, () => ({ status: 200, body: contactBody() }));
@@ -199,44 +201,44 @@ describe("Platform lead workspace", () => {
     await waitFor(() => expect(net.count(operations.eligibility.key)).toBeGreaterThan(1));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
-  it.each([
-    false,
-    true,
-  ])("updates the saved lead location correctly when country changes: %s", async (changeCountry) => {
-    const net = open();
-    net.on(operations.update.key, () => ({
-      status: 200,
-      body: { lead: leadBody(), contacts: [contactBody()] },
-    }));
-    fireEvent.click(await screen.findByRole("button", { name: "Edit lead" }));
-    const dialog = within(await screen.findByRole("dialog", { name: "Edit lead" }));
-    const country = dialog.getByRole("combobox", { name: "Country" });
-    expect(country).toHaveTextContent("Egypt");
-    expect(dialog.getByRole("combobox", { name: "State / Region" })).toHaveTextContent("Cairo");
-    if (changeCountry) {
-      await waitFor(() => expect(country).toBeEnabled());
-      fireEvent.click(country);
-      fireEvent.click(await screen.findByRole("option", { name: "United States" }));
-      const state = dialog.getByRole("combobox", { name: "State / Region" });
-      expect(state).not.toHaveTextContent("Cairo");
-      await waitFor(() => expect(state).toBeEnabled());
-      fireEvent.click(state);
-      expect(await screen.findByRole("option", { name: "California" })).toBeVisible();
-      expect(screen.queryByRole("option", { name: "Cairo Governorate" })).toBeNull();
-    } else {
-      fireEvent.change(dialog.getByLabelText("Company name"), {
-        target: { value: "Renamed Lead" },
+  it.each([false, true])(
+    "updates the saved lead location correctly when country changes: %s",
+    async (changeCountry) => {
+      const net = open();
+      net.on(operations.update.key, () => ({
+        status: 200,
+        body: { lead: leadBody(), contacts: [contactBody()] },
+      }));
+      fireEvent.click(await screen.findByRole("button", { name: "Edit lead" }));
+      const dialog = within(await screen.findByRole("dialog", { name: "Edit lead" }));
+      const country = dialog.getByRole("combobox", { name: "Country" });
+      expect(country).toHaveTextContent("Egypt");
+      expect(dialog.getByRole("combobox", { name: "State / Region" })).toHaveTextContent("Cairo");
+      if (changeCountry) {
+        await waitFor(() => expect(country).toBeEnabled());
+        fireEvent.click(country);
+        fireEvent.click(await screen.findByRole("option", { name: "United States" }));
+        const state = dialog.getByRole("combobox", { name: "State / Region" });
+        expect(state).not.toHaveTextContent("Cairo");
+        await waitFor(() => expect(state).toBeEnabled());
+        fireEvent.click(state);
+        expect(await screen.findByRole("option", { name: "California" })).toBeVisible();
+        expect(screen.queryByRole("option", { name: "Cairo Governorate" })).toBeNull();
+      } else {
+        fireEvent.change(dialog.getByLabelText("Company name"), {
+          target: { value: "Renamed Lead" },
+        });
+      }
+      fireEvent.click(dialog.getByRole("button", { name: "Save changes" }));
+      await waitFor(() => expect(net.count(operations.update.key)).toBe(1));
+      expect(net.calls.find(({ key }) => key === operations.update.key)?.input).toEqual({
+        params: { publicId: leadIds.lead },
+        body: changeCountry
+          ? { country: "United States", city: null }
+          : { companyName: "Renamed Lead" },
       });
-    }
-    fireEvent.click(dialog.getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(net.count(operations.update.key)).toBe(1));
-    expect(net.calls.find(({ key }) => key === operations.update.key)?.input).toEqual({
-      params: { publicId: leadIds.lead },
-      body: changeCountry
-        ? { country: "United States", city: null }
-        : { companyName: "Renamed Lead" },
-    });
-  });
+    },
+  );
   /**
    * @given The lead update endpoint returns a different lead's public ID.
    * @when The operator saves a change to the current lead.

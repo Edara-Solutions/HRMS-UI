@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+
 import { expect, it } from "vitest";
+
 import { discover } from "./catalog.mjs";
 import { readRequirements } from "./insights.mjs";
 import { applyDecisions, fingerprint, markdown, reviewCases } from "./review.mjs";

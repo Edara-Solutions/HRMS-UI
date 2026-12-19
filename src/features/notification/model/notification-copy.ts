@@ -1,6 +1,8 @@
 import type { TFunction } from "i18next";
+
 import type { SupportedLocale } from "@/shared/i18n";
 import { formatCalendarDate } from "@/shared/lib/format-date";
+
 import {
   ANNOUNCEMENT_TYPE_KEYS,
   announcementParamsSchema,

@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformCommand } from "@/features/platform-communications-command";
 import {
   ContractViolation,
@@ -11,6 +12,7 @@ import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Input } from "@/shared/ui/input";
 import { QueryPanel } from "@/shared/ui/query-panel";
+
 import { emailQueries, migrateVariant, readVariantMigrationState } from "../api/emails";
 import {
   type PlatformEmailType,

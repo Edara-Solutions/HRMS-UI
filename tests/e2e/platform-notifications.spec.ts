@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import arFeed from "../../public/locales/ar/notification.json" with { type: "json" };
 import ar from "../../public/locales/ar/platform-notifications.json" with { type: "json" };
 import enFeed from "../../public/locales/en/notification.json" with { type: "json" };

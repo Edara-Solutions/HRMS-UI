@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+
 import {
   endSupportAccess,
   useCompanyDelegation,
@@ -19,6 +20,7 @@ import {
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { Avatar } from "@/shared/ui/avatar";
+
 import { useEasedNumber } from "../lib/use-eased-number";
 import type { NavGroup, NavIndicator, NavItem } from "../model/nav-items";
 

@@ -1,4 +1,5 @@
 import { expect, type Page, type Route } from "@playwright/test";
+
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
 import { notificationItem, notificationPage } from "../../src/test/notification-fixtures";
 import { problemBody } from "../../src/test/operation-fakes";
@@ -6,8 +7,8 @@ import {
   announcementBody,
   deliveriesBody,
   deliveryBody,
-  platformCommunicationsIds as ids,
   migrateResultBody,
+  platformCommunicationsIds as ids,
   platformCommunicationsPermissions,
   platformEmailTypesBody,
   platformPreviewBody,

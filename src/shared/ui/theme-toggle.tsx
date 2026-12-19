@@ -1,4 +1,5 @@
 import { Moon, Sun } from "lucide-react";
+
 import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
 

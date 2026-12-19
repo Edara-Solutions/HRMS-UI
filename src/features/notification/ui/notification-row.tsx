@@ -1,12 +1,14 @@
 import { Check } from "lucide-react";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { usePageDestination as useNavigate } from "@/shared/lib/page-navigation";
 import { useClippedText } from "@/shared/lib/use-clipped-text";
 import { Button } from "@/shared/ui/button";
 import { Tooltip } from "@/shared/ui/tooltip";
+
 import type { NotificationFeedItem } from "../api/notification-feed";
 import { formatRelativeTime } from "../lib/relative-time";
 import {

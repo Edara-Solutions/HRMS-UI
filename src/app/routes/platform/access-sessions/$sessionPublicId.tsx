@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+
 import { AccessSessionPage, workspaceSearchSchema } from "@/pages/platform/access-session";
 
 export const Route = createFileRoute("/platform/access-sessions/$sessionPublicId")({

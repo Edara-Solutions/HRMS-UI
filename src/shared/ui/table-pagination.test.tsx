@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { TablePagination } from "./table-pagination";
 
 vi.mock("@/shared/config", async (importOriginal) => ({

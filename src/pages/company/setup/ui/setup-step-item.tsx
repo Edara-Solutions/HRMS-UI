@@ -2,11 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { Check, Play, SkipForward } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import type { ActionAvailability } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { formatInstant } from "@/shared/lib/format-instant";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+
 import type { SetupCommand } from "../api/company-setup";
 import { availableCommands, type SetupStep } from "../model/setup-step";
 

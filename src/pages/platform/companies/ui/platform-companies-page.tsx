@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Building2, Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { RegistryForm } from "@/features/platform-company-registry";
 import {
   ContractViolation,
@@ -23,6 +24,7 @@ import { Input } from "@/shared/ui/input";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
+
 import { companiesQuery } from "../api/companies";
 import type { CompaniesSearch } from "../model/page-search";
 import { RestoreCompany } from "./restore-company";

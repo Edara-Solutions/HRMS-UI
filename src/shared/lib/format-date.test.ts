@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+
 import { usePreferencesStore } from "@/shared/config";
+
 import { formatCalendarDate, todayCalendarDate } from "./format-date";
 
 /**

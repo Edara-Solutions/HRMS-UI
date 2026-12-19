@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { companySessionFixture } from "../../src/test/audience-fixtures";
 
 const cataloguePlan = {

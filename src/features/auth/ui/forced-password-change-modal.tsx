@@ -1,9 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+
 import { type AudienceName, useAudienceSession } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
+
 import { ChangePasswordForm } from "./change-password-form";
 
 interface ForcedPasswordChangeModalProps {

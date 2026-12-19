@@ -1,10 +1,12 @@
 import { Check, Minus } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { TruncatedText } from "@/shared/ui/truncated-text";
+
 import { buildAuditEventTaxonomy } from "../model/audit-event-taxonomy";
 import { auditGroupLabel, auditNamespace } from "../model/audit-text";
 import { AuditFilterPopover } from "./audit-filter-popover";

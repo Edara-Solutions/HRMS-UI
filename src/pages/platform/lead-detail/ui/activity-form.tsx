@@ -1,10 +1,12 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { platformLeadOperations as operations } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { QueryPanel } from "@/shared/ui/query-panel";
 import { Textarea } from "@/shared/ui/textarea";
+
 import { isAutomatedActivity } from "../model/activity-summary";
 
 const schema = operations.addActivity.requestSchema.shape.body;

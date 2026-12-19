@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -72,24 +74,25 @@ describe("Global Platform trial expiry", () => {
     });
     expect(net.count(key)).toBe(1);
   });
-  it.each([
-    400, 403, 409, 429, 500,
-  ])("treats %i as indeterminate, refreshes and never retries", async (status) => {
-    const net = open();
-    net.on(key, () => ({ status, body: problemBody(status) }));
-    await run();
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Some trials may already have expired",
-    );
-    await waitFor(() =>
-      expect(net.count("GET /api/v1/platform/companies/cursor")).toBeGreaterThan(1),
-    );
-    expect(net.count(key)).toBe(1);
-    expect(screen.queryByText("0 trials expired.")).toBeNull();
-    expect(screen.queryByText(/canary/)).toBeNull();
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.getByRole("button", { name: "Run due-trial expiry" })).toBeDisabled();
-  });
+  it.each([400, 403, 409, 429, 500])(
+    "treats %i as indeterminate, refreshes and never retries",
+    async (status) => {
+      const net = open();
+      net.on(key, () => ({ status, body: problemBody(status) }));
+      await run();
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Some trials may already have expired",
+      );
+      await waitFor(() =>
+        expect(net.count("GET /api/v1/platform/companies/cursor")).toBeGreaterThan(1),
+      );
+      expect(net.count(key)).toBe(1);
+      expect(screen.queryByText("0 trials expired.")).toBeNull();
+      expect(screen.queryByText(/canary/)).toBeNull();
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(screen.getByRole("button", { name: "Run due-trial expiry" })).toBeDisabled();
+    },
+  );
   it("handles malformed success and offline outcomes without inventing a count", async () => {
     const net = open();
     net.on(key, () => ({ status: 200, body: { unknown: 0 } }));

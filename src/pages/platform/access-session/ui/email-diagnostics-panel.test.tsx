@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import {
   diagnosticCatalogueBody,
@@ -251,25 +253,27 @@ describe("bounded Company email diagnostics", () => {
     ).toEqual([original, original]);
   });
 
-  it.each([
-    "EMAIL_DIAGNOSTIC_NOT_READY",
-    "DIAGNOSTIC_REQUEST_CONFLICT",
-  ])("reconciles %s with safe distinct copy and no automatic send", async (code) => {
-    const { net } = open();
-    net.on(operations.diagnosticSend.key, () => ({
-      status: 409,
-      body: problemBody(409, { code }),
-    }));
-    await confirm();
-    expect(
-      await screen.findByText(
-        code === "EMAIL_DIAGNOSTIC_NOT_READY" ? /Company sender is not ready/ : /no longer matches/,
-      ),
-    ).toBeInTheDocument();
-    expect(net.count(operations.diagnosticSend.key)).toBe(1);
-    expect(screen.queryByRole("button", { name: "Send synthetic test" })).toBeNull();
-    expect(document.body.textContent).not.toContain("internal-detail-canary");
-  });
+  it.each(["EMAIL_DIAGNOSTIC_NOT_READY", "DIAGNOSTIC_REQUEST_CONFLICT"])(
+    "reconciles %s with safe distinct copy and no automatic send",
+    async (code) => {
+      const { net } = open();
+      net.on(operations.diagnosticSend.key, () => ({
+        status: 409,
+        body: problemBody(409, { code }),
+      }));
+      await confirm();
+      expect(
+        await screen.findByText(
+          code === "EMAIL_DIAGNOSTIC_NOT_READY"
+            ? /Company sender is not ready/
+            : /no longer matches/,
+        ),
+      ).toBeInTheDocument();
+      expect(net.count(operations.diagnosticSend.key)).toBe(1);
+      expect(screen.queryByRole("button", { name: "Send synthetic test" })).toBeNull();
+      expect(document.body.textContent).not.toContain("internal-detail-canary");
+    },
+  );
 
   it("honors the diagnostic limiter without dropping input or automatically retrying", async () => {
     const { net } = open();
@@ -296,30 +300,31 @@ describe("bounded Company email diagnostics", () => {
     expect(second.net.count(operations.diagnosticPreview.key)).toBe(0);
   });
 
-  it.each([
-    "ACCESS_SESSION_INACTIVE",
-    "PERMISSION_DENIED",
-  ])("clears Company content immediately on %s even if session metadata remains OPEN", async (code) => {
-    const { net, client } = open();
-    expect(await screen.findByText("Sample invitation")).toBeInTheDocument();
-    net.on(operations.diagnosticSend.key, () => ({
-      status: 403,
-      body: problemBody(403, { code }),
-    }));
-    await confirm();
-    await waitFor(() => expect(screen.queryByTitle("Isolated Company email preview")).toBeNull());
-    expect(screen.queryByRole("button", { name: "Send synthetic test" })).toBeNull();
-    await waitFor(() =>
-      expect(
-        client
-          .getQueryCache()
-          .getAll()
-          .filter(
-            (query) => query.queryKey[0] === "platform-delegated" && query.state.data !== undefined,
-          ),
-      ).toHaveLength(0),
-    );
-  });
+  it.each(["ACCESS_SESSION_INACTIVE", "PERMISSION_DENIED"])(
+    "clears Company content immediately on %s even if session metadata remains OPEN",
+    async (code) => {
+      const { net, client } = open();
+      expect(await screen.findByText("Sample invitation")).toBeInTheDocument();
+      net.on(operations.diagnosticSend.key, () => ({
+        status: 403,
+        body: problemBody(403, { code }),
+      }));
+      await confirm();
+      await waitFor(() => expect(screen.queryByTitle("Isolated Company email preview")).toBeNull());
+      expect(screen.queryByRole("button", { name: "Send synthetic test" })).toBeNull();
+      await waitFor(() =>
+        expect(
+          client
+            .getQueryCache()
+            .getAll()
+            .filter(
+              (query) =>
+                query.queryKey[0] === "platform-delegated" && query.state.data !== undefined,
+            ),
+        ).toHaveLength(0),
+      );
+    },
+  );
 
   it("blocks new sends after a malformed accepted response and exposes no extra field", async () => {
     const { net } = open();

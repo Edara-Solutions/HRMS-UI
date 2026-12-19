@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+
 import { loadCompanyIdentity, loadPlatformIdentity } from "@/shared/api";
 import {
   type AudienceName,

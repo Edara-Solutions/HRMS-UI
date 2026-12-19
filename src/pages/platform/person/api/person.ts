@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
   platformPeopleOperations as operations,
   platformQueryKey,
@@ -6,6 +7,7 @@ import {
   requestPlatformOperation,
   sendPlatformCommand,
 } from "@/shared/api";
+
 import type { PersonUpdate } from "../model/person";
 
 export const sessionsPageSize = 10;

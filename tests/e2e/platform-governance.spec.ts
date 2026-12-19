@@ -1,13 +1,10 @@
 import { expect, test } from "@playwright/test";
+
 import arAnn from "../../public/locales/ar/platform-announcements.json" with { type: "json" };
-import arDelivery from "../../public/locales/ar/platform-email-deliveries.json" with {
-  type: "json",
-};
+import arDelivery from "../../public/locales/ar/platform-email-deliveries.json" with { type: "json" };
 import arSending from "../../public/locales/ar/platform-email-sending.json" with { type: "json" };
 import enAnn from "../../public/locales/en/platform-announcements.json" with { type: "json" };
-import enDelivery from "../../public/locales/en/platform-email-deliveries.json" with {
-  type: "json",
-};
+import enDelivery from "../../public/locales/en/platform-email-deliveries.json" with { type: "json" };
 import enSending from "../../public/locales/en/platform-email-sending.json" with { type: "json" };
 import {
   deliveryBody,

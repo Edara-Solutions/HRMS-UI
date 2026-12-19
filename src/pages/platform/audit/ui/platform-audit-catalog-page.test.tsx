@@ -1,7 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { auditEventCatalog } from "@/shared/audit-catalog";
+
 import { PlatformAuditCatalogPage } from "./platform-audit-catalog-page";
 
 vi.mock("@tanstack/react-router", async (importOriginal) => {

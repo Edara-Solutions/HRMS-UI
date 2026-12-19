@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Mail } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   isCompanyBlocked,
@@ -21,6 +22,7 @@ import { EnumSelect } from "@/shared/ui/enum-select";
 import { Label } from "@/shared/ui/label";
 import { QueryPanel } from "@/shared/ui/query-panel";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import {
   assignTemplate,
   emailTemplateQueries,
@@ -30,8 +32,8 @@ import {
 import {
   assignmentFor,
   companyEmailTypes,
-  type EmailType,
   eligibleVariants,
+  type EmailType,
 } from "../model/email-templates";
 import { TemplatePreview } from "./template-preview";
 import { TestSendForm } from "./test-send-form";

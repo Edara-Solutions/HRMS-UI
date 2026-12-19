@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+
 import { createOperationNetwork } from "./operation-fakes";
 
 /** The network the mocked transport routes to; each test installs a fresh one. */

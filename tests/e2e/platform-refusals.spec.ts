@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
 
 test("keeps no-work SELF recovery, explicit branding and scoped collapse usable", async ({

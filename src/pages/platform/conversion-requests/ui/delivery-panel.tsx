@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+
 import { platformLeadOperations as operations, usePlatformAccess } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
 import { QueryPanel } from "@/shared/ui/query-panel";
-import { type ConversionRequest, canRetry, deliveryQuery } from "../api/review";
+
+import { canRetry, type ConversionRequest, deliveryQuery } from "../api/review";
 import type { useReviewCommands } from "../model/use-review-commands";
 
 interface Props {

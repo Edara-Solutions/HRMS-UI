@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import { auditNamespace } from "@/features/audit-filters";
 import { cn } from "@/shared/lib/cn";
 import { PageLink as Link } from "@/shared/lib/page-navigation";
 import { TruncatedText } from "@/shared/ui/truncated-text";
+
 import type { AuditTargetDestination, AuditTargetPresentation } from "../model/audit-identity";
 
 interface AuditTargetNameProps {

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+
 import {
   type AccessLength,
-  type AccessReason,
-  type AccessScope,
   accessLengths,
+  type AccessReason,
   accessReasons,
+  type AccessScope,
   accessScopes,
   noteIsLongEnough,
   REQUEST_NOTE_MIN,

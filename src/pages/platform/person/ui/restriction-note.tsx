@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+
 import type { ActionAvailability } from "@/shared/auth";
 
 interface RestrictionNoteProps {

@@ -1,5 +1,6 @@
 import { Info } from "lucide-react";
 import type { ReactNode } from "react";
+
 import { Tooltip } from "@/shared/ui/tooltip";
 
 interface InfoTipProps {

@@ -1,6 +1,7 @@
 import { operation as companyMe } from "@/generated/company/get-api-v1-company-me";
 import type { Request as CompanyLoginRequest } from "@/generated/company/post-api-v1-company-auth-login";
 import { operation as companyLogin } from "@/generated/company/post-api-v1-company-auth-login";
+
 import type { CompanySession } from "../../auth/company-session";
 import { useCompanySession } from "../../auth/company-session";
 import { ContractViolation } from "../contracts/contract-runtime";

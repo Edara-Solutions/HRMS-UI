@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+
 import {
   ContractViolation,
-  OperationRefusal,
   delegatedCompanyOperations as operations,
+  OperationRefusal,
 } from "@/shared/api";
+
 import { problemBody } from "../../../../test/operation-fakes";
 import { diagnosticFailure, receiptMatches, replayAllowed } from "./email-diagnostics";
 

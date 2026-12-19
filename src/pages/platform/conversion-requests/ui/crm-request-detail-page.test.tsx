@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { platformLeadOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -99,14 +101,13 @@ describe("Request inspection and delivery", () => {
     expect(screen.queryByRole("button", { name: "Retry original delivery" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/canary/);
   });
-  it.each([
-    "PENDING",
-    "SUCCEEDED",
-    "EXHAUSTED",
-  ])("%s delivery is inspectable but cannot be retried", async (status) => {
-    const delivery = deliveryBody({ status });
-    const net = open(approvedBody({ ownerOnboardingDelivery: delivery }));
-    net.on(operations.delivery.key, () => ({ status: 200, body: delivery }));
-    expect(await screen.findByRole("button", { name: "Retry original delivery" })).toBeDisabled();
-  });
+  it.each(["PENDING", "SUCCEEDED", "EXHAUSTED"])(
+    "%s delivery is inspectable but cannot be retried",
+    async (status) => {
+      const delivery = deliveryBody({ status });
+      const net = open(approvedBody({ ownerOnboardingDelivery: delivery }));
+      net.on(operations.delivery.key, () => ({ status: 200, body: delivery }));
+      expect(await screen.findByRole("button", { name: "Retry original delivery" })).toBeDisabled();
+    },
+  );
 });

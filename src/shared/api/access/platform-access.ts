@@ -1,8 +1,9 @@
 import {
+  operationAuthorization,
   type OperationKey,
   type OperationPermission,
-  operationAuthorization,
 } from "@/generated/authorization";
+
 import { type AccessFacts, projectActionAvailability } from "../../auth/access-projections";
 import { usePlatformSession } from "../../auth/platform-session";
 import { classifyMutationFailure, type MutationOutcome } from "../errors/mutation-outcome";

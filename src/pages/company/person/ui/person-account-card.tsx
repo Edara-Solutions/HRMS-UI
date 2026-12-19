@@ -1,7 +1,9 @@
 import { useTranslation } from "react-i18next";
+
 import type { ActionAvailability } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
+
 import { deletePerson, reissueInvitation, resetPersonPassword } from "../api/person";
 import { mayBreakOwnerContinuity, type PersonRecord, type PersonTarget } from "../model/person";
 import type { useConfirmedCommand } from "../model/use-confirmed-command";

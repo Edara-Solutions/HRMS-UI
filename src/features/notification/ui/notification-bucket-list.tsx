@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+
 import type { NotificationRowModel } from "../lib/use-notification-center";
 import { RECENCY_BUCKETS, type RecencyBucket, recencyBucketOf } from "../model/recency-bucket";
 import { NotificationRow, type NotificationRowDensity } from "./notification-row";

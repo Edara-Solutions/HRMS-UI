@@ -1,10 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
   platformLeadOperations as operations,
   platformQueryKey,
   requestPlatformOperation,
 } from "@/shared/api";
 import { serializeDateEdgeValue } from "@/shared/lib/date-edge";
+
 import type { LeadsSearch } from "../model/page-search";
 export function leadRegistryQuery(userPublicId: string, search: LeadsSearch) {
   const { q, createdFrom, createdTo, ...rest } = search;

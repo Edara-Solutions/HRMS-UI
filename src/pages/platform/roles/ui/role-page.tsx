@@ -2,10 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { ContractViolation, OperationRefusal, usePlatformAccess } from "@/shared/api";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { rolesQuery } from "../api/roles";
 import { isSelfHeld, type PlatformRole } from "../model/grants";
 import { RoleDeleteCard } from "./role-delete-card";

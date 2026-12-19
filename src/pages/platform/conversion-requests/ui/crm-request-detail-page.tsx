@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ConversionPlanForm, ConversionSetupForm } from "@/features/platform-conversion-setup";
 import {
   OperationRefusal,
@@ -18,6 +19,7 @@ import { PageHeader } from "@/shared/ui/page-header";
 import { type PageTabItem, PageTabs } from "@/shared/ui/page-tabs";
 import { QueryPanel } from "@/shared/ui/query-panel";
 import { SchemaForm } from "@/shared/ui/schema-form";
+
 import { canApprove, requestDetailQuery } from "../api/review";
 import { useReviewCommands } from "../model/use-review-commands";
 import { DeliveryPanel } from "./delivery-panel";

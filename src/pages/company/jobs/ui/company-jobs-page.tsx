@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BriefcaseBusiness, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { companyJobsQuery } from "@/features/company-job-picker";
 import {
   isCompanyBlocked,
@@ -17,6 +18,7 @@ import { DataTable } from "@/shared/ui/data-table";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { companyJobQuery, type Job, runJobMutation } from "../api/company-jobs";
 import { JobForm } from "./job-form";
 

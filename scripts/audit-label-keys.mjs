@@ -3,6 +3,7 @@
 // is called — so the keys are generated here and the values are hand-authored.
 
 import { readFileSync } from "node:fs";
+
 import { openApiPath } from "./contract-provenance.mjs";
 
 /** The Audit Trail page schemas whose event unions carry every catalog payload. */

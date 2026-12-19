@@ -2,6 +2,7 @@ import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import type { AnchorHTMLAttributes } from "react";
 import { useCallback, useMemo } from "react";
 import { z } from "zod";
+
 import { type PageDestination, pageDestination } from "./page-destination";
 
 /** Route-independent page state remains validated even while a workflow is not mounted. */
@@ -44,8 +45,7 @@ export function usePageDestination() {
 }
 
 interface PageLinkProps
-  extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">,
-    PageDestination {}
+  extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">, PageDestination {}
 export function PageLink({ to, params, search, children, ...props }: PageLinkProps) {
   return (
     <a href={pageDestination({ to, params, search })} {...props}>

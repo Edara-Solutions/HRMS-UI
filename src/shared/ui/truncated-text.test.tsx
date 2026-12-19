@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { TruncatedText } from "./truncated-text";
 
 const IDENTIFIER = "550e8400-e29b-41d4-a716-446655440000";

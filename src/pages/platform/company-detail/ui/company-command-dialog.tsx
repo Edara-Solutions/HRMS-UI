@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+
 import type { useCompanyCommands } from "../model/use-company-commands";
 
 interface Props {

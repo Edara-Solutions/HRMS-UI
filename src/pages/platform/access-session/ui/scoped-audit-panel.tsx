@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { auditNamespace } from "@/features/audit-filters";
 import { delegatedCompanyOperations as operations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
@@ -12,6 +13,7 @@ import {
   UnavailableAuditEventRow,
   useAuditRowExpansion,
 } from "@/widgets/audit-detail";
+
 import { auditPageSize, type DelegatedAuditItem } from "../api/access-session";
 import type { AccessSessionWorkspace } from "../model/use-access-session-workspace";
 

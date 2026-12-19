@@ -39,16 +39,8 @@ export {
 export { type CredentialSearch, credentialSearchSchema } from "./credential-search";
 export { useCurrentSession } from "./current-session";
 export type { ChangePasswordInput } from "./password-input";
-export {
-  hasEveryPermission,
-  hasPermission,
-  type PermissionAction,
-} from "./permissions";
+export { hasEveryPermission, hasPermission, type PermissionAction } from "./permissions";
 export { isPlatformPortalEnabled } from "./platform-portal";
-export {
-  type PlatformSession,
-  type PlatformUser,
-  usePlatformSession,
-} from "./platform-session";
+export { type PlatformSession, type PlatformUser, usePlatformSession } from "./platform-session";
 export { safeReturnDestination } from "./return-destination";
 export { useAudienceSession } from "./use-audience-session";

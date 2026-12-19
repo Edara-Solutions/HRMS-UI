@@ -1,7 +1,9 @@
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { expect, it, vi } from "vitest";
+
 import { digest, verify } from "../test-coverage.mjs";
 import { createRuns, outcome, plan, selection } from "./runner.mjs";
 

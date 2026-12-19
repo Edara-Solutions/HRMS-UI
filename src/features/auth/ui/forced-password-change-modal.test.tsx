@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import type { CompanySession, CompanyUser } from "@/shared/auth";
 import { useCompanySession, usePlatformSession } from "@/shared/auth";
+
 import { ForcedPasswordChangeModal } from "./forced-password-change-modal";
 
 const navigateMock = vi.hoisted(() => vi.fn());

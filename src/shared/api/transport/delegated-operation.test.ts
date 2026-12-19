@@ -11,6 +11,7 @@ vi.hoisted(() => {
 });
 
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../test/audience-fixtures";
 import {
   diagnosticCatalogueBody,
@@ -84,13 +85,16 @@ describe("delegated Company operations", () => {
     ["preview", operations.diagnosticPreview],
     ["send", operations.diagnosticSend],
     ["result", operations.diagnosticResult],
-  ] as const)("rejects a direct Platform client for diagnostic %s before sending", async (_name, operation) => {
-    const requests = stubNetwork({});
-    await expect(executeOperationRequest(platformApiClient, operation, {})).rejects.toBeInstanceOf(
-      ContractViolation,
-    );
-    expect(requests).toEqual([]);
-  });
+  ] as const)(
+    "rejects a direct Platform client for diagnostic %s before sending",
+    async (_name, operation) => {
+      const requests = stubNetwork({});
+      await expect(
+        executeOperationRequest(platformApiClient, operation, {}),
+      ).rejects.toBeInstanceOf(ContractViolation);
+      expect(requests).toEqual([]);
+    },
+  );
 
   /**
    * @given A Platform operator has a live session.

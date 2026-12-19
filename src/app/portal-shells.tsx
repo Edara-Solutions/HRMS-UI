@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Shield } from "lucide-react";
 import { Fragment, type ReactNode, useLayoutEffect, useMemo } from "react";
+
 import { accessRequestQueries } from "@/features/access-request";
 import { CommandPalette, HelpMenu, type PaletteIdentity } from "@/features/command-palette";
 import { NotificationBell, NotificationToaster } from "@/features/notification";

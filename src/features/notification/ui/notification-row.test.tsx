@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
+
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { act } from "react";
 import { I18nextProvider } from "react-i18next";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { AudienceSessionProvider, useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../test/audience-fixtures";
 import { notificationRow } from "../../../test/notification-fixtures";
 import { NotificationRow } from "./notification-row";

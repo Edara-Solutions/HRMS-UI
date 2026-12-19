@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import { useCurrentSession } from "@/shared/auth";
 import { Avatar } from "@/shared/ui/avatar";
 import { LocaleSwitcher } from "@/shared/ui/locale-switcher";

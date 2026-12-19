@@ -1,9 +1,11 @@
 import { Check, Search } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { cn } from "@/shared/lib/cn";
 import { Input } from "@/shared/ui/input";
 import { TruncatedText } from "@/shared/ui/truncated-text";
+
 import { auditNamespace } from "../model/audit-text";
 import { AuditFilterPopover } from "./audit-filter-popover";
 

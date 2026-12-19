@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import {
   ContractViolation,
   platformLeadOperations as operations,
   requestPlatformOperation,
 } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -54,20 +56,19 @@ describe("Platform lead contracts", () => {
       }),
     ).rejects.toBeInstanceOf(ContractViolation);
   });
-  it.each([
-    "remove",
-    "removeContact",
-    "removeActivity",
-  ] as const)("%s uses bodyless 204 and route-bound target IDs", async (kind) => {
-    const net = operationNetwork.current;
-    net.on(operations[kind].key, () => ({ status: 204 }));
-    await runLeadCommand(leadIds.lead, { kind, name: "Lead", targetPublicId: leadIds.contact });
-    expect(net.calls[0]).toMatchObject({
-      audience: "platform",
-      input: { params: { publicId: leadIds.lead } },
-    });
-    expect(net.calls[0].input).not.toHaveProperty("body");
-  });
+  it.each(["remove", "removeContact", "removeActivity"] as const)(
+    "%s uses bodyless 204 and route-bound target IDs",
+    async (kind) => {
+      const net = operationNetwork.current;
+      net.on(operations[kind].key, () => ({ status: 204 }));
+      await runLeadCommand(leadIds.lead, { kind, name: "Lead", targetPublicId: leadIds.contact });
+      expect(net.calls[0]).toMatchObject({
+        audience: "platform",
+        input: { params: { publicId: leadIds.lead } },
+      });
+      expect(net.calls[0].input).not.toHaveProperty("body");
+    },
+  );
   it.each(["archive", "unarchive"] as const)("%s checks the returned lead scope", async (kind) => {
     operationNetwork.current.on(operations[kind].key, () => ({
       status: 200,
@@ -77,49 +78,48 @@ describe("Platform lead contracts", () => {
       ContractViolation,
     );
   });
-  it.each([
-    "addContact",
-    "updateContact",
-    "addActivity",
-  ] as const)("%s sends only its exact generated command", async (kind) => {
-    const body =
-      kind === "addActivity"
-        ? { type: "NOTE", note: "Follow up" }
-        : { name: "Owner", email: "owner@example.test" };
-    operationNetwork.current.on(operations[kind].key, () => ({
-      status: kind === "updateContact" ? 200 : 201,
-      body: kind === "addActivity" ? activityBody() : contactBody(),
-    }));
-    await runLeadCommand(leadIds.lead, {
-      kind,
-      body,
-      targetPublicId: leadIds.contact,
-      name: "Owner",
-    });
-    expect(operationNetwork.current.calls[0]).toMatchObject({
-      audience: "platform",
-      input: { body },
-    });
-  });
-  it.each([
-    "provision",
-    "verify",
-  ] as const)("%s rejects a Company-owned domain and binds the lead route", async (kind) => {
-    operationNetwork.current.on(operations[kind].key, () => ({
-      status: 200,
-      body: domainBody({ owner: "COMPANY" }),
-    }));
-    await expect(
-      runLeadCommand(leadIds.lead, {
+  it.each(["addContact", "updateContact", "addActivity"] as const)(
+    "%s sends only its exact generated command",
+    async (kind) => {
+      const body =
+        kind === "addActivity"
+          ? { type: "NOTE", note: "Follow up" }
+          : { name: "Owner", email: "owner@example.test" };
+      operationNetwork.current.on(operations[kind].key, () => ({
+        status: kind === "updateContact" ? 200 : 201,
+        body: kind === "addActivity" ? activityBody() : contactBody(),
+      }));
+      await runLeadCommand(leadIds.lead, {
         kind,
-        name: "Lead",
-        ...(kind === "provision" ? { body: { domain: "mail.acme.example" } } : {}),
-      }),
-    ).rejects.toBeInstanceOf(ContractViolation);
-    expect(operationNetwork.current.calls[0]).toMatchObject({
-      input: { params: { leadPublicId: leadIds.lead } },
-    });
-  });
+        body,
+        targetPublicId: leadIds.contact,
+        name: "Owner",
+      });
+      expect(operationNetwork.current.calls[0]).toMatchObject({
+        audience: "platform",
+        input: { body },
+      });
+    },
+  );
+  it.each(["provision", "verify"] as const)(
+    "%s rejects a Company-owned domain and binds the lead route",
+    async (kind) => {
+      operationNetwork.current.on(operations[kind].key, () => ({
+        status: 200,
+        body: domainBody({ owner: "COMPANY" }),
+      }));
+      await expect(
+        runLeadCommand(leadIds.lead, {
+          kind,
+          name: "Lead",
+          ...(kind === "provision" ? { body: { domain: "mail.acme.example" } } : {}),
+        }),
+      ).rejects.toBeInstanceOf(ContractViolation);
+      expect(operationNetwork.current.calls[0]).toMatchObject({
+        input: { params: { leadPublicId: leadIds.lead } },
+      });
+    },
+  );
   it("uses identity/resource/page-bound query roots and strips provider failure fields", () => {
     const queries = crmQueries("actor", leadIds.lead, 2);
     expect(queries.activities.queryKey).toEqual([
@@ -157,16 +157,19 @@ describe("Platform lead contracts", () => {
       ),
     ).toEqual([1, 2]);
   });
-  it.each([
-    400, 403, 404, 409, 429, 500,
-  ])("keeps %s failures observable with no command retry", async (status) => {
-    operationNetwork.current.on(operations.verify.key, () => ({
-      status,
-      body: problemBody(status),
-    }));
-    await expect(runLeadCommand(leadIds.lead, { kind: "verify", name: "Lead" })).rejects.toThrow();
-    expect(operationNetwork.current.count(operations.verify.key)).toBe(1);
-  });
+  it.each([400, 403, 404, 409, 429, 500])(
+    "keeps %s failures observable with no command retry",
+    async (status) => {
+      operationNetwork.current.on(operations.verify.key, () => ({
+        status,
+        body: problemBody(status),
+      }));
+      await expect(
+        runLeadCommand(leadIds.lead, { kind: "verify", name: "Lead" }),
+      ).rejects.toThrow();
+      expect(operationNetwork.current.count(operations.verify.key)).toBe(1);
+    },
+  );
   it("rejects unauthorized extra fields before touching the network", async () => {
     await expect(
       requestPlatformOperation(operations.immediate, {

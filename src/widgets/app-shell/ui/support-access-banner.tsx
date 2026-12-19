@@ -1,5 +1,6 @@
 import { KeyRound } from "lucide-react";
 import { useEffect } from "react";
+
 import { type CompanyDelegation, endSupportAccess } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { formatInstant } from "@/shared/lib/format-instant";

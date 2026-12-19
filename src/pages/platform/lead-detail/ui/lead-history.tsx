@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
+
 import { usePreferencesStore } from "@/shared/config";
 import { formatFullInstant, formatInstant } from "@/shared/lib/format-instant";
+
 import type { LeadDetail } from "../api/crm";
 export function LeadHistory({ lead }: { lead: LeadDetail["lead"] }) {
   const { t } = useTranslation("platform-leads");

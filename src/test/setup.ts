@@ -1,6 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { vi } from "vitest";
+
 import { i18next } from "@/shared/i18n";
+
 import arAudit from "../../public/locales/ar/audit.json";
 import arAuth from "../../public/locales/ar/auth.json";
 import arCommandPalette from "../../public/locales/ar/command-palette.json";

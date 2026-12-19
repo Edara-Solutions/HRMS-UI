@@ -1,4 +1,5 @@
 import { type BrowserContext, expect, type Page, type Route, test } from "@playwright/test";
+
 import arOrganization from "../../public/locales/ar/organization.json" with { type: "json" };
 import arPeople from "../../public/locales/ar/people.json" with { type: "json" };
 import ar from "../../public/locales/ar/platform-access-session.json" with { type: "json" };
@@ -29,8 +30,8 @@ import {
   accessRequestBody,
   accessRequestIds,
   accessSessionBody,
-  everyDelegatedPermission,
   accessSessionIds as ids,
+  everyDelegatedPermission,
 } from "../../src/test/platform-access-session-fixtures";
 import {
   companyActivationBody,

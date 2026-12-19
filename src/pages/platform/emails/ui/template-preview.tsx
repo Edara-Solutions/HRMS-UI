@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ContractViolation, usePlatformAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
 import { EmailPreviewFrame } from "@/shared/ui/email-preview-frame";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { emailQueries } from "../api/emails";
 import { type PlatformEmailType, type PlatformPreviewLocale, previewLocale } from "../model/emails";
 

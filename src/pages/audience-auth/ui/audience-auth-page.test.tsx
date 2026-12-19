@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { OperationRefusal } from "@/shared/api";
 import {
   type AudienceName,
@@ -10,6 +11,7 @@ import {
   usePlatformSession,
 } from "@/shared/auth";
 import { i18next } from "@/shared/i18n";
+
 import { companySessionFixture, platformSessionFixture } from "../../../test/audience-fixtures";
 import { json, problem } from "../../../test/network-fixtures";
 import { AudienceAuthPage } from "./audience-auth-page";
@@ -305,33 +307,35 @@ describe("audience credential page", () => {
    * @when The employee submits the form.
    * @then The page shows generic sign-in feedback and hides internal details.
    */
-  it.each(signInFailures)("shows the neutral Company sign-in message after $cause", async ({
-    error,
-  }) => {
-    actions.signIn.mockRejectedValueOnce(error("company"));
-    renderPage();
-    await fillCompanySignIn();
-    submitForm("Sign in");
-    expect(await screen.findByText(neutralSignInFailure)).toBeInTheDocument();
-    expect(screen.queryByText(/internal-server-canary/)).not.toBeInTheDocument();
-  });
+  it.each(signInFailures)(
+    "shows the neutral Company sign-in message after $cause",
+    async ({ error }) => {
+      actions.signIn.mockRejectedValueOnce(error("company"));
+      renderPage();
+      await fillCompanySignIn();
+      submitForm("Sign in");
+      expect(await screen.findByText(neutralSignInFailure)).toBeInTheDocument();
+      expect(screen.queryByText(/internal-server-canary/)).not.toBeInTheDocument();
+    },
+  );
 
   /**
    * @given The Platform sign-in action encounters {{cause}}.
    * @when The operator submits the form.
    * @then The page shows generic sign-in feedback and hides internal details.
    */
-  it.each(signInFailures)("shows the neutral Platform sign-in message after $cause", async ({
-    error,
-  }) => {
-    window.history.replaceState(null, "", "/platform/login");
-    actions.platformSignIn.mockRejectedValueOnce(error("platform"));
-    renderPage("login", "platform");
-    await fillPlatformSignIn();
-    submitForm("Sign in");
-    expect(await screen.findByText(neutralSignInFailure)).toBeInTheDocument();
-    expect(screen.queryByText(/internal-server-canary/)).not.toBeInTheDocument();
-  });
+  it.each(signInFailures)(
+    "shows the neutral Platform sign-in message after $cause",
+    async ({ error }) => {
+      window.history.replaceState(null, "", "/platform/login");
+      actions.platformSignIn.mockRejectedValueOnce(error("platform"));
+      renderPage("login", "platform");
+      await fillPlatformSignIn();
+      submitForm("Sign in");
+      expect(await screen.findByText(neutralSignInFailure)).toBeInTheDocument();
+      expect(screen.queryByText(/internal-server-canary/)).not.toBeInTheDocument();
+    },
+  );
 
   describe.each(portals)("$audience sign-in over the network", (portal) => {
     /**

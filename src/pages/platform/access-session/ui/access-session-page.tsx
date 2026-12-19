@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+
 import { ContractViolation, delegatedCompanyOperations, OperationRefusal } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
@@ -7,12 +8,13 @@ import { Card, CardContent } from "@/shared/ui/card";
 import { PageHeader } from "@/shared/ui/page-header";
 import { PageTabs } from "@/shared/ui/page-tabs";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import {
   type AccessSession,
   areaReads,
   type WorkspaceArea,
-  type WorkspaceSearch,
   workspaceAreas,
+  type WorkspaceSearch,
 } from "../model/session";
 import {
   type AccessSessionWorkspace,

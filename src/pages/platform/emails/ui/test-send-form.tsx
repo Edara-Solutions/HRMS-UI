@@ -1,5 +1,6 @@
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformCommand } from "@/features/platform-communications-command";
 import {
   ContractViolation,
@@ -10,6 +11,7 @@ import { Button } from "@/shared/ui/button";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import { sendTestEmail } from "../api/emails";
 import { type PlatformEmailType, type PlatformPreviewLocale, previewLocale } from "../model/emails";
 import { CommandFeedback } from "./command-feedback";

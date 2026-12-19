@@ -2,12 +2,14 @@ import { ChevronDown, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
-import { type AuditTranslate, auditGroupLabel, auditNamespace } from "@/features/audit-filters";
+
+import { auditGroupLabel, auditNamespace, type AuditTranslate } from "@/features/audit-filters";
 import type { SupportedLocale } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { formatInstant } from "@/shared/lib/format-instant";
 import { Badge } from "@/shared/ui/badge";
 import { TruncatedText } from "@/shared/ui/truncated-text";
+
 import type { CatalogAuditEvent, PlatformAuditEvent } from "../model/audit-catalog";
 import {
   type AuditActorIdentity,

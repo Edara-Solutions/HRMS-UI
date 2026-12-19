@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
 import { groupPersonas, type Persona, personaForCompanyUser, personas } from "./personas";
 
 const auth = vi.hoisted(() => {

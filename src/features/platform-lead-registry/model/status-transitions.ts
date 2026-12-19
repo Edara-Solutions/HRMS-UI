@@ -1,4 +1,5 @@
 import type { z } from "zod";
+
 import { platformLeadOperations as operations } from "@/shared/api";
 
 type UpdateBody = z.output<typeof operations.update.requestSchema.shape.body>;

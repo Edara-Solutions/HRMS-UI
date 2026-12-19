@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
+
 import { projectRouteAccess, useCurrentAudience, useCurrentSession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
+
 import { RefusalPage } from "./refusal-page";
 
 interface WorkspaceHomePageProps {

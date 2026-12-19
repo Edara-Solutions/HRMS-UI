@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Mail, RefreshCw, Search, ShieldAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { platformCommunicationsOperations as operations, usePlatformAccess } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";
 import { usePageNavigate, usePageSearch } from "@/shared/lib/page-navigation";
@@ -8,6 +9,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardContent } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { deliveriesQuery } from "../api/email-deliveries";
 import { readFailure } from "../model/delivery-presentation";
 import { platformDeliveriesSearchSchema } from "../model/page-search";

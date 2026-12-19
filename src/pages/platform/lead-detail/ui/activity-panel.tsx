@@ -2,12 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, History, MessageSquareText, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { platformLeadOperations as operations, usePlatformAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { formatFullInstant, formatInstant } from "@/shared/lib/format-instant";
 import { Button } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { QueryPanel } from "@/shared/ui/query-panel";
+
 import type { crmQueries } from "../api/crm";
 import { summarizeActivity } from "../model/activity-summary";
 import type { useLeadCommands } from "../model/use-lead-commands";

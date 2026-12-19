@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+
 import { inspect, statusOf } from "../test-documentation.mjs";
 
 const example = (code) => inspect("tests/unit/example.test.ts", code)[0];

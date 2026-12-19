@@ -1,8 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { operation as companyMe } from "@/generated/company/get-api-v1-company-me";
 import { operation as logout } from "@/generated/company/post-api-v1-company-auth-logout";
 import { operation as platformLogout } from "@/generated/platform/post-api-v1-platform-auth-logout";
+
 import { ContractViolation } from "../contracts/contract-runtime";
 import { createAudienceClient } from "./audience-client";
 import { executeOperationRequest } from "./operation-request";

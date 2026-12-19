@@ -1,13 +1,15 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
+
 import {
-  companyQueryKey,
   companyPeopleOperations as operations,
+  companyQueryKey,
   requestCompanyOperation,
 } from "@/shared/api";
+
 import {
   type NewPerson,
-  type RosterSearch,
   rosterPageSize,
+  type RosterSearch,
   type StatusItem,
 } from "../model/roster";
 

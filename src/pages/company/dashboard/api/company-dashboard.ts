@@ -1,9 +1,9 @@
 import {
   companyAccessPolicyQuery,
   companyEmailReadinessQuery,
+  companyOrganizationOperations as operations,
   companyOverviewQuery,
   companyReadQuery,
-  companyOrganizationOperations as operations,
 } from "@/shared/api";
 
 export function companyDashboardQueries(userPublicId: string) {

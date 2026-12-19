@@ -29,6 +29,7 @@ import {
   Wallet,
 } from "lucide-react";
 import type { ReactNode } from "react";
+
 import { type AccessFacts, type AudienceName, projectNavigation } from "@/shared/auth";
 import type { SupportedLocale } from "@/shared/i18n";
 

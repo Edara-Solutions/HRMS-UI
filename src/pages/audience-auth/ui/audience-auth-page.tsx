@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ContractViolation, OperationRefusal } from "@/shared/api";
 import {
   type AudienceName,
@@ -11,12 +12,13 @@ import {
   useCompanySession,
   usePlatformSession,
 } from "@/shared/auth";
-import { fieldErrorMap, passwordRuleHint, fieldErrors as toFieldErrors } from "@/shared/i18n";
+import { fieldErrorMap, fieldErrors as toFieldErrors, passwordRuleHint } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { PasswordInput } from "@/shared/ui/password-input";
 import { CredentialFrame, type CredentialLink } from "@/widgets/credential-frame";
+
 import { type CredentialMode, loadCredentialService } from "../api/credential-service";
 
 interface AudienceAuthPageProps {

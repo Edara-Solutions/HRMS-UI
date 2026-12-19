@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
+
 import type { companyPeopleOperations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { formatCalendarDate } from "@/shared/lib/format-date";

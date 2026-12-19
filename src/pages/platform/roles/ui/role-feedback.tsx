@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
+
 import type { ActionAvailability } from "@/shared/auth";
+
 import type { RoleFeedback } from "../model/use-role-mutation";
 
 interface RoleRestrictionProps {

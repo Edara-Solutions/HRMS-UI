@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+
 import type { MutationOutcome } from "@/shared/api";
 
 interface CommandFailureProps {

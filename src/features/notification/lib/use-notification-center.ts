@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+
 import { type NotificationFeedItem, useNotificationFeed } from "../api/notification-feed";
 import {
   SEEN_BATCH_LIMIT,

@@ -1,10 +1,12 @@
 import type { z } from "zod";
+
 import {
   companyNotificationOperations,
   platformNotificationOperations,
   requestAudienceOperation,
   sendAudienceCommand,
 } from "@/shared/api";
+
 import type { NotificationTier } from "../model/notification-tier";
 
 type CompanyFeedItem = z.output<

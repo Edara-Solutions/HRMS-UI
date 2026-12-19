@@ -1,6 +1,8 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { i18next } from "@/shared/i18n";
+
 import { PublicPlansPage } from "./public-plans-page";
 
 const queryState = vi.hoisted(() => ({

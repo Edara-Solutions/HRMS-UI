@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import {
   platformCommunicationsOperations as operations,
   platformPeopleOperations as people,
 } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import { platformNotificationSettingsBody } from "../../../../test/platform-communications-fixtures";

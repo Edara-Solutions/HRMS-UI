@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+
 import { PlatformAuditEventInsight } from "./platform-audit-event-insight";
 
 const occurredAt = "2026-08-13T10:00:00.000Z";

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { accessSessionBody } from "../../../../test/platform-access-session-fixtures";
 import { type AccessSession, canClose, sessionLiveness, workspaceSearchSchema } from "./session";
 

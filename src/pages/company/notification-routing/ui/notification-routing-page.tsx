@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellRing } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   isCompanyBlocked,
@@ -18,12 +19,13 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { routingQueries, setRouting } from "../api/notification-routing";
 import {
   type RoutingChoice,
+  routingChoice,
   type RoutingOverride,
   type RoutingSetting,
-  routingChoice,
   sameOverride,
   toOverride,
 } from "../model/notification-routing";

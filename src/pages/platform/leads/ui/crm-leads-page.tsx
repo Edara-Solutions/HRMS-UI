@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ContactRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { LeadRegistryForm } from "@/features/platform-lead-registry";
 import {
   ContractViolation,
@@ -20,6 +21,7 @@ import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/u
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
+
 import { leadRegistryQuery } from "../api/registry";
 import type { LeadsSearch } from "../model/page-search";
 import { LeadFilters } from "./lead-filters";
@@ -68,12 +70,12 @@ export function PlatformLeadsPage({ search }: Props) {
   const create = access.availability(operations.create.key);
   const filtered = Boolean(
     search.q ||
-      search.status ||
-      search.source ||
-      search.country ||
-      search.createdFrom ||
-      search.createdTo ||
-      search.isArchived,
+    search.status ||
+    search.source ||
+    search.country ||
+    search.createdFrom ||
+    search.createdTo ||
+    search.isArchived,
   );
   const totalPages = Math.max(1, data?.meta.totalPages ?? 1);
   const page = Math.min(search.page, totalPages);

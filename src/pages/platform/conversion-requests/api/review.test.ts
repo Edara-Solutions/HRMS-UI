@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { ContractViolation, platformLeadOperations as operations } from "@/shared/api";
 import { usePlatformSession } from "@/shared/auth";
+
 import { platformSessionFixture } from "../../../../test/audience-fixtures";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import {
@@ -80,49 +82,47 @@ describe("Conversion transitions and original delivery", () => {
       ),
     ).toBe(false);
   });
-  it.each([
-    "approve",
-    "reject",
-    "changePlan",
-  ] as const)("%s rechecks the request and sends its exact body once", async (kind) => {
-    const body =
-      kind === "approve"
-        ? { templateKey: 1 }
-        : kind === "reject"
-          ? { reason: "Not suitable" }
-          : { planPublicId: leadIds.plan };
-    operationNetwork.current.on(operations.request.key, () => ({
-      status: 200,
-      body: conversionBody(),
-    }));
-    operationNetwork.current.on(operations[kind].key, () => ({
-      status: 200,
-      body: conversionBody(),
-    }));
-    await runReviewCommand(leadIds.request, { kind, body });
-    expect(operationNetwork.current.calls.map((call) => call.key)).toEqual([
-      operations.request.key,
-      operations[kind].key,
-    ]);
-    expect(operationNetwork.current.calls[1]).toMatchObject({
-      audience: "platform",
-      input: { params: { publicId: leadIds.request }, body },
-    });
-  });
-  it.each([
-    "PENDING",
-    "SUCCEEDED",
-    "EXHAUSTED",
-  ])("%s delivery cannot be retried", async (status) => {
-    const delivery = deliveryBody({ status });
-    const request = approvedBody({ ownerOnboardingDelivery: delivery });
-    expect(
-      canRetry(
-        operations.request.responses[200].parse(request),
-        operations.delivery.responses[200].parse(delivery),
-      ),
-    ).toBe(false);
-  });
+  it.each(["approve", "reject", "changePlan"] as const)(
+    "%s rechecks the request and sends its exact body once",
+    async (kind) => {
+      const body =
+        kind === "approve"
+          ? { templateKey: 1 }
+          : kind === "reject"
+            ? { reason: "Not suitable" }
+            : { planPublicId: leadIds.plan };
+      operationNetwork.current.on(operations.request.key, () => ({
+        status: 200,
+        body: conversionBody(),
+      }));
+      operationNetwork.current.on(operations[kind].key, () => ({
+        status: 200,
+        body: conversionBody(),
+      }));
+      await runReviewCommand(leadIds.request, { kind, body });
+      expect(operationNetwork.current.calls.map((call) => call.key)).toEqual([
+        operations.request.key,
+        operations[kind].key,
+      ]);
+      expect(operationNetwork.current.calls[1]).toMatchObject({
+        audience: "platform",
+        input: { params: { publicId: leadIds.request }, body },
+      });
+    },
+  );
+  it.each(["PENDING", "SUCCEEDED", "EXHAUSTED"])(
+    "%s delivery cannot be retried",
+    async (status) => {
+      const delivery = deliveryBody({ status });
+      const request = approvedBody({ ownerOnboardingDelivery: delivery });
+      expect(
+        canRetry(
+          operations.request.responses[200].parse(request),
+          operations.delivery.responses[200].parse(delivery),
+        ),
+      ).toBe(false);
+    },
+  );
   it("retries the original failed delivery without a body, owner or recipient", async () => {
     const net = operationNetwork.current;
     net.on(operations.request.key, () => ({ status: 200, body: approvedBody() }));

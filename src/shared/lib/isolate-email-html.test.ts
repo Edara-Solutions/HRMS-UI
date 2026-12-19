@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { isolateEmailHtml } from "./isolate-email-html";
 
 const canary = `<!doctype html><html><head>

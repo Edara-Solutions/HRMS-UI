@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import ar from "../../public/locales/ar/platform-emails.json" with { type: "json" };
 import en from "../../public/locales/en/platform-emails.json" with { type: "json" };
 import { problemBody } from "../../src/test/operation-fakes";

@@ -1,7 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+
 import { useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
 import {
@@ -270,16 +272,17 @@ describe("Company roster", () => {
     await waitFor(() => expect(net.count(listKey)).toBeGreaterThanOrEqual(2));
   });
 
-  it.each([
-    "READ_ONLY",
-    "FROZEN",
-    "MAINTENANCE",
-  ])("keeps the roster readable but commands disabled in %s", async (mode) => {
-    renderRoster({ mode });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Add person" })).toBeDisabled());
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
-    expect(screen.getByRole("button", { name: "Delete selected" })).toBeDisabled();
-  });
+  it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
+    "keeps the roster readable but commands disabled in %s",
+    async (mode) => {
+      renderRoster({ mode });
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Add person" })).toBeDisabled(),
+      );
+      fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+      expect(screen.getByRole("button", { name: "Delete selected" })).toBeDisabled();
+    },
+  );
 
   it("hides commands and selection the identity is not granted", async () => {
     renderRoster({ permissions: ["users:read"] });

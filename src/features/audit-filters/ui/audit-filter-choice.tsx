@@ -1,6 +1,8 @@
 import { Check } from "lucide-react";
+
 import { cn } from "@/shared/lib/cn";
 import { TruncatedText } from "@/shared/ui/truncated-text";
+
 import { AuditFilterPopover } from "./audit-filter-popover";
 
 export interface AuditFilterChoiceOption<TValue extends string> {

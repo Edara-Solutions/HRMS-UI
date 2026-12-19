@@ -2,11 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { OperationRefusal } from "@/shared/api";
 import { useAudienceSession } from "@/shared/auth";
 import { formatFullInstant } from "@/shared/lib/format-instant";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
+
 import type { SelfIdentity, SelfService } from "../api/self-service";
 
 interface SessionListProps {

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { todayCalendarDate } from "@/shared/lib/format-date";
@@ -9,6 +10,7 @@ import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/u
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
+
 import { createPeople, rosterRoot } from "../api/people";
 import { type BulkSummary, parseBulkRows, summarizeBulk } from "../model/roster";
 import { BulkSummaryNotice } from "./bulk-summary-notice";

@@ -1,8 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { z } from "zod";
+
 import {
-  platformCompanyOperations as companyOps,
   platformCommunicationsOperations as operations,
+  platformCompanyOperations as companyOps,
   platformQueryKey,
   platformReadQuery,
   requestPlatformOperation,

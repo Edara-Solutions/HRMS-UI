@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+
 import { requirePlatformPortalEnabled } from "@/app/guards/auth-guards";
 import { AudienceAuthPage } from "@/pages/audience-auth";
 import { credentialSearchSchema } from "@/shared/auth";

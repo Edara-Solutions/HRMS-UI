@@ -1,7 +1,9 @@
 import { CircleHelp } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { cn } from "@/shared/lib/cn";
+
 import { shortcutLabel } from "../model/shortcut";
 
 const shortcuts = [

@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { platformCommunicationsOperations as operations, usePlatformAccess } from "@/shared/api";
 import { RouteAccessRefusal } from "@/shared/auth";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { PageHeader } from "@/shared/ui/page-header";
 import { QueryPanel } from "@/shared/ui/query-panel";
+
 import { announcementsQuery } from "../api/announcements";
 import { AnnouncementComposer } from "./announcement-composer";
 

@@ -1,10 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
   ContractViolation,
-  delegatedQueryKey,
   delegatedCompanyOperations as operations,
+  delegatedQueryKey,
   requestDelegatedOperation,
 } from "@/shared/api";
+
 import type { DiagnosticCommand } from "../model/email-diagnostics";
 
 export function diagnosticQueries(userPublicId: string, sessionPublicId: string) {

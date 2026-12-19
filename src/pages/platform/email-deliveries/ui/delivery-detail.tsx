@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { CircleCheck, CircleX, Clock3, RotateCcw, ShieldAlert, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { usePlatformCommand } from "@/features/platform-communications-command";
 import { platformCommunicationsOperations as operations, usePlatformAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
@@ -11,11 +12,12 @@ import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/u
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Textarea } from "@/shared/ui/textarea";
+
 import {
   changeDelivery,
+  deliveryQuery,
   type DeliveryRecord,
   type DeliveryStatus,
-  deliveryQuery,
   type EmailContext,
 } from "../api/email-deliveries";
 import { failureKey, readFailure } from "../model/delivery-presentation";

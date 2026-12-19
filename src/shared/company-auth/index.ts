@@ -4,6 +4,7 @@ import { operation as logout } from "@/generated/company/post-api-v1-company-aut
 import { operation as logoutAll } from "@/generated/company/post-api-v1-company-auth-logout-all";
 import { operation as resetConfirm } from "@/generated/company/post-api-v1-company-auth-password-reset-confirm";
 import { operation as resetRequest } from "@/generated/company/post-api-v1-company-auth-password-reset-request";
+
 import { ContractViolation } from "../api/contracts/contract-runtime";
 import { loadCompanyIdentity, loginCompany } from "../api/transport/company-api";
 import { companyApiClient } from "../api/transport/company-client";

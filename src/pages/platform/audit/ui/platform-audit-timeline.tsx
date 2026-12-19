@@ -1,10 +1,12 @@
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { auditNamespace } from "@/features/audit-filters";
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { formatInstant } from "@/shared/lib/format-instant";
 import { AuditDetail, keyAuditRecords, useAuditRowExpansion } from "@/widgets/audit-detail";
+
 import type { PlatformAuditTrailItem } from "../api/audit";
 
 type SupportedLocale = "en" | "ar";

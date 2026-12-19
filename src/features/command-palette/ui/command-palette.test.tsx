@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { navigations } from "../../../test/router-mock";
 import type { PaletteIdentity } from "../model/palette-sources";
 import { CommandPalette } from "./command-palette";

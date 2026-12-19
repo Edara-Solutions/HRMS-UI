@@ -1,10 +1,12 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it, vi } from "vitest";
+
 import {
   platformCommunicationsOperations as operations,
   platformCompanyOperations,
 } from "@/shared/api";
+
 import {
   deliveriesBody,
   deliveryBody,

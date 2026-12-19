@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { type SetupStep, validSetup, validTrialEndDate } from "./setup";
 
 const profile: SetupStep = {
@@ -34,5 +35,6 @@ describe("Custom conversion setup prerequisites", () => {
       [{ ...profile, dependencies: ["SET_COMPANY_PROFILE"] }],
     ].map((steps) => ({ steps })),
   )("blocks incomplete, duplicated or cyclic setup: %j", ({ steps }) =>
-    expect(validSetup(steps)).toBe(false));
+    expect(validSetup(steps)).toBe(false),
+  );
 });

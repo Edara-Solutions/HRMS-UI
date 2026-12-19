@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { companySessionFixture, platformSessionFixture } from "../../test/audience-fixtures";
 
 const storage = new Map<string, string>();

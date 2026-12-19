@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
   platformCommunicationsOperations as communications,
   platformPeopleOperations as people,
@@ -7,6 +8,7 @@ import {
   requestPlatformOperation,
   sendPlatformCommand,
 } from "@/shared/api";
+
 import type { RoutingOverride } from "../model";
 
 /** Query options for notification settings and role selectors. */

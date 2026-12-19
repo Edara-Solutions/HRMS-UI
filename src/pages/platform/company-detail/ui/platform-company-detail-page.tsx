@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Building2, ClipboardCheck, CreditCard, Pencil, Shield } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { SupportAccessCard } from "@/features/access-request";
 import { RegistryForm } from "@/features/platform-company-registry";
 import {
@@ -21,6 +22,7 @@ import { Dialog, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { InfoTip } from "@/shared/ui/info-tip";
 import { PageHeader } from "@/shared/ui/page-header";
 import { PageTabs } from "@/shared/ui/page-tabs";
+
 import { companyQueries } from "../api/company-detail";
 import { useCompanyCommands } from "../model/use-company-commands";
 import { ActivationPanel } from "./activation-panel";

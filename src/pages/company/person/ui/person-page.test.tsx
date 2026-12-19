@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+
 import { useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
 import {
@@ -443,18 +445,17 @@ describe("Company person detail", () => {
     for (const canary of peopleCanaries) expect(document.body.textContent).not.toContain(canary);
   });
 
-  it.each([
-    "READ_ONLY",
-    "FROZEN",
-    "MAINTENANCE",
-  ])("disables every command in %s mode", async (mode) => {
-    renderPerson({ mode });
-    await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Resend invitation" })).toBeDisabled(),
-    );
-    expect(screen.getByLabelText("First name")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Delete person" })).toBeDisabled();
-  });
+  it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
+    "disables every command in %s mode",
+    async (mode) => {
+      renderPerson({ mode });
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Resend invitation" })).toBeDisabled(),
+      );
+      expect(screen.getByLabelText("First name")).toBeDisabled();
+      expect(screen.getByRole("button", { name: "Delete person" })).toBeDisabled();
+    },
+  );
 
   it("treats a missing role assignment as no role, not a concealed person", async () => {
     renderPerson({ targetRole: null });

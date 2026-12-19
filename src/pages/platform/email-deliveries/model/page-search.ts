@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import { platformCommunicationsOperations as operations } from "@/shared/api";
 export const platformDeliveriesSearchSchema = operations.deliveries.requestSchema.shape.query
   .partial()

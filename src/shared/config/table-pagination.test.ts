@@ -13,9 +13,8 @@ describe("table pagination configuration", () => {
     vi.stubEnv("VITE_TABLE_PAGE_SIZES", "5, 15, 15, 30");
     vi.stubEnv("VITE_TABLE_DEFAULT_PAGE_SIZE", "15");
 
-    const { tablePageSizes, defaultTablePageSize, tablePageSizeSchema } = await import(
-      "./table-pagination"
-    );
+    const { tablePageSizes, defaultTablePageSize, tablePageSizeSchema } =
+      await import("./table-pagination");
     expect(tablePageSizes).toEqual([5, 15, 30]);
     expect(defaultTablePageSize).toBe(15);
     expect(tablePageSizeSchema.parse("30")).toBe(30);

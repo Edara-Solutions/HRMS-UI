@@ -1,4 +1,5 @@
 import { notFound, redirect } from "@tanstack/react-router";
+
 import { loadCompanyIdentity, loadPlatformIdentity } from "@/shared/api";
 import {
   type AudienceName,

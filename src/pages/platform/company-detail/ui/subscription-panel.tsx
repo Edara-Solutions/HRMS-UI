@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+
 import { platformCompanyOperations as operations, usePlatformAccess } from "@/shared/api";
 import { Badge } from "@/shared/ui/badge";
+
 import type { companyQueries } from "../api/company-detail";
 import type { useCompanyCommands } from "../model/use-company-commands";
 import { Field } from "./field";

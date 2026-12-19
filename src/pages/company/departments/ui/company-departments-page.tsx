@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Network, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import {
   isCompanyBlocked,
@@ -17,6 +18,7 @@ import { DataTable } from "@/shared/ui/data-table";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import {
   companyDepartmentQuery,
   type Department,

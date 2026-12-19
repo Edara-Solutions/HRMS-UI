@@ -1,12 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
+
 import {
   companyCommunicationsOperations as communications,
+  companyPeopleOperations as people,
   companyQueryKey,
   companyReadQuery,
-  companyPeopleOperations as people,
   requestCompanyOperation,
   sendCompanyCommand,
 } from "@/shared/api";
+
 import type { RoutingOverride } from "../model/notification-routing";
 
 export function routingQueries(userPublicId: string) {

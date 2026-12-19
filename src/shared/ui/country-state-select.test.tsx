@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { CountrySelect } from "@/shared/ui/country-select";
 import { StateSelect } from "@/shared/ui/state-select";
 

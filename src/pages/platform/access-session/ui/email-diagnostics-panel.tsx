@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { delegatedCompanyOperations as operations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { Badge } from "@/shared/ui/badge";
@@ -10,6 +11,7 @@ import { EmailPreviewFrame } from "@/shared/ui/email-preview-frame";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Label } from "@/shared/ui/label";
 import { QueryPanel } from "@/shared/ui/query-panel";
+
 import { diagnosticQueries } from "../api/email-diagnostics";
 import {
   type DiagnosticReceipt,

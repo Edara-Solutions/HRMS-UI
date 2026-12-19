@@ -1,8 +1,4 @@
-export type {
-  OperationKey,
-  OperationPermission,
-  RefusalMode,
-} from "@/generated/authorization";
+export type { OperationKey, OperationPermission, RefusalMode } from "@/generated/authorization";
 export { operationAuthorization } from "@/generated/authorization";
 export {
   isCompanyBlocked,

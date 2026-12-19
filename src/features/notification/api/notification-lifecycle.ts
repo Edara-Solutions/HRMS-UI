@@ -1,4 +1,5 @@
 import { type QueryClient, useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { notificationKeys } from "../model/notification-keys";
 import { useBulkReadCursor } from "../model/notification-read-state";
 import { type NotificationScope, scopeKey, useNotificationScope } from "../model/notification-tier";

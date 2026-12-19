@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+
 import { CompanyDashboardPage } from "@/pages/company/dashboard";
 import { WorkspaceHomePage } from "@/pages/refusal";
 

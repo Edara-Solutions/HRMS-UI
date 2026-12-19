@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
+
 import {
   loadCompanyPasswordContract,
   loadPlatformPasswordContract,
@@ -21,6 +22,7 @@ import { Button } from "@/shared/ui/button";
 import { Form } from "@/shared/ui/form";
 import { Label } from "@/shared/ui/label";
 import { PasswordInput } from "@/shared/ui/password-input";
+
 import { useChangePassword } from "../api/change-password";
 
 interface ChangePasswordFormProps {

@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+
 import { enrich, matchRequirements } from "./insights.mjs";
 import { concepts, searchScore } from "./language.mjs";
 import { summarize } from "./scenarios.mjs";

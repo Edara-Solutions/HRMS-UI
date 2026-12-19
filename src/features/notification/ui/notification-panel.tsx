@@ -1,7 +1,9 @@
 import { Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
+
 import { useOverlayDismiss } from "../lib/use-overlay-dismiss";
 import type { NotificationShapeProps } from "../model/notification-shape";
 import { NotificationBucketList } from "./notification-bucket-list";

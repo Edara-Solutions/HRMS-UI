@@ -1,12 +1,14 @@
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import {
   type AudienceName,
   AudienceSessionProvider,
   useCompanySession,
   usePlatformSession,
 } from "@/shared/auth";
+
 import { companySessionFixture, platformSessionFixture } from "../../../test/audience-fixtures";
 import {
   notificationItem,

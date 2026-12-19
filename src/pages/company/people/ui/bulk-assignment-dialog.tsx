@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { companyBranchesQuery } from "@/features/company-branch-picker";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import { companyJobsQuery } from "@/features/company-job-picker";
@@ -12,6 +13,7 @@ import { EnumSelect } from "@/shared/ui/enum-select";
 import { InfoTip } from "@/shared/ui/info-tip";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+
 import { changePeopleAssignment, rosterRoot } from "../api/people";
 import {
   type AssignmentChange,

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   type OperationKey,
@@ -12,6 +13,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { personQueries, personRoots } from "../api/person";
 import { type PersonCommand, type PersonRecord, personTarget, targetFacts } from "../model/person";
 import { useConfirmedCommand } from "../model/use-confirmed-command";

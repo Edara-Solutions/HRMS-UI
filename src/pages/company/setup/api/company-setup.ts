@@ -1,7 +1,7 @@
 import {
+  companyOrganizationOperations as operations,
   companyReadQuery,
   type OperationKey,
-  companyOrganizationOperations as operations,
   requestCompanyOperation,
 } from "@/shared/api";
 

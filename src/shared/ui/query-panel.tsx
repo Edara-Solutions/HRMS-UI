@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import { ContractViolation } from "../public-api";
 import { Button } from "./button";
 import { Card, CardContent, CardHeader, CardTitle } from "./card";

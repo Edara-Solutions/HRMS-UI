@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+
 import { useCompanySession } from "@/shared/auth";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { AssignmentHistoryList } from "@/widgets/assignment-history";
+
 import type { SelfIdentity, SelfService } from "../api/self-service";
 
 interface OwnAssignmentHistoryProps {

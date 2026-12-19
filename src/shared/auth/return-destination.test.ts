@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { safeReturnDestination } from "./return-destination";
 
 describe("audience return destination", () => {

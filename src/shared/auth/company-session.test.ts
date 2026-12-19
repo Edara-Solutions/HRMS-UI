@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import { companySessionFixture } from "../../test/audience-fixtures";
 import { operationNetwork } from "../../test/operation-request-mock";
 import { enterSupportAccess } from "../company-auth";

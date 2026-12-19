@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LayoutDashboard, ListChecks, UserPlus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   isCompanyBlocked,
@@ -16,6 +17,7 @@ import { Card } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { KpiCard } from "@/shared/ui/kpi-card";
 import { Skeleton } from "@/shared/ui/skeleton";
+
 import { companyDashboardQueries } from "../api/company-dashboard";
 import { type CompanyOverview, monthTrend, trialDaysRemaining } from "../model/company-dashboard";
 import { DashboardPanel } from "./dashboard-panel";

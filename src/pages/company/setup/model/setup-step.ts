@@ -1,4 +1,5 @@
-import type { CompanySetup, companyOrganizationOperations, OperationResult } from "@/shared/api";
+import type { companyOrganizationOperations, CompanySetup, OperationResult } from "@/shared/api";
+
 import type { SetupCommand } from "../api/company-setup";
 
 export type SetupStep = CompanySetup["steps"][number];

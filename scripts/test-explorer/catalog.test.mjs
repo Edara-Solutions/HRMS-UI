@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+
 import { discover } from "./catalog.mjs";
 
 describe("Test explorer discovery", () => {

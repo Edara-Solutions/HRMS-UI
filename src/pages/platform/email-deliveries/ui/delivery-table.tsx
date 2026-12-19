@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
+
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import { formatInstant } from "@/shared/lib/format-instant";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
+
 import type { DeliveryListResponse } from "../api/email-deliveries";
 import { DeliveryStatusBadge } from "./delivery-status-badge";
 

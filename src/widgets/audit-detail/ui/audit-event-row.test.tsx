@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import type { ComponentProps, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+
 import { AuditEventRow } from "./audit-event-row";
 
 // The row is rendered outside a router here, so `Link` stands in as the anchor it becomes.

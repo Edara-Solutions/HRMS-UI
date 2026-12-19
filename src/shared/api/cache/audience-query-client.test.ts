@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { ContractViolation } from "../contracts/contract-runtime";
 import { companyQueryClient } from "./company-query-client";
 import { platformQueryClient } from "./platform-query-client";

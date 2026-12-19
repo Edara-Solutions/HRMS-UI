@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Building2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import {
   ContractViolation,
   OperationRefusal,
@@ -20,6 +21,7 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
+
 import { expireTrials, registryCursorQuery } from "../api/subscriptions";
 import { PlatformSubscriptionsDemo } from "./platform-subscriptions-demo";
 

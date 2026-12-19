@@ -2,10 +2,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { OperationRefusal } from "@/shared/api";
 import { useCompanySession } from "@/shared/auth";
 import { companySelfSchemas } from "@/shared/company-self";
 import { platformSelfSchemas } from "@/shared/platform-self";
+
 import { companySessionFixture } from "../../../test/audience-fixtures";
 import type { SelfService } from "../api/self-service";
 import { OwnAssignmentHistory } from "./own-assignment-history";
@@ -187,19 +189,22 @@ describe("SELF sessions workflow", () => {
   it.each([
     ["Platform", platformService, platformIdentity],
     ["Company", companyService, identity],
-  ] as const)("refreshes the %s list when the session has already ended", async (_, makeService, who) => {
-    const service = makeService();
-    listOtherSessionThenItsRemoval(service.readSessions);
-    service.revokeSession.mockRejectedValueOnce(refusal(who.audience, 404));
-    renderWorkflow(<SessionList identity={who} service={service} />);
-    const triggers = await screen.findAllByRole("button", { name: "Revoke session" });
-    await confirmRevocation(triggers[triggers.length - 1]);
-    await waitFor(() => expect(service.revokeSession).toHaveBeenCalledWith(otherRow.id));
-    expect(await screen.findByText("That session has already ended.")).toBeInTheDocument();
-    await waitFor(() => expect(screen.queryByText("Office laptop")).not.toBeInTheDocument());
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    expect(screen.queryByText("internal canary")).not.toBeInTheDocument();
-  });
+  ] as const)(
+    "refreshes the %s list when the session has already ended",
+    async (_, makeService, who) => {
+      const service = makeService();
+      listOtherSessionThenItsRemoval(service.readSessions);
+      service.revokeSession.mockRejectedValueOnce(refusal(who.audience, 404));
+      renderWorkflow(<SessionList identity={who} service={service} />);
+      const triggers = await screen.findAllByRole("button", { name: "Revoke session" });
+      await confirmRevocation(triggers[triggers.length - 1]);
+      await waitFor(() => expect(service.revokeSession).toHaveBeenCalledWith(otherRow.id));
+      expect(await screen.findByText("That session has already ended.")).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByText("Office laptop")).not.toBeInTheDocument());
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+      expect(screen.queryByText("internal canary")).not.toBeInTheDocument();
+    },
+  );
 
   it("falls back to the uncertain-change message when Platform refuses with a conflict", async () => {
     const service = platformService();

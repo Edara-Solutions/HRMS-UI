@@ -1,10 +1,12 @@
 import { AlertTriangle, FileText, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+
 import { auditNamespace } from "@/features/audit-filters";
 import { auditEventMetadata } from "@/shared/audit-catalog";
 import type { SupportedLocale } from "@/shared/i18n";
 import { formatElapsed, formatFullInstant } from "@/shared/lib/format-instant";
+
 import type { AuditRecordingBinding } from "../api/audit";
 
 interface AuditProvenanceProps {

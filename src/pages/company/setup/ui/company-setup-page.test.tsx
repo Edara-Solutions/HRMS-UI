@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
 import { useCompanySession } from "@/shared/auth";
+
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import {
   accessPolicyBody,
@@ -210,16 +212,17 @@ describe("Company setup checklist", () => {
     );
   });
 
-  it.each([
-    "READ_ONLY",
-    "FROZEN",
-    "MAINTENANCE",
-  ])("keeps reads but disables every transition in %s mode", async (mode) => {
-    renderSetup({ mode });
-    const start = await screen.findByRole("button", { name: "Start Roles" });
-    await waitFor(() => expect(start).toBeDisabled());
-    expect(screen.getByRole("heading", { level: 2, name: /Your company workspace/ })).toBeVisible();
-  });
+  it.each(["READ_ONLY", "FROZEN", "MAINTENANCE"])(
+    "keeps reads but disables every transition in %s mode",
+    async (mode) => {
+      renderSetup({ mode });
+      const start = await screen.findByRole("button", { name: "Start Roles" });
+      await waitFor(() => expect(start).toBeDisabled());
+      expect(
+        screen.getByRole("heading", { level: 2, name: /Your company workspace/ }),
+      ).toBeVisible();
+    },
+  );
 
   it("records a validated access refusal against the policy and disables transitions", async () => {
     const net = renderSetup();
