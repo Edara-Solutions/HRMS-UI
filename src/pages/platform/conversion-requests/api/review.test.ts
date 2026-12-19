@@ -37,15 +37,20 @@ afterEach(() => {
   usePlatformSession.getState().clearSession();
 });
 describe("Conversion transitions and original delivery", () => {
+  /**
+   * @given A pending conversion is open for review.
+   * @when The latest request has a changed approval prerequisite.
+   * @then Review reports the change without sending an approval.
+   */
   it.each([
-    { status: "APPROVED" },
-    { status: "REJECTED" },
-    { plan: planBody({ isActive: false }) },
-    { primaryContact: null },
-    { lead: leadBody({ isArchived: true }) },
-    { lead: leadBody({ isConverted: true }) },
-    { lead: leadBody({ status: "NEW" }) },
-  ])("does not approve when a prerequisite changed: %j", async (override) => {
+    ["already approved", { status: "APPROVED" }],
+    ["already rejected", { status: "REJECTED" }],
+    ["inactive plan", { plan: planBody({ isActive: false }) }],
+    ["missing contact", { primaryContact: null }],
+    ["archived lead", { lead: leadBody({ isArchived: true }) }],
+    ["converted lead", { lead: leadBody({ isConverted: true }) }],
+    ["new lead", { lead: leadBody({ status: "NEW" }) }],
+  ] as const)("withholds approval for %s", async (_reason, override) => {
     operationNetwork.current.on(operations.request.key, () => ({
       status: 200,
       body: conversionBody(override),

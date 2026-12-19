@@ -355,6 +355,42 @@ test("keeps loading, empty and offline states bounded", async ({ page }, info) =
   await expect(page.getByRole("alert")).toBeVisible();
   expect(await page.locator("body").innerText()).not.toContain("canary");
 });
+/**
+ * @given The public catalog shows a plan that the server later withdraws.
+ * @when A visitor reloads the catalog.
+ * @then Both requests leave visibility to the server and the withdrawn plan disappears.
+ */
+test("refreshes the public catalog after withdrawal without sending an active filter", async ({
+  page,
+}, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  let published = true;
+  const plan = {
+    publicId: planId,
+    name: "Growth خطة",
+    description: null,
+    duration: 30,
+    features: ["OVERVIEW"],
+    effectivePrice: null,
+  };
+  const { calls } = await open(page, arabic, {
+    "GET /api/v1/public/plans": (route) =>
+      route.fulfill({ json: { data: published ? [plan] : [] } }),
+  });
+  await page.goto("/plans");
+  const heading = page.getByRole("heading", { name: plan.name });
+  await expect(heading).toBeVisible();
+  published = false;
+  await page.reload();
+  await expect(
+    page.getByText(arabic ? "لا توجد خطط منشورة حتى الآن." : "No plans have been published yet."),
+  ).toBeVisible();
+  await expect(heading).toHaveCount(0);
+  const reads = calls.filter((call) => call.path === "/api/v1/public/plans");
+  expect(reads).toHaveLength(2);
+  for (const read of reads) expect(new URLSearchParams(read.query).has("isActive")).toBe(false);
+});
+
 test("public catalogue uses no credentials with both live identities", async ({ page }, info) => {
   const { calls } = await open(page, info.project.name === "chromium-rtl");
   await page.goto("/plans");

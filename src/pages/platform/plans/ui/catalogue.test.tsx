@@ -243,16 +243,20 @@ describe("Platform catalogue", () => {
     expect(dialog.getByLabelText("Name")).toBeDisabled();
     expect(dialog.getByRole("button", { name: "Published" })).toBeDisabled();
   });
-  for (const body of [
-    { ...planDetailBody(), publicId: priceId },
-    { ...planDetailBody(), secret: "hidden-canary" },
-  ])
-    it("conceals malformed or foreign resource contracts", async () => {
-      open(true, planPermissions, body);
-      await screen.findByRole("alert");
-      expect(screen.queryByRole("heading", { name: "Growth خطة" })).not.toBeInTheDocument();
-      expect(document.body.textContent).not.toContain("canary");
-    });
+  /**
+   * @given Plan detail contains another plan's ID or an unexpected secret field.
+   * @when The operator opens the plan.
+   * @then The view shows an alert and conceals the resource and secret data.
+   */
+  it.each([
+    ["a foreign plan ID", { ...planDetailBody(), publicId: priceId }],
+    ["an unexpected secret field", { ...planDetailBody(), secret: "hidden-canary" }],
+  ] as const)("conceals plan details with %s", async (_reason, body) => {
+    open(true, planPermissions, body);
+    await screen.findByRole("alert");
+    expect(screen.queryByRole("heading", { name: "Growth خطة" })).not.toBeInTheDocument();
+    expect(document.body.textContent).not.toContain("canary");
+  });
   it("checks effective response target and cache inputs", () => {
     expect(operations.effective.responses["200"].safeParse(effectiveBody()).success).toBe(true);
   });

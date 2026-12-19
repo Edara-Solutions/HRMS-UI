@@ -238,6 +238,11 @@ afterEach(async () => {
 });
 
 describe("audience credential page", () => {
+  /**
+   * @given A Company employee has filled in the sign-in form.
+   * @when The server responds with HTTP 429.
+   * @then The page asks the employee to wait, keeps their employee code and hides the internal error detail.
+   */
   it("retains the draft after a rate-limited attempt without exposing server details", async () => {
     actions.signIn.mockRejectedValueOnce(
       new OperationRefusal(
@@ -263,6 +268,11 @@ describe("audience credential page", () => {
     expect(screen.queryByText("internal canary")).not.toBeInTheDocument();
   });
 
+  /**
+   * @given Only local session cleanup was confirmed.
+   * @when The user returns to login.
+   * @then The page describes the local sign-out without claiming the remote session was revoked.
+   */
   it("reports local-only sign-out without claiming remote revocation", async () => {
     window.history.replaceState(null, "", "/company/login?localSignOutOnly=true");
     renderPage();
@@ -271,6 +281,11 @@ describe("audience credential page", () => {
     ).toBeInTheDocument();
   });
 
+  /**
+   * @given The entered Company code is too long.
+   * @when The employee submits the sign-in form.
+   * @then The page highlights invalid input without calling the login service.
+   */
   it("uses generated Company bounds rather than submitting an invalid Company code", async () => {
     renderPage();
     fireEvent.change(await screen.findByLabelText("Company code"), {
@@ -285,6 +300,11 @@ describe("audience credential page", () => {
     expect(actions.signIn).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given The Company sign-in action encounters {{cause}}.
+   * @when The employee submits the form.
+   * @then The page shows generic sign-in feedback and hides internal details.
+   */
   it.each(signInFailures)("shows the neutral Company sign-in message after $cause", async ({
     error,
   }) => {
@@ -296,6 +316,11 @@ describe("audience credential page", () => {
     expect(screen.queryByText(/internal-server-canary/)).not.toBeInTheDocument();
   });
 
+  /**
+   * @given The Platform sign-in action encounters {{cause}}.
+   * @when The operator submits the form.
+   * @then The page shows generic sign-in feedback and hides internal details.
+   */
   it.each(signInFailures)("shows the neutral Platform sign-in message after $cause", async ({
     error,
   }) => {
@@ -309,6 +334,11 @@ describe("audience credential page", () => {
   });
 
   describe.each(portals)("$audience sign-in over the network", (portal) => {
+    /**
+     * @given The {{audience}} portal encounters {{cause}}.
+     * @when The user submits the real sign-in flow.
+     * @then The page shows neutral feedback without exposing the server’s diagnostic text.
+     */
     it.each(responseFailures)("shows the neutral message after $cause", async ({ routes }) => {
       const { user: _user, ...tokens } = portal.session;
       routeNetwork(routes(portal.audience, tokens));
@@ -321,6 +351,11 @@ describe("audience credential page", () => {
       expect(screen.queryByText(/canary/)).not.toBeInTheDocument();
     });
 
+    /**
+     * @given The login endpoint returns a success status with an empty object.
+     * @when The portal tries to establish a session.
+     * @then The page reports unavailable access instead of treating the response as a valid login.
+     */
     it("keeps a malformed successful login on the access-unavailable message", async () => {
       routeNetwork({ [`POST /api/v1/${portal.audience}/auth/login`]: () => json({}) });
       await portal.useRealSignIn();
@@ -335,6 +370,11 @@ describe("audience credential page", () => {
     });
   });
 
+  /**
+   * @given Platform has limited further sign-in attempts.
+   * @when The operator submits the form.
+   * @then The page distinguishes a rate limit from a generic sign-in failure.
+   */
   it("keeps Platform rate-limit feedback distinct from the neutral message", async () => {
     window.history.replaceState(null, "", "/platform/login");
     actions.platformSignIn.mockRejectedValueOnce(
@@ -351,6 +391,11 @@ describe("audience credential page", () => {
     expect(screen.queryByText(neutralSignInFailure)).not.toBeInTheDocument();
   });
 
+  /**
+   * @given A session already occupies the Company portal.
+   * @when The user opens Company sign-in.
+   * @then They can continue or sign out of Company without silently replacing that session.
+   */
   it("offers Continue or Company-only sign-out instead of replacing an occupied slot", async () => {
     useCompanySession.getState().setSession(session);
     renderPage("invitation");
@@ -362,6 +407,11 @@ describe("audience credential page", () => {
     expect(actions.invitation).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given An invitation carries a portal-specific token and scope.
+   * @when The recipient submits the invitation form.
+   * @then Only the matching portal’s acceptance action receives the link data.
+   */
   it("passes the scoped invitation link only to the matching generated action", async () => {
     window.history.replaceState(
       null,
@@ -389,6 +439,11 @@ describe("audience credential page", () => {
     expect(actions.navigate).toHaveBeenCalledWith({ href: "/company/dashboard" });
   });
 
+  /**
+   * @given A Company reset link omits its Company identifier.
+   * @when The recipient opens the link.
+   * @then The page reports an incomplete link before asking for a password.
+   */
   it("flags a Company recovery link missing its Company scope before asking for a password", async () => {
     window.history.replaceState(null, "", "/company/reset-password?token=reset-canary");
     renderPage("reset");
@@ -399,6 +454,11 @@ describe("audience credential page", () => {
     expect(actions.reset).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given An invitation URL lacks its token.
+   * @when The recipient opens the page.
+   * @then The missing token is flagged immediately.
+   */
   it("flags an invitation link without its token on arrival", async () => {
     window.history.replaceState(
       null,
@@ -412,6 +472,11 @@ describe("audience credential page", () => {
     expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
   });
 
+  /**
+   * @given Required sign-in fields are invalid.
+   * @when The user submits the form.
+   * @then Each affected field displays its own explanation.
+   */
   it("names the specific problem under each field", async () => {
     renderPage();
     fireEvent.change(await screen.findByLabelText("Company code"), {
@@ -423,6 +488,11 @@ describe("audience credential page", () => {
     expect(actions.signIn).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given The recovery form contains a malformed email address.
+   * @when The user requests a reset.
+   * @then The page asks for a valid address.
+   */
   it("asks for a valid email when requesting recovery", async () => {
     window.history.replaceState(null, "", "/company/forgot-password");
     renderPage("recovery");
@@ -433,12 +503,22 @@ describe("audience credential page", () => {
     expect(actions.recovery).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given An existing user is entering their current password.
+   * @when The login page renders.
+   * @then It omits the rules for creating a new password.
+   */
   it("keeps the password rule off sign-in fields", async () => {
     renderPage();
     expect(await screen.findByLabelText("Company code")).not.toHaveAccessibleDescription();
     expect(screen.getByLabelText("Password")).not.toHaveAccessibleDescription();
   });
 
+  /**
+   * @given An employee must choose a new password.
+   * @when The form first appears.
+   * @then Company password requirements are visible before typing.
+   */
   it("states the Company password rule before the user types", async () => {
     window.history.replaceState(
       null,
@@ -451,6 +531,11 @@ describe("audience credential page", () => {
     );
   });
 
+  /**
+   * @given A proposed password lacks required character types.
+   * @when The form validates the password.
+   * @then Feedback identifies which character types are missing.
+   */
   it("names the missing character types when the password breaks the rule", async () => {
     window.history.replaceState(
       null,
@@ -473,6 +558,11 @@ describe("audience credential page", () => {
     expect(actions.invitation).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given The confirmation differs from the proposed password.
+   * @when The user submits the form.
+   * @then The mismatch appears under the confirmation field.
+   */
   it("shows a password mismatch under the confirmation field", async () => {
     window.history.replaceState(
       null,
@@ -493,6 +583,11 @@ describe("audience credential page", () => {
     expect(actions.invitation).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given The user has requested account recovery.
+   * @when The service accepts the request.
+   * @then The page gives a neutral response without signing the user in.
+   */
   it("reports recovery neutrally and does not authenticate", async () => {
     actions.recovery.mockResolvedValueOnce(undefined);
     renderPage("recovery");
@@ -506,6 +601,11 @@ describe("audience credential page", () => {
     expect(actions.navigate).not.toHaveBeenCalled();
   });
 
+  /**
+   * @given The interface language is Arabic.
+   * @when The credential form renders.
+   * @then The corresponding credential controls are available in Arabic.
+   */
   it("renders the same credential controls in Arabic", async () => {
     await i18next.changeLanguage("ar");
     renderPage();

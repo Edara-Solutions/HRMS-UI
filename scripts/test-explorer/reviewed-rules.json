@@ -1,0 +1,2592 @@
+[
+  {
+    "domain": "company branches",
+    "statement": "Branch name, city and country are trimmed, must be nonblank and accept at most 120 input characters. An empty patch fails.",
+    "rule": "e2f11986",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-branches/domain/company-branch.ts",
+        "line": 5,
+        "check": "e44ef6f1"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The field cases check both writes at the limit, beyond it and with blank values. A separate assertion refuses an empty update.",
+    "evidence": [
+      {
+        "id": "d5f95dcd96223522c697",
+        "check": "58d284c6",
+        "title": "lets the onboarding Owner manage active branches and protects normalized names"
+      },
+      {
+        "id": "4c7f87c1fcd4aa821088",
+        "check": "10bcbfb0",
+        "title": "creates a trimmed branch and updates the catalog"
+      },
+      {
+        "id": "8c4c475521158d560a98",
+        "check": "a1da0b50",
+        "title": "renders withheld and unavailable audit history without inventing identity"
+      },
+      {
+        "id": "72ab65d7b6244c4f5783",
+        "title": "checks the branch name boundary on creation and edit",
+        "check": "12dde177"
+      },
+      {
+        "id": "17a450f95233fda178ed",
+        "title": "checks the branch city boundary on creation and edit",
+        "check": "12dde177"
+      },
+      {
+        "id": "c07ee78b1d0364e0412a",
+        "title": "checks the branch country boundary on creation and edit",
+        "check": "12dde177"
+      }
+    ]
+  },
+  {
+    "domain": "company branches",
+    "statement": "Active branch names are case-insensitively unique within a Company and can be reused after deletion.",
+    "rule": "08df0116",
+    "sources": [
+      {
+        "path": "backend/src/infrastructure/database/schema/company-branches.schema.ts",
+        "line": 35,
+        "check": "1e680e70"
+      },
+      {
+        "path": "backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts",
+        "line": 26,
+        "check": "6a031d7b"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The catalog rejects a case variant with 409 and accepts the name once the original branch is deleted.",
+    "evidence": [
+      {
+        "id": "d5f95dcd96223522c697",
+        "check": "58d284c6",
+        "title": "lets the onboarding Owner manage active branches and protects normalized names"
+      }
+    ]
+  },
+  {
+    "domain": "company branches",
+    "statement": "A current employee blocks branch deletion. A former employee can retain a deleted branch but must replace or clear it on return.",
+    "rule": "bc9944e8",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts",
+        "line": 129,
+        "check": "6a031d7b"
+      },
+      {
+        "path": "backend/src/modules/company-branches/application/company-branches.ts",
+        "line": 65,
+        "check": "0dd9b502"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The API checks the conflict, historical reference and both valid return paths.",
+    "evidence": [
+      {
+        "id": "d5f95dcd96223522c697",
+        "check": "58d284c6",
+        "title": "lets the onboarding Owner manage active branches and protects normalized names"
+      },
+      {
+        "id": "00029f9249e39a14a1f6",
+        "check": "3383131e",
+        "title": "blocks deletion until the employee assignment is cleared"
+      },
+      {
+        "id": "ff8ede47ab6ec0930b5d",
+        "check": "4dabcd2a",
+        "title": "embeds the entry and is deleted only once no current employee holds it"
+      },
+      {
+        "id": "4d4ea5d3c07cb2487342",
+        "check": "fdae5311",
+        "title": "refuses reactivation with the deleted entry and names the field"
+      },
+      {
+        "id": "8a776ed74bb21fee264b",
+        "check": "4925bedb",
+        "title": "reactivates with a replacement or a cleared entry in the same update"
+      }
+    ]
+  },
+  {
+    "domain": "company departments",
+    "statement": "Department names are trimmed, nonblank and limited to 120 characters. Active names are case-insensitively unique per Company. Empty patches fail.",
+    "rule": "da08757e",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-departments/domain/company-department.ts",
+        "line": 4,
+        "check": "10e44e29"
+      },
+      {
+        "path": "backend/src/infrastructure/database/schema/company-departments.schema.ts",
+        "line": 31,
+        "check": "34a53228"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Validation covers both writes and the API checks case variants and reuse after deletion.",
+    "evidence": [
+      {
+        "id": "051b06e1dae637f0cc55",
+        "check": "a0912f7a",
+        "title": "lets the onboarding Owner manage active departments and protects normalized names"
+      },
+      {
+        "id": "c07ee78b1d0364e0412a",
+        "title": "checks the branch country boundary on creation and edit",
+        "check": "12dde177"
+      },
+      {
+        "id": "b59bd3fdd0ab329f28f2",
+        "title": "refuses empty organization catalog patches",
+        "check": "b6dbd2aa"
+      }
+    ]
+  },
+  {
+    "domain": "company departments",
+    "statement": "Departments are ordered by lowercased name then public ID. Mutations record audit events.",
+    "rule": "a1b8ba3e",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts",
+        "line": 43,
+        "check": "1a2d8ea2"
+      },
+      {
+        "path": "backend/src/modules/company-departments/application/company-departments.ts",
+        "line": 84,
+        "check": "f938874f"
+      },
+      {
+        "path": "backend/src/infrastructure/database/schema/company-departments.schema.ts",
+        "line": 31,
+        "check": "34a53228"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The API sorts mixed-case names and attributes creation, rename and deletion to the same department. The generated SQL orders ties by public ID.",
+    "evidence": [
+      {
+        "id": "051b06e1dae637f0cc55",
+        "check": "a0912f7a",
+        "title": "lets the onboarding Owner manage active departments and protects normalized names"
+      },
+      {
+        "id": "d977a2b7089c7ddbf1f2",
+        "check": "e82459c6",
+        "title": "orders departments case-insensitively and audits each mutation against its target"
+      },
+      {
+        "id": "dd0f0eb7e2b46d714028",
+        "check": "75667301",
+        "title": "orders departments by lowercased name then public ID in SQL"
+      }
+    ]
+  },
+  {
+    "domain": "company departments",
+    "statement": "A current employee blocks department deletion. A former employee can retain a deleted department but must replace or clear it on return.",
+    "rule": "ff658f98",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts",
+        "line": 92,
+        "check": "1a2d8ea2"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The assignment cases exercise deletion, retained history, refusal and both valid return paths.",
+    "evidence": [
+      {
+        "id": "051b06e1dae637f0cc55",
+        "check": "a0912f7a",
+        "title": "lets the onboarding Owner manage active departments and protects normalized names"
+      },
+      {
+        "id": "31d2c7b2b3ac789ed8f1",
+        "check": "2302c41c",
+        "title": "blocks deletion until the employee assignment is cleared"
+      },
+      {
+        "id": "ca38f78928687d398f92",
+        "check": "4dabcd2a",
+        "title": "embeds the entry and is deleted only once no current employee holds it"
+      },
+      {
+        "id": "122ef8d3d9059875b248",
+        "check": "fdae5311",
+        "title": "refuses reactivation with the deleted entry and names the field"
+      },
+      {
+        "id": "ec9298b3f99e25b50423",
+        "check": "4925bedb",
+        "title": "reactivates with a replacement or a cleared entry in the same update"
+      }
+    ]
+  },
+  {
+    "domain": "company jobs",
+    "statement": "Onboarding owners can manage jobs. Read-only Companies can list jobs but cannot create or delete them.",
+    "rule": "21678d01",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-jobs/presentation/company-jobs.routes.ts",
+        "line": 33,
+        "check": "a9bb65fa"
+      }
+    ],
+    "status": "Covered",
+    "reason": "An onboarding owner can create and delete jobs. Read-only mode accepts the list and refuses create and delete.",
+    "evidence": [
+      {
+        "id": "b8a02306ba5fc65de89c",
+        "check": "112ed4b9",
+        "title": "lets the onboarding Owner manage jobs and keeps active names unique"
+      },
+      {
+        "id": "581eb140c3c5f45903fa",
+        "check": "b02a1fce",
+        "title": "keeps reads and refuses writes while the Company is read-only"
+      }
+    ]
+  },
+  {
+    "domain": "company jobs",
+    "statement": "Job lookup excludes deleted jobs and jobs owned by another Company. Unknown IDs yield no job.",
+    "rule": "d6533c58",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts",
+        "line": 15,
+        "check": "4e41109c"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The API resolves an existing job, returns 404 for deleted and never-issued IDs and refuses cross-Company access.",
+    "evidence": [
+      {
+        "id": "b8a02306ba5fc65de89c",
+        "check": "112ed4b9",
+        "title": "lets the onboarding Owner manage jobs and keeps active names unique"
+      },
+      {
+        "id": "99dd62f77868165bbb0e",
+        "check": "76b27fae",
+        "title": "refuses another Company's jobs on catalog routes and on employee assignment"
+      },
+      {
+        "id": "c6845881502ad44b6be2",
+        "check": "1fbea11f",
+        "title": "returns not found for a never-issued job identifier"
+      }
+    ]
+  },
+  {
+    "domain": "company jobs",
+    "statement": "Job names are trimmed, nonblank and limited to 120 characters. Empty patches fail and active names are unique per Company regardless of case.",
+    "rule": "ed6e11dc",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-jobs/domain/company-job.ts",
+        "line": 4,
+        "check": "934bdd78"
+      },
+      {
+        "path": "backend/src/infrastructure/database/schema/company-jobs.schema.ts",
+        "line": 31,
+        "check": "d9d43d93"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The test checks trimming, a case-variant conflict, blank and overlong input, deletion and reuse of the freed name.",
+    "evidence": [
+      {
+        "id": "b8a02306ba5fc65de89c",
+        "check": "112ed4b9",
+        "title": "lets the onboarding Owner manage jobs and keeps active names unique"
+      },
+      {
+        "id": "c07ee78b1d0364e0412a",
+        "title": "checks the branch country boundary on creation and edit",
+        "check": "12dde177"
+      },
+      {
+        "id": "b59bd3fdd0ab329f28f2",
+        "title": "refuses empty organization catalog patches",
+        "check": "b6dbd2aa"
+      }
+    ]
+  },
+  {
+    "domain": "company jobs",
+    "statement": "Jobs are ordered by lowercased name then public ID.",
+    "rule": "9d6b31dc",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts",
+        "line": 41,
+        "check": "4e41109c"
+      },
+      {
+        "path": "backend/src/infrastructure/database/schema/company-jobs.schema.ts",
+        "line": 31,
+        "check": "d9d43d93"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The API checks mixed-case ordering. Active names are unique within a Company, so the SQL test verifies the secondary public ID order.",
+    "evidence": [
+      {
+        "id": "b8a02306ba5fc65de89c",
+        "check": "112ed4b9",
+        "title": "lets the onboarding Owner manage jobs and keeps active names unique"
+      },
+      {
+        "id": "68e208bd398be9ff63f9",
+        "check": "c691daf1",
+        "title": "orders jobs by lowercased name then public ID in SQL"
+      }
+    ]
+  },
+  {
+    "domain": "company jobs",
+    "statement": "The jobs step in the setup presets depends only on completing the Company profile step.",
+    "rule": "53e7b630",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-setup/domain/company-setup-template.ts",
+        "line": 70,
+        "check": "80ffb5eb"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The expected preset rows list only SET_COMPANY_PROFILE as the job dependency and pin its ordering.",
+    "evidence": [
+      {
+        "id": "c06537b708f485634e86",
+        "check": "043deee5",
+        "title": "resolves all backend presets with independent version 1 snapshots"
+      }
+    ]
+  },
+  {
+    "domain": "company jobs",
+    "statement": "The jobs step can be completed explicitly without counting jobs, or skipped through setup transitions.",
+    "rule": "1c36d2f5",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts",
+        "line": 160,
+        "check": "587c6d34"
+      },
+      {
+        "path": "backend/src/modules/company-setup/application/company-setup-service.ts",
+        "line": 74,
+        "check": "6f8ecec3"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The checklist persists completion with an empty catalog before and after the command. The transition tests also exercise skipping.",
+    "evidence": [
+      {
+        "id": "23bd83b68a204a294dac",
+        "check": "d042a71f",
+        "title": "starts and completes steps idempotently and applies the existing transition checks"
+      },
+      {
+        "id": "e6bf277aea7f4f0913ea",
+        "check": "b9ae2f14",
+        "title": "skips pending or in-progress steps and refuses to skip a completed one"
+      },
+      {
+        "id": "fe9c5aa39ec688795ef6",
+        "check": "85641f6c",
+        "title": "completes the jobs step with an empty jobs catalog"
+      }
+    ]
+  },
+  {
+    "domain": "company profile",
+    "statement": "Saving a complete profile normalizes legal identifiers, synchronizes the name and records material changes in the audit trail.",
+    "rule": "94ae2f80",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-profiles/application/update-company-profile.ts",
+        "line": 68,
+        "check": "e17e7140"
+      },
+      {
+        "path": "backend/src/modules/company-profiles/presentation/company-profile.routes.ts",
+        "line": 53,
+        "check": "704566b0"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The service persists the complete profile with its audit events. The API returns the completed status and normalized identifiers.",
+    "evidence": [
+      {
+        "id": "1c390d7b6e65dda1c268",
+        "check": "1f12d522",
+        "title": "commits the profile state and its Audit Event together"
+      },
+      {
+        "id": "e4d58442698e32f5eb32",
+        "check": "5c539d1b",
+        "title": "normalizes legal identifiers, syncs the name, completes setup idempotently and audits material changes"
+      }
+    ]
+  },
+  {
+    "domain": "company profile",
+    "statement": "Company timezone defaults to UTC. A valid IANA zone can replace it and the audit records the change.",
+    "rule": "50ad43e3",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-profiles/domain/company-profile-policy.ts",
+        "line": 40,
+        "check": "c6d62b61"
+      },
+      {
+        "path": "backend/src/modules/company-profiles/application/update-company-profile.ts",
+        "line": 90,
+        "check": "e17e7140"
+      },
+      {
+        "path": "backend/src/modules/company-profiles/infrastructure/drizzle-company-profile.repository.ts",
+        "line": 72,
+        "check": "a4d616b0"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The endpoint saves Africa/Cairo, checks the old and new zones and rejects an unknown zone.",
+    "evidence": [
+      {
+        "id": "d1ea6159f8d7160c2f44",
+        "check": "3fb14cb0",
+        "title": "starts as UTC, takes an IANA zone, and records the change"
+      }
+    ]
+  },
+  {
+    "domain": "company setup and activation",
+    "statement": "Completion requires an in-progress step and is idempotent. The profile step also requires a complete Company profile.",
+    "rule": "778072a2",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-setup/domain/company-setup-transitions.ts",
+        "line": 50,
+        "check": "cd1f1c95"
+      },
+      {
+        "path": "backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts",
+        "line": 153,
+        "check": "587c6d34"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The transition preserves the start time and repeated completion leaves the result intact. Tests reject a pending step and an incomplete profile.",
+    "evidence": [
+      {
+        "id": "23bd83b68a204a294dac",
+        "check": "d042a71f",
+        "title": "starts and completes steps idempotently and applies the existing transition checks"
+      },
+      {
+        "id": "6c071c350f9e6b9b415f",
+        "check": "62056ef9",
+        "title": "completes an in-progress step without discarding when it was started"
+      },
+      {
+        "id": "480a4f7c51e72fb4ed8b",
+        "check": "2dcaebae",
+        "title": "treats a repeated complete as no change and refuses one that never started"
+      }
+    ]
+  },
+  {
+    "domain": "company setup and activation",
+    "statement": "Pending and in-progress setup steps can be skipped. A repeated skip has no effect and a completed step cannot be skipped.",
+    "rule": "830bb3b8",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-setup/domain/company-setup-transitions.ts",
+        "line": 69,
+        "check": "cd1f1c95"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The service checks unfinished states, repeat skips and completed-step refusal. The endpoint also exercises skipping.",
+    "evidence": [
+      {
+        "id": "e6bf277aea7f4f0913ea",
+        "check": "b9ae2f14",
+        "title": "skips pending or in-progress steps and refuses to skip a completed one"
+      },
+      {
+        "id": "b9b933ba4a7f7274b45d",
+        "check": "e6fd0eca",
+        "title": "skips a step from any unfinished state but never a completed one"
+      }
+    ]
+  },
+  {
+    "domain": "company setup and activation",
+    "statement": "Only completed or skipped required setup steps satisfy the setup check for activation.",
+    "rule": "bbef9048",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-activation/infrastructure/drizzle-company-activation.repository.ts",
+        "line": 180,
+        "check": "2250bd98"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Activation reports outstanding requirements and permits activation when required rows are skipped.",
+    "evidence": [
+      {
+        "id": "942f60865ab82050b6a4",
+        "check": "b6f7fa05",
+        "title": "reports every unmet requirement"
+      },
+      {
+        "id": "aa5cfc22ec2f83405245",
+        "check": "d32ff525",
+        "title": "treats skipped required steps as satisfied"
+      }
+    ]
+  },
+  {
+    "domain": "company timezones",
+    "statement": "A viewer’s timezone affects the displayed instant while a calendar hire date keeps its original day.",
+    "rule": "adf3b585",
+    "sources": [
+      {
+        "path": "ui/src/shared/lib/format-date.ts",
+        "line": 46,
+        "check": "9a609174"
+      },
+      {
+        "path": "ui/src/shared/lib/format-instant.ts",
+        "line": 27,
+        "check": "cba740fc"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The instant crosses a day boundary between zones. The hire date retains its calendar day.",
+    "evidence": [
+      {
+        "id": "d23efc3f33939c8ea399",
+        "check": "6df9ffc3",
+        "title": "reads the clock and the day on the viewer's zone"
+      },
+      {
+        "id": "88350306028a7234b451",
+        "check": "e378ac06",
+        "title": "preserves the hire date independently of the viewer's timezone"
+      }
+    ]
+  },
+  {
+    "domain": "employee employment periods",
+    "statement": "Inserting an employee opens the first employment period on the hire date through a database trigger.",
+    "rule": "2ed36485",
+    "sources": [
+      {
+        "path": "backend/drizzle/0054_create-employment-periods.sql",
+        "line": 53,
+        "check": "caf34004"
+      }
+    ],
+    "status": "Covered",
+    "reason": "A fixture inserts the user directly. The database produces exactly one open period on the supplied hire date, linked to the first assignment.",
+    "evidence": [
+      {
+        "id": "d04b915ec0a37ce305f2",
+        "check": "e94d3a2e",
+        "title": "keeps each stint when an employee leaves and comes back"
+      },
+      {
+        "id": "2bff0bc9160a348e0657",
+        "check": "c67d29df",
+        "title": "opens linked employment and assignment histories on direct user insertion"
+      }
+    ]
+  },
+  {
+    "domain": "employee employment periods",
+    "statement": "Each employee can have only one open period and one period per start date. When both end fields are supplied, the date cannot precede the start and the reason must be RESIGNED or TERMINATED.",
+    "rule": "2fe6994b",
+    "sources": [
+      {
+        "path": "backend/drizzle/0054_create-employment-periods.sql",
+        "line": 13,
+        "check": "caf34004"
+      },
+      {
+        "path": "backend/drizzle/0054_create-employment-periods.sql",
+        "line": 22,
+        "check": "caf34004"
+      }
+    ],
+    "status": "Covered",
+    "reason": "PostgreSQL rejects duplicate starts, a second open period, reversed dates and an invalid reason. A valid earlier period succeeds. The check allows an end date without a reason or a reason without an end date because those comparisons can evaluate to NULL.",
+    "evidence": [
+      {
+        "id": "cc269ccc70e66f921035",
+        "check": "708b2970",
+        "title": "starts one period when the same return is saved twice at once"
+      },
+      {
+        "id": "ee320fa27bf9aa933840",
+        "check": "4e6bab97",
+        "title": "enforces period uniqueness, chronology and allowed end reasons on direct writes"
+      },
+      {
+        "id": "d04b915ec0a37ce305f2",
+        "check": "e94d3a2e",
+        "title": "keeps each stint when an employee leaves and comes back"
+      }
+    ]
+  },
+  {
+    "domain": "employee employment periods",
+    "statement": "The own-periods endpoint returns the signed-in employee’s history without the private HR note.",
+    "rule": "1715835c",
+    "sources": [
+      {
+        "path": "backend/src/modules/users/presentation/company-users.schemas.ts",
+        "line": 404,
+        "check": "39047a96"
+      },
+      {
+        "path": "backend/src/modules/users/presentation/company-users.routes.ts",
+        "line": 230,
+        "check": "78757924"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The employee reads their own dates and reason without the note. The test also checks access by another person.",
+    "evidence": [
+      {
+        "id": "219a8a309d38b867bd02",
+        "check": "9dbe8f3d",
+        "title": "shows an employee their own periods without the note HR wrote"
+      }
+    ]
+  },
+  {
+    "domain": "employee employment periods",
+    "statement": "Rehire requires a new hire date strictly after the previous leaving date.",
+    "rule": "582aadef",
+    "sources": [
+      {
+        "path": "backend/src/modules/users/domain/employment-periods.ts",
+        "line": 120,
+        "check": "8c8b5879"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The refusal cases cover missing and non-advancing dates and check that a failed return leaves the history intact.",
+    "evidence": [
+      {
+        "id": "55c30b5a8ec435174d12",
+        "check": "60395710",
+        "title": "refuses a return without a new hire date and changes nothing"
+      },
+      {
+        "id": "24fa5c4293bad334fc9b",
+        "check": "b0829e38",
+        "title": "refuses a return whose hire date is not after the leaving date"
+      }
+    ]
+  },
+  {
+    "domain": "employee employment periods",
+    "statement": "Creation requires a hire date. Bulk creation shares one date across rows and a bulk return supplies a new hire date only to former employees.",
+    "rule": "a4a8f6b3",
+    "sources": [
+      {
+        "path": "backend/src/modules/users/presentation/company-users.schemas.ts",
+        "line": 192,
+        "check": "39047a96"
+      },
+      {
+        "path": "ui/src/pages/company/people/model/roster.ts",
+        "line": 55,
+        "check": "70df0374"
+      },
+      {
+        "path": "ui/src/pages/company/people/model/roster.ts",
+        "line": 118,
+        "check": "70df0374"
+      },
+      {
+        "path": "ui/src/pages/company/people/ui/create-person-dialog.tsx",
+        "line": 25,
+        "check": "4c01c3d7"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The API rejects a missing hire date. The roster tests check the parsed rows and the per-person return payload.",
+    "evidence": [
+      {
+        "id": "e055f23079b8f182207f",
+        "check": "c05f59bd",
+        "title": "requires a hire date to create an employee"
+      },
+      {
+        "id": "68267cedf3ad31aa89ef",
+        "check": "bc167200",
+        "title": "starts everyone in the list on the hire date given"
+      },
+      {
+        "id": "eb9cc3876921f60ada55",
+        "check": "d8d6764d",
+        "title": "asks for a return date and sends it only for the former employees selected"
+      }
+    ]
+  },
+  {
+    "domain": "employee organization assignments",
+    "statement": "The insert trigger opens an employee’s first organization assignment on the hire date.",
+    "rule": "6869bcad",
+    "sources": [
+      {
+        "path": "backend/drizzle/0056_create-organization-assignments.sql",
+        "line": 124,
+        "check": "b4444984"
+      },
+      {
+        "path": "backend/drizzle/0054_create-employment-periods.sql",
+        "line": 53,
+        "check": "caf34004"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Direct employee insertion opens one assignment on the hire date, linked to the same employee, Company and employment period.",
+    "evidence": [
+      {
+        "id": "3e15f25bd3a180745b5d",
+        "check": "97ce30db",
+        "title": "opens the first assignment on the hire date and starts a new one from today on a change"
+      },
+      {
+        "id": "2bff0bc9160a348e0657",
+        "check": "c67d29df",
+        "title": "opens linked employment and assignment histories on direct user insertion"
+      }
+    ]
+  },
+  {
+    "domain": "employee organization assignments",
+    "statement": "The database rejects overlapping organization assignment periods for the same employee.",
+    "rule": "11ef848c",
+    "sources": [
+      {
+        "path": "backend/drizzle/0057_add-assignment-non-overlap.sql",
+        "line": 6,
+        "check": "9d782f6b"
+      }
+    ],
+    "status": "Covered",
+    "reason": "An overlapping interval inserted directly into the database triggers an exclusion violation, independent of application checks.",
+    "evidence": [
+      {
+        "id": "ce2df88fa84fe12825f9",
+        "check": "adb22925",
+        "title": "refuses a closed assignment that overlaps the open one"
+      }
+    ]
+  },
+  {
+    "domain": "lead",
+    "statement": "Lead detail includes the primary contact, up to 50 activities and conversion eligibility.",
+    "rule": "746e5b04",
+    "sources": [
+      {
+        "path": "backend/src/modules/leads/application/get-lead.ts",
+        "line": 11,
+        "check": "ad49b825"
+      },
+      {
+        "path": "backend/src/modules/leads/infrastructure/drizzle-leads.repository.ts",
+        "line": 469,
+        "check": "f5058003"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The test seeds 51 ordered activities, verifies the exact newest 50 and checks eligibility and the primary contact in the same response.",
+    "evidence": [
+      {
+        "id": "b5b512b2116d8f799fd0",
+        "check": "9122b722",
+        "title": "returns one explicit active primary contact without internal identifiers"
+      },
+      {
+        "id": "e9fc86fa13816ce49ec6",
+        "check": "8e66c14b",
+        "title": "returns the latest fifty lead activities with primary contact and eligibility"
+      }
+    ]
+  },
+  {
+    "domain": "lead",
+    "statement": "Converted leads refuse edits. Moving a lead to LOST stores loss facts and archives the lead.",
+    "rule": "50088598",
+    "sources": [
+      {
+        "path": "backend/src/modules/leads/application/update-lead.ts",
+        "line": 70,
+        "check": "31ed9d52"
+      }
+    ],
+    "status": "Covered",
+    "reason": "An approved conversion blocks a rename with the specific validation error and preserves the name. The LOST case checks archival and retained loss facts.",
+    "evidence": [
+      {
+        "id": "2c2bb7f1639e21139cb7",
+        "check": "94036580",
+        "title": "archives a Lead when it becomes LOST and allows manual unarchive without changing loss facts"
+      },
+      {
+        "id": "0e48f802dec8fd37ded8",
+        "check": "c0e8de27",
+        "title": "explains eligibility restrictions and refuses edits to a converted lead"
+      }
+    ]
+  },
+  {
+    "domain": "lead",
+    "statement": "A manual lead activity requires a nonblank note of at most 1,000 characters.",
+    "rule": "a36c6b5f",
+    "sources": [
+      {
+        "path": "backend/src/modules/leads/presentation/leads.schemas.ts",
+        "line": 399,
+        "check": "a04b371c"
+      },
+      {
+        "path": "backend/src/modules/leads/domain/leads.domain.ts",
+        "line": 114,
+        "check": "3eb528f7"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The domain accepts a valid note and rejects blank or overlong notes. The API also checks note validation.",
+    "evidence": [
+      {
+        "id": "250843c3538e45bd7bc9",
+        "check": "cf43cb61",
+        "title": "rejects manual activities with a blank note"
+      },
+      {
+        "id": "db10add78dafbe79e7e4",
+        "check": "8ec8e138",
+        "title": "8) activity note length validation"
+      },
+      {
+        "id": "c9ba76c26afffeb99f82",
+        "check": "37bad46f",
+        "title": "accepts a note within 1000 characters"
+      },
+      {
+        "id": "cfa480d1f83ed8ecdca7",
+        "check": "e60b044b",
+        "title": "rejects a note exceeding 1000 characters"
+      },
+      {
+        "id": "d647d2decf04b227ffa5",
+        "check": "3ea51a46",
+        "title": "rejects a blank note"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "The public catalog excludes soft-deleted plans.",
+    "rule": "57cbeb67",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
+        "line": 95,
+        "check": "c64f372e"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The same published plan appears before deletion and disappears from a fresh anonymous request after deletion.",
+    "evidence": [
+      {
+        "id": "33a6a6853d27eb36900a",
+        "check": "6ce22e37",
+        "title": "lists published plans anonymously with only the reviewed fields"
+      },
+      {
+        "id": "88efb911a0b8ed278105",
+        "check": "0eb7d7d9",
+        "title": "does not let an anonymous caller ask for unpublished plans"
+      },
+      {
+        "id": "2ef6b25e5e98faba1568",
+        "check": "693fdd91",
+        "title": "withdraws deactivated and deleted plans from fresh catalogs and price resolution"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "The public route forces active plans even when the caller omits an activity filter.",
+    "rule": "698c6606",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/presentation/plans.routes.ts",
+        "line": 249,
+        "check": "676e8487"
+      },
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
+        "line": 97,
+        "check": "c64f372e"
+      }
+    ],
+    "status": "Covered",
+    "reason": "An inactive public plan is seeded alongside the active one and is absent from the published results.",
+    "evidence": [
+      {
+        "id": "33a6a6853d27eb36900a",
+        "check": "6ce22e37",
+        "title": "lists published plans anonymously with only the reviewed fields"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "The browser loads the public catalog without supplying an active flag. A fresh request excludes plans deactivated since the last fetch.",
+    "rule": "dcda3da6",
+    "sources": [
+      {
+        "path": "ui/src/pages/public-plans/api/public-plans.ts",
+        "line": 23,
+        "check": "0feb7300"
+      },
+      {
+        "path": "backend/src/modules/plans/presentation/plans.routes.ts",
+        "line": 249,
+        "check": "676e8487"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The browser reload omits isActive and removes a withdrawn plan. API reads independently verify deactivation, restoration and deletion.",
+    "evidence": [
+      {
+        "id": "33a6a6853d27eb36900a",
+        "check": "6ce22e37",
+        "title": "lists published plans anonymously with only the reviewed fields"
+      },
+      {
+        "id": "4679589e7d25201b5be3",
+        "check": "953ee2e0",
+        "title": "public catalogue uses no credentials with both live identities"
+      },
+      {
+        "id": "2ef6b25e5e98faba1568",
+        "check": "693fdd91",
+        "title": "withdraws deactivated and deleted plans from fresh catalogs and price resolution"
+      },
+      {
+        "id": "780c541c49559a1b1940",
+        "check": "311bfb2f",
+        "title": "refreshes the public catalog after withdrawal without sending an active filter"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "After soft deletion, plan detail returns no plan and the platform list omits it.",
+    "rule": "b64b9720",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
+        "line": 66,
+        "check": "c64f372e"
+      },
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
+        "line": 80,
+        "check": "c64f372e"
+      }
+    ],
+    "status": "Covered",
+    "reason": "After deletion, detail returns 404 and a fresh platform list is empty.",
+    "evidence": [
+      {
+        "id": "7702c65c39cfa5717df8",
+        "check": "8bab0719",
+        "title": "gets, lists, filters, updates, soft deletes a plan"
+      },
+      {
+        "id": "2ef6b25e5e98faba1568",
+        "check": "693fdd91",
+        "title": "withdraws deactivated and deleted plans from fresh catalogs and price resolution"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "A deleted plan price cannot be retrieved or selected as the effective price.",
+    "rule": "8ad50950",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
+        "line": 229,
+        "check": "231755f2"
+      },
+      {
+        "path": "backend/src/modules/plans/domain/price-resolution.ts",
+        "line": 26,
+        "check": "6cac54b3"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The deleted price returns 404. Resolution bypasses the deleted regional price and the inactive country price for the fallback.",
+    "evidence": [
+      {
+        "id": "8ea5315418bad5137f69",
+        "check": "d8f93c83",
+        "title": "creates, lists, updates, soft deletes a plan price"
+      },
+      {
+        "id": "ddaa6cee0bee5a9b3fd3",
+        "check": "e99fbd4e",
+        "title": "resolves effective price with country -> region -> default precedence and ignores inactive/deleted"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "Effective pricing matches currency, billing interval and interval count, defaulting the count to one.",
+    "rule": "b5b6fa23",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
+        "line": 211,
+        "check": "231755f2"
+      },
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
+        "line": 226,
+        "check": "231755f2"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Four competing prices differ by currency, interval or count. Each lookup checks the selected price ID and count, including the default of one.",
+    "evidence": [
+      {
+        "id": "ac454f62b0fc2ecc3303",
+        "check": "22270474",
+        "title": "rejects unsupported billing intervals on every HTTP boundary"
+      },
+      {
+        "id": "ddaa6cee0bee5a9b3fd3",
+        "check": "e99fbd4e",
+        "title": "resolves effective price with country -> region -> default precedence and ignores inactive/deleted"
+      },
+      {
+        "id": "d6e9282ec39801baa4b5",
+        "check": "76bde2d6",
+        "title": "selects the exact currency, interval and count with a default count of one"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "Plan detail and listing include nested active prices.",
+    "rule": "59208ff1",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/application/get-plan.ts",
+        "line": 18,
+        "check": "fa877956"
+      },
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
+        "line": 118,
+        "check": "c64f372e"
+      },
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
+        "line": 142,
+        "check": "231755f2"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Both endpoints return exactly the active price ID when an inactive price is also stored.",
+    "evidence": [
+      {
+        "id": "91135baadef255bd5cca",
+        "check": "9f9f3467",
+        "title": "lists plans with nested prices and optional effectivePrice"
+      },
+      {
+        "id": "e2d489e84ee663cfaaef",
+        "check": "819c1ef2",
+        "title": "handles incomplete price filters with currencyCode=USD"
+      },
+      {
+        "id": "d2d0b20aa20c306c6de8",
+        "check": "819c1ef2",
+        "title": "handles incomplete price filters with billingInterval=monthly"
+      },
+      {
+        "id": "751da8b289c78fdc422e",
+        "check": "b1a3108c",
+        "title": "filters inactive nested prices from both plan detail and listing"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "Plan detail returns a null effective price without both currency and billing interval.",
+    "rule": "3437361d",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/presentation/plans.routes.ts",
+        "line": 84,
+        "check": "676e8487"
+      },
+      {
+        "path": "backend/src/modules/plans/application/get-plan.ts",
+        "line": 19,
+        "check": "fa877956"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Each incomplete query returns the plan without invoking price resolution.",
+    "evidence": [
+      {
+        "id": "e2d489e84ee663cfaaef",
+        "check": "819c1ef2",
+        "title": "handles incomplete price filters with currencyCode=USD"
+      },
+      {
+        "id": "d2d0b20aa20c306c6de8",
+        "check": "819c1ef2",
+        "title": "handles incomplete price filters with billingInterval=monthly"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "Required default-plan seeding blocks readiness if duplicate recovery finds no matching plan.",
+    "rule": "effbe5da",
+    "sources": [
+      {
+        "path": "backend/src/infrastructure/http/readiness-checks.ts",
+        "line": 93,
+        "check": "47939aab"
+      },
+      {
+        "path": "backend/src/modules/plans/application/seed-default-plan.ts",
+        "line": 38,
+        "check": "104fa710"
+      },
+      {
+        "path": "backend/src/modules/diagnostic-signals/domain/readiness.ts",
+        "line": 84,
+        "check": "9a905788"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The failure case runs the required boot check after a duplicate and unsuccessful lookup. The other cases cover creation and successful recovery.",
+    "evidence": [
+      {
+        "id": "e4fef02b9225c6c670ed",
+        "check": "4591a785",
+        "title": "creates the default plan when it does not exist yet"
+      },
+      {
+        "id": "ac15db9b24c41720e4d7",
+        "check": "02eda991",
+        "title": "is idempotent: returns the existing plan instead of failing when it already exists"
+      },
+      {
+        "id": "6ed4a7cbff86da3dc98b",
+        "check": "de14648a",
+        "title": "blocks readiness when the default plan cannot be created or recovered"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "HTTP plan creation requires name, duration and features. Internal validation defaults omitted features to an empty list.",
+    "rule": "2c950d58",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/presentation/plans.schemas.ts",
+        "line": 249,
+        "check": "13d28f48"
+      },
+      {
+        "path": "backend/src/modules/plans/application/plan.validation.ts",
+        "line": 13,
+        "check": "09dfaac2"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The route refuses missing features while the internal parser supplies an empty array. The validation cases check the other fields.",
+    "evidence": [
+      {
+        "id": "e44c3bfcdc2a521cb9a0",
+        "check": "be7b2011",
+        "title": "accepts a valid create payload"
+      },
+      {
+        "id": "927525efeb9292767a96",
+        "check": "90da8fd5",
+        "title": "rejects missing name"
+      },
+      {
+        "id": "50b7224c58a6bf487d48",
+        "check": "4685ece8",
+        "title": "rejects invalid duration"
+      },
+      {
+        "id": "e91020ac8150008a1c91",
+        "check": "338deaf2",
+        "title": "rejects invalid features type"
+      },
+      {
+        "id": "4a7ab2d9ae218e5f7503",
+        "check": "8afc255b",
+        "title": "requires explicit features over HTTP while defaulting them internally"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "Public callers cannot opt into private plans.",
+    "rule": "22c441af",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
+        "line": 95,
+        "check": "c64f372e"
+      },
+      {
+        "path": "backend/src/modules/plans/presentation/plans.routes.ts",
+        "line": 245,
+        "check": "676e8487"
+      }
+    ],
+    "status": "Covered",
+    "reason": "An unpublished plan is excluded and a caller cannot request unpublished rows through the anonymous endpoint.",
+    "evidence": [
+      {
+        "id": "33a6a6853d27eb36900a",
+        "check": "6ce22e37",
+        "title": "lists published plans anonymously with only the reviewed fields"
+      },
+      {
+        "id": "88efb911a0b8ed278105",
+        "check": "0eb7d7d9",
+        "title": "does not let an anonymous caller ask for unpublished plans"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "Anonymous callers can list published plans. The browser uses the public request path without session credentials.",
+    "rule": "35b8c1c3",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/presentation/plans.routes.ts",
+        "line": 245,
+        "check": "676e8487"
+      },
+      {
+        "path": "ui/src/pages/public-plans/api/public-plans.ts",
+        "line": 24,
+        "check": "0feb7300"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The anonymous request succeeds and the browser omits credentials with both identities present.",
+    "evidence": [
+      {
+        "id": "33a6a6853d27eb36900a",
+        "check": "6ce22e37",
+        "title": "lists published plans anonymously with only the reviewed fields"
+      },
+      {
+        "id": "4679589e7d25201b5be3",
+        "check": "953ee2e0",
+        "title": "public catalogue uses no credentials with both live identities"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "The customer-facing catalog uses the public route and exposes only published plan data.",
+    "rule": "677c1cc2",
+    "sources": [
+      {
+        "path": "ui/src/pages/public-plans/api/public-plans.ts",
+        "line": 23,
+        "check": "0feb7300"
+      },
+      {
+        "path": "backend/src/modules/plans/presentation/plans.schemas.ts",
+        "line": 214,
+        "check": "13d28f48"
+      },
+      {
+        "path": "backend/src/modules/plans/presentation/plans.routes.ts",
+        "line": 249,
+        "check": "676e8487"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The browser calls the public catalog. The endpoint checks the returned fields and excludes inactive and private rows.",
+    "evidence": [
+      {
+        "id": "33a6a6853d27eb36900a",
+        "check": "6ce22e37",
+        "title": "lists published plans anonymously with only the reviewed fields"
+      },
+      {
+        "id": "4679589e7d25201b5be3",
+        "check": "953ee2e0",
+        "title": "public catalogue uses no credentials with both live identities"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "Pricing requires an active, undeleted parent plan and ignores inactive or deleted price rows.",
+    "rule": "b9da5386",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
+        "line": 215,
+        "check": "231755f2"
+      },
+      {
+        "path": "backend/src/modules/plans/domain/price-resolution.ts",
+        "line": 26,
+        "check": "6cac54b3"
+      }
+    ],
+    "status": "Covered",
+    "reason": "An active price resolves before deactivation and after restoration. Inactive and deleted parents return 404. Separate cases exclude inactive and deleted price rows.",
+    "evidence": [
+      {
+        "id": "ddaa6cee0bee5a9b3fd3",
+        "check": "e99fbd4e",
+        "title": "resolves effective price with country -> region -> default precedence and ignores inactive/deleted"
+      },
+      {
+        "id": "8bd922c741eda1582d2e",
+        "check": "70b0a8c0",
+        "title": "ignores inactive prices"
+      },
+      {
+        "id": "2b3fd524e45766a78250",
+        "check": "b5560fd4",
+        "title": "ignores deleted prices"
+      },
+      {
+        "id": "2ef6b25e5e98faba1568",
+        "check": "693fdd91",
+        "title": "withdraws deactivated and deleted plans from fresh catalogs and price resolution"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "The dedicated effective-price endpoint requires both currency and billing interval.",
+    "rule": "3705f3ee",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/presentation/plans.schemas.ts",
+        "line": 296,
+        "check": "13d28f48"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Each missing parameter is refused at the HTTP boundary. The UI also withholds incomplete requests.",
+    "evidence": [
+      {
+        "id": "c5e41bb048c470250a98",
+        "check": "f1fc3042",
+        "title": "requires explicit currency and interval for effective inspection"
+      },
+      {
+        "id": "ac454f62b0fc2ecc3303",
+        "check": "22270474",
+        "title": "rejects unsupported billing intervals on every HTTP boundary"
+      },
+      {
+        "id": "e2d489e84ee663cfaaef",
+        "check": "819c1ef2",
+        "title": "handles incomplete price filters with currencyCode=USD"
+      },
+      {
+        "id": "d2d0b20aa20c306c6de8",
+        "check": "819c1ef2",
+        "title": "handles incomplete price filters with billingInterval=monthly"
+      }
+    ]
+  },
+  {
+    "domain": "plans",
+    "statement": "A plan update can change its description but leaves duration unchanged.",
+    "rule": "129d3c76",
+    "sources": [
+      {
+        "path": "backend/src/modules/plans/application/plan.validation.ts",
+        "line": 22,
+        "check": "09dfaac2"
+      },
+      {
+        "path": "backend/src/modules/plans/application/update-plan.ts",
+        "line": 14,
+        "check": "f8d8e12d"
+      },
+      {
+        "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
+        "line": 177,
+        "check": "c64f372e"
+      }
+    ],
+    "status": "Covered",
+    "reason": "A route test submits both fields and checks the saved description and original duration in the repository.",
+    "evidence": [
+      {
+        "id": "274dffa7b62c37de96a0",
+        "check": "44a36bc0",
+        "title": "keeps plan duration unchanged through the update route"
+      }
+    ]
+  },
+  {
+    "domain": "authentication",
+    "statement": "Passwords require 8 to 128 characters, mixed case, a digit and a special character.",
+    "rule": "83621055",
+    "sources": [
+      {
+        "path": "backend/src/modules/auth/domain/auth.domain.ts",
+        "line": 22,
+        "check": "3800f23f"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The policy cases accept both length boundaries and reject each missing character class and both out-of-range lengths.",
+    "evidence": [
+      {
+        "id": "d2aaf254a90b9eb95129",
+        "check": "09bd7047",
+        "title": "accepts a valid password meeting all requirements"
+      },
+      {
+        "id": "0a3262b789ed42ce1095",
+        "check": "99a8958b",
+        "title": "rejects password shorter than 8 characters"
+      },
+      {
+        "id": "1ee7b8a4a89ffac521b7",
+        "check": "45ee5011",
+        "title": "rejects password longer than 128 characters"
+      },
+      {
+        "id": "6329b9bf06744a73761b",
+        "check": "c2241ec5",
+        "title": "rejects password without uppercase letter"
+      },
+      {
+        "id": "ca9ccc2d0b144bf60c5f",
+        "check": "2b50f090",
+        "title": "rejects password without lowercase letter"
+      },
+      {
+        "id": "12a1440da5ef24c6372c",
+        "check": "fed06fde",
+        "title": "rejects password without digit"
+      },
+      {
+        "id": "fde29834c4faa2973530",
+        "check": "7de049b0",
+        "title": "rejects password without special character"
+      },
+      {
+        "id": "f01d6f598b05e08e9597",
+        "check": "698d0546",
+        "title": "accepts password at minimum length boundary (8 chars)"
+      },
+      {
+        "id": "013ca5ea4405a8bd13af",
+        "check": "9d4f6d95",
+        "title": "accepts password at maximum length boundary (128 chars)"
+      }
+    ]
+  },
+  {
+    "domain": "authentication",
+    "statement": "Platform access tokens and invitations must expire sooner than their Company equivalents.",
+    "rule": "86548ff8",
+    "sources": [
+      {
+        "path": "backend/src/modules/platform-auth/domain/platform-auth-policy.ts",
+        "line": 71,
+        "check": "437c915e"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The defaults pass. Longer token lifetimes and equal invitation lifetimes fail validation.",
+    "evidence": [
+      {
+        "id": "8022b3d0bd5e84370254",
+        "check": "709de23c",
+        "title": "accepts the defaults this build ships"
+      },
+      {
+        "id": "b60c5a76869b505846c8",
+        "check": "7fcee25d",
+        "title": "refuses an access token that outlives the Company one"
+      },
+      {
+        "id": "34e0433e8d3219fe1b71",
+        "check": "217d98a1",
+        "title": "refuses an invitation that stays redeemable as long as a Company one"
+      }
+    ]
+  },
+  {
+    "domain": "authentication",
+    "statement": "A session authenticates only its own audience. Company password completion leaves Platform access independent.",
+    "rule": "100ea1ad",
+    "sources": [
+      {
+        "path": "ui/src/app/guards/auth-guards.tsx",
+        "line": 84,
+        "check": "f5579ce3"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Each guard redirects the other identity to its own login and accepts the matching established session.",
+    "evidence": [
+      {
+        "id": "a38c137f1d1ee21fe469",
+        "check": "522ef334",
+        "title": "requires Company authentication even when Platform is signed in"
+      },
+      {
+        "id": "a82c952a727c7aee8384",
+        "check": "0fbabe39",
+        "title": "requires Platform authentication even when the Company Owner is signed in"
+      },
+      {
+        "id": "27efccc38ebd5b26c5e9",
+        "check": "b5d521c9",
+        "title": "admits only the route's matching established identity"
+      },
+      {
+        "id": "0c6ee1178ffbe573a742",
+        "check": "a4471b27",
+        "title": "does not let Company password completion block the Platform identity"
+      }
+    ]
+  },
+  {
+    "domain": "authentication",
+    "statement": "Return destinations stay within the signed-in audience and drop credential-bearing search and fragment data.",
+    "rule": "ce46fe86",
+    "sources": [
+      {
+        "path": "ui/src/shared/auth/return-destination.ts",
+        "line": 14,
+        "check": "4ee3c3ff"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The tests preserve a safe profile path and reject external hosts, other audiences and encoded traversal.",
+    "evidence": [
+      {
+        "id": "36183463eb77efd3f8d7",
+        "check": "68959870",
+        "title": "keeps a same-audience destination without credential-bearing search or fragment"
+      },
+      {
+        "id": "060c95b42e7b4b58265d",
+        "check": "db581dfc",
+        "title": "rejects unsafe or credential-completion destination https://attacker.invalid/company/dashboard"
+      },
+      {
+        "id": "113ad279eff4a304d390",
+        "check": "db581dfc",
+        "title": "rejects unsafe or credential-completion destination //attacker.invalid/company/dashboard"
+      },
+      {
+        "id": "6073e5707c99bd91cbcb",
+        "check": "db581dfc",
+        "title": "rejects unsafe or credential-completion destination /platform/dashboard"
+      },
+      {
+        "id": "841cd55e24e41f3ab40d",
+        "check": "db581dfc",
+        "title": "rejects unsafe or credential-completion destination /admin/dashboard"
+      },
+      {
+        "id": "937e64c6de08f3eda84d",
+        "check": "db581dfc",
+        "title": "rejects unsafe or credential-completion destination /company/%2e%2e/platform/dashboard"
+      }
+    ]
+  },
+  {
+    "domain": "access & permissions",
+    "statement": "Missing or expired assignments cannot authorize an operation. Expiration is checked before the Owner bypass.",
+    "rule": "7bd3fb7c",
+    "sources": [
+      {
+        "path": "backend/src/modules/rbac/application/check-permission/check-user-permission.ts",
+        "line": 22,
+        "check": "2c0cccd5"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The service returns specific denial reasons and skips permission lookup for missing, expired and active Owner roles.",
+    "evidence": [
+      {
+        "id": "1b70b172f62e91d1e3c3",
+        "check": "ce960c34",
+        "title": "returns granted=false with reason NO_ROLE_ASSIGNED when user has no active assignment"
+      },
+      {
+        "id": "f05071c8fd5d292ecb96",
+        "check": "ddeb7eb7",
+        "title": "does not query the permission table when no assignment exists"
+      },
+      {
+        "id": "83874a786342f3ce8511",
+        "check": "facedd9a",
+        "title": "returns granted=false with reason ROLE_EXPIRED when expiresAt is in the past"
+      },
+      {
+        "id": "d8b580fa5bd5abadfcdc",
+        "check": "60097cf7",
+        "title": "returns ROLE_EXPIRED even when the expired role is the Owner role (expiry beats owner bypass)"
+      },
+      {
+        "id": "eefeaed3fdcc9fa74b4c",
+        "check": "2af7007b",
+        "title": "does not query permissions when assignment is expired"
+      },
+      {
+        "id": "332380a29db4d8229f6a",
+        "check": "b37112f6",
+        "title": "does NOT treat a future expiresAt as expired"
+      },
+      {
+        "id": "5a6216110a5d3b748999",
+        "check": "6e4cb4ff",
+        "title": "null expiresAt (permanent assignment) is never treated as expired"
+      },
+      {
+        "id": "7bf1c4c48d6192029a68",
+        "check": "30e19238",
+        "title": "returns granted=true with reason OWNER_BYPASS for any action when isOwner=true"
+      },
+      {
+        "id": "72d15b1ca54f67bbd3a0",
+        "check": "c766e7ee",
+        "title": "does NOT query the permission table when role is owner (short-circuits after owner check)"
+      }
+    ]
+  },
+  {
+    "domain": "access & permissions",
+    "statement": "Ordinary roles require an exact case-sensitive permission action.",
+    "rule": "9a36e07b",
+    "sources": [
+      {
+        "path": "backend/src/modules/rbac/application/check-permission/check-user-permission.ts",
+        "line": 38,
+        "check": "2c0cccd5"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Different casing, missing actions and empty grants fail while one matching permission among several succeeds.",
+    "evidence": [
+      {
+        "id": "6e8aa187e07b6c2fcf8f",
+        "check": "8299c119",
+        "title": "returns granted=true when role permissions list includes the required action"
+      },
+      {
+        "id": "c386257a8054ee79769a",
+        "check": "47a6a85b",
+        "title": "finds the matching permission among multiple assigned permissions"
+      },
+      {
+        "id": "aadf307a5c6596be205c",
+        "check": "1f1ac56b",
+        "title": "returns granted=false with reason PERMISSION_DENIED when action is not in role permissions"
+      },
+      {
+        "id": "d5aba381bbc82c56fd82",
+        "check": "8901460b",
+        "title": "returns PERMISSION_DENIED when role has no permissions assigned at all"
+      },
+      {
+        "id": "1b559909171473fceb1a",
+        "check": "f1df993d",
+        "title": "action matching is exact and case-sensitive — 'Users:Read' does not match 'users:read'"
+      }
+    ]
+  },
+  {
+    "domain": "access & permissions",
+    "statement": "The UI uses explicit grants and never infers a permission from an Owner or Platform label.",
+    "rule": "0edd0b25",
+    "sources": [
+      {
+        "path": "ui/src/shared/auth/permissions.ts",
+        "line": 8,
+        "check": "9ffd08e5"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The projection accepts a granted action and rejects absent grants, absent identities and role-only claims.",
+    "evidence": [
+      {
+        "id": "2ee22aed194097f3ce34",
+        "check": "de74f362",
+        "title": "returns false for a user without the permission, not owner, not platform admin"
+      },
+      {
+        "id": "bc405110d6eb079bed32",
+        "check": "018eeb28",
+        "title": "returns true when the permission is in the user's permissions array"
+      },
+      {
+        "id": "d5b75c8a7d4d25cb19c5",
+        "check": "f62c348a",
+        "title": "does not fabricate grants for a Company Owner"
+      },
+      {
+        "id": "aa36caa532b083ddcc0a",
+        "check": "42652e36",
+        "title": "does not fabricate grants for a Platform role"
+      },
+      {
+        "id": "2215bf4276fdab16fb23",
+        "check": "d6a9f12b",
+        "title": "returns false for a null/undefined user"
+      }
+    ]
+  },
+  {
+    "domain": "access & permissions",
+    "statement": "A frozen Company is denied even when writing the refusal audit event fails.",
+    "rule": "8a25151b",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-access-policies/application/authorize-tenant-operation.ts",
+        "line": 95,
+        "check": "2c1e72fd"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The allowed path records nothing. Frozen access records a denial or returns its audit fault while remaining denied.",
+    "evidence": [
+      {
+        "id": "2af7deab9dca079eaf09",
+        "check": "e9fcf06e",
+        "title": "allows a NORMAL active Company and records nothing"
+      },
+      {
+        "id": "d8634ffb316c66d96b45",
+        "check": "bd1eb4b2",
+        "title": "denies a FROZEN Company and records the refusal as durable evidence"
+      },
+      {
+        "id": "cb505d028b8e63602397",
+        "check": "50d61f57",
+        "title": "still denies, and reports the fault, when the refusal cannot be retained"
+      }
+    ]
+  },
+  {
+    "domain": "audit events",
+    "statement": "Audit actor search requires at least two trimmed characters and limits suggestions to ten.",
+    "rule": "4469ff1d",
+    "sources": [
+      {
+        "path": "backend/src/modules/audit-events/application/audit-actor-search.ts",
+        "line": 28,
+        "check": "df7dabd3"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The search refuses blank and single-character input and caps an oversubscribed result at ten.",
+    "evidence": [
+      {
+        "id": "3d275ca8976cde9a6f8c",
+        "check": "6e13fb7b",
+        "title": "answers a typeahead, not a directory: the result set is capped"
+      },
+      {
+        "id": "fed736066068b710ac92",
+        "check": "86974f28",
+        "title": "refuses a fragment too short to be a search"
+      }
+    ]
+  },
+  {
+    "domain": "email",
+    "statement": "Company email sending is blocked by deletion, freeze or suspension in that priority order.",
+    "rule": "71ee506c",
+    "sources": [
+      {
+        "path": "backend/src/modules/companies/domain/company-email-send-policy.ts",
+        "line": 25,
+        "check": "201996a1"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Separate cases check each reason and permit an active Company with no blocking condition.",
+    "evidence": [
+      {
+        "id": "eeb1e0484aa008d71b96",
+        "check": "f7674538",
+        "title": "allows sending for an active, non-deleted, unfrozen, unsuspended Company"
+      },
+      {
+        "id": "5b3529490c3bc9bfb282",
+        "check": "96c5f023",
+        "title": "blocks with reason 'deleted' when the Company is soft-deleted, even if also frozen"
+      },
+      {
+        "id": "74ff5597876382555ff7",
+        "check": "87c0f67e",
+        "title": "blocks with reason 'frozen' when frozen but not deleted"
+      },
+      {
+        "id": "de6bdcb565becc79e819",
+        "check": "a0593f88",
+        "title": "blocks with reason 'suspended' when suspended but not deleted or frozen"
+      }
+    ]
+  },
+  {
+    "domain": "email",
+    "statement": "Company email readiness reports the first failure in domain, brand, then template order.",
+    "rule": "229ad099",
+    "sources": [
+      {
+        "path": "backend/src/modules/emails/domain/readiness/company-email-readiness.ts",
+        "line": 43,
+        "check": "9630390f"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The readiness decision preserves the domain reason, distinguishes brand and template failures and accepts a complete configuration.",
+    "evidence": [
+      {
+        "id": "22c56106034f39b664cd",
+        "check": "0efe43f5",
+        "title": "is ready when domain, brand, and templates are all in order"
+      },
+      {
+        "id": "2a9508a7fa07d1aaa9ee",
+        "check": "e35dd890",
+        "title": "reports the domain's own reason when the domain is not ready, before brand/template state"
+      },
+      {
+        "id": "12c14378532fa2639a76",
+        "check": "16c4fa14",
+        "title": "is BRAND_INVALID when the domain is ready but the brand profile fails validation"
+      },
+      {
+        "id": "fbf1e046ce7ced2843c4",
+        "check": "cdc07c8c",
+        "title": "is TEMPLATE_UNAVAILABLE when domain and brand are ready but a Company Email Type cannot resolve a template"
+      }
+    ]
+  },
+  {
+    "domain": "email",
+    "statement": "The Company email catalog lists only Company types and hides Platform invitation templates.",
+    "rule": "aa6a1200",
+    "sources": [
+      {
+        "path": "backend/src/modules/emails/application/company-email-catalog.ts",
+        "line": 24,
+        "check": "da6b26f2"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The list and lookup tests check Company entries and a not-found response for the Platform invitation.",
+    "evidence": [
+      {
+        "id": "44bb0c91f6201a944fd8",
+        "check": "f91ef7f0",
+        "title": "lists only Company-context Email Types"
+      },
+      {
+        "id": "5ae0a28adfd4998b3a0b",
+        "check": "2825d014",
+        "title": "reads a Company-context Email Type"
+      },
+      {
+        "id": "9e487d76a739e53ec96f",
+        "check": "6814c215",
+        "title": "answers NOT_FOUND for platform-admin-invitation"
+      }
+    ]
+  },
+  {
+    "domain": "notifications",
+    "statement": "Successful notification delivery may trigger a retention sweep. Rejected publishes skip it and sweep failure cannot fail delivery.",
+    "rule": "ae368d61",
+    "sources": [
+      {
+        "path": "backend/src/modules/notifications/application/notify.ts",
+        "line": 193,
+        "check": "103835dd"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The tests vary the gate, omit wiring, reject a publish and force maintenance failure while checking the delivered row.",
+    "evidence": [
+      {
+        "id": "9d1ddb0355bcd3b452e6",
+        "check": "59a24ede",
+        "title": "fires the injected sweep once per successful fan-out when the gate passes"
+      },
+      {
+        "id": "e64e9bfeb1ccae5c916e",
+        "check": "d2354364",
+        "title": "leaves the dice unrolled when the gate fails"
+      },
+      {
+        "id": "9bac5c40d71498f7d66a",
+        "check": "7edbb758",
+        "title": "never lets a sweep failure fail the business operation"
+      },
+      {
+        "id": "abd02ffb7f06c54e685f",
+        "check": "9cd34adc",
+        "title": "does not sweep a rejected publish"
+      },
+      {
+        "id": "7b44cdc4c04b79c2675c",
+        "check": "a45c833d",
+        "title": "publishes without any retention wiring exactly as before"
+      }
+    ]
+  },
+  {
+    "domain": "announcements",
+    "statement": "Announcement dispatch defaults to ten attempts and a deadline 24 hours after the due time. Invalid retry budgets are refused.",
+    "rule": "4a874364",
+    "sources": [
+      {
+        "path": "backend/src/modules/announcements/domain/announcement-dispatch-policy.ts",
+        "line": 14,
+        "check": "1cf4a45c"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The cases inspect the pinned deadline and attempts, including invalid counts and a zero deadline.",
+    "evidence": [
+      {
+        "id": "f795121b70a7dd94a318",
+        "check": "4dac9337",
+        "title": "defaults to ten attempts and a deadline 24 hours after the due time"
+      },
+      {
+        "id": "ec11b89a33cd1a0d8438",
+        "check": "d1ecc304",
+        "title": "pins a validated configured policy for future plans"
+      },
+      {
+        "id": "8760f8520064fdef5c89",
+        "check": "c2921492",
+        "title": "rejects an unbounded or invalid configuration {\"maxAttempts\":0}"
+      },
+      {
+        "id": "78ef843d27450c73310f",
+        "check": "c2921492",
+        "title": "rejects an unbounded or invalid configuration {\"maxAttempts\":1.5}"
+      },
+      {
+        "id": "d3afffa837951b70e5eb",
+        "check": "c2921492",
+        "title": "rejects an unbounded or invalid configuration {\"maxAttempts\":101}"
+      },
+      {
+        "id": "1b1e76b1e169a5eceb2f",
+        "check": "c2921492",
+        "title": "rejects an unbounded or invalid configuration {\"maxAttempts\":3,\"deadlineAfterDueMs\":0}"
+      }
+    ]
+  },
+  {
+    "domain": "announcements",
+    "statement": "Announcement retries stop on a permanent failure, an exhausted attempt budget or a next attempt at or beyond the deadline.",
+    "rule": "f19543ce",
+    "sources": [
+      {
+        "path": "backend/src/modules/announcements/domain/announcement-dispatch-policy.ts",
+        "line": 80,
+        "check": "1cf4a45c"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Each terminal reason is checked separately alongside a scheduled retry and the delay cap.",
+    "evidence": [
+      {
+        "id": "3b99ed01b5eea82726de",
+        "check": "68d0e2f3",
+        "title": "schedules a bounded backoff retry while attempts and time remain"
+      },
+      {
+        "id": "00196a12bf1f45f821af",
+        "check": "1756b9da",
+        "title": "never waits longer than the capped delay"
+      },
+      {
+        "id": "2f723b11c14dcb8446c9",
+        "check": "230d4645",
+        "title": "fails terminally once the attempt budget is spent"
+      },
+      {
+        "id": "8e35261b8ec8c266160f",
+        "check": "df150fec",
+        "title": "fails terminally when the next attempt would start after the deadline"
+      },
+      {
+        "id": "203fdc822e7e866814c1",
+        "check": "e57b2d93",
+        "title": "stops at once for a non-retryable failure"
+      },
+      {
+        "id": "e8977a7b9089c0eb5a82",
+        "check": "1014980b",
+        "title": "stops an announcement retry exactly at the deadline"
+      }
+    ]
+  },
+  {
+    "domain": "announcements",
+    "statement": "Announcement composition defaults to a Company blast and deduplicates Company targets and equivalent role rules.",
+    "rule": "f23c24d8",
+    "sources": [
+      {
+        "path": "backend/src/modules/announcements/domain/announcement-composition.ts",
+        "line": 77,
+        "check": "f059c506"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Assertions compare the target order, default rule and normalized role lists.",
+    "evidence": [
+      {
+        "id": "61c4612887dfb780f9a2",
+        "check": "64633ef1",
+        "title": "defaults to one Company blast when no rules are given"
+      },
+      {
+        "id": "ddf55ea33afe0e29d139",
+        "check": "629be549",
+        "title": "collapses duplicate Company targets, keeping their first order"
+      },
+      {
+        "id": "d55c7a6d6e1653e781c5",
+        "check": "6352920c",
+        "title": "normalizes role lists and collapses identical rules"
+      }
+    ]
+  },
+  {
+    "domain": "delegated access",
+    "statement": "A pending delegated-access request lapses at 24 hours. A used approval remains distinguishable from an expired unused approval.",
+    "rule": "147c5b6e",
+    "sources": [
+      {
+        "path": "backend/src/modules/platform-access-sessions/domain/access-request.ts",
+        "line": 103,
+        "check": "b44ea605"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Boundary checks compare the pending and lapsed states and exercise used and unused approvals.",
+    "evidence": [
+      {
+        "id": "67c2ccf7186237062fba",
+        "check": "4069e76f",
+        "title": "lapses a pending request after 24 hours"
+      },
+      {
+        "id": "d47e4c669b39aa1752d7",
+        "check": "2b1f4f6b",
+        "title": "expires an unused approval at the end of its window and marks a used one"
+      }
+    ]
+  },
+  {
+    "domain": "delegated access",
+    "statement": "Delegated approval can narrow scope or duration only within the offered lengths.",
+    "rule": "d36f7719",
+    "sources": [
+      {
+        "path": "backend/src/modules/platform-access-sessions/domain/access-request.ts",
+        "line": 121,
+        "check": "b44ea605"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The grant cases accept a shorter read grant and reject escalation and unlisted durations.",
+    "evidence": [
+      {
+        "id": "15cd34e2a51436a673fb",
+        "check": "9ae5f1ca",
+        "title": "allows the same or a narrower grant from the offered lengths only"
+      }
+    ]
+  },
+  {
+    "domain": "delegated access",
+    "statement": "A delegated session expires at the approved instant. Explicit closure takes precedence over expiry.",
+    "rule": "26167853",
+    "sources": [
+      {
+        "path": "backend/src/modules/platform-access-sessions/domain/access-session.ts",
+        "line": 38,
+        "check": "d96769c4"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The clock is tested before, at and after expiry, including a closed session.",
+    "evidence": [
+      {
+        "id": "8220840db29b798aa624",
+        "check": "23b35e8e",
+        "title": "fixes expiry the approved number of minutes after opening"
+      },
+      {
+        "id": "9fe5e9cf73c804bd211d",
+        "check": "3701161e",
+        "title": "is open before expiry"
+      },
+      {
+        "id": "6c94535eaea75f2eef01",
+        "check": "e514d4a1",
+        "title": "is expired at the expiry instant, with no sliding extension"
+      },
+      {
+        "id": "36733262f383c340016a",
+        "check": "24b6497c",
+        "title": "is closed once closed, even before expiry"
+      },
+      {
+        "id": "3124eb35652e63d8c958",
+        "check": "0ac6b6d1",
+        "title": "stays closed after expiry rather than reading as expired"
+      }
+    ]
+  },
+  {
+    "domain": "overview",
+    "statement": "Company overview counts finished setup steps and presents up to three open steps in sequence.",
+    "rule": "b707e233",
+    "sources": [
+      {
+        "path": "backend/src/modules/company-overview/domain/company-overview.types.ts",
+        "line": 35,
+        "check": "c46188fe"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The test verifies the exact three next IDs, completed count and empty checklist.",
+    "evidence": [
+      {
+        "id": "259b7f18523f8db54df9",
+        "check": "41398793",
+        "title": "counts finished steps and lists the next open ones in order, at most three"
+      },
+      {
+        "id": "446b2bec5aa4faa0b4f7",
+        "check": "c2bca797",
+        "title": "reports an empty checklist as nothing to do"
+      }
+    ]
+  },
+  {
+    "domain": "overview",
+    "statement": "Dashboard progress counts skipped steps as resolved but still counts skipped required work as remaining.",
+    "rule": "08e6d7d8",
+    "sources": [
+      {
+        "path": "ui/src/pages/company/dashboard/model/company-dashboard.ts",
+        "line": 26,
+        "check": "882295ee"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The dashboard fixture produces two resolved steps out of three with one required step outstanding.",
+    "evidence": [
+      {
+        "id": "1b89b1e984a7dbf57397",
+        "check": "e13a0ca6",
+        "title": "counts skipped steps as resolved but required ones as remaining until completed"
+      }
+    ]
+  },
+  {
+    "domain": "overview",
+    "statement": "The dashboard rounds remaining trial days up, clamps them to zero and hides the count for non-trials.",
+    "rule": "85e945a0",
+    "sources": [
+      {
+        "path": "ui/src/pages/company/dashboard/model/company-dashboard.ts",
+        "line": 41,
+        "check": "882295ee"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The date cases check a fraction of a day, a past deadline and an active subscription.",
+    "evidence": [
+      {
+        "id": "d690c4fb4a17eae4fc0d",
+        "check": "401599d3",
+        "title": "rounds partial days up and never goes negative"
+      },
+      {
+        "id": "ffcda9f47e3d6f346211",
+        "check": "21196cbe",
+        "title": "is absent for a non-trial subscription"
+      }
+    ]
+  },
+  {
+    "domain": "infrastructure",
+    "statement": "HTTP diagnostics map success, rejection and system fault to INFO, WARN and ERROR and round elapsed milliseconds to two decimals.",
+    "rule": "1c3bd775",
+    "sources": [
+      {
+        "path": "backend/src/modules/diagnostic-signals/domain/http-outcome.ts",
+        "line": 9,
+        "check": "0aca8aa0"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The severity cases check each outcome and two noisy timing values round in opposite directions.",
+    "evidence": [
+      {
+        "id": "682ebb45252cfb11a100",
+        "check": "c3861386",
+        "title": "maps SUCCESS to INFO severity"
+      },
+      {
+        "id": "55c023179216639d889e",
+        "check": "c3861386",
+        "title": "maps REJECTION to WARN severity"
+      },
+      {
+        "id": "cfed08ac4aa137753b1f",
+        "check": "c3861386",
+        "title": "maps SYSTEM_FAULT to ERROR severity"
+      },
+      {
+        "id": "c0fd15a82805f8d2bb16",
+        "check": "86f38e14",
+        "title": "rounds noisy performance timings to two readable decimal places"
+      }
+    ]
+  },
+  {
+    "domain": "shared",
+    "statement": "Monthly reporting windows begin at UTC midnight on the first, including the January to December rollover.",
+    "rule": "06d11756",
+    "sources": [
+      {
+        "path": "backend/src/shared/domain/month-window.ts",
+        "line": 12,
+        "check": "43b5ceb3"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Exact ISO timestamps verify both boundaries across ordinary months and the year change.",
+    "evidence": [
+      {
+        "id": "a854ba0780b56340b5af",
+        "check": "e68db728",
+        "title": "starts this month and last month at UTC midnight on the first"
+      },
+      {
+        "id": "0b2e53ac2bb3240ae24a",
+        "check": "36f3e379",
+        "title": "rolls January back into December of the previous year"
+      }
+    ]
+  },
+  {
+    "domain": "companies",
+    "statement": "Freezing a Company records the transition once. A repeat freeze returns ALREADY_EXISTS without another event.",
+    "rule": "9c9802ec",
+    "sources": [
+      {
+        "path": "backend/src/modules/companies/application/transition-company-lifecycle.ts",
+        "line": 78,
+        "check": "cb2e99fb"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The first command writes the frozen flag and lifecycle event. The repeated command checks the error code and empty event list.",
+    "evidence": [
+      {
+        "id": "d4b30d3f86499dda4d41",
+        "check": "010dddd0",
+        "title": "freezes an unfrozen Company and records the transition"
+      },
+      {
+        "id": "7afe480eb070c269227b",
+        "check": "e05c049e",
+        "title": "returns ALREADY_EXISTS without another event when a Company is already frozen"
+      }
+    ]
+  },
+  {
+    "domain": "organization",
+    "statement": "Employees cannot be their own manager or HR contact.",
+    "rule": "069767fe",
+    "sources": [
+      {
+        "path": "backend/src/modules/users/domain/organization-assignments.ts",
+        "line": 106,
+        "check": "d1861e7a"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Both self-references return validation errors naming the affected assignment field.",
+    "evidence": [
+      {
+        "id": "6a0356c6c8c0d727866e",
+        "check": "285a2630",
+        "title": "refuses making someone their own Manager or HR"
+      }
+    ]
+  },
+  {
+    "domain": "people & identity",
+    "statement": "Bulk employee deletion accepts one to 100 identifiers and isolates a cross-Company refusal to its item.",
+    "rule": "36325b54",
+    "sources": [
+      {
+        "path": "backend/src/modules/users/application/bulk-delete-users.ts",
+        "line": 16,
+        "check": "95836f7d"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Empty and oversized batches fail validation. A foreign user produces an item error without a success.",
+    "evidence": [
+      {
+        "id": "3f8b00e61d05f543b112",
+        "check": "2076db6d",
+        "title": "returns item-level error for cross-tenant users"
+      },
+      {
+        "id": "07b96452fa7349244524",
+        "check": "a0bbc5d2",
+        "title": "returns fail(VALIDATION) if 0 items"
+      },
+      {
+        "id": "3bbebae8035b2765a9af",
+        "check": "90c4a651",
+        "title": "returns fail(VALIDATION) if > 100 items"
+      }
+    ]
+  },
+  {
+    "domain": "leads",
+    "statement": "Lead contact updates reject conflicting email or phone values and skip collision lookup when neither changes.",
+    "rule": "8189d401",
+    "sources": [
+      {
+        "path": "backend/src/modules/leads/application/update-contact.ts",
+        "line": 30,
+        "check": "8e0244f4"
+      }
+    ],
+    "status": "Covered",
+    "reason": "The conflict cases assert ALREADY_EXISTS and a different edit leaves the lookup untouched.",
+    "evidence": [
+      {
+        "id": "1e4ee870d77f40a89a74",
+        "check": "d60b6fd2",
+        "title": "returns ALREADY_EXISTS when email conflicts with another contact"
+      },
+      {
+        "id": "ed15403079f17a7f5c0f",
+        "check": "9f946b08",
+        "title": "returns ALREADY_EXISTS when phone conflicts with another contact"
+      },
+      {
+        "id": "c7fc669c3a0b8e4a77a0",
+        "check": "bd8d1b83",
+        "title": "skips conflict check when neither email nor phone is provided"
+      }
+    ]
+  },
+  {
+    "domain": "access & permissions",
+    "statement": "Target restrictions disable a permitted action with a specific reason. Without the underlying permission the action stays hidden.",
+    "rule": "5baadac3",
+    "sources": [
+      {
+        "path": "ui/src/shared/auth/access-projections.ts",
+        "line": 442,
+        "check": "2c006a9d"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Eight fixtures distinguish self-targets, protected roles, Owner continuity and lifecycle restrictions. Each compares an authorized and an unauthorized caller.",
+    "evidence": [
+      {
+        "id": "07368542fbb87f86a551",
+        "title": "projects the self-target restriction independently of permission",
+        "check": "8d8f291b"
+      },
+      {
+        "id": "a05a3c469be7d278e74c",
+        "title": "projects the protected-root restriction independently of permission",
+        "check": "8d8f291b"
+      },
+      {
+        "id": "d3a8ac2d5e901a81734d",
+        "title": "projects the final-root restriction independently of permission",
+        "check": "8d8f291b"
+      },
+      {
+        "id": "3cd78aca06a23b8baa15",
+        "title": "projects the system-role restriction independently of permission",
+        "check": "8d8f291b"
+      },
+      {
+        "id": "3d224fb40a888a594b3b",
+        "title": "projects the self-held-role restriction independently of permission",
+        "check": "8d8f291b"
+      },
+      {
+        "id": "309da0c5cba998df6d67",
+        "title": "projects the owner-continuity restriction independently of permission",
+        "check": "8d8f291b"
+      },
+      {
+        "id": "4ca9d6be7d03a4702d16",
+        "title": "projects the last-usable-owner restriction independently of permission",
+        "check": "8d8f291b"
+      },
+      {
+        "id": "80a538889f5a3ad32fa6",
+        "title": "projects the lifecycle restriction independently of permission",
+        "check": "8d8f291b"
+      }
+    ]
+  },
+  {
+    "domain": "lead",
+    "statement": "The review screen rechecks conversion eligibility before sending approval.",
+    "rule": "08166519",
+    "sources": [
+      {
+        "path": "ui/src/pages/platform/conversion-requests/api/review.ts",
+        "line": 155,
+        "check": "37428996"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Already decided requests, an inactive plan, a missing contact and three ineligible lead states all report a changed request with zero approval calls.",
+    "evidence": [
+      {
+        "id": "963ed14dfc9a5cdcaa2c",
+        "title": "withholds approval for already approved",
+        "check": "be015970"
+      },
+      {
+        "id": "33bed6b8105c361f77ac",
+        "title": "withholds approval for already rejected",
+        "check": "be015970"
+      },
+      {
+        "id": "2a6e021cf2620db75fd8",
+        "title": "withholds approval for inactive plan",
+        "check": "be015970"
+      },
+      {
+        "id": "8f64435fea41fab44ec7",
+        "title": "withholds approval for missing contact",
+        "check": "be015970"
+      },
+      {
+        "id": "a0a8a0a6510941c175d8",
+        "title": "withholds approval for archived lead",
+        "check": "be015970"
+      },
+      {
+        "id": "0aa50f178f1962d464e1",
+        "title": "withholds approval for converted lead",
+        "check": "be015970"
+      },
+      {
+        "id": "64bb33055815cfb70efd",
+        "title": "withholds approval for new lead",
+        "check": "be015970"
+      }
+    ]
+  },
+  {
+    "domain": "shared",
+    "statement": "Preferences fall back to defaults when stored JSON, its version or the identity scope is invalid.",
+    "rule": "9d03cd00",
+    "sources": [
+      {
+        "path": "ui/src/shared/config/preferences-store.ts",
+        "line": 77,
+        "check": "70211052"
+      }
+    ],
+    "status": "Covered",
+    "reason": "Rehydration preserves an empty scope map and the default locale for malformed data, version one and an invalid scope.",
+    "evidence": [
+      {
+        "id": "85b1b5fa551da8c202c4",
+        "title": "rejects stored preferences with malformed JSON",
+        "check": "c1b64a0e"
+      },
+      {
+        "id": "2832e659e4a50b56147b",
+        "title": "rejects stored preferences with an old version",
+        "check": "c1b64a0e"
+      },
+      {
+        "id": "20a7f556ee5625c0086a",
+        "title": "rejects stored preferences with an invalid scope",
+        "check": "c1b64a0e"
+      }
+    ]
+  }
+]

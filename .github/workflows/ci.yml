@@ -45,6 +45,16 @@ jobs:
         env:
           ARCHITECTURE_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || 'HEAD' }}
 
+      - name: Check test scenario documentation
+        run: bun run test:docs
+        env:
+          TEST_DOCS_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || 'HEAD' }}
+
+      - name: Verify reviewed behavior coverage
+        run: node scripts/test-coverage.mjs
+        env:
+          TEST_DOCS_BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || 'HEAD' }}
+
       - name: Drift-guard generated OpenAPI artifacts
         run: bun run openapi:check
 

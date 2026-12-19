@@ -76,6 +76,11 @@ describe("ForcedPasswordChangeModal", () => {
     usePlatformSession.getState().clearSession();
   });
 
+  /**
+   * @given The current user has no outstanding password change.
+   * @when The page renders the password dialog component.
+   * @then No blocking dialog appears.
+   */
   it("does not render when mustChangePassword is false", () => {
     useCompanySession.setState({
       session: buildSession({ mustChangePassword: false }),
@@ -87,6 +92,11 @@ describe("ForcedPasswordChangeModal", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  /**
+   * @given A password change is mandatory.
+   * @when The page renders the password dialog component.
+   * @then The blocking dialog displays the change-password form.
+   */
   it("renders the blocking dialog with the change-password form when mustChangePassword is true", () => {
     useCompanySession.setState({
       session: buildSession({ mustChangePassword: true }),
@@ -101,6 +111,11 @@ describe("ForcedPasswordChangeModal", () => {
     expect(screen.getByLabelText(/^new password/i)).toBeInTheDocument();
   });
 
+  /**
+   * @given The mandatory password dialog is open.
+   * @when The user looks for a close control.
+   * @then No dismissal button is available.
+   */
   it("renders no close/dismiss button", () => {
     useCompanySession.setState({
       session: buildSession({ mustChangePassword: true }),
@@ -112,6 +127,11 @@ describe("ForcedPasswordChangeModal", () => {
     expect(screen.queryByRole("button", { name: /close|dismiss|cancel/i })).not.toBeInTheDocument();
   });
 
+  /**
+   * @given The mandatory password dialog is open.
+   * @when The user clicks the backdrop.
+   * @then The dialog remains open.
+   */
   it("does not dismiss when the backdrop is clicked", () => {
     useCompanySession.setState({
       session: buildSession({ mustChangePassword: true }),
@@ -127,6 +147,11 @@ describe("ForcedPasswordChangeModal", () => {
     expect(screen.getByRole("dialog")).toBeInTheDocument();
   });
 
+  /**
+   * @given The user submits an acceptable replacement password.
+   * @when The password change succeeds.
+   * @then The app reloads the current identity and enters the Company workspace.
+   */
   it("hydrates /auth/me and enters tenant context after a successful password change", async () => {
     useCompanySession.setState({
       session: buildSession({ mustChangePassword: true }),
@@ -174,6 +199,11 @@ describe("ForcedPasswordChangeModal", () => {
     expect(navigateMock).toHaveBeenCalledWith({ href: "/company/dashboard" });
   });
 
+  /**
+   * @given The mandatory password dialog is open.
+   * @when The user presses Escape.
+   * @then The dialog remains open.
+   */
   it("does not dismiss when Escape is pressed", () => {
     useCompanySession.setState({
       session: buildSession({ mustChangePassword: true }),

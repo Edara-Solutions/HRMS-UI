@@ -17,6 +17,8 @@
     "lint:staged": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true",
     "format": "biome format --write .",
     "test": "vitest run",
+    "test:explore": "node scripts/test-explorer/server.mjs",
+    "test:docs": "node scripts/test-documentation.mjs",
     "test:watch": "vitest",
     "test:e2e": "bun scripts/run-e2e.mjs",
     "quality": "bun run architecture:check && bun run typecheck && bun run lint && bun run test && bun run build",

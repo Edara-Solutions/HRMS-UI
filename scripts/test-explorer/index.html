@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test explorer · Edara</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+<h1><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#99e4c5"/><path d="M7 8h14M7 14h9M7 20h6m5-1 2 2 4-6" stroke="#103c36" stroke-width="2.4" fill="none"/></svg>Edara <span>/</span> Test explorer</h1>
+<input id="search" type="search" placeholder="Ask a question, e.g. Can an employee reset a password?" aria-label="Search all tests">
+<button type="button" id="history">Runs</button>
+<button type="button" id="insights">Coverage review</button>
+<button id="refresh" type="button">↻ Refresh</button>
+</header>
+<div id="status" role="status">Reading test files…</div>
+<main>
+<nav aria-label="Modules"><h2>Modules</h2><div id="modules"></div></nav>
+<section aria-label="Tests" id="browser">
+<div class="filters"><select id="layer" aria-label="Layer"></select><select id="notes" aria-label="Documentation">
+<option value="">All explanations</option><option value="written">Written scenarios</option><option value="derived">Source-derived</option><option value="incomplete">Needs attention</option><option value="stale">Review changes</option><option value="dynamic">Dynamic cases</option></select></div>
+<div class="filters"><select id="quality" aria-label="Test quality"><option value="">All quality statuses</option><option>Reviewed</option><option>Screened</option><option>Needs review</option><option>Deprecated</option></select><a href="/review.md" download>Export review ↓</a></div>
+<div class="runbar"><button id="batch" type="button" disabled>Run selected (0)</button><button id="clear" type="button">Clear</button></div>
+<h2 id="matches"></h2>
+<button type="button" id="scope" hidden></button>
+<div id="results"></div>
+</section>
+<article id="detail" aria-label="Selected test"></article>
+</main>
+<dialog id="runs" aria-labelledby="runs-heading">
+<div class="report-head"><h2 id="runs-heading">Local test runs</h2><button id="dismiss" type="button">Close ×</button></div>
+<p class="runhint" id="runhint" role="status"></p><div id="historyList"></div>
+</dialog>
+<dialog id="report" aria-labelledby="report-title">
+<div class="report-head"><h2 id="report-title">Coverage review</h2><button id="close" type="button">Close ×</button></div>
+<div class="filters">
+<select id="view" aria-label="Report"><option value="groups">Behaviors by layer</option><option value="deprecated">Deprecated tests</option><option value="attention">Test review queue</option><option value="duplicates">Possible duplicates</option><option value="gaps">Missing coverage</option><option value="partial">Partial coverage</option><option value="covered">Covered</option><option value="pending">Rules needing review</option><option value="requirements">All implemented behaviors</option></select>
+<input type="search" id="find" placeholder="Filter report…" aria-label="Filter report">
+</div>
+<p id="method"></p><div id="rows"></div>
+</dialog>
+</body></html>

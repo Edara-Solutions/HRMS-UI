@@ -74,12 +74,17 @@ describe("delegated Company operations", () => {
     expect(requests[2].body).toEqual(body);
   });
 
+  /**
+   * @given A diagnostic operation requires delegated access.
+   * @when A direct Platform client tries to call it.
+   * @then The client rejects the operation before making a network request.
+   */
   it.each([
-    operations.diagnosticTypes,
-    operations.diagnosticPreview,
-    operations.diagnosticSend,
-    operations.diagnosticResult,
-  ])("rejects a direct Platform client for $key before sending", async (operation) => {
+    ["types", operations.diagnosticTypes],
+    ["preview", operations.diagnosticPreview],
+    ["send", operations.diagnosticSend],
+    ["result", operations.diagnosticResult],
+  ] as const)("rejects a direct Platform client for diagnostic %s before sending", async (_name, operation) => {
     const requests = stubNetwork({});
     await expect(executeOperationRequest(platformApiClient, operation, {})).rejects.toBeInstanceOf(
       ContractViolation,
