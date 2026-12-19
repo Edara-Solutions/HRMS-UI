@@ -724,17 +724,17 @@
       {
         "path": "ui/src/pages/company/people/model/roster.ts",
         "line": 55,
-        "check": "70df0374"
+        "check": "74a91b46"
       },
       {
         "path": "ui/src/pages/company/people/model/roster.ts",
         "line": 118,
-        "check": "70df0374"
+        "check": "74a91b46"
       },
       {
         "path": "ui/src/pages/company/people/ui/create-person-dialog.tsx",
         "line": 25,
-        "check": "4c01c3d7"
+        "check": "abb2ed8d"
       }
     ],
     "status": "Covered",
@@ -977,7 +977,7 @@
       {
         "path": "ui/src/pages/public-plans/api/public-plans.ts",
         "line": 23,
-        "check": "0feb7300"
+        "check": "02c61cd0"
       },
       {
         "path": "backend/src/modules/plans/presentation/plans.routes.ts",
@@ -1316,7 +1316,7 @@
       {
         "path": "ui/src/pages/public-plans/api/public-plans.ts",
         "line": 24,
-        "check": "0feb7300"
+        "check": "02c61cd0"
       }
     ],
     "status": "Covered",
@@ -1342,7 +1342,7 @@
       {
         "path": "ui/src/pages/public-plans/api/public-plans.ts",
         "line": 23,
-        "check": "0feb7300"
+        "check": "02c61cd0"
       },
       {
         "path": "backend/src/modules/plans/presentation/plans.schemas.ts",
@@ -1578,7 +1578,7 @@
       {
         "path": "ui/src/app/guards/auth-guards.tsx",
         "line": 84,
-        "check": "f5579ce3"
+        "check": "2b46dd0b"
       }
     ],
     "status": "Covered",
@@ -2241,7 +2241,7 @@
       {
         "path": "ui/src/pages/company/dashboard/model/company-dashboard.ts",
         "line": 26,
-        "check": "882295ee"
+        "check": "32b30a0c"
       }
     ],
     "status": "Covered",
@@ -2262,7 +2262,7 @@
       {
         "path": "ui/src/pages/company/dashboard/model/company-dashboard.ts",
         "line": 41,
-        "check": "882295ee"
+        "check": "32b30a0c"
       }
     ],
     "status": "Covered",
@@ -2459,7 +2459,7 @@
       {
         "path": "ui/src/shared/auth/access-projections.ts",
         "line": 442,
-        "check": "2c006a9d"
+        "check": "f000aaef"
       }
     ],
     "status": "Covered",
@@ -2515,7 +2515,7 @@
       {
         "path": "ui/src/pages/platform/conversion-requests/api/review.ts",
         "line": 155,
-        "check": "37428996"
+        "check": "382aba88"
       }
     ],
     "status": "Covered",
@@ -2566,7 +2566,7 @@
       {
         "path": "ui/src/shared/config/preferences-store.ts",
         "line": 77,
-        "check": "70211052"
+        "check": "b828791c"
       }
     ],
     "status": "Covered",
