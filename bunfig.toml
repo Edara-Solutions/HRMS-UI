@@ -60,3 +60,4 @@ ignorePatterns = [
 "react-hooks/*" = "off"
 # Cosmetic: flags a dead `let x = ""` initialiser; Biome recommended has no equivalent.
 "no-useless-assignment" = "off"
+"typescript/no-unused-expressions" = "error"

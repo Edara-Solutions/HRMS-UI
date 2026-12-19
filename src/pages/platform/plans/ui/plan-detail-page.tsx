@@ -39,7 +39,6 @@ interface Props {
 }
 
 const nowrapBadge = "shrink-0 whitespace-nowrap";
-("text-[11px] font-semibold uppercase tracking-widest text-[var(--color-text-faint)]");
 
 export function PlatformPlanDetailPage({ publicId, search }: Props) {
   const { t } = useTranslation("platform-plans");
