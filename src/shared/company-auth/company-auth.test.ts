@@ -52,6 +52,11 @@ const unauthorized = {
 };
 
 describe("generated audience credential journeys", () => {
+  /**
+   * @given A protected Company read needs fresh credentials.
+   * @when The client refreshes and validates the matching identity.
+   * @then It retries the original read exactly once after validation.
+   */
   it("refreshes, validates matching /me, then replays a protected read once", async () => {
     const session = companySessionFixture();
     const other = platformSessionFixture();
@@ -101,6 +106,11 @@ describe("generated audience credential journeys", () => {
     expect(companyStore.getState().status).toBe("authenticated");
   });
 
+  /**
+   * @given The first identity lookup itself needs a refresh.
+   * @when The app starts with no validated identity.
+   * @then Refresh and identity validation finish without waiting on each other indefinitely.
+   */
   it("does not deadlock when cold /me validation itself requires refresh", async () => {
     const session = companySessionFixture();
     companyStore.getState().setSession(session);
@@ -134,6 +144,11 @@ describe("generated audience credential journeys", () => {
     expect(companyStore.getState().status).toBe("authenticated");
   });
 
+  /**
+   * @given Fresh credentials resolve to a different identity.
+   * @when The client checks the identity before retrying protected work.
+   * @then Access remains isolated and the original request is not replayed.
+   */
   it("quarantines a mismatched refreshed identity without replaying protected work", async () => {
     const session = companySessionFixture();
     const other = platformSessionFixture();
@@ -159,6 +174,11 @@ describe("generated audience credential journeys", () => {
     expect(platformStore.getState().session).toEqual(other);
   });
 
+  /**
+   * @given The outcome of an email update is uncertain.
+   * @when The client reconciles account state.
+   * @then It checks the outcome without resending the write.
+   */
   it("reconciles an uncertain email write before returning control without replaying it", async () => {
     const session = companySessionFixture();
     const other = platformSessionFixture();
@@ -182,6 +202,11 @@ describe("generated audience credential journeys", () => {
     expect(platformStore.getState().session).toEqual(other);
   });
 
+  /**
+   * @given The login endpoint has issued credentials.
+   * @when The identity lookup is still pending.
+   * @then The session remains provisional until the matching user is confirmed.
+   */
   it("keeps login transient until a matching validated identity is available", async () => {
     const session = companySessionFixture();
     const fetchMock = vi.fn(async (request: Request) => {
@@ -215,6 +240,11 @@ describe("generated audience credential journeys", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  /**
+   * @given The login endpoint issued temporary credentials.
+   * @when The identity check refuses access.
+   * @then The client discards the provisional tokens.
+   */
   it("does not retain transient tokens when identity validation refuses access", async () => {
     const existingPlatform = platformSessionFixture();
     platformStore.getState().setSession(existingPlatform);
@@ -238,6 +268,11 @@ describe("generated audience credential journeys", () => {
     expect(platformStore.getState().session).toEqual(existingPlatform);
   });
 
+  /**
+   * @given Company already has an established session.
+   * @when The user completes Platform sign-in.
+   * @then Both portal sessions remain available.
+   */
   it("keeps both established sessions while signing in to Platform", async () => {
     const existingCompany = companySessionFixture();
     const newPlatform = platformSessionFixture(
@@ -266,6 +301,11 @@ describe("generated audience credential journeys", () => {
     expect(platformStore.getState().session).toEqual(newPlatform);
   });
 
+  /**
+   * @given Company and Platform are signed in and the network is unavailable.
+   * @when The user signs out of Company.
+   * @then Company clears locally before the request finishes and Platform stays signed in.
+   */
   it("clears Company locally before an offline logout completes and preserves Platform", async () => {
     companyStore.getState().setSession(companySessionFixture());
     const existingPlatform = platformSessionFixture();
@@ -281,6 +321,11 @@ describe("generated audience credential journeys", () => {
     expect(platformStore.getState().session).toEqual(existingPlatform);
   });
 
+  /**
+   * @given Logout everywhere returns a successful response with no body.
+   * @when The client handles the confirmation.
+   * @then It accepts the empty response without sending credentials from another portal.
+   */
   it("validates bodyless logout-all confirmation and never sends another audience token", async () => {
     companyStore.getState().setSession(companySessionFixture());
     platformStore
@@ -298,6 +343,11 @@ describe("generated audience credential journeys", () => {
     expect(platformStore.getState().session?.accessToken).toBe("platform-canary");
   });
 
+  /**
+   * @given A Company recovery request succeeds without a response body.
+   * @when The client processes the result.
+   * @then The operation succeeds without creating a session.
+   */
   it("accepts bodyless Company recovery without installing a session", async () => {
     vi.stubGlobal(
       "fetch",

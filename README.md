@@ -2,6 +2,13 @@
 
 React 19, TypeScript 5, Vite 5, TanStack Router, TanStack Query, Zustand, Tailwind v4, and owned shadcn/Radix primitives.
 
+## Test explorer
+
+Run `bun run test:explore` from this directory and open [the local explorer](http://127.0.0.1:4399).
+Browse UI and backend tests by module, search for behavior and inspect individual assertions.
+See [discovery and scenario notes](scripts/test-explorer/README.md) for how to document new cases.
+Use the [module guide](docs/test-modules.md) to find a reviewed example, run a selection and inspect local results.
+
 ## Scripts
 
 ```bash

@@ -77,6 +77,13 @@ async function readSlot(page: Page, audience: "company" | "platform") {
   );
 }
 
+/**
+ * @feature Independent portal sessions
+ * @given The same browser is signed in to Company and Platform.
+ * @when The user signs out from Company security settings.
+ * @then Company returns to login. The Platform session stays intact and only Company receives a logout request.
+ * @why A user working in both portals should be able to leave one without losing access to the other.
+ */
 test("signs into both audiences independently and signs out only the selected slot", async ({
   page,
 }, info) => {
@@ -150,6 +157,11 @@ test("signs into both audiences independently and signs out only the selected sl
   await expect(page.locator("html")).toHaveAttribute("data-theme", arabic ? "dark" : "light");
 });
 
+/**
+ * @given A previously signed-in browser is offline.
+ * @when The app restores stored credentials and the user retries validation.
+ * @then Cached identity details stay hidden until validation succeeds.
+ */
 test("quarantines persisted identity offline, hides cached authority, and permits explicit retry", async ({
   page,
 }, info) => {
@@ -175,6 +187,11 @@ test("quarantines persisted identity offline, hides cached authority, and permit
   await expect(page.getByRole("heading", { name: labels["account.profileTitle"] })).toBeVisible();
 });
 
+/**
+ * @given One portal requires a password change and later encounters offline cleanup.
+ * @when The browser switches between the two portals.
+ * @then The other portal remains accessible throughout.
+ */
 test("forced password completion and offline cleanup do not block the other portal", async ({
   page,
 }, info) => {
@@ -214,6 +231,11 @@ test("forced password completion and offline cleanup do not block the other port
   expect(await readSlot(page, "platform")).toEqual(platform);
 });
 
+/**
+ * @given Platform has a signed-in operator.
+ * @when The user completes Company recovery in the same browser.
+ * @then Company remains anonymous and Platform credentials are preserved.
+ */
 test("Company recovery completes anonymously without replacing Platform credentials", async ({
   page,
 }, info) => {
@@ -252,6 +274,11 @@ test("Company recovery completes anonymously without replacing Platform credenti
 });
 
 for (const audience of ["company", "platform"] as const) {
+  /**
+   * @given The recipient has an invitation for the {{audience}} portal.
+   * @when The recipient accepts it and the browser loads their identity.
+   * @then Only the matching portal establishes a session and the token stays out of visible text.
+   */
   test(`${audience} invitation validates its own identity before establishing a slot`, async ({
     page,
   }, info) => {
@@ -315,6 +342,11 @@ for (const audience of ["company", "platform"] as const) {
   });
 }
 
+/**
+ * @given Two tabs share a Company session while Platform is also signed in.
+ * @when One tab signs out everywhere in Company.
+ * @then Both Company tabs lose access, Platform stays signed in and only one logout request is sent.
+ */
 test("same-audience tabs converge on logout-all without clearing Platform", async ({
   page,
   context,
@@ -358,6 +390,11 @@ test("same-audience tabs converge on logout-all without clearing Platform", asyn
   await second.close();
 });
 
+/**
+ * @given An email update leaves the identity uncertain.
+ * @when The user retries identity validation.
+ * @then The email draft survives, the password is cleared and the write is not repeated.
+ */
 test("quarantine retains safe email context but discards passwords before manual retry", async ({
   page,
 }, info) => {

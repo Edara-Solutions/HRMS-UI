@@ -39,16 +39,21 @@ describe("shared access projections", () => {
       ),
     ).toEqual({ state: "hidden" });
   });
+  /**
+   * @given A target restriction applies to an action.
+   * @when The projection evaluates callers with and without the permission.
+   * @then The authorized caller sees the restriction reason and the other cannot see the action.
+   */
   it.each([
-    [{ self: true }, "self-target"],
-    [{ protectedRoot: true }, "protected-root"],
-    [{ finalRoot: true }, "final-root"],
-    [{ systemRole: true }, "system-role"],
-    [{ selfHeldRole: true }, "self-held-role"],
-    [{ ownerRoleUntouched: false }, "owner-continuity"],
-    [{ usableOwnerRemains: false }, "last-usable-owner"],
-    [{ lifecycleAllowed: false }, "lifecycle"],
-  ] as const)("projects validated target restrictions independently of permission", (target, reason) => {
+    ["self-target", { self: true }],
+    ["protected-root", { protectedRoot: true }],
+    ["final-root", { finalRoot: true }],
+    ["system-role", { systemRole: true }],
+    ["self-held-role", { selfHeldRole: true }],
+    ["owner-continuity", { ownerRoleUntouched: false }],
+    ["last-usable-owner", { usableOwnerRemains: false }],
+    ["lifecycle", { lifecycleAllowed: false }],
+  ] as const)("projects the %s restriction independently of permission", (reason, target) => {
     expect(
       projectActionAvailability(write, { ...company, permissions: ["users:delete"], target }),
     ).toEqual({ state: "disabled", reason });

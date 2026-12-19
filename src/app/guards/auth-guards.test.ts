@@ -52,6 +52,11 @@ afterEach(() => {
 
 describe("audience route guard", () => {
   beforeEach(() => vi.stubEnv("VITE_ENABLE_PLATFORM_PORTAL", "true"));
+  /**
+   * @given A Company user can read users but lacks setup access.
+   * @when They open Company setup and then retry with setup permission.
+   * @then The first attempt is forbidden and the second is allowed.
+   */
   it("refuses a known Company route the identity may not open, inside its audience", async () => {
     useCompanySession
       .getState()
@@ -66,6 +71,11 @@ describe("audience route guard", () => {
       .setSession({ ...company, user: { ...company.user, permissions: ["company-setup:read"] } });
     await expect(requireAuthenticated({ returnTo: "/company/setup" })).resolves.toBeTruthy();
   });
+  /**
+   * @given Only Platform has a signed-in user.
+   * @when A Company route checks authentication.
+   * @then The guard redirects to Company login.
+   */
   it("requires Company authentication even when Platform is signed in", async () => {
     usePlatformSession.getState().setSession(platform);
     await expect(requireAuthenticated()).rejects.toMatchObject({
@@ -73,6 +83,11 @@ describe("audience route guard", () => {
     });
   });
 
+  /**
+   * @given Only a Company Owner is signed in.
+   * @when A Platform route checks authentication.
+   * @then The guard redirects to Platform login.
+   */
   it("requires Platform authentication even when the Company Owner is signed in", async () => {
     useCompanySession
       .getState()
@@ -82,6 +97,11 @@ describe("audience route guard", () => {
     });
   });
 
+  /**
+   * @given Both portals have established sessions.
+   * @when Each route requests its own identity.
+   * @then The guard returns only the matching portal’s session.
+   */
   it("admits only the route's matching established identity", async () => {
     useCompanySession.getState().setSession(company);
     usePlatformSession.getState().setSession(platform);
@@ -89,6 +109,11 @@ describe("audience route guard", () => {
     await expect(requireAuthenticated({ audience: "platform" })).resolves.toEqual(platform);
   });
 
+  /**
+   * @given A Company password change is pending.
+   * @when The operator opens a Platform route.
+   * @then The Platform session remains usable.
+   */
   it("does not let Company password completion block the Platform identity", async () => {
     useCompanySession
       .getState()
@@ -102,6 +127,11 @@ describe("audience route guard", () => {
     expect(() => redirectIfMustChangePassword("/plans")).not.toThrow();
   });
 
+  /**
+   * @given A signed-in employee lacks the route’s required permission.
+   * @when They request a known Company page.
+   * @then The route guard refuses access.
+   */
   it("refuses a known Company route without its required permission", async () => {
     useCompanySession.getState().setSession(company);
     await expect(
@@ -111,11 +141,21 @@ describe("audience route guard", () => {
 });
 
 describe("admin console build flag", () => {
+  /**
+   * @given A route is absent from this build.
+   * @when The client tries to open it.
+   * @then The route stays concealed.
+   */
   it("conceals absent-build routes", () => {
     vi.stubEnv("VITE_ENABLE_PLATFORM_PORTAL", "false");
     expect(isPlatformPortalEnabled()).toBe(false);
     expect(() => requirePlatformPortalEnabled()).toThrow();
   });
+  /**
+   * @given The build includes a route.
+   * @when The route passes its availability check.
+   * @then Its portal-specific authentication guard can run.
+   */
   it("permits enabled-build routes to proceed to their audience guard", () => {
     vi.stubEnv("VITE_ENABLE_PLATFORM_PORTAL", "true");
     expect(isPlatformPortalEnabled()).toBe(true);

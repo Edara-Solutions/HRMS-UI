@@ -14,9 +14,13 @@ test-results/
 .claude/*
 # !.claude/skills/
 .agents/*
+!.agents/skills/
+.agents/skills/*
+!.agents/skills/test-documentation/
 # !.agents/skills/
 .opencode/*
 # !.opencode/skills/
 .tanstack/
 *.log
 dist-e2e/
+.test-explorer/

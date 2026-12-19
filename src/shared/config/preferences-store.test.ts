@@ -23,14 +23,25 @@ describe("identity-scoped presentation", () => {
     ).toEqual(defaultPresentation);
     expect(JSON.parse(localStorage.getItem("hrms-preferences:v2") ?? "{}").version).toBe(2);
   });
+  /**
+   * @given Stored presentation settings have an invalid format, version or identity scope.
+   * @when Preferences are rehydrated.
+   * @then Scopes remain empty and the default locale is preserved.
+   */
   it.each([
-    "garbage",
-    JSON.stringify({ version: 1, state: { locale: "ar", theme: "dark", scopes: {} } }),
-    JSON.stringify({
-      version: 2,
-      state: { locale: "en", theme: "light", scopes: { other: { sidebarCollapsed: true } } },
-    }),
-  ])("rejects ambiguous storage", async (raw) => {
+    ["malformed JSON", "garbage"],
+    [
+      "an old version",
+      JSON.stringify({ version: 1, state: { locale: "ar", theme: "dark", scopes: {} } }),
+    ],
+    [
+      "an invalid scope",
+      JSON.stringify({
+        version: 2,
+        state: { locale: "en", theme: "light", scopes: { other: { sidebarCollapsed: true } } },
+      }),
+    ],
+  ])("rejects stored preferences with %s", async (_reason, raw) => {
     localStorage.setItem("hrms-preferences:v2", raw);
     await usePreferencesStore.persist.rehydrate();
     expect(usePreferencesStore.getState().scopes).toEqual({});

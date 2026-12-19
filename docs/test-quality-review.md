@@ -1,0 +1,599 @@
+# Test quality and business coverage
+
+Generated from source. No test execution is implied. Screened entries have automated checks only. Reviewed entries were inspected against a contract or requirement. A partial decision does not establish the rest of the rule. Missing means no direct evidence was found in this review.
+
+3638 entries across 466 files. 3637 non-deprecated entries. 0 discovery warnings.
+
+
+## Test quality by module
+
+| Module | Reviewed | Screened | Needs review | Deprecated |
+| --- | ---: | ---: | ---: | ---: |
+| Access & permissions | 30 | 274 | 0 | 0 |
+| Announcements | 15 | 64 | 0 | 0 |
+| Audit events | 3 | 331 | 0 | 0 |
+| Authentication | 30 | 271 | 0 | 0 |
+| Companies | 11 | 177 | 0 | 0 |
+| Delegated access | 9 | 120 | 0 | 0 |
+| Email | 11 | 582 | 0 | 0 |
+| Infrastructure | 10 | 278 | 0 | 0 |
+| Leads | 22 | 253 | 0 | 1 |
+| Notifications | 5 | 220 | 0 | 0 |
+| Organization | 25 | 70 | 0 | 0 |
+| Overview | 5 | 27 | 0 | 0 |
+| People & identity | 17 | 402 | 0 | 0 |
+| Plans & subscriptions | 26 | 112 | 0 | 0 |
+| Shared | 6 | 228 | 3 | 0 |
+
+## Inspected test contracts
+
+- [still reads who they are, with or without a query string](http://127.0.0.1:4399/#ae844ec120b3c0e63298) — backend/tests/integration/auth/password-change-gate.api.test.ts line 130
+  - The shared expectNotGated helper requires HTTP 200. The test would fail if the password gate blocked this read.
+- [still sees their own sign-in sessions](http://127.0.0.1:4399/#c865472f7801c37872fd) — backend/tests/integration/auth/password-change-gate.api.test.ts line 141
+  - The shared expectNotGated helper requires HTTP 200. The test would fail if the password gate blocked this read.
+- [is refused profile and email self-service](http://127.0.0.1:4399/#beaeafd5173de0a3625a) — backend/tests/integration/auth/password-change-gate.api.test.ts line 187
+  - The shared expectGated helper checks both HTTP 403 and the password-change message. An unrelated refusal cannot satisfy the test.
+- [still reads who they are, with or without a query string](http://127.0.0.1:4399/#ca7e1cd633a1f6af14e7) — backend/tests/integration/auth/password-change-gate.api.test.ts line 130
+  - The shared expectNotGated helper requires HTTP 200. The test would fail if the password gate blocked this read.
+- [still sees their own sign-in sessions](http://127.0.0.1:4399/#d7fb442f731577514ef0) — backend/tests/integration/auth/password-change-gate.api.test.ts line 141
+  - The shared expectNotGated helper requires HTTP 200. The test would fail if the password gate blocked this read.
+- [is refused profile and email self-service](http://127.0.0.1:4399/#8058d6520b411ae2ee16) — backend/tests/integration/auth/password-change-gate.api.test.ts line 187
+  - The shared expectGated helper checks both HTTP 403 and the password-change message. An unrelated refusal cannot satisfy the test.
+- [refuses a gated Company user](http://127.0.0.1:4399/#349a4bb102fecb3bde1c) — backend/tests/integration/auth/password-change-gate.api.test.ts line 204
+  - The shared expectGated helper checks both HTTP 403 and the password-change message. An unrelated refusal cannot satisfy the test.
+- [refuses a gated operator](http://127.0.0.1:4399/#78b2fdfae5cc465042c9) — backend/tests/integration/auth/password-change-gate.api.test.ts line 214
+  - The shared expectGated helper checks both HTTP 403 and the password-change message. An unrelated refusal cannot satisfy the test.
+- [refuses only the last usable Owner in a bulk removal and applies the rest](http://127.0.0.1:4399/#b1783d43aa0b19aa5f77) — backend/tests/integration/company-identity/company-owner-continuity.api.test.ts line 126
+  - HTTP 200 describes the batch. The item error names the last Owner, who survives, while the colleague is removed and exactly one deletion is audited.
+- [refuses only the last usable Owner's item in a bulk status update](http://127.0.0.1:4399/#11201a61d144522ac726) — backend/tests/integration/company-identity/company-owner-continuity.api.test.ts line 241
+  - The batch completes with an item-level refusal. The Owner stays active while the colleague’s change is saved.
+- [setupTestDB closes an existing application pool before recreating the database](http://127.0.0.1:4399/#bd2e0a3debab1a76bafe) — backend/tests/integration/infra/database-lifecycle.test.ts line 11
+  - A real query opens the pool. Recreating the database must finish without throwing or timing out. This checks successful recreation, not the internal order of calls.
+- [rejects invalid manual setup and trial selections before provisioning writes](http://127.0.0.1:4399/#803ab9c984de29af6dac) — backend/tests/integration/leads/lead-conversion-requests.api.test.ts line 993
+  - The initial 201 creates the pending request. Invalid approval returns 400 or 422, leaves the request pending and creates no Company records.
+- [refuses a result whose request belongs to another Lead](http://127.0.0.1:4399/#97989b4ae52c30dbac82) — backend/tests/integration/leads/lead-conversion-results.storage.test.ts line 264
+  - The 201 creates a valid request. Linking its result to a different lead must then fail with a database foreign-key violation.
+- [allows one open request per operator and Company](http://127.0.0.1:4399/#1e87633c23f5934126da) — backend/tests/integration/platform-access-sessions/access-sessions.api.test.ts line 202
+  - The operator already has one open request for this Company. It is the second request that must return 409.
+- [allows an undeclared status when the body is the shared problem envelope](http://127.0.0.1:4399/#66b7becc917fb89d7e88) — backend/tests/unit/infrastructure/http/final-output.test.ts line 170
+  - The output validator must let a 429 problem response pass through without replacing its status. The assertion checks the status, not every field of the response body.
+- [trims outer whitespace and preserves local phone formatting](http://127.0.0.1:4399/#e92f065698fe766926ee) — backend/tests/unit/leads/leads.domain.test.ts line 196
+  - A local number must retain interior punctuation while losing surrounding spaces. Either removing punctuation or returning the untrimmed input fails this case.
+- [admits a cluster that holds only test databases](http://127.0.0.1:4399/#a454eaa04bfe9023c9c0) — backend/tests/unit/test-infra/test-cluster-guard.test.ts line 33
+  - The awaited isolation guard must accept a test-only cluster. Its neighboring refusal tests protect the opposite direction.
+- [conceals disabled Platform before authentication without requests](http://127.0.0.1:4399/#1ebfbbb5be417a8e6b59) — ui/tests/e2e/platform-disabled.spec.ts line 3
+  - The disabled-build CI step explicitly sets VITE_ENABLE_PLATFORM_PORTAL=false. Three routes must show the missing-page heading and make zero API calls.
+
+## Deprecated tests (1)
+
+- [strips spaces, parentheses, and dashes from a non-plus number](http://127.0.0.1:4399/#755f328ee9284d9c7d57) — backend/tests/unit/leads/leads.domain.test.ts line 185
+  - The title claims punctuation removal but the assertion preserves it. The replacement also checks outer whitespace.
+  - Replacement — [trims outer whitespace and preserves local phone formatting](http://127.0.0.1:4399/#e92f065698fe766926ee) — backend/tests/unit/leads/leads.domain.test.ts line 196
+
+## Needs review tests (3)
+
+- [uses request input types before schema defaults](http://127.0.0.1:4399/#d37a725d4e6705b5ed92) — ui/src/shared/api/contracts/operation-types.test.ts line 18
+  - Verify the helper or expected exception. No direct assertion was found.
+- [matches the generated Job and Setup responses](http://127.0.0.1:4399/#31ff364bab2c0b772262) — ui/src/shared/api/contracts/operation-types.test.ts line 32
+  - Verify the helper or expected exception. No direct assertion was found.
+- [derives only success shapes and handles empty responses](http://127.0.0.1:4399/#a2ab3239de9691291579) — ui/src/shared/api/contracts/operation-types.test.ts line 43
+  - Verify the helper or expected exception. No direct assertion was found.
+
+## Implemented behaviors
+
+This curated index covers selected UI and backend behaviors. Each decision depends on the linked implementation files and inspected tests. Keyword suggestions and planned flows are excluded.
+
+### Missing (0)
+
+
+### Needs review (0)
+
+
+### Partial (0)
+
+
+### Covered (75)
+
+- **Company branches** — Branch name, city and country are trimmed, must be nonblank and accept at most 120 input characters. An empty patch fails.
+  - The field cases check both writes at the limit, beyond it and with blank values. A separate assertion refuses an empty update.
+  - [backend/src/modules/company-branches/domain/company-branch.ts L5](../../backend/src/modules/company-branches/domain/company-branch.ts#L5)
+  - [lets the onboarding Owner manage active branches and protects normalized names](http://127.0.0.1:4399/#d5f95dcd96223522c697) — backend/tests/integration/company-branches/company-branches.api.test.ts line 39
+  - [creates a trimmed branch and updates the catalog](http://127.0.0.1:4399/#4c7f87c1fcd4aa821088) — ui/src/pages/company/branches/ui/company-branches-page.test.tsx line 96
+  - [renders withheld and unavailable audit history without inventing identity](http://127.0.0.1:4399/#8c4c475521158d560a98) — ui/tests/e2e/company-communications.spec.ts line 312
+  - [checks the branch name boundary on creation and edit](http://127.0.0.1:4399/#72ab65d7b6244c4f5783) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
+  - [checks the branch city boundary on creation and edit](http://127.0.0.1:4399/#17a450f95233fda178ed) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
+  - [checks the branch country boundary on creation and edit](http://127.0.0.1:4399/#c07ee78b1d0364e0412a) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
+- **Company branches** — Active branch names are case-insensitively unique within a Company and can be reused after deletion.
+  - The catalog rejects a case variant with 409 and accepts the name once the original branch is deleted.
+  - [backend/src/infrastructure/database/schema/company-branches.schema.ts L35](../../backend/src/infrastructure/database/schema/company-branches.schema.ts#L35)
+  - [backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts L26](../../backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts#L26)
+  - [lets the onboarding Owner manage active branches and protects normalized names](http://127.0.0.1:4399/#d5f95dcd96223522c697) — backend/tests/integration/company-branches/company-branches.api.test.ts line 39
+- **Company branches** — A current employee blocks branch deletion. A former employee can retain a deleted branch but must replace or clear it on return.
+  - The API checks the conflict, historical reference and both valid return paths.
+  - [backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts L129](../../backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts#L129)
+  - [backend/src/modules/company-branches/application/company-branches.ts L65](../../backend/src/modules/company-branches/application/company-branches.ts#L65)
+  - [lets the onboarding Owner manage active branches and protects normalized names](http://127.0.0.1:4399/#d5f95dcd96223522c697) — backend/tests/integration/company-branches/company-branches.api.test.ts line 39
+  - [blocks deletion until the employee assignment is cleared](http://127.0.0.1:4399/#00029f9249e39a14a1f6) — backend/tests/integration/company-branches/company-branches.api.test.ts line 100
+  - [embeds the entry and is deleted only once no current employee holds it](http://127.0.0.1:4399/#ff8ede47ab6ec0930b5d) — backend/tests/integration/company-organization/held-assignments.api.test.ts line 145
+  - [refuses reactivation with the deleted entry and names the field](http://127.0.0.1:4399/#4d4ea5d3c07cb2487342) — backend/tests/integration/company-organization/held-assignments.api.test.ts line 173
+  - [reactivates with a replacement or a cleared entry in the same update](http://127.0.0.1:4399/#8a776ed74bb21fee264b) — backend/tests/integration/company-organization/held-assignments.api.test.ts line 190
+- **Company departments** — Department names are trimmed, nonblank and limited to 120 characters. Active names are case-insensitively unique per Company. Empty patches fail.
+  - Validation covers both writes and the API checks case variants and reuse after deletion.
+  - [backend/src/modules/company-departments/domain/company-department.ts L4](../../backend/src/modules/company-departments/domain/company-department.ts#L4)
+  - [backend/src/infrastructure/database/schema/company-departments.schema.ts L31](../../backend/src/infrastructure/database/schema/company-departments.schema.ts#L31)
+  - [lets the onboarding Owner manage active departments and protects normalized names](http://127.0.0.1:4399/#051b06e1dae637f0cc55) — backend/tests/integration/company-departments/company-departments.api.test.ts line 96
+  - [checks the branch country boundary on creation and edit](http://127.0.0.1:4399/#c07ee78b1d0364e0412a) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
+  - [refuses empty organization catalog patches](http://127.0.0.1:4399/#b59bd3fdd0ab329f28f2) — backend/tests/unit/company-organization/catalog-validation.test.ts line 39
+- **Company departments** — Departments are ordered by lowercased name then public ID. Mutations record audit events.
+  - The API sorts mixed-case names and attributes creation, rename and deletion to the same department. The generated SQL orders ties by public ID.
+  - [backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts L43](../../backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts#L43)
+  - [backend/src/modules/company-departments/application/company-departments.ts L84](../../backend/src/modules/company-departments/application/company-departments.ts#L84)
+  - [backend/src/infrastructure/database/schema/company-departments.schema.ts L31](../../backend/src/infrastructure/database/schema/company-departments.schema.ts#L31)
+  - [lets the onboarding Owner manage active departments and protects normalized names](http://127.0.0.1:4399/#051b06e1dae637f0cc55) — backend/tests/integration/company-departments/company-departments.api.test.ts line 96
+  - [orders departments case-insensitively and audits each mutation against its target](http://127.0.0.1:4399/#d977a2b7089c7ddbf1f2) — backend/tests/integration/company-departments/company-departments.api.test.ts line 44
+  - [orders departments by lowercased name then public ID in SQL](http://127.0.0.1:4399/#dd0f0eb7e2b46d714028) — backend/tests/unit/company-organization/catalog-order.test.ts line 40
+- **Company departments** — A current employee blocks department deletion. A former employee can retain a deleted department but must replace or clear it on return.
+  - The assignment cases exercise deletion, retained history, refusal and both valid return paths.
+  - [backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts L92](../../backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts#L92)
+  - [lets the onboarding Owner manage active departments and protects normalized names](http://127.0.0.1:4399/#051b06e1dae637f0cc55) — backend/tests/integration/company-departments/company-departments.api.test.ts line 96
+  - [blocks deletion until the employee assignment is cleared](http://127.0.0.1:4399/#31d2c7b2b3ac789ed8f1) — backend/tests/integration/company-departments/company-departments.api.test.ts line 157
+  - [embeds the entry and is deleted only once no current employee holds it](http://127.0.0.1:4399/#ca38f78928687d398f92) — backend/tests/integration/company-organization/held-assignments.api.test.ts line 145
+  - [refuses reactivation with the deleted entry and names the field](http://127.0.0.1:4399/#122ef8d3d9059875b248) — backend/tests/integration/company-organization/held-assignments.api.test.ts line 173
+  - [reactivates with a replacement or a cleared entry in the same update](http://127.0.0.1:4399/#ec9298b3f99e25b50423) — backend/tests/integration/company-organization/held-assignments.api.test.ts line 190
+- **Company jobs** — Onboarding owners can manage jobs. Read-only Companies can list jobs but cannot create or delete them.
+  - An onboarding owner can create and delete jobs. Read-only mode accepts the list and refuses create and delete.
+  - [backend/src/modules/company-jobs/presentation/company-jobs.routes.ts L33](../../backend/src/modules/company-jobs/presentation/company-jobs.routes.ts#L33)
+  - [lets the onboarding Owner manage jobs and keeps active names unique](http://127.0.0.1:4399/#b8a02306ba5fc65de89c) — backend/tests/integration/company-jobs/company-jobs.api.test.ts line 186
+  - [keeps reads and refuses writes while the Company is read-only](http://127.0.0.1:4399/#581eb140c3c5f45903fa) — backend/tests/integration/company-jobs/company-jobs.api.test.ts line 367
+- **Company jobs** — Job lookup excludes deleted jobs and jobs owned by another Company. Unknown IDs yield no job.
+  - The API resolves an existing job, returns 404 for deleted and never-issued IDs and refuses cross-Company access.
+  - [backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts L15](../../backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts#L15)
+  - [lets the onboarding Owner manage jobs and keeps active names unique](http://127.0.0.1:4399/#b8a02306ba5fc65de89c) — backend/tests/integration/company-jobs/company-jobs.api.test.ts line 186
+  - [refuses another Company's jobs on catalog routes and on employee assignment](http://127.0.0.1:4399/#99dd62f77868165bbb0e) — backend/tests/integration/company-jobs/company-jobs.api.test.ts line 245
+  - [returns not found for a never-issued job identifier](http://127.0.0.1:4399/#c6845881502ad44b6be2) — backend/tests/integration/company-jobs/company-jobs.api.test.ts line 177
+- **Company jobs** — Job names are trimmed, nonblank and limited to 120 characters. Empty patches fail and active names are unique per Company regardless of case.
+  - The test checks trimming, a case-variant conflict, blank and overlong input, deletion and reuse of the freed name.
+  - [backend/src/modules/company-jobs/domain/company-job.ts L4](../../backend/src/modules/company-jobs/domain/company-job.ts#L4)
+  - [backend/src/infrastructure/database/schema/company-jobs.schema.ts L31](../../backend/src/infrastructure/database/schema/company-jobs.schema.ts#L31)
+  - [lets the onboarding Owner manage jobs and keeps active names unique](http://127.0.0.1:4399/#b8a02306ba5fc65de89c) — backend/tests/integration/company-jobs/company-jobs.api.test.ts line 186
+  - [checks the branch country boundary on creation and edit](http://127.0.0.1:4399/#c07ee78b1d0364e0412a) — backend/tests/unit/company-organization/catalog-validation.test.ts line 14
+  - [refuses empty organization catalog patches](http://127.0.0.1:4399/#b59bd3fdd0ab329f28f2) — backend/tests/unit/company-organization/catalog-validation.test.ts line 39
+- **Company jobs** — Jobs are ordered by lowercased name then public ID.
+  - The API checks mixed-case ordering. Active names are unique within a Company, so the SQL test verifies the secondary public ID order.
+  - [backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts L41](../../backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts#L41)
+  - [backend/src/infrastructure/database/schema/company-jobs.schema.ts L31](../../backend/src/infrastructure/database/schema/company-jobs.schema.ts#L31)
+  - [lets the onboarding Owner manage jobs and keeps active names unique](http://127.0.0.1:4399/#b8a02306ba5fc65de89c) — backend/tests/integration/company-jobs/company-jobs.api.test.ts line 186
+  - [orders jobs by lowercased name then public ID in SQL](http://127.0.0.1:4399/#68e208bd398be9ff63f9) — backend/tests/unit/company-organization/catalog-order.test.ts line 29
+- **Company jobs** — The jobs step in the setup presets depends only on completing the Company profile step.
+  - The expected preset rows list only SET_COMPANY_PROFILE as the job dependency and pin its ordering.
+  - [backend/src/modules/company-setup/domain/company-setup-template.ts L70](../../backend/src/modules/company-setup/domain/company-setup-template.ts#L70)
+  - [resolves all backend presets with independent version 1 snapshots](http://127.0.0.1:4399/#c06537b708f485634e86) — backend/tests/unit/company-setup/company-setup-selection.test.ts line 8
+- **Company jobs** — The jobs step can be completed explicitly without counting jobs, or skipped through setup transitions.
+  - The checklist persists completion with an empty catalog before and after the command. The transition tests also exercise skipping.
+  - [backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts L160](../../backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts#L160)
+  - [backend/src/modules/company-setup/application/company-setup-service.ts L74](../../backend/src/modules/company-setup/application/company-setup-service.ts#L74)
+  - [starts and completes steps idempotently and applies the existing transition checks](http://127.0.0.1:4399/#23bd83b68a204a294dac) — backend/tests/integration/company-setup/company-setup.api.test.ts line 253
+  - [skips pending or in-progress steps and refuses to skip a completed one](http://127.0.0.1:4399/#e6bf277aea7f4f0913ea) — backend/tests/integration/company-setup/company-setup.api.test.ts line 286
+  - [completes the jobs step with an empty jobs catalog](http://127.0.0.1:4399/#fe9c5aa39ec688795ef6) — backend/tests/integration/company-setup/company-setup.api.test.ts line 155
+- **Company profile** — Saving a complete profile normalizes legal identifiers, synchronizes the name and records material changes in the audit trail.
+  - The service persists the complete profile with its audit events. The API returns the completed status and normalized identifiers.
+  - [backend/src/modules/company-profiles/application/update-company-profile.ts L68](../../backend/src/modules/company-profiles/application/update-company-profile.ts#L68)
+  - [backend/src/modules/company-profiles/presentation/company-profile.routes.ts L53](../../backend/src/modules/company-profiles/presentation/company-profile.routes.ts#L53)
+  - [commits the profile state and its Audit Event together](http://127.0.0.1:4399/#1c390d7b6e65dda1c268) — backend/tests/integration/company-profiles/company-profile-audit-atomicity.test.ts line 125
+  - [normalizes legal identifiers, syncs the name, completes setup idempotently and audits material changes](http://127.0.0.1:4399/#e4d58442698e32f5eb32) — backend/tests/integration/company-profiles/company-profiles.api.test.ts line 267
+- **Company profile** — Company timezone defaults to UTC. A valid IANA zone can replace it and the audit records the change.
+  - The endpoint saves Africa/Cairo, checks the old and new zones and rejects an unknown zone.
+  - [backend/src/modules/company-profiles/domain/company-profile-policy.ts L40](../../backend/src/modules/company-profiles/domain/company-profile-policy.ts#L40)
+  - [backend/src/modules/company-profiles/application/update-company-profile.ts L90](../../backend/src/modules/company-profiles/application/update-company-profile.ts#L90)
+  - [backend/src/modules/company-profiles/infrastructure/drizzle-company-profile.repository.ts L72](../../backend/src/modules/company-profiles/infrastructure/drizzle-company-profile.repository.ts#L72)
+  - [starts as UTC, takes an IANA zone, and records the change](http://127.0.0.1:4399/#d1ea6159f8d7160c2f44) — backend/tests/integration/company-profiles/company-time-zones.api.test.ts line 82
+- **Company setup and activation** — Completion requires an in-progress step and is idempotent. The profile step also requires a complete Company profile.
+  - The transition preserves the start time and repeated completion leaves the result intact. Tests reject a pending step and an incomplete profile.
+  - [backend/src/modules/company-setup/domain/company-setup-transitions.ts L50](../../backend/src/modules/company-setup/domain/company-setup-transitions.ts#L50)
+  - [backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts L153](../../backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts#L153)
+  - [starts and completes steps idempotently and applies the existing transition checks](http://127.0.0.1:4399/#23bd83b68a204a294dac) — backend/tests/integration/company-setup/company-setup.api.test.ts line 253
+  - [completes an in-progress step without discarding when it was started](http://127.0.0.1:4399/#6c071c350f9e6b9b415f) — backend/tests/unit/company-setup/company-setup-transitions.test.ts line 67
+  - [treats a repeated complete as no change and refuses one that never started](http://127.0.0.1:4399/#480a4f7c51e72fb4ed8b) — backend/tests/unit/company-setup/company-setup-transitions.test.ts line 81
+- **Company setup and activation** — Pending and in-progress setup steps can be skipped. A repeated skip has no effect and a completed step cannot be skipped.
+  - The service checks unfinished states, repeat skips and completed-step refusal. The endpoint also exercises skipping.
+  - [backend/src/modules/company-setup/domain/company-setup-transitions.ts L69](../../backend/src/modules/company-setup/domain/company-setup-transitions.ts#L69)
+  - [skips pending or in-progress steps and refuses to skip a completed one](http://127.0.0.1:4399/#e6bf277aea7f4f0913ea) — backend/tests/integration/company-setup/company-setup.api.test.ts line 286
+  - [skips a step from any unfinished state but never a completed one](http://127.0.0.1:4399/#b9b933ba4a7f7274b45d) — backend/tests/unit/company-setup/company-setup-transitions.test.ts line 90
+- **Company setup and activation** — Only completed or skipped required setup steps satisfy the setup check for activation.
+  - Activation reports outstanding requirements and permits activation when required rows are skipped.
+  - [backend/src/modules/company-activation/infrastructure/drizzle-company-activation.repository.ts L180](../../backend/src/modules/company-activation/infrastructure/drizzle-company-activation.repository.ts#L180)
+  - [reports every unmet requirement](http://127.0.0.1:4399/#942f60865ab82050b6a4) — backend/tests/integration/company-activation/company-activation.api.test.ts line 116
+  - [treats skipped required steps as satisfied](http://127.0.0.1:4399/#aa5cfc22ec2f83405245) — backend/tests/integration/company-activation/company-activation.api.test.ts line 240
+- **Company timezones** — A viewer’s timezone affects the displayed instant while a calendar hire date keeps its original day.
+  - The instant crosses a day boundary between zones. The hire date retains its calendar day.
+  - [ui/src/shared/lib/format-date.ts L46](../src/shared/lib/format-date.ts#L46)
+  - [ui/src/shared/lib/format-instant.ts L27](../src/shared/lib/format-instant.ts#L27)
+  - [reads the clock and the day on the viewer's zone](http://127.0.0.1:4399/#d23efc3f33939c8ea399) — ui/src/shared/lib/format-instant.test.ts line 45
+  - [preserves the hire date independently of the viewer's timezone](http://127.0.0.1:4399/#88350306028a7234b451) — ui/src/shared/lib/format-date.test.ts line 10
+- **Employee employment periods** — Inserting an employee opens the first employment period on the hire date through a database trigger.
+  - A fixture inserts the user directly. The database produces exactly one open period on the supplied hire date, linked to the first assignment.
+  - [backend/drizzle/0054_create-employment-periods.sql L53](../../backend/drizzle/0054_create-employment-periods.sql#L53)
+  - [keeps each stint when an employee leaves and comes back](http://127.0.0.1:4399/#d04b915ec0a37ce305f2) — backend/tests/integration/users/employment-periods.api.test.ts line 106
+  - [opens linked employment and assignment histories on direct user insertion](http://127.0.0.1:4399/#2bff0bc9160a348e0657) — backend/tests/integration/users/employment-history-integrity.test.ts line 45
+- **Employee employment periods** — Each employee can have only one open period and one period per start date. When both end fields are supplied, the date cannot precede the start and the reason must be RESIGNED or TERMINATED.
+  - PostgreSQL rejects duplicate starts, a second open period, reversed dates and an invalid reason. A valid earlier period succeeds. The check allows an end date without a reason or a reason without an end date because those comparisons can evaluate to NULL.
+  - [backend/drizzle/0054_create-employment-periods.sql L13](../../backend/drizzle/0054_create-employment-periods.sql#L13)
+  - [backend/drizzle/0054_create-employment-periods.sql L22](../../backend/drizzle/0054_create-employment-periods.sql#L22)
+  - [starts one period when the same return is saved twice at once](http://127.0.0.1:4399/#cc269ccc70e66f921035) — backend/tests/integration/users/employment-periods.api.test.ts line 178
+  - [enforces period uniqueness, chronology and allowed end reasons on direct writes](http://127.0.0.1:4399/#ee320fa27bf9aa933840) — backend/tests/integration/users/employment-history-integrity.test.ts line 64
+  - [keeps each stint when an employee leaves and comes back](http://127.0.0.1:4399/#d04b915ec0a37ce305f2) — backend/tests/integration/users/employment-periods.api.test.ts line 106
+- **Employee employment periods** — The own-periods endpoint returns the signed-in employee’s history without the private HR note.
+  - The employee reads their own dates and reason without the note. The test also checks access by another person.
+  - [backend/src/modules/users/presentation/company-users.schemas.ts L404](../../backend/src/modules/users/presentation/company-users.schemas.ts#L404)
+  - [backend/src/modules/users/presentation/company-users.routes.ts L230](../../backend/src/modules/users/presentation/company-users.routes.ts#L230)
+  - [shows an employee their own periods without the note HR wrote](http://127.0.0.1:4399/#219a8a309d38b867bd02) — backend/tests/integration/users/employment-periods.api.test.ts line 209
+- **Employee employment periods** — Rehire requires a new hire date strictly after the previous leaving date.
+  - The refusal cases cover missing and non-advancing dates and check that a failed return leaves the history intact.
+  - [backend/src/modules/users/domain/employment-periods.ts L120](../../backend/src/modules/users/domain/employment-periods.ts#L120)
+  - [refuses a return without a new hire date and changes nothing](http://127.0.0.1:4399/#55c30b5a8ec435174d12) — backend/tests/integration/users/employment-periods.api.test.ts line 146
+  - [refuses a return whose hire date is not after the leaving date](http://127.0.0.1:4399/#24fa5c4293bad334fc9b) — backend/tests/unit/users/employment-periods.test.ts line 63
+- **Employee employment periods** — Creation requires a hire date. Bulk creation shares one date across rows and a bulk return supplies a new hire date only to former employees.
+  - The API rejects a missing hire date. The roster tests check the parsed rows and the per-person return payload.
+  - [backend/src/modules/users/presentation/company-users.schemas.ts L192](../../backend/src/modules/users/presentation/company-users.schemas.ts#L192)
+  - [ui/src/pages/company/people/model/roster.ts L55](../src/pages/company/people/model/roster.ts#L55)
+  - [ui/src/pages/company/people/model/roster.ts L118](../src/pages/company/people/model/roster.ts#L118)
+  - [ui/src/pages/company/people/ui/create-person-dialog.tsx L25](../src/pages/company/people/ui/create-person-dialog.tsx#L25)
+  - [requires a hire date to create an employee](http://127.0.0.1:4399/#e055f23079b8f182207f) — backend/tests/integration/users/employment-periods.api.test.ts line 98
+  - [starts everyone in the list on the hire date given](http://127.0.0.1:4399/#68267cedf3ad31aa89ef) — ui/src/pages/company/people/ui/bulk-add-dialog.test.tsx line 78
+  - [asks for a return date and sends it only for the former employees selected](http://127.0.0.1:4399/#eb9cc3876921f60ada55) — ui/src/pages/company/people/ui/people-page.test.tsx line 148
+- **Employee organization assignments** — The insert trigger opens an employee’s first organization assignment on the hire date.
+  - Direct employee insertion opens one assignment on the hire date, linked to the same employee, Company and employment period.
+  - [backend/drizzle/0056_create-organization-assignments.sql L124](../../backend/drizzle/0056_create-organization-assignments.sql#L124)
+  - [backend/drizzle/0054_create-employment-periods.sql L53](../../backend/drizzle/0054_create-employment-periods.sql#L53)
+  - [opens the first assignment on the hire date and starts a new one from today on a change](http://127.0.0.1:4399/#3e15f25bd3a180745b5d) — backend/tests/integration/users/organization-assignments.api.test.ts line 156
+  - [opens linked employment and assignment histories on direct user insertion](http://127.0.0.1:4399/#2bff0bc9160a348e0657) — backend/tests/integration/users/employment-history-integrity.test.ts line 45
+- **Employee organization assignments** — The database rejects overlapping organization assignment periods for the same employee.
+  - An overlapping interval inserted directly into the database triggers an exclusion violation, independent of application checks.
+  - [backend/drizzle/0057_add-assignment-non-overlap.sql L6](../../backend/drizzle/0057_add-assignment-non-overlap.sql#L6)
+  - [refuses a closed assignment that overlaps the open one](http://127.0.0.1:4399/#ce2df88fa84fe12825f9) — backend/tests/integration/users/organization-assignments-integrity.test.ts line 68
+- **Lead** — Lead detail includes the primary contact, up to 50 activities and conversion eligibility.
+  - The test seeds 51 ordered activities, verifies the exact newest 50 and checks eligibility and the primary contact in the same response.
+  - [backend/src/modules/leads/application/get-lead.ts L11](../../backend/src/modules/leads/application/get-lead.ts#L11)
+  - [backend/src/modules/leads/infrastructure/drizzle-leads.repository.ts L469](../../backend/src/modules/leads/infrastructure/drizzle-leads.repository.ts#L469)
+  - [returns one explicit active primary contact without internal identifiers](http://127.0.0.1:4399/#b5b512b2116d8f799fd0) — backend/tests/integration/leads/lead-details-boundary.api.test.ts line 136
+  - [returns the latest fifty lead activities with primary contact and eligibility](http://127.0.0.1:4399/#e9fc86fa13816ce49ec6) — backend/tests/integration/leads/lead-details-boundary.api.test.ts line 110
+- **Lead** — Converted leads refuse edits. Moving a lead to LOST stores loss facts and archives the lead.
+  - An approved conversion blocks a rename with the specific validation error and preserves the name. The LOST case checks archival and retained loss facts.
+  - [backend/src/modules/leads/application/update-lead.ts L70](../../backend/src/modules/leads/application/update-lead.ts#L70)
+  - [archives a Lead when it becomes LOST and allows manual unarchive without changing loss facts](http://127.0.0.1:4399/#2c2bb7f1639e21139cb7) — backend/tests/integration/leads/lead-lifecycle.api.test.ts line 57
+  - [explains eligibility restrictions and refuses edits to a converted lead](http://127.0.0.1:4399/#0e48f802dec8fd37ded8) — backend/tests/integration/leads/lead-details-boundary.api.test.ts line 296
+- **Lead** — A manual lead activity requires a nonblank note of at most 1,000 characters.
+  - The domain accepts a valid note and rejects blank or overlong notes. The API also checks note validation.
+  - [backend/src/modules/leads/presentation/leads.schemas.ts L399](../../backend/src/modules/leads/presentation/leads.schemas.ts#L399)
+  - [backend/src/modules/leads/domain/leads.domain.ts L114](../../backend/src/modules/leads/domain/leads.domain.ts#L114)
+  - [rejects manual activities with a blank note](http://127.0.0.1:4399/#250843c3538e45bd7bc9) — backend/tests/integration/leads/lead-details-boundary.api.test.ts line 246
+  - [8) activity note length validation](http://127.0.0.1:4399/#db10add78dafbe79e7e4) — backend/tests/integration/leads/leads.api.test.ts line 404
+  - [accepts a note within 1000 characters](http://127.0.0.1:4399/#c9ba76c26afffeb99f82) — backend/tests/unit/leads/leads.domain.test.ts line 110
+  - [rejects a note exceeding 1000 characters](http://127.0.0.1:4399/#cfa480d1f83ed8ecdca7) — backend/tests/unit/leads/leads.domain.test.ts line 114
+  - [rejects a blank note](http://127.0.0.1:4399/#d647d2decf04b227ffa5) — backend/tests/unit/leads/leads.domain.test.ts line 120
+- **Plans** — The public catalog excludes soft-deleted plans.
+  - The same published plan appears before deletion and disappears from a fresh anonymous request after deletion.
+  - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L95](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L95)
+  - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
+  - [does not let an anonymous caller ask for unpublished plans](http://127.0.0.1:4399/#88efb911a0b8ed278105) — backend/tests/integration/plans/plans-authority.api.test.ts line 305
+  - [withdraws deactivated and deleted plans from fresh catalogs and price resolution](http://127.0.0.1:4399/#2ef6b25e5e98faba1568) — backend/tests/integration/plans/plans.api.test.ts line 72
+- **Plans** — The public route forces active plans even when the caller omits an activity filter.
+  - An inactive public plan is seeded alongside the active one and is absent from the published results.
+  - [backend/src/modules/plans/presentation/plans.routes.ts L249](../../backend/src/modules/plans/presentation/plans.routes.ts#L249)
+  - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L97](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L97)
+  - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
+- **Plans** — The browser loads the public catalog without supplying an active flag. A fresh request excludes plans deactivated since the last fetch.
+  - The browser reload omits isActive and removes a withdrawn plan. API reads independently verify deactivation, restoration and deletion.
+  - [ui/src/pages/public-plans/api/public-plans.ts L23](../src/pages/public-plans/api/public-plans.ts#L23)
+  - [backend/src/modules/plans/presentation/plans.routes.ts L249](../../backend/src/modules/plans/presentation/plans.routes.ts#L249)
+  - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
+  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 394
+  - [withdraws deactivated and deleted plans from fresh catalogs and price resolution](http://127.0.0.1:4399/#2ef6b25e5e98faba1568) — backend/tests/integration/plans/plans.api.test.ts line 72
+  - [refreshes the public catalog after withdrawal without sending an active filter](http://127.0.0.1:4399/#780c541c49559a1b1940) — ui/tests/e2e/platform-plans.spec.ts line 363
+- **Plans** — After soft deletion, plan detail returns no plan and the platform list omits it.
+  - After deletion, detail returns 404 and a fresh platform list is empty.
+  - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L66](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L66)
+  - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L80](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L80)
+  - [gets, lists, filters, updates, soft deletes a plan](http://127.0.0.1:4399/#7702c65c39cfa5717df8) — backend/tests/integration/plans/plans.api.test.ts line 248
+  - [withdraws deactivated and deleted plans from fresh catalogs and price resolution](http://127.0.0.1:4399/#2ef6b25e5e98faba1568) — backend/tests/integration/plans/plans.api.test.ts line 72
+- **Plans** — A deleted plan price cannot be retrieved or selected as the effective price.
+  - The deleted price returns 404. Resolution bypasses the deleted regional price and the inactive country price for the fallback.
+  - [backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts L229](../../backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts#L229)
+  - [backend/src/modules/plans/domain/price-resolution.ts L26](../../backend/src/modules/plans/domain/price-resolution.ts#L26)
+  - [creates, lists, updates, soft deletes a plan price](http://127.0.0.1:4399/#8ea5315418bad5137f69) — backend/tests/integration/plans/plans.api.test.ts line 302
+  - [resolves effective price with country -> region -> default precedence and ignores inactive/deleted](http://127.0.0.1:4399/#ddaa6cee0bee5a9b3fd3) — backend/tests/integration/plans/plans.api.test.ts line 400
+- **Plans** — Effective pricing matches currency, billing interval and interval count, defaulting the count to one.
+  - Four competing prices differ by currency, interval or count. Each lookup checks the selected price ID and count, including the default of one.
+  - [backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts L211](../../backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts#L211)
+  - [backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts L226](../../backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts#L226)
+  - [rejects unsupported billing intervals on every HTTP boundary](http://127.0.0.1:4399/#ac454f62b0fc2ecc3303) — backend/tests/integration/plans/plans.api.test.ts line 344
+  - [resolves effective price with country -> region -> default precedence and ignores inactive/deleted](http://127.0.0.1:4399/#ddaa6cee0bee5a9b3fd3) — backend/tests/integration/plans/plans.api.test.ts line 400
+  - [selects the exact currency, interval and count with a default count of one](http://127.0.0.1:4399/#d6e9282ec39801baa4b5) — backend/tests/integration/plans/plans.api.test.ts line 121
+- **Plans** — Plan detail and listing include nested active prices.
+  - Both endpoints return exactly the active price ID when an inactive price is also stored.
+  - [backend/src/modules/plans/application/get-plan.ts L18](../../backend/src/modules/plans/application/get-plan.ts#L18)
+  - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L118](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L118)
+  - [backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts L142](../../backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts#L142)
+  - [lists plans with nested prices and optional effectivePrice](http://127.0.0.1:4399/#91135baadef255bd5cca) — backend/tests/integration/plans/plans.api.test.ts line 479
+  - [handles incomplete price filters with currencyCode=USD](http://127.0.0.1:4399/#e2d489e84ee663cfaaef) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
+  - [handles incomplete price filters with billingInterval=monthly](http://127.0.0.1:4399/#d2d0b20aa20c306c6de8) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
+  - [filters inactive nested prices from both plan detail and listing](http://127.0.0.1:4399/#751da8b289c78fdc422e) — backend/tests/integration/plans/plans.api.test.ts line 157
+- **Plans** — Plan detail returns a null effective price without both currency and billing interval.
+  - Each incomplete query returns the plan without invoking price resolution.
+  - [backend/src/modules/plans/presentation/plans.routes.ts L84](../../backend/src/modules/plans/presentation/plans.routes.ts#L84)
+  - [backend/src/modules/plans/application/get-plan.ts L19](../../backend/src/modules/plans/application/get-plan.ts#L19)
+  - [handles incomplete price filters with currencyCode=USD](http://127.0.0.1:4399/#e2d489e84ee663cfaaef) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
+  - [handles incomplete price filters with billingInterval=monthly](http://127.0.0.1:4399/#d2d0b20aa20c306c6de8) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
+- **Plans** — Required default-plan seeding blocks readiness if duplicate recovery finds no matching plan.
+  - The failure case runs the required boot check after a duplicate and unsuccessful lookup. The other cases cover creation and successful recovery.
+  - [backend/src/infrastructure/http/readiness-checks.ts L93](../../backend/src/infrastructure/http/readiness-checks.ts#L93)
+  - [backend/src/modules/plans/application/seed-default-plan.ts L38](../../backend/src/modules/plans/application/seed-default-plan.ts#L38)
+  - [backend/src/modules/diagnostic-signals/domain/readiness.ts L84](../../backend/src/modules/diagnostic-signals/domain/readiness.ts#L84)
+  - [creates the default plan when it does not exist yet](http://127.0.0.1:4399/#e4fef02b9225c6c670ed) — backend/tests/unit/plans/seed-default-plan.test.ts line 60
+  - [is idempotent: returns the existing plan instead of failing when it already exists](http://127.0.0.1:4399/#ac15db9b24c41720e4d7) — backend/tests/unit/plans/seed-default-plan.test.ts line 70
+  - [blocks readiness when the default plan cannot be created or recovered](http://127.0.0.1:4399/#6ed4a7cbff86da3dc98b) — backend/tests/unit/plans/seed-default-plan.test.ts line 34
+- **Plans** — HTTP plan creation requires name, duration and features. Internal validation defaults omitted features to an empty list.
+  - The route refuses missing features while the internal parser supplies an empty array. The validation cases check the other fields.
+  - [backend/src/modules/plans/presentation/plans.schemas.ts L249](../../backend/src/modules/plans/presentation/plans.schemas.ts#L249)
+  - [backend/src/modules/plans/application/plan.validation.ts L13](../../backend/src/modules/plans/application/plan.validation.ts#L13)
+  - [accepts a valid create payload](http://127.0.0.1:4399/#e44c3bfcdc2a521cb9a0) — backend/tests/unit/plans/plan.validation.test.ts line 5
+  - [rejects missing name](http://127.0.0.1:4399/#927525efeb9292767a96) — backend/tests/unit/plans/plan.validation.test.ts line 18
+  - [rejects invalid duration](http://127.0.0.1:4399/#50b7224c58a6bf487d48) — backend/tests/unit/plans/plan.validation.test.ts line 23
+  - [rejects invalid features type](http://127.0.0.1:4399/#e91020ac8150008a1c91) — backend/tests/unit/plans/plan.validation.test.ts line 32
+  - [requires explicit features over HTTP while defaulting them internally](http://127.0.0.1:4399/#4a7ab2d9ae218e5f7503) — backend/tests/unit/plans/plan-http-contract.test.ts line 123
+- **Plans** — Public callers cannot opt into private plans.
+  - An unpublished plan is excluded and a caller cannot request unpublished rows through the anonymous endpoint.
+  - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L95](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L95)
+  - [backend/src/modules/plans/presentation/plans.routes.ts L245](../../backend/src/modules/plans/presentation/plans.routes.ts#L245)
+  - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
+  - [does not let an anonymous caller ask for unpublished plans](http://127.0.0.1:4399/#88efb911a0b8ed278105) — backend/tests/integration/plans/plans-authority.api.test.ts line 305
+- **Plans** — Anonymous callers can list published plans. The browser uses the public request path without session credentials.
+  - The anonymous request succeeds and the browser omits credentials with both identities present.
+  - [backend/src/modules/plans/presentation/plans.routes.ts L245](../../backend/src/modules/plans/presentation/plans.routes.ts#L245)
+  - [ui/src/pages/public-plans/api/public-plans.ts L24](../src/pages/public-plans/api/public-plans.ts#L24)
+  - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
+  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 394
+- **Plans** — The customer-facing catalog uses the public route and exposes only published plan data.
+  - The browser calls the public catalog. The endpoint checks the returned fields and excludes inactive and private rows.
+  - [ui/src/pages/public-plans/api/public-plans.ts L23](../src/pages/public-plans/api/public-plans.ts#L23)
+  - [backend/src/modules/plans/presentation/plans.schemas.ts L214](../../backend/src/modules/plans/presentation/plans.schemas.ts#L214)
+  - [backend/src/modules/plans/presentation/plans.routes.ts L249](../../backend/src/modules/plans/presentation/plans.routes.ts#L249)
+  - [lists published plans anonymously with only the reviewed fields](http://127.0.0.1:4399/#33a6a6853d27eb36900a) — backend/tests/integration/plans/plans-authority.api.test.ts line 267
+  - [public catalogue uses no credentials with both live identities](http://127.0.0.1:4399/#4679589e7d25201b5be3) — ui/tests/e2e/platform-plans.spec.ts line 394
+- **Plans** — Pricing requires an active, undeleted parent plan and ignores inactive or deleted price rows.
+  - An active price resolves before deactivation and after restoration. Inactive and deleted parents return 404. Separate cases exclude inactive and deleted price rows.
+  - [backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts L215](../../backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts#L215)
+  - [backend/src/modules/plans/domain/price-resolution.ts L26](../../backend/src/modules/plans/domain/price-resolution.ts#L26)
+  - [resolves effective price with country -> region -> default precedence and ignores inactive/deleted](http://127.0.0.1:4399/#ddaa6cee0bee5a9b3fd3) — backend/tests/integration/plans/plans.api.test.ts line 400
+  - [ignores inactive prices](http://127.0.0.1:4399/#8bd922c741eda1582d2e) — backend/tests/unit/plans/price-resolution.test.ts line 38
+  - [ignores deleted prices](http://127.0.0.1:4399/#2b3fd524e45766a78250) — backend/tests/unit/plans/price-resolution.test.ts line 50
+  - [withdraws deactivated and deleted plans from fresh catalogs and price resolution](http://127.0.0.1:4399/#2ef6b25e5e98faba1568) — backend/tests/integration/plans/plans.api.test.ts line 72
+- **Plans** — The dedicated effective-price endpoint requires both currency and billing interval.
+  - Each missing parameter is refused at the HTTP boundary. The UI also withholds incomplete requests.
+  - [backend/src/modules/plans/presentation/plans.schemas.ts L296](../../backend/src/modules/plans/presentation/plans.schemas.ts#L296)
+  - [requires explicit currency and interval for effective inspection](http://127.0.0.1:4399/#c5e41bb048c470250a98) — ui/src/pages/platform/plans/ui/catalogue.test.tsx line 163
+  - [rejects unsupported billing intervals on every HTTP boundary](http://127.0.0.1:4399/#ac454f62b0fc2ecc3303) — backend/tests/integration/plans/plans.api.test.ts line 344
+  - [handles incomplete price filters with currencyCode=USD](http://127.0.0.1:4399/#e2d489e84ee663cfaaef) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
+  - [handles incomplete price filters with billingInterval=monthly](http://127.0.0.1:4399/#d2d0b20aa20c306c6de8) — backend/tests/unit/plans/plan-http-contract.test.ts line 75
+- **Plans** — A plan update can change its description but leaves duration unchanged.
+  - A route test submits both fields and checks the saved description and original duration in the repository.
+  - [backend/src/modules/plans/application/plan.validation.ts L22](../../backend/src/modules/plans/application/plan.validation.ts#L22)
+  - [backend/src/modules/plans/application/update-plan.ts L14](../../backend/src/modules/plans/application/update-plan.ts#L14)
+  - [backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts L177](../../backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts#L177)
+  - [keeps plan duration unchanged through the update route](http://127.0.0.1:4399/#274dffa7b62c37de96a0) — backend/tests/unit/plans/plan-http-contract.test.ts line 102
+- **Authentication** — Passwords require 8 to 128 characters, mixed case, a digit and a special character.
+  - The policy cases accept both length boundaries and reject each missing character class and both out-of-range lengths.
+  - [backend/src/modules/auth/domain/auth.domain.ts L22](../../backend/src/modules/auth/domain/auth.domain.ts#L22)
+  - [accepts a valid password meeting all requirements](http://127.0.0.1:4399/#d2aaf254a90b9eb95129) — backend/tests/unit/auth/password-policy.test.ts line 10
+  - [rejects password shorter than 8 characters](http://127.0.0.1:4399/#0a3262b789ed42ce1095) — backend/tests/unit/auth/password-policy.test.ts line 21
+  - [rejects password longer than 128 characters](http://127.0.0.1:4399/#1ee7b8a4a89ffac521b7) — backend/tests/unit/auth/password-policy.test.ts line 32
+  - [rejects password without uppercase letter](http://127.0.0.1:4399/#6329b9bf06744a73761b) — backend/tests/unit/auth/password-policy.test.ts line 43
+  - [rejects password without lowercase letter](http://127.0.0.1:4399/#ca9ccc2d0b144bf60c5f) — backend/tests/unit/auth/password-policy.test.ts line 53
+  - [rejects password without digit](http://127.0.0.1:4399/#12a1440da5ef24c6372c) — backend/tests/unit/auth/password-policy.test.ts line 63
+  - [rejects password without special character](http://127.0.0.1:4399/#fde29834c4faa2973530) — backend/tests/unit/auth/password-policy.test.ts line 73
+  - [accepts password at minimum length boundary (8 chars)](http://127.0.0.1:4399/#f01d6f598b05e08e9597) — backend/tests/unit/auth/password-policy.test.ts line 83
+  - [accepts password at maximum length boundary (128 chars)](http://127.0.0.1:4399/#013ca5ea4405a8bd13af) — backend/tests/unit/auth/password-policy.test.ts line 93
+- **Authentication** — Platform access tokens and invitations must expire sooner than their Company equivalents.
+  - The defaults pass. Longer token lifetimes and equal invitation lifetimes fail validation.
+  - [backend/src/modules/platform-auth/domain/platform-auth-policy.ts L71](../../backend/src/modules/platform-auth/domain/platform-auth-policy.ts#L71)
+  - [accepts the defaults this build ships](http://127.0.0.1:4399/#8022b3d0bd5e84370254) — backend/tests/unit/platform-auth/platform-auth-policy.test.ts line 30
+  - [refuses an access token that outlives the Company one](http://127.0.0.1:4399/#b60c5a76869b505846c8) — backend/tests/unit/platform-auth/platform-auth-policy.test.ts line 41
+  - [refuses an invitation that stays redeemable as long as a Company one](http://127.0.0.1:4399/#34e0433e8d3219fe1b71) — backend/tests/unit/platform-auth/platform-auth-policy.test.ts line 57
+- **Authentication** — A session authenticates only its own audience. Company password completion leaves Platform access independent.
+  - Each guard redirects the other identity to its own login and accepts the matching established session.
+  - [ui/src/app/guards/auth-guards.tsx L84](../src/app/guards/auth-guards.tsx#L84)
+  - [requires Company authentication even when Platform is signed in](http://127.0.0.1:4399/#a38c137f1d1ee21fe469) — ui/src/app/guards/auth-guards.test.ts line 79
+  - [requires Platform authentication even when the Company Owner is signed in](http://127.0.0.1:4399/#a82c952a727c7aee8384) — ui/src/app/guards/auth-guards.test.ts line 91
+  - [admits only the route's matching established identity](http://127.0.0.1:4399/#27efccc38ebd5b26c5e9) — ui/src/app/guards/auth-guards.test.ts line 105
+  - [does not let Company password completion block the Platform identity](http://127.0.0.1:4399/#0c6ee1178ffbe573a742) — ui/src/app/guards/auth-guards.test.ts line 117
+- **Authentication** — Return destinations stay within the signed-in audience and drop credential-bearing search and fragment data.
+  - The tests preserve a safe profile path and reject external hosts, other audiences and encoded traversal.
+  - [ui/src/shared/auth/return-destination.ts L14](../src/shared/auth/return-destination.ts#L14)
+  - [keeps a same-audience destination without credential-bearing search or fragment](http://127.0.0.1:4399/#36183463eb77efd3f8d7) — ui/src/shared/auth/return-destination.test.ts line 10
+  - [rejects unsafe or credential-completion destination https://attacker.invalid/company/dashboard](http://127.0.0.1:4399/#060c95b42e7b4b58265d) — ui/src/shared/auth/return-destination.test.ts line 21
+  - [rejects unsafe or credential-completion destination //attacker.invalid/company/dashboard](http://127.0.0.1:4399/#113ad279eff4a304d390) — ui/src/shared/auth/return-destination.test.ts line 21
+  - [rejects unsafe or credential-completion destination /platform/dashboard](http://127.0.0.1:4399/#6073e5707c99bd91cbcb) — ui/src/shared/auth/return-destination.test.ts line 21
+  - [rejects unsafe or credential-completion destination /admin/dashboard](http://127.0.0.1:4399/#841cd55e24e41f3ab40d) — ui/src/shared/auth/return-destination.test.ts line 21
+  - [rejects unsafe or credential-completion destination /company/%2e%2e/platform/dashboard](http://127.0.0.1:4399/#937e64c6de08f3eda84d) — ui/src/shared/auth/return-destination.test.ts line 21
+- **Access & permissions** — Missing or expired assignments cannot authorize an operation. Expiration is checked before the Owner bypass.
+  - The service returns specific denial reasons and skips permission lookup for missing, expired and active Owner roles.
+  - [backend/src/modules/rbac/application/check-permission/check-user-permission.ts L22](../../backend/src/modules/rbac/application/check-permission/check-user-permission.ts#L22)
+  - [returns granted=false with reason NO_ROLE_ASSIGNED when user has no active assignment](http://127.0.0.1:4399/#1b70b172f62e91d1e3c3) — backend/tests/unit/rbac/check-user-permission.test.ts line 49
+  - [does not query the permission table when no assignment exists](http://127.0.0.1:4399/#f05071c8fd5d292ecb96) — backend/tests/unit/rbac/check-user-permission.test.ts line 61
+  - [returns granted=false with reason ROLE_EXPIRED when expiresAt is in the past](http://127.0.0.1:4399/#83874a786342f3ce8511) — backend/tests/unit/rbac/check-user-permission.test.ts line 76
+  - [returns ROLE_EXPIRED even when the expired role is the Owner role (expiry beats owner bypass)](http://127.0.0.1:4399/#d8b580fa5bd5abadfcdc) — backend/tests/unit/rbac/check-user-permission.test.ts line 93
+  - [does not query permissions when assignment is expired](http://127.0.0.1:4399/#eefeaed3fdcc9fa74b4c) — backend/tests/unit/rbac/check-user-permission.test.ts line 112
+  - [does NOT treat a future expiresAt as expired](http://127.0.0.1:4399/#332380a29db4d8229f6a) — backend/tests/unit/rbac/check-user-permission.test.ts line 128
+  - [null expiresAt (permanent assignment) is never treated as expired](http://127.0.0.1:4399/#5a6216110a5d3b748999) — backend/tests/unit/rbac/check-user-permission.test.ts line 145
+  - [returns granted=true with reason OWNER_BYPASS for any action when isOwner=true](http://127.0.0.1:4399/#7bf1c4c48d6192029a68) — backend/tests/unit/rbac/check-user-permission.test.ts line 163
+  - [does NOT query the permission table when role is owner (short-circuits after owner check)](http://127.0.0.1:4399/#72d15b1ca54f67bbd3a0) — backend/tests/unit/rbac/check-user-permission.test.ts line 194
+- **Access & permissions** — Ordinary roles require an exact case-sensitive permission action.
+  - Different casing, missing actions and empty grants fail while one matching permission among several succeeds.
+  - [backend/src/modules/rbac/application/check-permission/check-user-permission.ts L38](../../backend/src/modules/rbac/application/check-permission/check-user-permission.ts#L38)
+  - [returns granted=true when role permissions list includes the required action](http://127.0.0.1:4399/#6e8aa187e07b6c2fcf8f) — backend/tests/unit/rbac/check-user-permission.test.ts line 211
+  - [finds the matching permission among multiple assigned permissions](http://127.0.0.1:4399/#c386257a8054ee79769a) — backend/tests/unit/rbac/check-user-permission.test.ts line 227
+  - [returns granted=false with reason PERMISSION_DENIED when action is not in role permissions](http://127.0.0.1:4399/#aadf307a5c6596be205c) — backend/tests/unit/rbac/check-user-permission.test.ts line 249
+  - [returns PERMISSION_DENIED when role has no permissions assigned at all](http://127.0.0.1:4399/#d5aba381bbc82c56fd82) — backend/tests/unit/rbac/check-user-permission.test.ts line 266
+  - [action matching is exact and case-sensitive — 'Users:Read' does not match 'users:read'](http://127.0.0.1:4399/#1b559909171473fceb1a) — backend/tests/unit/rbac/check-user-permission.test.ts line 281
+- **Access & permissions** — The UI uses explicit grants and never infers a permission from an Owner or Platform label.
+  - The projection accepts a granted action and rejects absent grants, absent identities and role-only claims.
+  - [ui/src/shared/auth/permissions.ts L8](../src/shared/auth/permissions.ts#L8)
+  - [returns false for a user without the permission, not owner, not platform admin](http://127.0.0.1:4399/#2ee22aed194097f3ce34) — ui/src/shared/auth/permissions.test.ts line 8
+  - [returns true when the permission is in the user's permissions array](http://127.0.0.1:4399/#bc405110d6eb079bed32) — ui/src/shared/auth/permissions.test.ts line 12
+  - [does not fabricate grants for a Company Owner](http://127.0.0.1:4399/#d5b75c8a7d4d25cb19c5) — ui/src/shared/auth/permissions.test.ts line 16
+  - [does not fabricate grants for a Platform role](http://127.0.0.1:4399/#aa36caa532b083ddcc0a) — ui/src/shared/auth/permissions.test.ts line 22
+  - [returns false for a null/undefined user](http://127.0.0.1:4399/#2215bf4276fdab16fb23) — ui/src/shared/auth/permissions.test.ts line 31
+- **Access & permissions** — A frozen Company is denied even when writing the refusal audit event fails.
+  - The allowed path records nothing. Frozen access records a denial or returns its audit fault while remaining denied.
+  - [backend/src/modules/company-access-policies/application/authorize-tenant-operation.ts L95](../../backend/src/modules/company-access-policies/application/authorize-tenant-operation.ts#L95)
+  - [allows a NORMAL active Company and records nothing](http://127.0.0.1:4399/#2af7deab9dca079eaf09) — backend/tests/unit/company-access-policies/authorize-tenant-operation.test.ts line 66
+  - [denies a FROZEN Company and records the refusal as durable evidence](http://127.0.0.1:4399/#d8634ffb316c66d96b45) — backend/tests/unit/company-access-policies/authorize-tenant-operation.test.ts line 76
+  - [still denies, and reports the fault, when the refusal cannot be retained](http://127.0.0.1:4399/#cb505d028b8e63602397) — backend/tests/unit/company-access-policies/authorize-tenant-operation.test.ts line 97
+- **Audit events** — Audit actor search requires at least two trimmed characters and limits suggestions to ten.
+  - The search refuses blank and single-character input and caps an oversubscribed result at ten.
+  - [backend/src/modules/audit-events/application/audit-actor-search.ts L28](../../backend/src/modules/audit-events/application/audit-actor-search.ts#L28)
+  - [answers a typeahead, not a directory: the result set is capped](http://127.0.0.1:4399/#3d275ca8976cde9a6f8c) — backend/tests/integration/audit-events/audit-actor-search.test.ts line 128
+  - [refuses a fragment too short to be a search](http://127.0.0.1:4399/#fed736066068b710ac92) — backend/tests/integration/audit-events/audit-actor-search.test.ts line 228
+- **Email** — Company email sending is blocked by deletion, freeze or suspension in that priority order.
+  - Separate cases check each reason and permit an active Company with no blocking condition.
+  - [backend/src/modules/companies/domain/company-email-send-policy.ts L25](../../backend/src/modules/companies/domain/company-email-send-policy.ts#L25)
+  - [allows sending for an active, non-deleted, unfrozen, unsuspended Company](http://127.0.0.1:4399/#eeb1e0484aa008d71b96) — backend/tests/unit/companies/company-email-send-policy.test.ts line 11
+  - [blocks with reason 'deleted' when the Company is soft-deleted, even if also frozen](http://127.0.0.1:4399/#5b3529490c3bc9bfb282) — backend/tests/unit/companies/company-email-send-policy.test.ts line 20
+  - [blocks with reason 'frozen' when frozen but not deleted](http://127.0.0.1:4399/#74ff5597876382555ff7) — backend/tests/unit/companies/company-email-send-policy.test.ts line 29
+  - [blocks with reason 'suspended' when suspended but not deleted or frozen](http://127.0.0.1:4399/#de6bdcb565becc79e819) — backend/tests/unit/companies/company-email-send-policy.test.ts line 38
+- **Email** — Company email readiness reports the first failure in domain, brand, then template order.
+  - The readiness decision preserves the domain reason, distinguishes brand and template failures and accepts a complete configuration.
+  - [backend/src/modules/emails/domain/readiness/company-email-readiness.ts L43](../../backend/src/modules/emails/domain/readiness/company-email-readiness.ts#L43)
+  - [is ready when domain, brand, and templates are all in order](http://127.0.0.1:4399/#22c56106034f39b664cd) — backend/tests/unit/emails/company-email-readiness.test.ts line 17
+  - [reports the domain's own reason when the domain is not ready, before brand/template state](http://127.0.0.1:4399/#2a9508a7fa07d1aaa9ee) — backend/tests/unit/emails/company-email-readiness.test.ts line 26
+  - [is BRAND_INVALID when the domain is ready but the brand profile fails validation](http://127.0.0.1:4399/#12c14378532fa2639a76) — backend/tests/unit/emails/company-email-readiness.test.ts line 35
+  - [is TEMPLATE_UNAVAILABLE when domain and brand are ready but a Company Email Type cannot resolve a template](http://127.0.0.1:4399/#fbf1e046ce7ced2843c4) — backend/tests/unit/emails/company-email-readiness.test.ts line 47
+- **Email** — The Company email catalog lists only Company types and hides Platform invitation templates.
+  - The list and lookup tests check Company entries and a not-found response for the Platform invitation.
+  - [backend/src/modules/emails/application/company-email-catalog.ts L24](../../backend/src/modules/emails/application/company-email-catalog.ts#L24)
+  - [lists only Company-context Email Types](http://127.0.0.1:4399/#44bb0c91f6201a944fd8) — backend/tests/unit/emails/company-email-catalog.test.ts line 15
+  - [reads a Company-context Email Type](http://127.0.0.1:4399/#5ae0a28adfd4998b3a0b) — backend/tests/unit/emails/company-email-catalog.test.ts line 24
+  - [answers NOT_FOUND for platform-admin-invitation](http://127.0.0.1:4399/#9e487d76a739e53ec96f) — backend/tests/unit/emails/company-email-catalog.test.ts line 29
+- **Notifications** — Successful notification delivery may trigger a retention sweep. Rejected publishes skip it and sweep failure cannot fail delivery.
+  - The tests vary the gate, omit wiring, reject a publish and force maintenance failure while checking the delivered row.
+  - [backend/src/modules/notifications/application/notify.ts L193](../../backend/src/modules/notifications/application/notify.ts#L193)
+  - [fires the injected sweep once per successful fan-out when the gate passes](http://127.0.0.1:4399/#9d1ddb0355bcd3b452e6) — backend/tests/unit/notifications/notify-retention-trigger.test.ts line 54
+  - [leaves the dice unrolled when the gate fails](http://127.0.0.1:4399/#e64e9bfeb1ccae5c916e) — backend/tests/unit/notifications/notify-retention-trigger.test.ts line 75
+  - [never lets a sweep failure fail the business operation](http://127.0.0.1:4399/#9bac5c40d71498f7d66a) — backend/tests/unit/notifications/notify-retention-trigger.test.ts line 95
+  - [does not sweep a rejected publish](http://127.0.0.1:4399/#abd02ffb7f06c54e685f) — backend/tests/unit/notifications/notify-retention-trigger.test.ts line 126
+  - [publishes without any retention wiring exactly as before](http://127.0.0.1:4399/#7b44cdc4c04b79c2675c) — backend/tests/unit/notifications/notify-retention-trigger.test.ts line 146
+- **Announcements** — Announcement dispatch defaults to ten attempts and a deadline 24 hours after the due time. Invalid retry budgets are refused.
+  - The cases inspect the pinned deadline and attempts, including invalid counts and a zero deadline.
+  - [backend/src/modules/announcements/domain/announcement-dispatch-policy.ts L14](../../backend/src/modules/announcements/domain/announcement-dispatch-policy.ts#L14)
+  - [defaults to ten attempts and a deadline 24 hours after the due time](http://127.0.0.1:4399/#f795121b70a7dd94a318) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 18
+  - [pins a validated configured policy for future plans](http://127.0.0.1:4399/#ec11b89a33cd1a0d8438) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 31
+  - [rejects an unbounded or invalid configuration {"maxAttempts":0}](http://127.0.0.1:4399/#8760f8520064fdef5c89) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 40
+  - [rejects an unbounded or invalid configuration {"maxAttempts":1.5}](http://127.0.0.1:4399/#78ef843d27450c73310f) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 40
+  - [rejects an unbounded or invalid configuration {"maxAttempts":101}](http://127.0.0.1:4399/#d3afffa837951b70e5eb) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 40
+  - [rejects an unbounded or invalid configuration {"maxAttempts":3,"deadlineAfterDueMs":0}](http://127.0.0.1:4399/#1b1e76b1e169a5eceb2f) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 40
+- **Announcements** — Announcement retries stop on a permanent failure, an exhausted attempt budget or a next attempt at or beyond the deadline.
+  - Each terminal reason is checked separately alongside a scheduled retry and the delay cap.
+  - [backend/src/modules/announcements/domain/announcement-dispatch-policy.ts L80](../../backend/src/modules/announcements/domain/announcement-dispatch-policy.ts#L80)
+  - [schedules a bounded backoff retry while attempts and time remain](http://127.0.0.1:4399/#3b99ed01b5eea82726de) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 55
+  - [never waits longer than the capped delay](http://127.0.0.1:4399/#00196a12bf1f45f821af) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 64
+  - [fails terminally once the attempt budget is spent](http://127.0.0.1:4399/#2f723b11c14dcb8446c9) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 73
+  - [fails terminally when the next attempt would start after the deadline](http://127.0.0.1:4399/#8e35261b8ec8c266160f) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 79
+  - [stops at once for a non-retryable failure](http://127.0.0.1:4399/#203fdc822e7e866814c1) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 96
+  - [stops an announcement retry exactly at the deadline](http://127.0.0.1:4399/#e8977a7b9089c0eb5a82) — backend/tests/unit/announcements/announcement-dispatch-policy.test.ts line 90
+- **Announcements** — Announcement composition defaults to a Company blast and deduplicates Company targets and equivalent role rules.
+  - Assertions compare the target order, default rule and normalized role lists.
+  - [backend/src/modules/announcements/domain/announcement-composition.ts L77](../../backend/src/modules/announcements/domain/announcement-composition.ts#L77)
+  - [defaults to one Company blast when no rules are given](http://127.0.0.1:4399/#61c4612887dfb780f9a2) — backend/tests/unit/announcements/announcement-composition.test.ts line 13
+  - [collapses duplicate Company targets, keeping their first order](http://127.0.0.1:4399/#ddf55ea33afe0e29d139) — backend/tests/unit/announcements/announcement-composition.test.ts line 24
+  - [normalizes role lists and collapses identical rules](http://127.0.0.1:4399/#d55c7a6d6e1653e781c5) — backend/tests/unit/announcements/announcement-composition.test.ts line 29
+- **Delegated access** — A pending delegated-access request lapses at 24 hours. A used approval remains distinguishable from an expired unused approval.
+  - Boundary checks compare the pending and lapsed states and exercise used and unused approvals.
+  - [backend/src/modules/platform-access-sessions/domain/access-request.ts L103](../../backend/src/modules/platform-access-sessions/domain/access-request.ts#L103)
+  - [lapses a pending request after 24 hours](http://127.0.0.1:4399/#67c2ccf7186237062fba) — backend/tests/unit/platform-access-sessions/access-request.test.ts line 40
+  - [expires an unused approval at the end of its window and marks a used one](http://127.0.0.1:4399/#d47e4c669b39aa1752d7) — backend/tests/unit/platform-access-sessions/access-request.test.ts line 45
+- **Delegated access** — Delegated approval can narrow scope or duration only within the offered lengths.
+  - The grant cases accept a shorter read grant and reject escalation and unlisted durations.
+  - [backend/src/modules/platform-access-sessions/domain/access-request.ts L121](../../backend/src/modules/platform-access-sessions/domain/access-request.ts#L121)
+  - [allows the same or a narrower grant from the offered lengths only](http://127.0.0.1:4399/#15cd34e2a51436a673fb) — backend/tests/unit/platform-access-sessions/access-request.test.ts line 54
+- **Delegated access** — A delegated session expires at the approved instant. Explicit closure takes precedence over expiry.
+  - The clock is tested before, at and after expiry, including a closed session.
+  - [backend/src/modules/platform-access-sessions/domain/access-session.ts L38](../../backend/src/modules/platform-access-sessions/domain/access-session.ts#L38)
+  - [fixes expiry the approved number of minutes after opening](http://127.0.0.1:4399/#8220840db29b798aa624) — backend/tests/unit/platform-access-sessions/access-session.test.ts line 22
+  - [is open before expiry](http://127.0.0.1:4399/#9fe5e9cf73c804bd211d) — backend/tests/unit/platform-access-sessions/access-session.test.ts line 30
+  - [is expired at the expiry instant, with no sliding extension](http://127.0.0.1:4399/#6c94535eaea75f2eef01) — backend/tests/unit/platform-access-sessions/access-session.test.ts line 34
+  - [is closed once closed, even before expiry](http://127.0.0.1:4399/#36733262f383c340016a) — backend/tests/unit/platform-access-sessions/access-session.test.ts line 38
+  - [stays closed after expiry rather than reading as expired](http://127.0.0.1:4399/#3124eb35652e63d8c958) — backend/tests/unit/platform-access-sessions/access-session.test.ts line 44
+- **Overview** — Company overview counts finished setup steps and presents up to three open steps in sequence.
+  - The test verifies the exact three next IDs, completed count and empty checklist.
+  - [backend/src/modules/company-overview/domain/company-overview.types.ts L35](../../backend/src/modules/company-overview/domain/company-overview.types.ts#L35)
+  - [counts finished steps and lists the next open ones in order, at most three](http://127.0.0.1:4399/#259b7f18523f8db54df9) — backend/tests/unit/company-overview/summarize-setup.test.ts line 12
+  - [reports an empty checklist as nothing to do](http://127.0.0.1:4399/#446b2bec5aa4faa0b4f7) — backend/tests/unit/company-overview/summarize-setup.test.ts line 27
+- **Overview** — Dashboard progress counts skipped steps as resolved but still counts skipped required work as remaining.
+  - The dashboard fixture produces two resolved steps out of three with one required step outstanding.
+  - [ui/src/pages/company/dashboard/model/company-dashboard.ts L26](../src/pages/company/dashboard/model/company-dashboard.ts#L26)
+  - [counts skipped steps as resolved but required ones as remaining until completed](http://127.0.0.1:4399/#1b89b1e984a7dbf57397) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 11
+- **Overview** — The dashboard rounds remaining trial days up, clamps them to zero and hides the count for non-trials.
+  - The date cases check a fraction of a day, a past deadline and an active subscription.
+  - [ui/src/pages/company/dashboard/model/company-dashboard.ts L41](../src/pages/company/dashboard/model/company-dashboard.ts#L41)
+  - [rounds partial days up and never goes negative](http://127.0.0.1:4399/#d690c4fb4a17eae4fc0d) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 26
+  - [is absent for a non-trial subscription](http://127.0.0.1:4399/#ffcda9f47e3d6f346211) — ui/src/pages/company/dashboard/model/company-dashboard.test.ts line 31
+- **Infrastructure** — HTTP diagnostics map success, rejection and system fault to INFO, WARN and ERROR and round elapsed milliseconds to two decimals.
+  - The severity cases check each outcome and two noisy timing values round in opposite directions.
+  - [backend/src/modules/diagnostic-signals/domain/http-outcome.ts L9](../../backend/src/modules/diagnostic-signals/domain/http-outcome.ts#L9)
+  - [maps SUCCESS to INFO severity](http://127.0.0.1:4399/#682ebb45252cfb11a100) — backend/tests/unit/diagnostic-signals/http-outcome.test.ts line 8
+  - [maps REJECTION to WARN severity](http://127.0.0.1:4399/#55c023179216639d889e) — backend/tests/unit/diagnostic-signals/http-outcome.test.ts line 8
+  - [maps SYSTEM_FAULT to ERROR severity](http://127.0.0.1:4399/#cfed08ac4aa137753b1f) — backend/tests/unit/diagnostic-signals/http-outcome.test.ts line 8
+  - [rounds noisy performance timings to two readable decimal places](http://127.0.0.1:4399/#c0fd15a82805f8d2bb16) — backend/tests/unit/diagnostic-signals/http-outcome.test.ts line 16
+- **Shared** — Monthly reporting windows begin at UTC midnight on the first, including the January to December rollover.
+  - Exact ISO timestamps verify both boundaries across ordinary months and the year change.
+  - [backend/src/shared/domain/month-window.ts L12](../../backend/src/shared/domain/month-window.ts#L12)
+  - [starts this month and last month at UTC midnight on the first](http://127.0.0.1:4399/#a854ba0780b56340b5af) — backend/tests/unit/shared/month-window.test.ts line 5
+  - [rolls January back into December of the previous year](http://127.0.0.1:4399/#0b2e53ac2bb3240ae24a) — backend/tests/unit/shared/month-window.test.ts line 12
+- **Companies** — Freezing a Company records the transition once. A repeat freeze returns ALREADY_EXISTS without another event.
+  - The first command writes the frozen flag and lifecycle event. The repeated command checks the error code and empty event list.
+  - [backend/src/modules/companies/application/transition-company-lifecycle.ts L78](../../backend/src/modules/companies/application/transition-company-lifecycle.ts#L78)
+  - [freezes an unfrozen Company and records the transition](http://127.0.0.1:4399/#d4b30d3f86499dda4d41) — backend/tests/unit/companies/transition-company-lifecycle.test.ts line 23
+  - [returns ALREADY_EXISTS without another event when a Company is already frozen](http://127.0.0.1:4399/#7afe480eb070c269227b) — backend/tests/unit/companies/transition-company-lifecycle.test.ts line 54
+- **Organization** — Employees cannot be their own manager or HR contact.
+  - Both self-references return validation errors naming the affected assignment field.
+  - [backend/src/modules/users/domain/organization-assignments.ts L106](../../backend/src/modules/users/domain/organization-assignments.ts#L106)
+  - [refuses making someone their own Manager or HR](http://127.0.0.1:4399/#6a0356c6c8c0d727866e) — backend/tests/unit/users/organization-assignments.test.ts line 114
+- **People & identity** — Bulk employee deletion accepts one to 100 identifiers and isolates a cross-Company refusal to its item.
+  - Empty and oversized batches fail validation. A foreign user produces an item error without a success.
+  - [backend/src/modules/users/application/bulk-delete-users.ts L16](../../backend/src/modules/users/application/bulk-delete-users.ts#L16)
+  - [returns item-level error for cross-tenant users](http://127.0.0.1:4399/#3f8b00e61d05f543b112) — backend/tests/unit/users/bulk-delete-users.test.ts line 44
+  - [returns fail(VALIDATION) if 0 items](http://127.0.0.1:4399/#07b96452fa7349244524) — backend/tests/unit/users/bulk-delete-users.test.ts line 59
+  - [returns fail(VALIDATION) if > 100 items](http://127.0.0.1:4399/#3bbebae8035b2765a9af) — backend/tests/unit/users/bulk-delete-users.test.ts line 69
+- **Leads** — Lead contact updates reject conflicting email or phone values and skip collision lookup when neither changes.
+  - The conflict cases assert ALREADY_EXISTS and a different edit leaves the lookup untouched.
+  - [backend/src/modules/leads/application/update-contact.ts L30](../../backend/src/modules/leads/application/update-contact.ts#L30)
+  - [returns ALREADY_EXISTS when email conflicts with another contact](http://127.0.0.1:4399/#1e4ee870d77f40a89a74) — backend/tests/unit/leads/update-contact.test.ts line 108
+  - [returns ALREADY_EXISTS when phone conflicts with another contact](http://127.0.0.1:4399/#ed15403079f17a7f5c0f) — backend/tests/unit/leads/update-contact.test.ts line 121
+  - [skips conflict check when neither email nor phone is provided](http://127.0.0.1:4399/#c7fc669c3a0b8e4a77a0) — backend/tests/unit/leads/update-contact.test.ts line 134
+- **Access & permissions** — Target restrictions disable a permitted action with a specific reason. Without the underlying permission the action stays hidden.
+  - Eight fixtures distinguish self-targets, protected roles, Owner continuity and lifecycle restrictions. Each compares an authorized and an unauthorized caller.
+  - [ui/src/shared/auth/access-projections.ts L442](../src/shared/auth/access-projections.ts#L442)
+  - [projects the self-target restriction independently of permission](http://127.0.0.1:4399/#07368542fbb87f86a551) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the protected-root restriction independently of permission](http://127.0.0.1:4399/#a05a3c469be7d278e74c) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the final-root restriction independently of permission](http://127.0.0.1:4399/#d3a8ac2d5e901a81734d) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the system-role restriction independently of permission](http://127.0.0.1:4399/#3cd78aca06a23b8baa15) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the self-held-role restriction independently of permission](http://127.0.0.1:4399/#3d224fb40a888a594b3b) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the owner-continuity restriction independently of permission](http://127.0.0.1:4399/#309da0c5cba998df6d67) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the last-usable-owner restriction independently of permission](http://127.0.0.1:4399/#4ca9d6be7d03a4702d16) — ui/src/shared/auth/access-projections.test.ts line 47
+  - [projects the lifecycle restriction independently of permission](http://127.0.0.1:4399/#80a538889f5a3ad32fa6) — ui/src/shared/auth/access-projections.test.ts line 47
+- **Lead** — The review screen rechecks conversion eligibility before sending approval.
+  - Already decided requests, an inactive plan, a missing contact and three ineligible lead states all report a changed request with zero approval calls.
+  - [ui/src/pages/platform/conversion-requests/api/review.ts L155](../src/pages/platform/conversion-requests/api/review.ts#L155)
+  - [withholds approval for already approved](http://127.0.0.1:4399/#963ed14dfc9a5cdcaa2c) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+  - [withholds approval for already rejected](http://127.0.0.1:4399/#33bed6b8105c361f77ac) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+  - [withholds approval for inactive plan](http://127.0.0.1:4399/#2a6e021cf2620db75fd8) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+  - [withholds approval for missing contact](http://127.0.0.1:4399/#8f64435fea41fab44ec7) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+  - [withholds approval for archived lead](http://127.0.0.1:4399/#a0a8a0a6510941c175d8) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+  - [withholds approval for converted lead](http://127.0.0.1:4399/#0aa50f178f1962d464e1) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+  - [withholds approval for new lead](http://127.0.0.1:4399/#64bb33055815cfb70efd) — ui/src/pages/platform/conversion-requests/api/review.test.ts line 45
+- **Shared** — Preferences fall back to defaults when stored JSON, its version or the identity scope is invalid.
+  - Rehydration preserves an empty scope map and the default locale for malformed data, version one and an invalid scope.
+  - [ui/src/shared/config/preferences-store.ts L77](../src/shared/config/preferences-store.ts#L77)
+  - [rejects stored preferences with malformed JSON](http://127.0.0.1:4399/#85b1b5fa551da8c202c4) — ui/src/shared/config/preferences-store.test.ts line 31
+  - [rejects stored preferences with an old version](http://127.0.0.1:4399/#2832e659e4a50b56147b) — ui/src/shared/config/preferences-store.test.ts line 31
+  - [rejects stored preferences with an invalid scope](http://127.0.0.1:4399/#20a7f556ee5625c0086a) — ui/src/shared/config/preferences-store.test.ts line 31
