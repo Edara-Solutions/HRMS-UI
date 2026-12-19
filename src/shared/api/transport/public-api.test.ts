@@ -21,15 +21,24 @@ describe("publicApi", () => {
    * @then It omits credentials and the Authorization header.
    */
   it("never sends credentials or an Authorization header", async () => {
+    // Bun's Request always reports credentials "include", so the effective value cannot be read
+    // back from the request ky sends; record the credentials ky asked the Request to be built with.
+    const requestedCredentials: Array<RequestCredentials | undefined> = [];
+    class CredentialRecordingRequest extends Request {
+      constructor(input: RequestInfo | URL, init?: RequestInit) {
+        super(input, init);
+        requestedCredentials.push(init?.credentials);
+      }
+    }
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const request = input instanceof Request ? input : new Request(input, init);
-      expect(request.credentials).toBe("omit");
       expect(request.headers.has("Authorization")).toBe(false);
       return new Response(JSON.stringify({ data: [] }), {
         status: 200,
         headers: { "Content-Type": "application/json" },
       });
     });
+    vi.stubGlobal("Request", CredentialRecordingRequest);
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(
@@ -40,6 +49,7 @@ describe("publicApi", () => {
       }),
     ).resolves.toEqual({ data: [] });
     expect(fetchMock).toHaveBeenCalledOnce();
+    expect(requestedCredentials).toContain("omit");
   });
 
   /**
