@@ -345,7 +345,8 @@ describe("smart test arguments", () => {
   });
 });
 
-describe("smart test repository inspection", () => {
+// Each case spawns a dozen git processes, which can exceed the default 5s on a loaded Windows host.
+describe("smart test repository inspection", { timeout: 30_000 }, () => {
   /**
    * @given A branch has a committed change, plus an unstaged edit and an untracked file.
    * @when Changed paths are read against the base branch.
