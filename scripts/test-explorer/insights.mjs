@@ -121,7 +121,7 @@ export function enrich(tests) {
 
 export function readRequirements(root, hash, decisions) {
   const revisions = new Map();
-  return decisions.map(({ domain, statement, sources }) => {
+  return decisions.map(({ domain, statement, sources, behaviorId }) => {
     const links = sources.map(({ path, line, check }) => {
       const file = join(root, path);
       if (!revisions.has(path)) {
@@ -144,6 +144,7 @@ export function readRequirements(root, hash, decisions) {
     });
     return {
       domain,
+      behaviorId,
       title: domain[0].toUpperCase() + domain.slice(1),
       rule: statement,
       sources: links,
