@@ -24,24 +24,24 @@
         "title": "creates a trimmed branch and updates the catalog"
       },
       {
-        "id": "8c4c475521158d560a98",
-        "check": "a1da0b50",
-        "title": "renders withheld and unavailable audit history without inventing identity"
-      },
-      {
         "id": "72ab65d7b6244c4f5783",
         "title": "checks the branch name boundary on creation and edit",
-        "check": "12dde177"
+        "check": "6e861b48"
       },
       {
         "id": "17a450f95233fda178ed",
         "title": "checks the branch city boundary on creation and edit",
-        "check": "12dde177"
+        "check": "6e861b48"
       },
       {
         "id": "c07ee78b1d0364e0412a",
         "title": "checks the branch country boundary on creation and edit",
-        "check": "12dde177"
+        "check": "6e861b48"
+      },
+      {
+        "id": "b59bd3fdd0ab329f28f2",
+        "check": "b6dbd2aa",
+        "title": "refuses empty organization catalog patches"
       }
     ]
   },
@@ -52,13 +52,13 @@
     "sources": [
       {
         "path": "backend/src/infrastructure/database/schema/company-branches.schema.ts",
-        "line": 35,
-        "check": "1e680e70"
+        "line": 36,
+        "check": "e285bf20"
       },
       {
         "path": "backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts",
-        "line": 26,
-        "check": "6a031d7b"
+        "line": 27,
+        "check": "2ce7f9c3"
       }
     ],
     "status": "Covered",
@@ -78,13 +78,13 @@
     "sources": [
       {
         "path": "backend/src/modules/company-branches/infrastructure/drizzle-company-branches.repository.ts",
-        "line": 129,
-        "check": "6a031d7b"
+        "line": 130,
+        "check": "2ce7f9c3"
       },
       {
         "path": "backend/src/modules/company-branches/application/company-branches.ts",
-        "line": 65,
-        "check": "0dd9b502"
+        "line": 66,
+        "check": "7805312a"
       }
     ],
     "status": "Covered",
@@ -129,8 +129,8 @@
       },
       {
         "path": "backend/src/infrastructure/database/schema/company-departments.schema.ts",
-        "line": 31,
-        "check": "34a53228"
+        "line": 32,
+        "check": "748d8398"
       }
     ],
     "status": "Covered",
@@ -142,14 +142,14 @@
         "title": "lets the onboarding Owner manage active departments and protects normalized names"
       },
       {
-        "id": "c07ee78b1d0364e0412a",
-        "title": "checks the branch country boundary on creation and edit",
-        "check": "12dde177"
-      },
-      {
         "id": "b59bd3fdd0ab329f28f2",
         "title": "refuses empty organization catalog patches",
         "check": "b6dbd2aa"
+      },
+      {
+        "id": "e5a80721daddf9c3d6fc",
+        "check": "da5d1645",
+        "title": "enforces the department and job name bounds on both writes"
       }
     ]
   },
@@ -160,18 +160,18 @@
     "sources": [
       {
         "path": "backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts",
-        "line": 43,
-        "check": "1a2d8ea2"
+        "line": 44,
+        "check": "af1181b2"
       },
       {
         "path": "backend/src/modules/company-departments/application/company-departments.ts",
-        "line": 84,
-        "check": "f938874f"
+        "line": 85,
+        "check": "9ba19ac9"
       },
       {
         "path": "backend/src/infrastructure/database/schema/company-departments.schema.ts",
-        "line": 31,
-        "check": "34a53228"
+        "line": 32,
+        "check": "748d8398"
       }
     ],
     "status": "Covered",
@@ -201,8 +201,8 @@
     "sources": [
       {
         "path": "backend/src/modules/company-departments/infrastructure/drizzle-company-departments.repository.ts",
-        "line": 92,
-        "check": "1a2d8ea2"
+        "line": 93,
+        "check": "af1181b2"
       }
     ],
     "status": "Covered",
@@ -242,8 +242,8 @@
     "sources": [
       {
         "path": "backend/src/modules/company-jobs/presentation/company-jobs.routes.ts",
-        "line": 33,
-        "check": "a9bb65fa"
+        "line": 34,
+        "check": "857b6022"
       }
     ],
     "status": "Covered",
@@ -268,8 +268,8 @@
     "sources": [
       {
         "path": "backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts",
-        "line": 15,
-        "check": "4e41109c"
+        "line": 16,
+        "check": "f3e40fe2"
       }
     ],
     "status": "Covered",
@@ -304,8 +304,8 @@
       },
       {
         "path": "backend/src/infrastructure/database/schema/company-jobs.schema.ts",
-        "line": 31,
-        "check": "d9d43d93"
+        "line": 32,
+        "check": "a353eb63"
       }
     ],
     "status": "Covered",
@@ -317,14 +317,14 @@
         "title": "lets the onboarding Owner manage jobs and keeps active names unique"
       },
       {
-        "id": "c07ee78b1d0364e0412a",
-        "title": "checks the branch country boundary on creation and edit",
-        "check": "12dde177"
-      },
-      {
         "id": "b59bd3fdd0ab329f28f2",
         "title": "refuses empty organization catalog patches",
         "check": "b6dbd2aa"
+      },
+      {
+        "id": "e5a80721daddf9c3d6fc",
+        "check": "da5d1645",
+        "title": "enforces the department and job name bounds on both writes"
       }
     ]
   },
@@ -335,13 +335,13 @@
     "sources": [
       {
         "path": "backend/src/modules/company-jobs/infrastructure/drizzle-company-jobs.repository.ts",
-        "line": 41,
-        "check": "4e41109c"
+        "line": 42,
+        "check": "f3e40fe2"
       },
       {
         "path": "backend/src/infrastructure/database/schema/company-jobs.schema.ts",
-        "line": 31,
-        "check": "d9d43d93"
+        "line": 32,
+        "check": "a353eb63"
       }
     ],
     "status": "Covered",
@@ -366,8 +366,8 @@
     "sources": [
       {
         "path": "backend/src/modules/company-setup/domain/company-setup-template.ts",
-        "line": 70,
-        "check": "80ffb5eb"
+        "line": 69,
+        "check": "c5589815"
       }
     ],
     "status": "Covered",
@@ -387,13 +387,13 @@
     "sources": [
       {
         "path": "backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts",
-        "line": 160,
-        "check": "587c6d34"
+        "line": 163,
+        "check": "2006ed44"
       },
       {
         "path": "backend/src/modules/company-setup/application/company-setup-service.ts",
-        "line": 74,
-        "check": "6f8ecec3"
+        "line": 75,
+        "check": "f37dd821"
       }
     ],
     "status": "Covered",
@@ -424,12 +424,12 @@
       {
         "path": "backend/src/modules/company-profiles/application/update-company-profile.ts",
         "line": 68,
-        "check": "e17e7140"
+        "check": "77c894c7"
       },
       {
         "path": "backend/src/modules/company-profiles/presentation/company-profile.routes.ts",
-        "line": 53,
-        "check": "704566b0"
+        "line": 54,
+        "check": "1f35d7aa"
       }
     ],
     "status": "Covered",
@@ -454,18 +454,18 @@
     "sources": [
       {
         "path": "backend/src/modules/company-profiles/domain/company-profile-policy.ts",
-        "line": 40,
-        "check": "c6d62b61"
+        "line": 41,
+        "check": "17d61f13"
       },
       {
         "path": "backend/src/modules/company-profiles/application/update-company-profile.ts",
         "line": 90,
-        "check": "e17e7140"
+        "check": "77c894c7"
       },
       {
         "path": "backend/src/modules/company-profiles/infrastructure/drizzle-company-profile.repository.ts",
-        "line": 72,
-        "check": "a4d616b0"
+        "line": 70,
+        "check": "5f0e2a68"
       }
     ],
     "status": "Covered",
@@ -485,13 +485,13 @@
     "sources": [
       {
         "path": "backend/src/modules/company-setup/domain/company-setup-transitions.ts",
-        "line": 50,
-        "check": "cd1f1c95"
+        "line": 51,
+        "check": "652aae0b"
       },
       {
         "path": "backend/src/modules/company-setup/infrastructure/drizzle-company-setup.repository.ts",
-        "line": 153,
-        "check": "587c6d34"
+        "line": 137,
+        "check": "2006ed44"
       }
     ],
     "status": "Covered",
@@ -521,8 +521,8 @@
     "sources": [
       {
         "path": "backend/src/modules/company-setup/domain/company-setup-transitions.ts",
-        "line": 69,
-        "check": "cd1f1c95"
+        "line": 70,
+        "check": "652aae0b"
       }
     ],
     "status": "Covered",
@@ -666,13 +666,13 @@
     "sources": [
       {
         "path": "backend/src/modules/users/presentation/company-users.schemas.ts",
-        "line": 404,
-        "check": "39047a96"
+        "line": 405,
+        "check": "0ab1c8a6"
       },
       {
         "path": "backend/src/modules/users/presentation/company-users.routes.ts",
-        "line": 230,
-        "check": "78757924"
+        "line": 231,
+        "check": "2697bd5c"
       }
     ],
     "status": "Covered",
@@ -692,8 +692,8 @@
     "sources": [
       {
         "path": "backend/src/modules/users/domain/employment-periods.ts",
-        "line": 120,
-        "check": "8c8b5879"
+        "line": 121,
+        "check": "a2d3d953"
       }
     ],
     "status": "Covered",
@@ -718,8 +718,8 @@
     "sources": [
       {
         "path": "backend/src/modules/users/presentation/company-users.schemas.ts",
-        "line": 192,
-        "check": "39047a96"
+        "line": 193,
+        "check": "0ab1c8a6"
       },
       {
         "path": "ui/src/pages/company/people/model/roster.ts",
@@ -816,13 +816,13 @@
     "sources": [
       {
         "path": "backend/src/modules/leads/application/get-lead.ts",
-        "line": 11,
-        "check": "ad49b825"
+        "line": 12,
+        "check": "e1019d95"
       },
       {
         "path": "backend/src/modules/leads/infrastructure/drizzle-leads.repository.ts",
-        "line": 469,
-        "check": "f5058003"
+        "line": 467,
+        "check": "87a87f4c"
       }
     ],
     "status": "Covered",
@@ -847,8 +847,8 @@
     "sources": [
       {
         "path": "backend/src/modules/leads/application/update-lead.ts",
-        "line": 70,
-        "check": "31ed9d52"
+        "line": 71,
+        "check": "e9de96c0"
       }
     ],
     "status": "Covered",
@@ -873,13 +873,13 @@
     "sources": [
       {
         "path": "backend/src/modules/leads/presentation/leads.schemas.ts",
-        "line": 399,
-        "check": "a04b371c"
+        "line": 400,
+        "check": "c72350ec"
       },
       {
         "path": "backend/src/modules/leads/domain/leads.domain.ts",
-        "line": 114,
-        "check": "3eb528f7"
+        "line": 115,
+        "check": "54455bc1"
       }
     ],
     "status": "Covered",
@@ -919,8 +919,8 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
-        "line": 95,
-        "check": "c64f372e"
+        "line": 96,
+        "check": "9f9f1f26"
       }
     ],
     "status": "Covered",
@@ -950,13 +950,13 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/presentation/plans.routes.ts",
-        "line": 249,
-        "check": "676e8487"
+        "line": 250,
+        "check": "9d7a2629"
       },
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
-        "line": 97,
-        "check": "c64f372e"
+        "line": 98,
+        "check": "9f9f1f26"
       }
     ],
     "status": "Covered",
@@ -981,8 +981,8 @@
       },
       {
         "path": "backend/src/modules/plans/presentation/plans.routes.ts",
-        "line": 249,
-        "check": "676e8487"
+        "line": 250,
+        "check": "9d7a2629"
       }
     ],
     "status": "Covered",
@@ -1017,13 +1017,13 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
-        "line": 66,
-        "check": "c64f372e"
+        "line": 67,
+        "check": "9f9f1f26"
       },
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
-        "line": 80,
-        "check": "c64f372e"
+        "line": 81,
+        "check": "9f9f1f26"
       }
     ],
     "status": "Covered",
@@ -1048,8 +1048,8 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
-        "line": 229,
-        "check": "231755f2"
+        "line": 230,
+        "check": "c2314f08"
       },
       {
         "path": "backend/src/modules/plans/domain/price-resolution.ts",
@@ -1079,13 +1079,13 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
-        "line": 211,
-        "check": "231755f2"
+        "line": 212,
+        "check": "c2314f08"
       },
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
-        "line": 226,
-        "check": "231755f2"
+        "line": 227,
+        "check": "c2314f08"
       }
     ],
     "status": "Covered",
@@ -1115,18 +1115,18 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/application/get-plan.ts",
-        "line": 18,
-        "check": "fa877956"
+        "line": 19,
+        "check": "fab7f8be"
       },
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
-        "line": 118,
-        "check": "c64f372e"
+        "line": 119,
+        "check": "9f9f1f26"
       },
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
-        "line": 142,
-        "check": "231755f2"
+        "line": 143,
+        "check": "c2314f08"
       }
     ],
     "status": "Covered",
@@ -1136,16 +1136,6 @@
         "id": "91135baadef255bd5cca",
         "check": "9f9f3467",
         "title": "lists plans with nested prices and optional effectivePrice"
-      },
-      {
-        "id": "e2d489e84ee663cfaaef",
-        "check": "819c1ef2",
-        "title": "handles incomplete price filters with currencyCode=USD"
-      },
-      {
-        "id": "d2d0b20aa20c306c6de8",
-        "check": "819c1ef2",
-        "title": "handles incomplete price filters with billingInterval=monthly"
       },
       {
         "id": "751da8b289c78fdc422e",
@@ -1161,13 +1151,13 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/presentation/plans.routes.ts",
-        "line": 84,
-        "check": "676e8487"
+        "line": 85,
+        "check": "9d7a2629"
       },
       {
         "path": "backend/src/modules/plans/application/get-plan.ts",
-        "line": 19,
-        "check": "fa877956"
+        "line": 20,
+        "check": "fab7f8be"
       }
     ],
     "status": "Covered",
@@ -1175,12 +1165,12 @@
     "evidence": [
       {
         "id": "e2d489e84ee663cfaaef",
-        "check": "819c1ef2",
+        "check": "1533bb11",
         "title": "handles incomplete price filters with currencyCode=USD"
       },
       {
         "id": "d2d0b20aa20c306c6de8",
-        "check": "819c1ef2",
+        "check": "1533bb11",
         "title": "handles incomplete price filters with billingInterval=monthly"
       }
     ]
@@ -1233,13 +1223,13 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/presentation/plans.schemas.ts",
-        "line": 249,
-        "check": "13d28f48"
+        "line": 250,
+        "check": "40fc6d8c"
       },
       {
         "path": "backend/src/modules/plans/application/plan.validation.ts",
-        "line": 13,
-        "check": "09dfaac2"
+        "line": 14,
+        "check": "45803318"
       }
     ],
     "status": "Covered",
@@ -1279,13 +1269,13 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
-        "line": 95,
-        "check": "c64f372e"
+        "line": 96,
+        "check": "9f9f1f26"
       },
       {
         "path": "backend/src/modules/plans/presentation/plans.routes.ts",
-        "line": 245,
-        "check": "676e8487"
+        "line": 246,
+        "check": "9d7a2629"
       }
     ],
     "status": "Covered",
@@ -1310,8 +1300,8 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/presentation/plans.routes.ts",
-        "line": 245,
-        "check": "676e8487"
+        "line": 246,
+        "check": "9d7a2629"
       },
       {
         "path": "ui/src/pages/public-plans/api/public-plans.ts",
@@ -1346,13 +1336,13 @@
       },
       {
         "path": "backend/src/modules/plans/presentation/plans.schemas.ts",
-        "line": 214,
-        "check": "13d28f48"
+        "line": 215,
+        "check": "40fc6d8c"
       },
       {
         "path": "backend/src/modules/plans/presentation/plans.routes.ts",
-        "line": 249,
-        "check": "676e8487"
+        "line": 250,
+        "check": "9d7a2629"
       }
     ],
     "status": "Covered",
@@ -1377,8 +1367,8 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan-price.repository.ts",
-        "line": 215,
-        "check": "231755f2"
+        "line": 216,
+        "check": "c2314f08"
       },
       {
         "path": "backend/src/modules/plans/domain/price-resolution.ts",
@@ -1418,8 +1408,8 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/presentation/plans.schemas.ts",
-        "line": 296,
-        "check": "13d28f48"
+        "line": 297,
+        "check": "40fc6d8c"
       }
     ],
     "status": "Covered",
@@ -1437,12 +1427,12 @@
       },
       {
         "id": "e2d489e84ee663cfaaef",
-        "check": "819c1ef2",
+        "check": "1533bb11",
         "title": "handles incomplete price filters with currencyCode=USD"
       },
       {
         "id": "d2d0b20aa20c306c6de8",
-        "check": "819c1ef2",
+        "check": "1533bb11",
         "title": "handles incomplete price filters with billingInterval=monthly"
       }
     ]
@@ -1454,18 +1444,18 @@
     "sources": [
       {
         "path": "backend/src/modules/plans/application/plan.validation.ts",
-        "line": 22,
-        "check": "09dfaac2"
+        "line": 23,
+        "check": "45803318"
       },
       {
         "path": "backend/src/modules/plans/application/update-plan.ts",
-        "line": 14,
-        "check": "f8d8e12d"
+        "line": 15,
+        "check": "3be0e321"
       },
       {
         "path": "backend/src/modules/plans/infrastructure/drizzle-plan.repository.ts",
-        "line": 177,
-        "check": "c64f372e"
+        "line": 178,
+        "check": "9f9f1f26"
       }
     ],
     "status": "Covered",
@@ -1485,8 +1475,8 @@
     "sources": [
       {
         "path": "backend/src/modules/auth/domain/auth.domain.ts",
-        "line": 22,
-        "check": "3800f23f"
+        "line": 24,
+        "check": "3007a9f5"
       }
     ],
     "status": "Covered",
@@ -1802,8 +1792,8 @@
     "sources": [
       {
         "path": "backend/src/modules/company-access-policies/application/authorize-tenant-operation.ts",
-        "line": 95,
-        "check": "2c1e72fd"
+        "line": 96,
+        "check": "0e0a8baf"
       }
     ],
     "status": "Covered",
@@ -1931,8 +1921,8 @@
     "sources": [
       {
         "path": "backend/src/modules/emails/application/company-email-catalog.ts",
-        "line": 24,
-        "check": "da6b26f2"
+        "line": 25,
+        "check": "d1e0e50c"
       }
     ],
     "status": "Covered",
@@ -1962,8 +1952,8 @@
     "sources": [
       {
         "path": "backend/src/modules/notifications/application/notify.ts",
-        "line": 193,
-        "check": "103835dd"
+        "line": 194,
+        "check": "ab37c145"
       }
     ],
     "status": "Covered",
@@ -2349,8 +2339,8 @@
     "sources": [
       {
         "path": "backend/src/modules/companies/application/transition-company-lifecycle.ts",
-        "line": 78,
-        "check": "cb2e99fb"
+        "line": 79,
+        "check": "5cb9188b"
       }
     ],
     "status": "Covered",
@@ -2375,8 +2365,8 @@
     "sources": [
       {
         "path": "backend/src/modules/users/domain/organization-assignments.ts",
-        "line": 106,
-        "check": "d1861e7a"
+        "line": 107,
+        "check": "ed9bd884"
       }
     ],
     "status": "Covered",
@@ -2396,8 +2386,8 @@
     "sources": [
       {
         "path": "backend/src/modules/users/application/bulk-delete-users.ts",
-        "line": 16,
-        "check": "95836f7d"
+        "line": 17,
+        "check": "3b6d1655"
       }
     ],
     "status": "Covered",
@@ -2422,13 +2412,13 @@
   },
   {
     "domain": "leads",
-    "statement": "Lead contact updates reject conflicting email or phone values and skip collision lookup when neither changes.",
-    "rule": "8189d401",
+    "statement": "Lead contact updates reject conflicting email or phone values and skip collision lookup when neither email nor phone is supplied.",
+    "rule": "e440683d",
     "sources": [
       {
         "path": "backend/src/modules/leads/application/update-contact.ts",
-        "line": 30,
-        "check": "8e0244f4"
+        "line": 31,
+        "check": "d84c48b0"
       }
     ],
     "status": "Covered",
@@ -2449,7 +2439,8 @@
         "check": "bd8d1b83",
         "title": "skips conflict check when neither email nor phone is provided"
       }
-    ]
+    ],
+    "behaviorId": "18093480"
   },
   {
     "domain": "access & permissions",

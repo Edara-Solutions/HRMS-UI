@@ -33,7 +33,7 @@ for (const repo of ["backend", "ui"]) {
     if (!paths.length) continue;
     const local = paths.map((path) => path.slice(repo.length + 1));
     behaviors.push({
-      id: fingerprint(rule.domain + "\n" + rule.rule),
+      id: rule.behaviorId ?? fingerprint(rule.domain + "\n" + rule.rule),
       statement: rule.rule,
       files: local,
     });
@@ -46,14 +46,11 @@ for (const repo of ["backend", "ui"]) {
     );
   const indent = repo === "backend" ? "\t" : 2;
   const manifest = JSON.stringify({ behaviors, files }, null, indent) + "\n";
-  const formatted =
-    repo === "ui"
-      ? execFileSync("bun", ["fmt", "--no-script", "--stdin-filepath=docs/test-coverage.json"], {
-          cwd: join(root, repo),
-          input: manifest,
-          encoding: "utf8",
-        }).replaceAll("\r\n", "\n")
-      : manifest;
+  const formatted = execFileSync(
+    "bun",
+    ["fmt", "--no-script", "--stdin-filepath=docs/test-coverage.json"],
+    { cwd: join(root, repo), input: manifest, encoding: "utf8" },
+  ).replaceAll("\r\n", "\n");
   output.set(repo + "/docs/test-coverage.json", formatted);
 }
 output.set("ui/docs/test-quality-review.md", catalog.report);

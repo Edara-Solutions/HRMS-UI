@@ -339,17 +339,18 @@ Backend · Integration (189) · Backend · Unit (325) · UI · E2E (10) · UI ·
 
 ## Infrastructure
 
-Backend · Integration (51) · Backend · Runner (11) · Backend · Unit (156) · UI · Unit (70)
+Backend · Integration (51) · Backend · Runner (23) · Backend · Unit (156) · UI · Unit (99)
 
 - HTTP diagnostics map success, rejection and system fault to INFO, WARN and ERROR and round elapsed milliseconds to two decimals. [Inspect the test](http://127.0.0.1:4399/#682ebb45252cfb11a100)
 - Preferences fall back to defaults when stored JSON, its version or the identity scope is invalid. [Inspect the test](http://127.0.0.1:4399/#85b1b5fa551da8c202c4)
 
-278 cases have automated screening only. 44 files with screened cases have no linked behavior in this module.
+319 cases have automated screening only. 46 files with screened cases have no linked behavior in this module.
 
 <details><summary>Files to review</summary>
 
+- [backend/scripts/change-impact.test.mjs](http://127.0.0.1:4399/#6afa78f6e8d24100c9c5)
 - [backend/scripts/check-architecture.test.mjs](http://127.0.0.1:4399/#165b3c53d0f7a6f90663)
-- [backend/scripts/smart-tests.test.mjs](http://127.0.0.1:4399/#f5ac514e7916e6a47dca)
+- [backend/scripts/smart-tests.test.mjs](http://127.0.0.1:4399/#619027070344ea98b920)
 - [backend/tests/integration/diagnostic-signals/health-transition.api.test.ts](http://127.0.0.1:4399/#5829bcf2cc92fc54dde2)
 - [backend/tests/integration/diagnostic-signals/http-observation.api.test.ts](http://127.0.0.1:4399/#a39e4920fec92b503b81)
 - [backend/tests/integration/infra/company-actor.test.ts](http://127.0.0.1:4399/#4c9460681701664fee6a)
@@ -385,6 +386,7 @@ Backend · Integration (51) · Backend · Runner (11) · Backend · Unit (156) �
 - [ui/scripts/check-audience-boundaries.test.mjs](http://127.0.0.1:4399/#b082334c0d852601d956)
 - [ui/scripts/check-operation-reachability.test.mjs](http://127.0.0.1:4399/#147f6bccec70f52861e5)
 - [ui/scripts/check-retired-surface.test.mjs](http://127.0.0.1:4399/#1d1964d6484c799e30af)
+- [ui/scripts/smart-tests.test.mjs](http://127.0.0.1:4399/#de1d8b321ca87de03b51)
 - [ui/scripts/test-explorer/catalog.test.mjs](http://127.0.0.1:4399/#6761cf0e1fe02803bac3)
 - [ui/scripts/test-explorer/documentation.test.mjs](http://127.0.0.1:4399/#e860ff509197ed9d2346)
 - [ui/scripts/test-explorer/insights.test.mjs](http://127.0.0.1:4399/#da75ca6f285555babda8)
@@ -402,10 +404,10 @@ Backend · Integration (112) · Backend · Unit (59) · UI · E2E (19) · UI · 
 - Lead detail includes the primary contact, up to 50 activities and conversion eligibility. [Inspect the test](http://127.0.0.1:4399/#b5b512b2116d8f799fd0)
 - Converted leads refuse edits. Moving a lead to LOST stores loss facts and archives the lead. [Inspect the test](http://127.0.0.1:4399/#2c2bb7f1639e21139cb7)
 - A manual lead activity requires a nonblank note of at most 1,000 characters. [Inspect the test](http://127.0.0.1:4399/#250843c3538e45bd7bc9)
-- Lead contact updates reject conflicting email or phone values and skip collision lookup when neither changes. [Inspect the test](http://127.0.0.1:4399/#1e4ee870d77f40a89a74)
+- Lead contact updates reject conflicting email or phone values and skip collision lookup when neither email nor phone is supplied. [Inspect the test](http://127.0.0.1:4399/#1e4ee870d77f40a89a74)
 - The review screen rechecks conversion eligibility before sending approval. [Inspect the test](http://127.0.0.1:4399/#963ed14dfc9a5cdcaa2c)
 
-253 cases have automated screening only. 19 files with screened cases have no linked behavior in this module.
+254 cases have automated screening only. 19 files with screened cases have no linked behavior in this module.
 
 <details><summary>Files to review</summary>
 
@@ -494,7 +496,7 @@ Backend · Integration (55) · Backend · Unit (16) · UI · E2E (9) · UI · Un
 - The database rejects overlapping organization assignment periods for the same employee. [Inspect the test](http://127.0.0.1:4399/#ce2df88fa84fe12825f9)
 - Employees cannot be their own manager or HR contact. [Inspect the test](http://127.0.0.1:4399/#6a0356c6c8c0d727866e)
 
-70 cases have automated screening only. 4 files with screened cases have no linked behavior in this module.
+69 cases have automated screening only. 4 files with screened cases have no linked behavior in this module.
 
 <details><summary>Files to review</summary>
 
@@ -618,13 +620,12 @@ Backend · Integration (35) · Backend · Unit (36) · UI · E2E (17) · UI · U
 
 ## Shared
 
-Backend · Integration (8) · Backend · Runner (13) · Backend · Unit (70) · UI · E2E (10) · UI · Unit (136)
+Backend · Integration (8) · Backend · Runner (15) · Backend · Unit (70) · UI · E2E (10) · UI · Unit (136)
 
-- Branch name, city and country are trimmed, must be nonblank and accept at most 120 input characters. An empty patch fails. [Inspect the test](http://127.0.0.1:4399/#8c4c475521158d560a98)
 - A viewer’s timezone affects the displayed instant while a calendar hire date keeps its original day. [Inspect the test](http://127.0.0.1:4399/#d23efc3f33939c8ea399)
 - Monthly reporting windows begin at UTC midnight on the first, including the January to December rollover. [Inspect the test](http://127.0.0.1:4399/#a854ba0780b56340b5af)
 
-228 cases have automated screening only. 33 files with screened cases have no linked behavior in this module.
+231 cases have automated screening only. 34 files with screened cases have no linked behavior in this module.
 
 <details><summary>Files to review</summary>
 
@@ -659,6 +660,7 @@ Backend · Integration (8) · Backend · Runner (13) · Backend · Unit (70) · 
 - [ui/src/shared/ui/truncated-text.test.tsx](http://127.0.0.1:4399/#885b3c7cc902f36107b4)
 - [ui/src/widgets/app-shell/model/nav-items.test.tsx](http://127.0.0.1:4399/#9c5be84e2e3d863545cd)
 - [ui/src/widgets/app-shell/ui/sidebar.test.tsx](http://127.0.0.1:4399/#3ec1c9efdf8bc8748b78)
+- [ui/tests/e2e/company-communications.spec.ts](http://127.0.0.1:4399/#df3549a9483ec20e0d45)
 - [ui/tests/e2e/foundation.spec.ts](http://127.0.0.1:4399/#1a9597f9584b0ca08b01)
 - [ui/tests/e2e/platform-refusals.spec.ts](http://127.0.0.1:4399/#9f87f1463b68986f0696)
 

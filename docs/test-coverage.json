@@ -3,10 +3,7 @@
     {
       "id": "20dde965",
       "statement": "Branch name, city and country are trimmed, must be nonblank and accept at most 120 input characters. An empty patch fails.",
-      "files": [
-        "src/pages/company/branches/ui/company-branches-page.test.tsx",
-        "tests/e2e/company-communications.spec.ts"
-      ]
+      "files": ["src/pages/company/branches/ui/company-branches-page.test.tsx"]
     },
     {
       "id": "64e32c4e",
@@ -109,7 +106,6 @@
   ],
   "files": {
     "src/pages/company/branches/ui/company-branches-page.test.tsx": "16571cd11d0e8ddc21415719daea5afba67a35dd11f373c39442603adec15cd1",
-    "tests/e2e/company-communications.spec.ts": "fab6553d922ff06ca165e909fd640fd88cd2566a9666a2fed55b34089e5221e3",
     "src/shared/lib/format-date.test.ts": "03a161bfe46e8849172578de3089cbcf546a09229a866672c65fddd2482a6da4",
     "src/shared/lib/format-date.ts": "4542883a2c329ab2cf8e6cc5ce34c129c7ab01ae33336f7c4129c92876e0753b",
     "src/shared/lib/format-instant.test.ts": "621c0c225e1d39a122702c6139a8b2a348cc0096fecdf6919735d6315e6c15b1",
@@ -135,6 +131,6 @@
     "src/pages/platform/conversion-requests/api/review.ts": "c29bd4c482234f001f7553f2dc9fc880149f747b4d4b4b2cff90e13df4eebb05",
     "src/shared/config/preferences-store.test.ts": "892fd3e5784d8419a98999637d6481fcb27e91fb3df802e5e7346d27d53deb98",
     "src/shared/config/preferences-store.ts": "4268c5813498f9a353d9bb86dc77b1f3591717b8760dff71b3dec1dc8ecbfebb",
-    "scripts/test-explorer/reviewed-rules.json": "80ae969181f7d5a61eec7f9f67a85a31dab439058dbf45d3a4ce335cc415988d"
+    "scripts/test-explorer/reviewed-rules.json": "c5ad9551d71b930d86bf0b4563ea514afd7f301db35fd01b039bdc294efec9b0"
   }
 }
