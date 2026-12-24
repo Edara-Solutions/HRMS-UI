@@ -37,7 +37,7 @@ it("plans exact names and keeps database selection inside the test runner", () =
  * @then Bun receives an exact ./ path and only the unit case loads the test environment file.
  */
 it("plans backend unit and tooling cases with bun test and exact paths", () => {
-  const planned = (file) => plan({ ...testCase, file: "backend/" + file });
+  const planned = (file) => plan({ ...testCase, file: `backend/${file}` });
   const pattern = ["--test-name-pattern", String.raw`^Prices uses \[1\] \+ 2\?$`];
   expect(planned("tests/unit/price.test.ts")).toEqual({
     repo: "backend",
@@ -46,7 +46,7 @@ it("plans backend unit and tooling cases with bun test and exact paths", () => {
     kind: "bun",
   });
   for (const file of ["tests/integration-runner/partition.test.ts", "scripts/check.test.mjs"])
-    expect(planned(file).args).toEqual(["test", "./" + file, ...pattern]);
+    expect(planned(file).args).toEqual(["test", `./${file}`, ...pattern]);
 });
 
 /**
@@ -84,12 +84,15 @@ it("refuses unknown, duplicate, skipped and ambiguous selections", () => {
  * @given A process may exit successfully without executing the requested case.
  * @when Result counts are read from each framework.
  * @then No match and unexpected counts never appear as successful executions.
- * @reviewed dc5df135ef95f9c57438eac9
+ * @reviewed 7cd82afc76ff08c88fefbdd1
  */
 it("requires positive proof of the expected execution count", () => {
   expect(outcome("bun", 0, " 1 pass\n 2 filtered out")).toBe("passed");
   expect(outcome("bun", 0, "[w1001]  1 pass\n[w1001]  0 fail")).toBe("passed");
-  expect(outcome("bun", 0, " 0 pass\n 10 skip")).toBe("no result");
+  const unmatched =
+    'bun test v1.5.0 (9749a871a)\n\nerror: regex "^no such test$" matched 0 tests. Searched 1 file (skipping 7 tests) [683.00ms]\n';
+  expect(outcome("bun", 1, unmatched)).toBe("no result");
+  expect(outcome("bun", 1, " 0 pass\n 1 fail")).toBe("failed");
   expect(outcome("bun", 0, " 2 pass")).toBe("unexpected count");
   expect(outcome("playwright", 0, "  2 passed (6s)")).toBe("passed");
   expect(outcome("playwright", 1, "  2 passed")).toBe("failed");
