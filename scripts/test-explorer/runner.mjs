@@ -5,6 +5,16 @@ import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 
 const escapePattern = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Playwright is expected to pass twice, once per language project.
+const RESULT_RULES = {
+  bun: {
+    summary: /^\s*(\d+) pass\b/m,
+    expected: 1,
+    // Bun exits with an error when the name filter selects nothing.
+    unmatched: /^error: regex ".*" matched 0 tests\b/m,
+  },
+  playwright: { summary: /^\s*(\d+) passed\b/m, expected: 2 },
+};
 export function plan(test) {
   const [repo, ...parts] = test.file.split("/");
   const file = parts.join("/");
@@ -20,17 +30,11 @@ export function plan(test) {
   if (file.startsWith("tests/integration/")) {
     return {
       repo,
-      bin: "pnpm",
+      bin: "bun",
       args: ["run", "test:int"],
       env: { EXPLORER_INTEGRATION_FILE: file, EXPLORER_INTEGRATION_PATTERN: exact },
-      kind: "vitest",
+      kind: "bun",
     };
-  }
-  if (
-    file.startsWith("tests/integration-runner/") ||
-    (repo === "backend" && file.startsWith("scripts/"))
-  ) {
-    return { repo, bin: "bun", args: ["test", file, "--test-name-pattern", exact], kind: "bun" };
   }
   if (file.startsWith("tests/e2e/")) {
     return {
@@ -54,43 +58,28 @@ export function plan(test) {
       kind: "playwright",
     };
   }
-  if (repo === "ui") {
-    return {
-      repo,
-      bin: "bun",
-      args: ["test", "--isolate", `./${file}`, "--test-name-pattern", exact],
-      kind: "bun",
-    };
-  }
+  const isTooling =
+    file.startsWith("tests/integration-runner/") ||
+    (repo === "backend" && file.startsWith("scripts/"));
+  // Only the backend unit suites read their isolated database settings from .env.test.
+  const envFile = repo === "backend" && !isTooling ? ["--env-file=.env.test"] : [];
+  const isolate = isTooling ? [] : ["--isolate"];
   return {
     repo,
     bin: "bun",
-    args: [
-      "--env-file=.env.test",
-      "vitest",
-      "run",
-      file,
-      "--testNamePattern",
-      exact,
-      "--reporter=default",
-    ],
-    kind: "vitest",
+    args: [...envFile, "test", ...isolate, `./${file}`, "--test-name-pattern", exact],
+    kind: "bun",
   };
 }
 
 export function outcome(kind, code, raw) {
   const log = stripVTControlCharacters(raw).replace(/^\[w\d+\]\s*/gm, "");
+  const { summary, expected, unmatched } = RESULT_RULES[kind];
+  if (unmatched?.test(log)) return "no result";
   if (code !== 0) return "failed";
-  const count = Number(
-    (kind === "bun"
-      ? /^\s*(\d+) pass\b/m
-      : kind === "playwright"
-        ? /^\s*(\d+) passed\b/m
-        : /^\s*Tests\s+(\d+) passed\b/m
-    ).exec(log)?.[1] ?? 0,
-  );
+  const count = Number(summary.exec(log)?.[1] ?? 0);
   if (!count) return "no result";
-  return count === (kind === "playwright" ? 2 : 1) ? "passed" : "unexpected count";
+  return count === expected ? "passed" : "unexpected count";
 }
 
 function execute(root, test) {

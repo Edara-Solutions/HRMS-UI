@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { companySessionFixture, platformSessionFixture } from "../../test/audience-fixtures";

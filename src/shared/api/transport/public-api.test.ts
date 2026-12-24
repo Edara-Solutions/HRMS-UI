@@ -1,5 +1,3 @@
-// @vitest-environment node
-
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { operation, responseSchemas } from "@/generated/public/get-api-v1-public-plans";

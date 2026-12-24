@@ -2,7 +2,7 @@
 
 Generated from source. No test execution is implied. Screened entries have automated checks only. Reviewed entries were inspected against a contract or requirement. A partial decision does not establish the rest of the rule. Missing means no direct evidence was found in this review.
 
-3681 entries across 468 files. 3680 non-deprecated entries. 0 discovery warnings.
+3694 entries across 468 files. 3693 non-deprecated entries. 0 discovery warnings.
 
 
 ## Test quality by module
@@ -16,7 +16,7 @@ Generated from source. No test execution is implied. Screened entries have autom
 | Companies | 11 | 177 | 0 | 0 |
 | Delegated access | 8 | 120 | 1 | 0 |
 | Email | 11 | 582 | 0 | 0 |
-| Infrastructure | 7 | 319 | 3 | 0 |
+| Infrastructure | 7 | 332 | 3 | 0 |
 | Leads | 19 | 254 | 2 | 1 |
 | Notifications | 5 | 220 | 0 | 0 |
 | Organization | 26 | 69 | 0 | 0 |

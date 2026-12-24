@@ -1,5 +1,3 @@
-// @vitest-environment node
-
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

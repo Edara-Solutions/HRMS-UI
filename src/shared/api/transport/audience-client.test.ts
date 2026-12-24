@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { createAudienceClient } from "./audience-client";
