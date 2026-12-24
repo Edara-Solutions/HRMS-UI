@@ -1,5 +1,3 @@
-// @vitest-environment node
-
 import { describe, expect, it } from "bun:test";
 
 import { readBackendErrorMessage } from "./error-mapper";

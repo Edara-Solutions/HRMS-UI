@@ -16,7 +16,7 @@ export type SwitchOutcome =
   | { readonly kind: "unavailable"; readonly detail: string };
 
 const LAST_PERSONA_BY_AUDIENCE_KEY = "hrms-dev-persona:v1";
-const RESEED_HINT = "Run pnpm run db:seed:reset in backend/.";
+const RESEED_HINT = "Run bun run db:seed:reset in backend/.";
 
 type PlatformCredentials = Parameters<typeof loginPlatform>[0];
 type CompanyCredentials = Parameters<typeof loginCompany>[0];

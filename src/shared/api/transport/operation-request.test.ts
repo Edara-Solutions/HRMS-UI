@@ -1,4 +1,3 @@
-// @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { operation as companyMe } from "@/generated/company/get-api-v1-company-me";
