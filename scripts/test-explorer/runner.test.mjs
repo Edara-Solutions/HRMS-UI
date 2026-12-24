@@ -19,7 +19,7 @@ const other = { ...testCase, id: "other", file: "backend/tests/integration/plans
  * @given The catalog has a test with regex punctuation and an integration test.
  * @when A developer selects both IDs.
  * @then The name is literal and anchored and integration uses the guarded repository command.
- * @reviewed 62634cb558198b8c1e3031a0
+ * @reviewed 65620db917f9eac65690f84f
  */
 it("plans exact names and keeps database selection inside the test runner", () => {
   const [unit, integration] = selection([testCase, other], ["first", "other"]).map(plan);
@@ -27,8 +27,44 @@ it("plans exact names and keeps database selection inside the test runner", () =
   const pattern = new RegExp(unit.args[unit.args.indexOf("--test-name-pattern") + 1]);
   expect(pattern.test(testCase.runnerName)).toBe(true);
   expect(pattern.test(testCase.runnerName + " extra")).toBe(false);
-  expect(integration.args).toEqual(["run", "test:int"]);
+  expect([integration.bin, ...integration.args]).toEqual(["bun", "run", "test:int"]);
   expect(integration.env.EXPLORER_INTEGRATION_FILE).toBe("tests/integration/plans/price.test.ts");
+});
+
+/**
+ * @given A backend unit, runner and script case are cataloged.
+ * @when Each is planned.
+ * @then Bun receives an exact ./ path and only the unit case loads the test environment file.
+ */
+it("plans backend unit and tooling cases with bun test and exact paths", () => {
+  const planned = (file) => plan({ ...testCase, file: "backend/" + file });
+  const pattern = ["--test-name-pattern", String.raw`^Prices uses \[1\] \+ 2\?$`];
+  expect(planned("tests/unit/price.test.ts")).toEqual({
+    repo: "backend",
+    bin: "bun",
+    args: ["--env-file=.env.test", "test", "--isolate", "./tests/unit/price.test.ts", ...pattern],
+    kind: "bun",
+  });
+  for (const file of ["tests/integration-runner/partition.test.ts", "scripts/check.test.mjs"])
+    expect(planned(file).args).toEqual(["test", "./" + file, ...pattern]);
+});
+
+/**
+ * @given A backend integration case is cataloged.
+ * @when It is planned.
+ * @then The guarded command receives the unprefixed file and anchored name through the environment.
+ */
+it("plans backend integration cases through the guarded runner", () => {
+  expect(plan(other)).toEqual({
+    repo: "backend",
+    bin: "bun",
+    args: ["run", "test:int"],
+    env: {
+      EXPLORER_INTEGRATION_FILE: "tests/integration/plans/price.test.ts",
+      EXPLORER_INTEGRATION_PATTERN: String.raw`^Prices uses \[1\] \+ 2\?$`,
+    },
+    kind: "bun",
+  });
 });
 
 /**
@@ -48,13 +84,13 @@ it("refuses unknown, duplicate, skipped and ambiguous selections", () => {
  * @given A process may exit successfully without executing the requested case.
  * @when Result counts are read from each framework.
  * @then No match and unexpected counts never appear as successful executions.
+ * @reviewed dc5df135ef95f9c57438eac9
  */
 it("requires positive proof of the expected execution count", () => {
-  expect(outcome("vitest", 0, "Tests  1 passed | 2 skipped")).toBe("passed");
-  expect(outcome("vitest", 0, "[w1001]       Tests  1 passed | 2 skipped")).toBe("passed");
-  expect(outcome("vitest", 0, "Tests  10 skipped")).toBe("no result");
-  expect(outcome("vitest", 0, "Tests  2 passed")).toBe("unexpected count");
-  expect(outcome("bun", 0, " 1 pass")).toBe("passed");
+  expect(outcome("bun", 0, " 1 pass\n 2 filtered out")).toBe("passed");
+  expect(outcome("bun", 0, "[w1001]  1 pass\n[w1001]  0 fail")).toBe("passed");
+  expect(outcome("bun", 0, " 0 pass\n 10 skip")).toBe("no result");
+  expect(outcome("bun", 0, " 2 pass")).toBe("unexpected count");
   expect(outcome("playwright", 0, "  2 passed (6s)")).toBe("passed");
   expect(outcome("playwright", 1, "  2 passed")).toBe("failed");
 });

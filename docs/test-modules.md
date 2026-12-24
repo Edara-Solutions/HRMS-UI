@@ -339,12 +339,12 @@ Backend · Integration (189) · Backend · Unit (325) · UI · E2E (10) · UI ·
 
 ## Infrastructure
 
-Backend · Integration (51) · Backend · Runner (23) · Backend · Unit (156) · UI · Unit (99)
+Backend · Integration (51) · Backend · Runner (34) · Backend · Unit (156) · UI · Unit (101)
 
 - HTTP diagnostics map success, rejection and system fault to INFO, WARN and ERROR and round elapsed milliseconds to two decimals. [Inspect the test](http://127.0.0.1:4399/#682ebb45252cfb11a100)
 - Preferences fall back to defaults when stored JSON, its version or the identity scope is invalid. [Inspect the test](http://127.0.0.1:4399/#85b1b5fa551da8c202c4)
 
-319 cases have automated screening only. 46 files with screened cases have no linked behavior in this module.
+332 cases have automated screening only. 46 files with screened cases have no linked behavior in this module.
 
 <details><summary>Files to review</summary>
 

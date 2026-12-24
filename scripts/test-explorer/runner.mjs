@@ -20,17 +20,22 @@ export function plan(test) {
   if (file.startsWith("tests/integration/")) {
     return {
       repo,
-      bin: "pnpm",
+      bin: "bun",
       args: ["run", "test:int"],
       env: { EXPLORER_INTEGRATION_FILE: file, EXPLORER_INTEGRATION_PATTERN: exact },
-      kind: "vitest",
+      kind: "bun",
     };
   }
   if (
     file.startsWith("tests/integration-runner/") ||
     (repo === "backend" && file.startsWith("scripts/"))
   ) {
-    return { repo, bin: "bun", args: ["test", file, "--test-name-pattern", exact], kind: "bun" };
+    return {
+      repo,
+      bin: "bun",
+      args: ["test", `./${file}`, "--test-name-pattern", exact],
+      kind: "bun",
+    };
   }
   if (file.startsWith("tests/e2e/")) {
     return {
@@ -54,41 +59,21 @@ export function plan(test) {
       kind: "playwright",
     };
   }
-  if (repo === "ui") {
-    return {
-      repo,
-      bin: "bun",
-      args: ["test", "--isolate", `./${file}`, "--test-name-pattern", exact],
-      kind: "bun",
-    };
-  }
+  // The backend suites read their isolated database settings from .env.test.
+  const envFile = repo === "backend" ? ["--env-file=.env.test"] : [];
   return {
     repo,
     bin: "bun",
-    args: [
-      "--env-file=.env.test",
-      "vitest",
-      "run",
-      file,
-      "--testNamePattern",
-      exact,
-      "--reporter=default",
-    ],
-    kind: "vitest",
+    args: [...envFile, "test", "--isolate", `./${file}`, "--test-name-pattern", exact],
+    kind: "bun",
   };
 }
 
 export function outcome(kind, code, raw) {
   const log = stripVTControlCharacters(raw).replace(/^\[w\d+\]\s*/gm, "");
   if (code !== 0) return "failed";
-  const count = Number(
-    (kind === "bun"
-      ? /^\s*(\d+) pass\b/m
-      : kind === "playwright"
-        ? /^\s*(\d+) passed\b/m
-        : /^\s*Tests\s+(\d+) passed\b/m
-    ).exec(log)?.[1] ?? 0,
-  );
+  const summary = kind === "playwright" ? /^\s*(\d+) passed\b/m : /^\s*(\d+) pass\b/m;
+  const count = Number(summary.exec(log)?.[1] ?? 0);
   if (!count) return "no result";
   return count === (kind === "playwright" ? 2 : 1) ? "passed" : "unexpected count";
 }

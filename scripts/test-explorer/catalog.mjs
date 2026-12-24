@@ -185,11 +185,7 @@ export function discover(file, text, helpers = new Map(), registration, constant
       : file.includes("/integration-runner/") || file.startsWith("backend/scripts/")
         ? "Backend · Runner"
         : "Backend · Unit";
-  const framework = layer.endsWith("E2E")
-    ? "Playwright"
-    : layer.startsWith("UI") || layer.endsWith("Integration") || layer.endsWith("Runner")
-      ? "Bun"
-      : "Vitest";
+  const framework = layer.endsWith("E2E") ? "Playwright" : "Bun";
   const inferred = modules.find(([, pattern]) => pattern.test(file.toLowerCase()))?.[0] ?? "Shared";
   const tests = [];
   const imports = new Map();

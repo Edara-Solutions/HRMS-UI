@@ -16,8 +16,8 @@ Ask a question such as “What happens when an invitation expires?” Search use
 
 Choose **Run test** in the detail view or check up to 20 cases across modules and press **Run selected**. Selections survive filtering. **Clear** resets them. The queue runs one case at a time and continues after failures. A batch with an unknown, ambiguous, dynamic or statically skipped name is rejected before it starts. Refresh if the catalog changed.
 
-- Install dependencies in each checkout. Use Node 24, Bun and pnpm. UI units and integration-runner tests use Bun (`bun test`). Backend units use Vitest.
-- Backend integration uses the guarded `pnpm run test:int` with a dedicated worker database. Start the isolated test PostgreSQL on port 5433 and verify the isolation line in `pnpm run env:doctor`. Keep the development database separate. Avoid concurrent explorer servers or integration runs.
+- Install dependencies in each checkout. Use Node 24 and Bun. UI and backend unit, integration and integration-runner tests use Bun (`bun test`). Backend units load `backend/.env.test`.
+- Backend integration uses the guarded `bun run test:int` with a dedicated worker database. Start the isolated test PostgreSQL on port 5433 and verify the isolation line in `bun run env:doctor`. Keep the development database separate. Avoid concurrent explorer servers or integration runs.
 - E2E uses the repository Playwright config and Chromium in English and Arabic. Install Chromium and keep port 3000 free so Playwright can start Vite with the correct Platform build flag.
 - **Runs** shows queued, running and completed cases. A successful process with no matching test shows **no result**. Unexpected counts require inspection. For a failure, inspect the output, open its test and use **Run again**. If the test changed, the current declaration runs. A changed catalog marks older results. Restarting marks unfinished entries interrupted.
 - The last 100 results are stored in `ui/.test-explorer/history.json`, excluded from Git. Failures include a limited output excerpt that may contain fixture data. Keep history private. To clear it, stop the explorer and remove that file.
