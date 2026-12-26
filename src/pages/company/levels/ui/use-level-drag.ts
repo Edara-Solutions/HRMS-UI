@@ -32,12 +32,15 @@ interface Carried extends LevelMove {
   grab: number;
   clientY: number;
   pressedY: number;
-  /** Set once the pointer has left the press, so holding still never scrolls. */
-  moved: boolean;
+  /**
+   * Set once the pointer has been away from the edges or has moved towards one, so a row pressed
+   * near an edge does not scroll while held still or carried away from it.
+   */
+  mayScroll: boolean;
   listWidth: number;
 }
 
-/** Pixels the pointer must travel from the press before it can scroll. */
+/** Pixels the pointer must travel towards an edge it was pressed near before it can scroll. */
 const stillPress = 4;
 
 /** Whether the rows are laid out as measured: a breakpoint or a refetch can change that. */
@@ -117,7 +120,11 @@ export function useLevelDrag({ root, order, onDrop }: LevelDragOptions) {
       end();
       return 0;
     }
-    const speed = active.moved ? edgeScrollSpeed(active.clientY, visibleArea(active.scroller)) : 0;
+    const wanted = edgeScrollSpeed(active.clientY, visibleArea(active.scroller));
+    const travel = active.clientY - active.pressedY;
+    active.mayScroll ||=
+      wanted === 0 || (Math.abs(travel) > stillPress && Math.sign(travel) === Math.sign(wanted));
+    const speed = active.mayScroll ? wanted : 0;
     // Whole pixels are scrolled and the rest carried over, as small steps may be dropped.
     const distance = rest + (speed * elapsed) / 1000;
     const whole = Math.trunc(distance);
@@ -141,7 +148,6 @@ export function useLevelDrag({ root, order, onDrop }: LevelDragOptions) {
     // No button or contact means the release never arrived.
     if (event.buttons === 0) return end();
     active.clientY = event.clientY;
-    active.moved ||= Math.abs(event.clientY - active.pressedY) > stillPress;
   });
 
   const release = useEffectEvent((event: globalThis.PointerEvent) => {
@@ -230,7 +236,7 @@ export function useLevelDrag({ root, order, onDrop }: LevelDragOptions) {
         grab: event.clientY - (list?.top ?? 0),
         clientY: event.clientY,
         pressedY: event.clientY,
-        moved: false,
+        mayScroll: false,
         listWidth: list?.width ?? 0,
       };
       for (const [index, row] of rows.entries())

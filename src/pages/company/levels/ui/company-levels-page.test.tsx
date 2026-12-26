@@ -512,10 +512,10 @@ describe("Company Levels", () => {
 
   /**
    * @given A handle held near the top edge of the scrolling area.
-   * @when The pointer is still, or barely moves, and then moves.
-   * @then The area scrolls only once it has moved.
+   * @when The pointer is still, barely moves or moves away, and then moves towards the edge.
+   * @then The area scrolls only once it has moved towards the edge.
    */
-  it("does not scroll at an edge until the pointer moves", async () => {
+  it("does not scroll at an edge until the pointer moves towards it", async () => {
     const page = renderLevels();
     const moves = holdMoves(page);
     const scrolls: number[] = [];
@@ -528,6 +528,8 @@ describe("Company Levels", () => {
       await grab("Trainee");
       await frames();
       pointer(window, "pointermove", 22);
+      await frames();
+      pointer(window, "pointermove", 32);
       await frames();
       expect(scrolls).toEqual([]);
 
