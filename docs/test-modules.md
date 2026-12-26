@@ -331,7 +331,6 @@ Backend · Integration (189) · Backend · Unit (325) · UI · E2E (10) · UI ·
 - [ui/src/pages/platform/emails/ui/platform-emails-page.test.tsx](http://127.0.0.1:4399/#4910b3c8031365b8fc24)
 - [ui/src/pages/platform/emails/ui/template-preview.test.tsx](http://127.0.0.1:4399/#af47eeb162aece0763a1)
 - [ui/src/pages/platform/emails/ui/test-send-form.test.tsx](http://127.0.0.1:4399/#63a8ca92f1c26bb631d6)
-- [ui/src/pages/platform/emails/ui/variant-migration.test.tsx](http://127.0.0.1:4399/#58bc71b973651426f820)
 - [ui/src/shared/lib/isolate-email-html.test.ts](http://127.0.0.1:4399/#4f839f01f63773df8ff6)
 - [ui/tests/e2e/platform-emails.spec.ts](http://127.0.0.1:4399/#1bd67ec6b3cd772f9642)
 

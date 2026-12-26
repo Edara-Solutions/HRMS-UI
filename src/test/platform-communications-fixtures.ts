@@ -7,22 +7,14 @@ export const platformCommunicationsIds = {
   edaraDeliveryId: "1f0e2d3c-4b5a-6978-8796-a5b4c3d2e1f0",
   companyDeliveryId: "0e1f2d3c-4b5a-6978-8796-b5c4d3e2f1a0",
   platformActorId: "dbd240db-1b2f-40b3-a081-75d27d4d912c",
-  emailTypeKey: "edara.company-invitation",
-  variantKey: "invitation.warm",
-  legacyVariantKey: "invitation.legacy",
+  emailTypeKey: "owner-invitation",
   traceId: "0123456789abcdef0123456789abcdef",
 } as const;
 
 export const platformCommunicationsPermissions = {
   announcements: ["announcements:read", "announcements:create"],
   audit: ["audit-events:read"],
-  emailTemplates: [
-    "email-types:read",
-    "email-template-variants:read",
-    "email-template-variants:migrate",
-    "email-templates:preview",
-    "emails:test-send",
-  ],
+  emailTemplates: ["email-types:read", "email-templates:preview", "emails:test-send"],
   deliveries: [
     "emails:delivery:list",
     "emails:delivery:read",
@@ -70,13 +62,13 @@ export function platformEmailTypesBody(overrides: Record<string, unknown> = {}) 
   return {
     items: [
       {
-        key: "edara.company-invitation",
+        key: "owner-invitation",
         description: "Company invitation email",
         context: "EDARA" as const,
         payloadVersion: 1,
         supportedLocales: ["en" as const, "ar" as const],
         criticality: "CRITICAL" as const,
-        defaultTemplateKey: "invitation.default",
+        defaultTemplateKey: "edara-owner-invitation-v1",
       },
       {
         key: "company.payslip-ready",
@@ -94,8 +86,8 @@ export function platformEmailTypesBody(overrides: Record<string, unknown> = {}) 
 
 export function platformPreviewBody(locale: string = "en") {
   return {
-    emailTypeKey: "edara.company-invitation",
-    templateKey: "invitation.default",
+    emailTypeKey: "owner-invitation",
+    templateKey: "edara-owner-invitation-v1",
     context: "EDARA",
     locale: locale === "ar" ? ("ar" as const) : ("en" as const),
     subject: locale === "ar" ? "دعوة إلى الفريق" : "You are invited to the team",
@@ -110,53 +102,11 @@ export function platformPreviewBody(locale: string = "en") {
   };
 }
 
-export function platformVariantsBody(overrides: Record<string, unknown> = {}) {
-  return {
-    items: [
-      {
-        key: "invitation.warm",
-        emailTypeKey: "edara.company-invitation",
-        context: "EDARA",
-        payloadVersion: 1,
-        supportedLocales: ["en", "ar"],
-      },
-      {
-        key: "invitation.legacy",
-        emailTypeKey: "edara.company-invitation",
-        context: "EDARA",
-        payloadVersion: 1,
-        supportedLocales: ["en"],
-      },
-    ],
-    ...overrides,
-  };
-}
-
-export function removalReadinessBody(overrides: Record<string, unknown> = {}) {
-  return {
-    revisionKey: "invitation.legacy",
-    activeAssignments: 0,
-    pendingMessages: 3,
-    removable: true,
-    ...overrides,
-  };
-}
-
-export function migrateResultBody(overrides: Record<string, unknown> = {}) {
-  return {
-    fromRevisionKey: "invitation.legacy",
-    toRevisionKey: "invitation.warm",
-    emailTypeKey: "edara.company-invitation",
-    migratedCount: 3,
-    ...overrides,
-  };
-}
-
 export function testSendResultBody(overrides: Record<string, unknown> = {}) {
   return {
     publicId: platformCommunicationsIds.edaraDeliveryId,
     status: "QUEUED",
-    emailTypeKey: "edara.company-invitation",
+    emailTypeKey: "owner-invitation",
     context: "EDARA",
     locale: "en",
     isTest: true,

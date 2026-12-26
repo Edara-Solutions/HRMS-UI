@@ -79,21 +79,37 @@ afterEach(() => {
 });
 
 describe("Company email templates", () => {
+  /**
+   * @given The server returns both employee and owner invitation types.
+   * @when A Company editor opens Email Templates.
+   * @then Only the employee invitation is shown and preview requests stay in Company scope.
+   */
   it("lists only Company-context email types and never Edara invitation or recovery mail", async () => {
     const net = renderTemplates();
-    expect(await screen.findAllByText("Payslip ready")).not.toHaveLength(0);
+    expect(await screen.findAllByText("Employee invitation")).not.toHaveLength(0);
     expect(screen.queryByText("Invitation secret email")).toBeNull();
     await waitFor(() => expect(net.count("GET /api/v1/company/email-types/{key}/preview")).toBe(1));
-    expect(JSON.stringify(net.calls)).not.toContain("edara.company-invitation");
+    expect(JSON.stringify(net.calls)).not.toContain("owner-invitation");
   });
 
+  /**
+   * @given The employee invitation uses the default and the server returns both compatible and incompatible variants.
+   * @when The editor opens the variant selector.
+   * @then The standard revision is shown and only the active custom invitation is offered.
+   */
   it("offers only eligible variants: Company context at the type's payload version", async () => {
     renderTemplates();
     await openVariants();
+    expect(screen.getByText("company-employee-invitation-v1", { exact: true })).toBeInTheDocument();
     const options = (await screen.findAllByRole("option")).map((option) => option.textContent);
-    expect(options).toEqual(["payslip-ready.warm"]);
+    expect(options).toEqual(["company-employee-invitation-custom-v1"]);
   });
 
+  /**
+   * @given The editor can assign the current custom invitation and the server rejects a stale change.
+   * @when The editor selects the revision and confirms the assignment.
+   * @then The request contains the exact revision key and the effective template is refreshed after the conflict.
+   */
   it("assigns after confirmation and reconciles the effective template after a conflict", async () => {
     const net = renderTemplates();
     net.on("POST /api/v1/company/email-template-assignments", () => ({
@@ -101,7 +117,9 @@ describe("Company email templates", () => {
       body: problemBody(409),
     }));
     await openVariants();
-    fireEvent.click(await screen.findByRole("option", { name: "payslip-ready.warm" }));
+    fireEvent.click(
+      await screen.findByRole("option", { name: "company-employee-invitation-custom-v1" }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Use this template" }));
     fireEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", { name: "Use this template" }),
@@ -114,7 +132,10 @@ describe("Company email templates", () => {
     expect(
       net.calls.find((call) => call.key.startsWith("POST /api/v1/company/email-template"))?.input,
     ).toEqual({
-      body: { emailTypeKey: "company.payslip-ready", templateRevisionKey: "payslip-ready.warm" },
+      body: {
+        emailTypeKey: "employee-invitation",
+        templateRevisionKey: "company-employee-invitation-custom-v1",
+      },
     });
     await waitFor(() =>
       expect(
@@ -123,10 +144,18 @@ describe("Company email templates", () => {
     );
   });
 
+  /**
+   * @given The Company has assigned the custom employee invitation.
+   * @when An editor confirms a return to the default.
+   * @then The UI deletes the assignment for that email type and reports the default is in use.
+   */
   it("falls back to the default template by deleting the Company assignment", async () => {
     const net = renderTemplates({
       assignments: [
-        { emailTypeKey: "company.payslip-ready", templateRevisionKey: "payslip-ready.warm" },
+        {
+          emailTypeKey: "employee-invitation",
+          templateRevisionKey: "company-employee-invitation-custom-v1",
+        },
       ],
     });
     net.on("DELETE /api/v1/company/email-template-assignments/{emailTypeKey}", () => ({
@@ -140,13 +169,18 @@ describe("Company email templates", () => {
     );
     expect(await screen.findByText("The default template is used again.")).toBeInTheDocument();
     expect(net.calls.find((call) => call.key.startsWith("DELETE"))?.input).toEqual({
-      params: { emailTypeKey: "company.payslip-ready" },
+      params: { emailTypeKey: "employee-invitation" },
     });
   });
 
+  /**
+   * @given An invitation sample contains scripts and remote resources.
+   * @when The UI renders the preview.
+   * @then The sandbox prevents scripts, navigation, and network requests.
+   */
   it("renders the preview in an inert sandbox that cannot run, navigate or fetch", async () => {
     renderTemplates();
-    const frame = await screen.findByTitle("Email preview: Your payslip is ready");
+    const frame = await screen.findByTitle("Email preview: You are invited to join");
     expect(frame).toHaveAttribute("sandbox", "");
     expect(frame).toHaveAttribute("referrerpolicy", "no-referrer");
     const document = frame.getAttribute("srcdoc") ?? "";
@@ -156,15 +190,25 @@ describe("Company email templates", () => {
       expect(document).not.toContain(canary);
   });
 
+  /**
+   * @given The employee invitation can render in English and Arabic.
+   * @when The editor chooses Arabic.
+   * @then The UI requests Arabic for the same invitation and shows the Arabic subject.
+   */
   it("switches the preview locale among the type's supported locales", async () => {
     const net = renderTemplates();
     fireEvent.click(await screen.findByRole("button", { name: "Arabic" }));
-    expect(await screen.findByText("قسيمة الراتب جاهزة")).toBeInTheDocument();
+    expect(await screen.findByText("دعوة للانضمام")).toBeInTheDocument();
     expect(
       net.calls.filter((call) => call.key.endsWith("/preview")).map((call) => call.input),
-    ).toContainEqual({ params: { key: "company.payslip-ready" }, query: { locale: "ar" } });
+    ).toContainEqual({ params: { key: "employee-invitation" }, query: { locale: "ar" } });
   });
 
+  /**
+   * @given A Company editor can send an employee invitation sample.
+   * @when The editor enters a recipient and sends a test.
+   * @then The UI sends one request and displays the queued result.
+   */
   it("queues a synthetic test send once and reports its declared status", async () => {
     const net = renderTemplates();
     net.on("POST /api/v1/company/emails/test-send", () => ({
@@ -172,7 +216,7 @@ describe("Company email templates", () => {
       body: {
         publicId: "6e5d4c3b-2a1f-4e0d-9c8b-7a6f5e4d3c2b",
         status: "QUEUED",
-        emailTypeKey: "company.payslip-ready",
+        emailTypeKey: "employee-invitation",
         context: "COMPANY",
         locale: "en",
         isTest: true,
@@ -187,7 +231,7 @@ describe("Company email templates", () => {
     ).toEqual([
       {
         body: {
-          emailTypeKey: "company.payslip-ready",
+          emailTypeKey: "employee-invitation",
           recipientEmail: "qa@edara.test",
           locale: "en",
         },
@@ -195,9 +239,14 @@ describe("Company email templates", () => {
     ]);
   });
 
+  /**
+   * @given A user can read the invitation catalogue only.
+   * @when The user opens Company email templates.
+   * @then The UI lists the invitation while withholding preview and editing controls.
+   */
   it("hides commands and reads the identity is not granted", async () => {
     const net = renderTemplates({ permissions: ["email-types:read"] });
-    expect(await screen.findAllByText("Payslip ready")).not.toHaveLength(0);
+    expect(await screen.findAllByText("Employee invitation")).not.toHaveLength(0);
     expect(screen.queryByRole("button", { name: "Use this template" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Send test" })).toBeNull();
     expect(screen.queryByTitle(/Email preview/)).toBeNull();

@@ -12,11 +12,11 @@ All paths below have the `/api/v1/platform` prefix. Every operation uses its gen
 | `pages/platform/notifications` | `GET /notification-settings`, `PUT /notification-settings/{typeKey}` |
 | `pages/platform/announcements` | `GET /announcements`, `POST /announcements` |
 | `pages/platform/audit` | `GET /audit-trail`, `GET /audit-trail/actors` |
-| `pages/platform/emails` | `GET /email-types`, `GET /email-types/{key}`, `GET /email-types/{key}/preview`, `GET /email-types/{key}/variants`, `GET /email-template-variants/{key}/removal-readiness`, `POST /email-template-variants/{key}/migrate`, `POST /emails/test-send` |
+| `pages/platform/emails` | `GET /email-types`, `GET /email-types/{key}`, `GET /email-types/{key}/preview`, `POST /emails/test-send` |
 | `pages/platform/email-deliveries` | `GET /emails/deliveries`, `GET /emails/deliveries/{context}/{publicId}`, `POST /emails/deliveries/{context}/{publicId}/cancel`, `POST /emails/deliveries/{context}/{publicId}/retry` |
 | `pages/platform/email-sending` | `GET /emails/sending`, `POST /emails/sending/{context}/pause`, `POST /emails/sending/{context}/resume` |
 
-These are the slice's 24 operations. Supporting Company-name and role pickers use the already migrated Platform registry and role operations, separately permission gated. Notification permission references are limited to actions declared for the Platform audience.
+The Platform email catalogue covers Edara email types. Template retirement and migration are backend operations. Supporting Company-name and role pickers use the already migrated Platform registry and role operations, separately permission gated. Notification permission references are limited to actions declared for the Platform audience.
 
 ## Acceptance evidence
 
@@ -24,8 +24,8 @@ These are the slice's 24 operations. Supporting Company-name and role pickers us
 | --- | --- |
 | Wrong audience and foreign scope | Identity-keyed API tests, Company-only browser access refusal, foreign preview and delivery context rejection, existing audience transport/runtime tests |
 | Permissions and protected targets | Read-only catalogue and announcement tests, zero-read permission tests, unknown notification versions remain neutral and uneditable; preview/test-send only accept EDARA types |
-| Stale and concurrent state | Variant aggregate recheck, delivery context/status/attempt recheck, sending state recheck, notification routing recheck; synchronous command lock and live identity/authority check before writes |
-| Disclosure | Empty sandbox and deny-all preview CSP, script/link/remote-resource browser canaries; delivery provider/internal actor identifiers never render; migration exposes aggregate counts and approved replacement variants |
+| Stale and concurrent state | Delivery context/status/attempt recheck, sending state recheck, notification routing recheck; synchronous command lock and live identity/authority check before writes |
+| Disclosure | Empty sandbox and deny-all preview CSP, script/link/remote-resource browser canaries; delivery provider/internal actor identifiers never render |
 | Malformed contracts | Generated request/response/refusal contract tests, malformed catalogue refusal, exact preview identity/locale and delivery context checks |
 | Offline and ambiguous mutations | Shared bounded mutation recovery plus test-send 400/403/409/429/500 tests; drafts survive failures; writes are never retried automatically and require explicit reconciliation before another command |
 | Announcement semantics | Both languages and explicit rules pinned before publish; all six dispatch states retained, nullable dispatch completion independent of state, distinct recipient and Company reach |

@@ -7,13 +7,10 @@ import {
   announcementBody,
   deliveriesBody,
   deliveryBody,
-  migrateResultBody,
   platformCommunicationsIds as ids,
   platformCommunicationsPermissions,
   platformEmailTypesBody,
   platformPreviewBody,
-  platformVariantsBody,
-  removalReadinessBody,
   sendingBody,
   testSendResultBody,
 } from "../../src/test/platform-communications-fixtures";
@@ -125,11 +122,6 @@ export async function communicationsBrowser(
       [`GET /api/v1/platform/email-types/${ids.emailTypeKey}/preview`]: platformPreviewBody(
         url.searchParams.get("locale") ?? "en",
       ),
-      [`GET /api/v1/platform/email-types/${ids.emailTypeKey}/variants`]: platformVariantsBody(),
-      [`GET /api/v1/platform/email-template-variants/${ids.legacyVariantKey}/removal-readiness`]:
-        removalReadinessBody(),
-      [`POST /api/v1/platform/email-template-variants/${ids.legacyVariantKey}/migrate`]:
-        migrateResultBody(),
       "POST /api/v1/platform/emails/test-send": testSendResultBody(),
       "GET /api/v1/platform/emails/deliveries": deliveriesBody(),
       [`GET /api/v1/platform/emails/deliveries/COMPANY/${ids.companyDeliveryId}`]: deliveryBody(),

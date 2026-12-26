@@ -197,6 +197,18 @@ export function inspectOperationConsumers() {
 /** Operations this app never sends, each with the reason no product screen needs it. */
 const headlessOperations = new Map([
   ["GET /health", "Operational health probe; no product UI"],
+  [
+    "GET /api/v1/platform/email-types/{key}/variants",
+    "Company variant inventory remains available through the backend for operators.",
+  ],
+  [
+    "GET /api/v1/platform/email-template-variants/{key}/removal-readiness",
+    "Template retirement readiness remains available through the backend for operators.",
+  ],
+  [
+    "POST /api/v1/platform/email-template-variants/{key}/migrate",
+    "Template assignment migration remains available through the backend for operators.",
+  ],
   ["POST /api/v1/public/leads", "Demo request intake for the landing site; no product UI"],
 ]);
 
@@ -265,7 +277,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     counts.public !== 3
   )
     throw new Error(`Unexpected audience inventory: ${JSON.stringify(counts)}`);
+  const headless = ledger.filter((entry) => entry.headless).length;
   console.log(
-    "Exact operation ledger passed: 93 Company, 127 Platform, 5 delegated, 1 public UI, 2 headless (health, lead intake).",
+    `Exact operation ledger passed: ${operations.length} operations, ${headless} approved without UI consumers.`,
   );
 }

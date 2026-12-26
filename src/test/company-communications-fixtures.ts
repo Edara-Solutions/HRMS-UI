@@ -64,22 +64,22 @@ export function emailTypesBody() {
   return {
     items: [
       {
-        key: "company.payslip-ready",
-        description: "Payslip ready",
+        key: "employee-invitation",
+        description: "Employee invitation",
         context: "COMPANY",
-        payloadVersion: 2,
+        payloadVersion: 1,
         supportedLocales: ["en", "ar"],
-        criticality: "OPERATIONAL",
-        defaultTemplateKey: "payslip-ready.default",
+        criticality: "CRITICAL",
+        defaultTemplateKey: "company-employee-invitation-v1",
       },
       {
-        key: "edara.company-invitation",
+        key: "owner-invitation",
         description: "Invitation secret email",
         context: "EDARA",
         payloadVersion: 1,
         supportedLocales: ["en"],
         criticality: "CRITICAL",
-        defaultTemplateKey: "invitation.default",
+        defaultTemplateKey: "edara-owner-invitation-v1",
       },
     ],
   };
@@ -89,36 +89,36 @@ export function variantsBody() {
   return {
     items: [
       {
-        key: "payslip-ready.warm",
-        emailTypeKey: "company.payslip-ready",
+        key: "company-employee-invitation-custom-v1",
+        emailTypeKey: "employee-invitation",
         context: "COMPANY",
-        payloadVersion: 2,
+        payloadVersion: 1,
         supportedLocales: ["en", "ar"],
       },
       {
-        key: "payslip-ready.legacy",
-        emailTypeKey: "company.payslip-ready",
+        key: "incompatible-invitation-payload",
+        emailTypeKey: "employee-invitation",
         context: "COMPANY",
-        payloadVersion: 1,
+        payloadVersion: 2,
         supportedLocales: ["en"],
       },
       {
-        key: "payslip-ready.edara",
-        emailTypeKey: "company.payslip-ready",
+        key: "foreign-invitation-template",
+        emailTypeKey: "employee-invitation",
         context: "EDARA",
-        payloadVersion: 2,
+        payloadVersion: 1,
         supportedLocales: ["en"],
       },
     ],
   };
 }
 
-export function effectiveBody(templateKey = "payslip-ready.default") {
+export function effectiveBody(templateKey = "company-employee-invitation-v1") {
   return {
-    emailTypeKey: "company.payslip-ready",
+    emailTypeKey: "employee-invitation",
     templateKey,
     context: "COMPANY",
-    payloadVersion: 2,
+    payloadVersion: 1,
     supportedLocales: ["en", "ar"],
     deprecated: false,
   };
@@ -126,11 +126,11 @@ export function effectiveBody(templateKey = "payslip-ready.default") {
 
 export function previewBody(locale: "en" | "ar" = "en") {
   return {
-    emailTypeKey: "company.payslip-ready",
-    templateKey: "payslip-ready.default",
+    emailTypeKey: "employee-invitation",
+    templateKey: "company-employee-invitation-v1",
     context: "COMPANY",
     locale,
-    subject: locale === "ar" ? "قسيمة الراتب جاهزة" : "Your payslip is ready",
+    subject: locale === "ar" ? "دعوة للانضمام" : "You are invited to join",
     preheader: "Sample preview",
     html: '<html><head><script>window.previewScriptCanary = true</script></head><body><p>Hello Sample</p><a href="https://evil.test/link-canary">Open</a><img src="https://evil.test/pixel-canary.png"></body></html>',
     text: "Hello Sample",

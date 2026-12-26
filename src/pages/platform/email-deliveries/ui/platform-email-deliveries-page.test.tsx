@@ -23,6 +23,11 @@ import {
 import { companyListBody } from "../../../../test/platform-company-fixtures";
 import { PlatformEmailDeliveriesPage } from "./platform-email-deliveries-page";
 
+/**
+ * @given The delivery filters offer Company names and the Edara owner invitation.
+ * @when An operator selects the filters.
+ * @then The resulting link uses the Company public ID and the owner-invitation type key.
+ */
 it("finds Company and Email Type by readable names while submitting contract IDs", async () => {
   const { network, show } = communicationsRender(<PlatformEmailDeliveriesPage />, [
     ...platformCommunicationsPermissions.deliveries,
@@ -54,7 +59,7 @@ it("finds Company and Email Type by readable names while submitting contract IDs
     href: expect.stringContaining(`companyPublicId=${companyListBody().data[0].publicId}`),
   });
   expect(navigationCalls[0]).toMatchObject({
-    href: expect.stringContaining("emailTypeKey=edara.company-invitation"),
+    href: expect.stringContaining("emailTypeKey=owner-invitation"),
   });
 });
 

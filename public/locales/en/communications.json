@@ -94,7 +94,6 @@
   "templates.template": "Template",
   "templates.custom": "Custom",
   "templates.default": "Default",
-  "templates.deprecated": "Retiring",
   "templates.chooseVariant": "Use another template",
   "templates.variantPlaceholder": "Choose a template",
   "templates.noVariants": "No other templates",

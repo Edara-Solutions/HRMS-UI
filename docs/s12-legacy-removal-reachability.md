@@ -1,6 +1,6 @@
 # S12: Legacy removal and reachability gate
 
-Implements [issue 94](https://github.com/Edara-Solutions/HRMS-UI/issues/94) from `refactor/split-tier-users`. The checked-in [exact operation ledger](../contracts/ui-operation-ledger.json) assigns every operation in the vendored contract to its request consumer. There are 72 Company, 116 Platform, 19 delegated operations, one public plans operation and one headless health probe. Health is the only approved operation without product UI.
+Implements [issue 94](https://github.com/Edara-Solutions/HRMS-UI/issues/94) from `refactor/split-tier-users`. The checked-in [exact operation ledger](../contracts/ui-operation-ledger.json) assigns every operation in the vendored contract to its request consumer. There are 72 Company, 116 Platform, 19 delegated operations, one public plans operation and one headless health probe. The ledger records the approved operations without product UI, including backend email template inventory and retirement.
 
 ## What the gate proves
 
