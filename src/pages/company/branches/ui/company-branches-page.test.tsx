@@ -171,6 +171,11 @@ describe("Company Branches", () => {
     expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
   });
 
+  /**
+   * @given A branch just renamed, whose refetch has not ended.
+   * @when It is opened again.
+   * @then The form has the new name.
+   */
   it("reopens a renamed branch with its new name before the refetch ends", async () => {
     const network = renderBranches([branch]);
     network.on("PATCH /api/v1/company/branches/{branchPublicId}", () => {

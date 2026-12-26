@@ -126,6 +126,11 @@ describe("Company Jobs", () => {
     expect(await screen.findByText("Job saved.")).toBeVisible();
   });
 
+  /**
+   * @given A job just renamed, whose refetch has not ended.
+   * @when It is opened again.
+   * @then The form has the new name.
+   */
   it("reopens a renamed job with its new name before the refetch ends", async () => {
     const network = renderJobs([accountant]);
     network.on("PATCH /api/v1/company/jobs/{jobPublicId}", () => {

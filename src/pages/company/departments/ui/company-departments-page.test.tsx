@@ -80,6 +80,11 @@ describe("Company Departments", () => {
     expect(await screen.findAllByText("Finance")).not.toHaveLength(0);
   });
 
+  /**
+   * @given A department just renamed, whose refetch has not ended.
+   * @when It is opened again.
+   * @then The form has the new name.
+   */
   it("reopens a renamed department with its new name before the refetch ends", async () => {
     const network = renderDepartments([department]);
     network.on("PATCH /api/v1/company/departments/{departmentPublicId}", () => {
