@@ -105,7 +105,7 @@
     }
   ],
   "files": {
-    "src/pages/company/branches/ui/company-branches-page.test.tsx": "f66461844c76d8d276129413b48e9a2120b211e50b89e44d09faab98e04e5af9",
+    "src/pages/company/branches/ui/company-branches-page.test.tsx": "e37db3bd64bd0a5d580fc35446f61dadf291157ec40e8e02a81e9d509e14b887",
     "src/shared/lib/format-date.test.ts": "03a161bfe46e8849172578de3089cbcf546a09229a866672c65fddd2482a6da4",
     "src/shared/lib/format-date.ts": "4542883a2c329ab2cf8e6cc5ce34c129c7ab01ae33336f7c4129c92876e0753b",
     "src/shared/lib/format-instant.test.ts": "621c0c225e1d39a122702c6139a8b2a348cc0096fecdf6919735d6315e6c15b1",
@@ -113,7 +113,7 @@
     "src/pages/company/people/model/roster.ts": "99e0dc6892252b860a20eec224ae4e8b05676775161c5062b9e947f8496a34b7",
     "src/pages/company/people/ui/bulk-add-dialog.test.tsx": "b7a2b869203882b41451c4b2d73c53e6648d1a55b996d2ac53caa6f9a6ed1441",
     "src/pages/company/people/ui/create-person-dialog.tsx": "2f930f80f3c878a7001759c45a755f63662d8fe2240b60750ac5b9919bb36832",
-    "src/pages/company/people/ui/people-page.test.tsx": "c1eb735ff3faaf53bff3d7e34ca79ab2d01e84c76f2273b19aff09a5b48e907e",
+    "src/pages/company/people/ui/people-page.test.tsx": "6d5b4abf26f7cf3f5fcdd8a4b73a5934301899fc1407c654e72feaed1e471cf9",
     "src/pages/public-plans/api/public-plans.ts": "d457812d1c7cb9aeab8e9aa018c1fea72a0b2101b89a0f545d59998c48348814",
     "tests/e2e/platform-plans.spec.ts": "22e8e0ee7224581c1fe07a7008de598a3d23dda083a3c2ede1a83a4321b8ebbf",
     "src/pages/platform/plans/ui/catalogue.test.tsx": "3883ca730cf916eddc9bb72095ba1ba7483b8180fd11ed0ff7aa0754fc975a73",

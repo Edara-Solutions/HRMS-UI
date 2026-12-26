@@ -5,12 +5,21 @@ import { useTranslation } from "react-i18next";
 
 import { companyBranchesQuery } from "@/features/company-branch-picker";
 import {
+  editButtonProps,
+  EntryNameStack,
+  useDuplicateName,
+  useEditFocus,
+  useEntryNameColumns,
+} from "@/features/company-entry-names";
+import {
   isCompanyBlocked,
   OperationRefusal,
   useCompanyAccess,
   useCompanyMutationRecovery,
 } from "@/shared/api";
 import { useCompanyDelegation } from "@/shared/auth";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, sortByEntryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
@@ -25,10 +34,11 @@ import { type Branch, companyBranchQuery, runBranchMutation } from "../api/compa
 import { ApplyTimeZoneDialog } from "./apply-time-zone-dialog";
 import { BranchForm } from "./branch-form";
 
-type BranchDialog = { kind: "add" } | { kind: "view"; branch: Branch };
+type BranchDialog = { kind: "add" } | { kind: "view"; branch: Branch; focusSecondName?: boolean };
 
 export function CompanyBranchesPage() {
   const { t } = useTranslation("organization");
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
@@ -45,6 +55,7 @@ export function CompanyBranchesPage() {
   const branchId = dialog?.kind === "view" ? dialog.branch.publicId : "";
   const detailQuery = companyBranchQuery(identity, branchId);
   const detail = useQuery({ ...detailQuery, enabled: Boolean(branchId) });
+  const duplicate = useDuplicateName(list.data?.items, branchId, t("branches.duplicate"));
 
   const create = access.availability("POST /api/v1/company/branches");
   const update = access.availability("PATCH /api/v1/company/branches/{branchPublicId}");
@@ -53,20 +64,27 @@ export function CompanyBranchesPage() {
   function clearFeedback() {
     setSuccess(null);
     setFailure(null);
+    duplicate.clear();
   }
 
   const mutation = useMutation({
     retry: false,
     mutationFn: runBranchMutation,
-    onSuccess: (_, change) => {
+    onSuccess: (saved, change) => {
+      // The dialog may reopen before the refetch ends, and its form reads this once.
+      if (saved)
+        queryClient.setQueryData(companyBranchQuery(identity, saved.publicId).queryKey, saved);
+      if (change.kind === "update" && dialog?.kind === "view" && dialog.focusSecondName)
+        focusEditOf(change.id);
       setDialog(null);
       setDeleting(null);
       setSuccess(change.kind === "remove" ? t("branches.deleted") : t("branches.saved"));
     },
     onError: async (error, change) => {
       const outcome = await recover(error);
-      if (error instanceof OperationRefusal && error.status === 409) {
-        setFailure(change.kind === "remove" ? t("branches.assigned") : t("branches.duplicate"));
+      if (change.kind !== "remove" && duplicate.refuse(error, change.draft)) return;
+      if (change.kind === "remove" && error instanceof OperationRefusal && error.status === 409) {
+        setFailure(t("branches.assigned"));
         return;
       }
       setFailure(t(`branches.outcome.${outcome.kind}`));
@@ -84,6 +102,11 @@ export function CompanyBranchesPage() {
       ]),
   });
 
+  const focusEditOf = useEditFocus(mutation.isPending);
+  const nameColumns = useEntryNameColumns<Branch>(
+    update.state === "enabled" ? addSecondName : undefined,
+  );
+
   if (isCompanyBlocked(list.error)) throw list.error;
   if (list.error instanceof OperationRefusal && [403, 404].includes(list.error.status))
     throw list.error;
@@ -94,10 +117,19 @@ export function CompanyBranchesPage() {
     setDialog(next);
   }
 
+  function addSecondName(branch: Branch) {
+    open({ kind: "view", branch, focusSecondName: true });
+  }
+
   function rowActions(branch: Branch) {
     return (
       <div className="flex flex-wrap justify-end gap-2">
-        <Button intent="action" size="sm" onClick={() => open({ kind: "view", branch })}>
+        <Button
+          intent="action"
+          size="sm"
+          {...editButtonProps(branch.publicId)}
+          onClick={() => open({ kind: "view", branch })}
+        >
           {t(update.state === "enabled" ? "branches.edit" : "branches.view")}
         </Button>
         {remove.state !== "hidden" && (
@@ -117,7 +149,7 @@ export function CompanyBranchesPage() {
     );
   }
 
-  const items = list.data?.items ?? [];
+  const items = sortByEntryName(list.data?.items ?? [], locale);
   const canEdit = (dialog?.kind === "add" ? create : update).state === "enabled";
 
   return (
@@ -176,13 +208,9 @@ export function CompanyBranchesPage() {
           <DataTable
             items={items}
             getRowKey={(branch) => branch.publicId}
-            minWidth="520px"
+            minWidth="720px"
             columns={[
-              {
-                id: "name",
-                header: t("branches.field.name"),
-                cell: (branch) => <strong>{branch.name}</strong>,
-              },
+              ...nameColumns,
               { id: "city", header: t("branches.field.city"), cell: (branch) => branch.city },
               {
                 id: "country",
@@ -204,7 +232,10 @@ export function CompanyBranchesPage() {
             renderMobileItem={(branch) => (
               <div className="space-y-3 border-b border-[var(--color-border)] p-4 last:border-b-0">
                 <div>
-                  <p className="font-medium">{branch.name}</p>
+                  <EntryNameStack
+                    entry={branch}
+                    onAdd={update.state === "enabled" ? () => addSecondName(branch) : undefined}
+                  />
                   <p className="text-sm text-[var(--color-text-muted)]">
                     {t("branches.place", branch)}
                   </p>
@@ -229,7 +260,7 @@ export function CompanyBranchesPage() {
         dismissible={!mutation.isPending}
       >
         <DialogTitle id={titleId}>
-          {dialog?.kind === "add" ? t("branches.add") : dialog?.branch.name}
+          {dialog?.kind === "add" ? t("branches.add") : dialog && entryName(dialog.branch, locale)}
         </DialogTitle>
         <DialogDescription id={descriptionId}>
           {t(canEdit ? "branches.formDescription" : "branches.description")}
@@ -238,6 +269,12 @@ export function CompanyBranchesPage() {
         {dialog?.kind === "view" && detail.isError && <p role="alert">{t("state.loadFailed")}</p>}
         {dialog?.kind === "view" && detail.data && !canEdit && (
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="col-span-2">
+              <dt className="sr-only">{t("branches.field.name")}</dt>
+              <dd>
+                <EntryNameStack entry={detail.data} />
+              </dd>
+            </div>
             <div>
               <dt>{t("branches.field.city")}</dt>
               <dd className="font-medium">{detail.data.city}</dd>
@@ -246,6 +283,14 @@ export function CompanyBranchesPage() {
               <dt>{t("branches.field.country")}</dt>
               <dd className="font-medium">{detail.data.country}</dd>
             </div>
+            {detail.data.streetAddress && (
+              <div>
+                <dt>{t("branches.field.streetAddressLabel")}</dt>
+                <dd className="break-words font-medium">
+                  <bdi>{detail.data.streetAddress}</bdi>
+                </dd>
+              </div>
+            )}
             <div>
               <dt>{t("branches.field.timeZone")}</dt>
               <dd className="font-medium">
@@ -259,13 +304,17 @@ export function CompanyBranchesPage() {
             key={branchId}
             initial={branchId ? detail.data : undefined}
             busy={mutation.isPending}
+            refusal={duplicate.refusal}
+            focusSecondName={dialog.kind === "view" && dialog.focusSecondName}
             editable={canEdit}
             zoneLocked={delegated}
             onCancel={() => setDialog(null)}
             onSubmit={(draft, patch) => {
               clearFeedback();
               mutation.mutate(
-                branchId ? { kind: "update", id: branchId, patch } : { kind: "create", draft },
+                branchId
+                  ? { kind: "update", id: branchId, patch, draft }
+                  : { kind: "create", draft },
               );
             }}
           />
@@ -292,7 +341,9 @@ export function CompanyBranchesPage() {
       <ConfirmDialog
         open={deleting !== null}
         title={t("branches.delete")}
-        description={failure ?? t("branches.confirmDelete", { name: deleting?.name })}
+        description={
+          failure ?? t("branches.confirmDelete", { name: deleting && entryName(deleting, locale) })
+        }
         cancelLabel={t("state.cancel")}
         confirmLabel={t("branches.delete")}
         tone="destructive"

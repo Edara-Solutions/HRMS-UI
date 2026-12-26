@@ -3,6 +3,7 @@ import type { z } from "zod";
 
 import type { companyPeopleOperations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
+import { entryName } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
 import { formatCalendarDate } from "@/shared/lib/format-date";
 import { Badge } from "@/shared/ui/badge";
@@ -65,7 +66,7 @@ export function AssignmentHistoryList({ entries, companyTimeZone }: AssignmentHi
     if ("name" in value)
       return (
         <span className="inline-flex flex-wrap items-center gap-1.5">
-          {value.name}
+          {entryName(value, locale)}
           {value.deleted && <Badge>{t("assignments.deleted")}</Badge>}
         </span>
       );

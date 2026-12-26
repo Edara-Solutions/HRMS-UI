@@ -49,7 +49,12 @@ const supportDelegation = {
   expiresAt: "2099-01-01T00:00:00.000Z",
 } as const;
 
-function renderBranches(items: (typeof branch)[], mode = "NORMAL", delegated = false) {
+type BranchRow = Omit<typeof branch, "secondName" | "streetAddress"> & {
+  secondName: string | null;
+  streetAddress: string | null;
+};
+
+function renderBranches(items: BranchRow[], mode = "NORMAL", delegated = false) {
   operationNetwork.install();
   const network = operationNetwork.current;
   network.on(catalogRead, () => ({ status: 200, body: { items } }));
@@ -166,6 +171,30 @@ describe("Company Branches", () => {
     expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
   });
 
+  /**
+   * @given A branch just renamed, whose refetch has not ended.
+   * @when It is opened again.
+   * @then The form has the new name.
+   */
+  it("reopens a renamed branch with its new name before the refetch ends", async () => {
+    const network = renderBranches([branch]);
+    network.on("PATCH /api/v1/company/branches/{branchPublicId}", () => {
+      network.on("GET /api/v1/company/branches/{branchPublicId}", () => new Promise(() => {}));
+      return { status: 200, body: { ...branch, name: "Renamed" } };
+    });
+
+    const [edit] = await screen.findAllByRole("button", { name: "Edit" });
+    await waitFor(() => expect(edit).toBeEnabled());
+    fireEvent.click(edit);
+    const name = await screen.findByLabelText("Branch name");
+    fireEvent.change(name, { target: { value: "Renamed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save branch" }));
+    await screen.findByText("Branch saved.");
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+    expect(await screen.findByLabelText("Branch name")).toHaveValue("Renamed");
+  });
+
   it("requires a new region after changing the country in Edit Branch", async () => {
     const network = renderBranches([branch]);
     network.on(branchUpdate, (input) => {
@@ -256,5 +285,100 @@ describe("Branch timezones", () => {
     await waitFor(() =>
       expect(within(dialog).getByRole("combobox", { name: "Timezone" })).toBeDisabled(),
     );
+  });
+});
+
+describe("Branch names and street address", () => {
+  const giza = {
+    ...branch,
+    publicId: "b1d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+    name: "Giza",
+    secondName: "الجيزة",
+  };
+
+  /**
+   * @given Another Branch holds Giza and its Arabic name.
+   * @when That Arabic name is added to a Branch and refused as a duplicate.
+   * @then The message is on the Arabic name.
+   */
+  it("marks the clashing Arabic name", async () => {
+    const network = renderBranches([branch, giza]);
+    network.on(branchUpdate, () => ({ status: 409, body: problemBody(409) }));
+
+    const [add] = await screen.findAllByRole("button", { name: "Add Arabic name for HQ" });
+    fireEvent.click(add as HTMLElement);
+    const dialog = screen.getByRole("dialog");
+    const second = await within(dialog).findByLabelText("Arabic name (optional)");
+    await waitFor(() => expect(second).toHaveFocus());
+    fireEvent.change(second, { target: { value: "الجيزة" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+
+    await waitFor(() =>
+      expect(second).toHaveAccessibleDescription("A branch with this name already exists."),
+    );
+  });
+
+  /**
+   * @given A new Branch with a street address.
+   * @when It is saved.
+   * @then The request carries the trimmed address.
+   */
+  it("creates a Branch with a street address", async () => {
+    const network = renderBranches([]);
+    network.on(catalogCreate, (input) => {
+      expect(input).toEqual({
+        body: { name: "HQ", city: "Cairo", country: "Egypt", streetAddress: "12 Nile Street" },
+      });
+      return { status: 201, body: branch };
+    });
+    await screen.findByText("No branches yet");
+    fireEvent.click(screen.getByRole("button", { name: "Add branch" }));
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Branch name"), { target: { value: "HQ" } });
+    await selectLocation(dialog, "Country", "Egypt");
+    await selectLocation(dialog, "State / region", "Cairo");
+    fireEvent.change(within(dialog).getByLabelText("Street address (optional)"), {
+      target: { value: " 12 Nile Street " },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+
+    expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
+  });
+
+  /**
+   * @given A Branch with a street address.
+   * @when The address is emptied and saved.
+   * @then Only the address is sent, as null.
+   */
+  it("clears a street address", async () => {
+    const network = renderBranches([{ ...branch, streetAddress: "12 Nile Street" }]);
+    network.on(branchUpdate, (input) => {
+      expect(input).toEqual({
+        params: { branchPublicId: branch.publicId },
+        body: { streetAddress: null },
+      });
+      return { status: 200, body: branch };
+    });
+
+    const dialog = await openEdit();
+    fireEvent.change(within(dialog).getByLabelText("Street address (optional)"), {
+      target: { value: "" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save branch" }));
+
+    expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
+  });
+
+  /**
+   * @given A read-only Company and a Branch with a street address.
+   * @when The Branch is viewed.
+   * @then The address is shown.
+   */
+  it("shows the street address in the read-only view", async () => {
+    renderBranches([{ ...branch, streetAddress: "12 Nile Street" }], "READ_ONLY");
+    const [view] = await screen.findAllByRole("button", { name: "View" });
+    fireEvent.click(view as HTMLElement);
+
+    expect(await screen.findByText("12 Nile Street")).toBeVisible();
   });
 });

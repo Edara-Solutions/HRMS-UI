@@ -5,11 +5,20 @@ import { useTranslation } from "react-i18next";
 
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import {
+  editButtonProps,
+  EntryNameStack,
+  useDuplicateName,
+  useEditFocus,
+  useEntryNameColumns,
+} from "@/features/company-entry-names";
+import {
   isCompanyBlocked,
   OperationRefusal,
   useCompanyAccess,
   useCompanyMutationRecovery,
 } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, sortByEntryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
@@ -26,10 +35,12 @@ import {
 } from "../api/company-departments";
 import { DepartmentForm } from "./department-form";
 
-type DepartmentDialog = { kind: "add" } | { kind: "view"; department: Department };
+type DepartmentDialog =
+  { kind: "add" } | { kind: "view"; department: Department; focusSecondName?: boolean };
 
 export function CompanyDepartmentsPage() {
   const { t } = useTranslation("organization");
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
@@ -44,6 +55,7 @@ export function CompanyDepartmentsPage() {
   const departmentId = dialog?.kind === "view" ? dialog.department.publicId : "";
   const detailQuery = companyDepartmentQuery(identity, departmentId);
   const detail = useQuery({ ...detailQuery, enabled: Boolean(departmentId) });
+  const duplicate = useDuplicateName(list.data?.items, departmentId, t("departments.duplicate"));
 
   const create = access.availability("POST /api/v1/company/departments");
   const update = access.availability("PATCH /api/v1/company/departments/{departmentPublicId}");
@@ -52,22 +64,27 @@ export function CompanyDepartmentsPage() {
   function clearFeedback() {
     setSuccess(null);
     setFailure(null);
+    duplicate.clear();
   }
 
   const mutation = useMutation({
     retry: false,
     mutationFn: runDepartmentMutation,
-    onSuccess: (_, change) => {
+    onSuccess: (saved, change) => {
+      // The dialog may reopen before the refetch ends, and its form reads this once.
+      if (saved)
+        queryClient.setQueryData(companyDepartmentQuery(identity, saved.publicId).queryKey, saved);
+      if (change.kind === "update" && dialog?.kind === "view" && dialog.focusSecondName)
+        focusEditOf(change.id);
       setDialog(null);
       setDeleting(null);
       setSuccess(change.kind === "remove" ? t("departments.deleted") : t("departments.saved"));
     },
     onError: async (error, change) => {
       const outcome = await recover(error);
-      if (error instanceof OperationRefusal && error.status === 409) {
-        setFailure(
-          change.kind === "remove" ? t("departments.assigned") : t("departments.duplicate"),
-        );
+      if (change.kind !== "remove" && duplicate.refuse(error, change.draft)) return;
+      if (change.kind === "remove" && error instanceof OperationRefusal && error.status === 409) {
+        setFailure(t("departments.assigned"));
         return;
       }
       setFailure(t(`departments.outcome.${outcome.kind}`));
@@ -85,6 +102,11 @@ export function CompanyDepartmentsPage() {
       ]),
   });
 
+  const focusEditOf = useEditFocus(mutation.isPending);
+  const nameColumns = useEntryNameColumns<Department>(
+    update.state === "enabled" ? addSecondName : undefined,
+  );
+
   if (isCompanyBlocked(list.error)) throw list.error;
   if (list.error instanceof OperationRefusal && [403, 404].includes(list.error.status))
     throw list.error;
@@ -95,10 +117,19 @@ export function CompanyDepartmentsPage() {
     setDialog(next);
   }
 
+  function addSecondName(department: Department) {
+    open({ kind: "view", department, focusSecondName: true });
+  }
+
   function rowActions(department: Department) {
     return (
       <div className="flex flex-wrap justify-end gap-2">
-        <Button intent="action" size="sm" onClick={() => open({ kind: "view", department })}>
+        <Button
+          intent="action"
+          size="sm"
+          {...editButtonProps(department.publicId)}
+          onClick={() => open({ kind: "view", department })}
+        >
           {t(update.state === "enabled" ? "departments.edit" : "departments.view")}
         </Button>
         {remove.state !== "hidden" && (
@@ -118,7 +149,7 @@ export function CompanyDepartmentsPage() {
     );
   }
 
-  const items = list.data?.items ?? [];
+  const items = sortByEntryName(list.data?.items ?? [], locale);
   const canEdit = (dialog?.kind === "add" ? create : update).state === "enabled";
 
   return (
@@ -154,18 +185,17 @@ export function CompanyDepartmentsPage() {
           <DataTable
             items={items}
             getRowKey={(department) => department.publicId}
-            minWidth="360px"
+            minWidth="560px"
             columns={[
-              {
-                id: "name",
-                header: t("departments.field.name"),
-                cell: (department) => <strong>{department.name}</strong>,
-              },
+              ...nameColumns,
               { id: "actions", header: t("departments.actions"), cell: rowActions, align: "end" },
             ]}
             renderMobileItem={(department) => (
               <div className="space-y-3 border-b border-[var(--color-border)] p-4 last:border-b-0">
-                <p className="min-w-0 break-words font-medium">{department.name}</p>
+                <EntryNameStack
+                  entry={department}
+                  onAdd={update.state === "enabled" ? () => addSecondName(department) : undefined}
+                />
                 {rowActions(department)}
               </div>
             )}
@@ -186,7 +216,9 @@ export function CompanyDepartmentsPage() {
         dismissible={!mutation.isPending}
       >
         <DialogTitle id={titleId}>
-          {dialog?.kind === "add" ? t("departments.add") : dialog?.department.name}
+          {dialog?.kind === "add"
+            ? t("departments.add")
+            : dialog && entryName(dialog.department, locale)}
         </DialogTitle>
         <DialogDescription id={descriptionId}>
           {t(canEdit ? "departments.formDescription" : "departments.description")}
@@ -194,19 +226,23 @@ export function CompanyDepartmentsPage() {
         {dialog?.kind === "view" && detail.isPending && <Skeleton className="mt-4 h-40 w-full" />}
         {dialog?.kind === "view" && detail.isError && <p role="alert">{t("state.loadFailed")}</p>}
         {dialog?.kind === "view" && detail.data && !canEdit && (
-          <p className="mt-4 break-words font-medium">{detail.data.name}</p>
+          <div className="mt-4">
+            <EntryNameStack entry={detail.data} />
+          </div>
         )}
         {canEdit && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
           <DepartmentForm
             key={departmentId}
             initial={departmentId ? detail.data : undefined}
             busy={mutation.isPending}
+            refusal={duplicate.refusal}
+            focusSecondName={dialog.kind === "view" && dialog.focusSecondName}
             onCancel={() => setDialog(null)}
-            onSubmit={(draft) => {
+            onSubmit={(draft, patch) => {
               clearFeedback();
               mutation.mutate(
                 departmentId
-                  ? { kind: "update", id: departmentId, patch: draft }
+                  ? { kind: "update", id: departmentId, patch, draft }
                   : { kind: "create", draft },
               );
             }}
@@ -222,7 +258,10 @@ export function CompanyDepartmentsPage() {
       <ConfirmDialog
         open={deleting !== null}
         title={t("departments.delete")}
-        description={failure ?? t("departments.confirmDelete", { name: deleting?.name })}
+        description={
+          failure ??
+          t("departments.confirmDelete", { name: deleting && entryName(deleting, locale) })
+        }
         cancelLabel={t("state.cancel")}
         confirmLabel={t("departments.delete")}
         tone="destructive"

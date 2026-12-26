@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useCompanyAccess } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, type EntryNames, sortByEntryName } from "@/shared/i18n";
 import { CatalogSelect, type HeldEntry } from "@/shared/ui/catalog-select";
 
 import { companyBranchesQuery } from "../api/company-branches";
@@ -11,7 +13,7 @@ interface CompanyBranchPickerProps {
   value: string | null;
   onChange: (branchPublicId: string | null) => void;
   /** The branch the employee holds now, so a deleted one still shows by name. */
-  held?: HeldEntry | null;
+  held?: (HeldEntry & EntryNames) | null;
   /** A translated message shown on the field when it needs the user's attention. */
   error?: string;
   disabled?: boolean;
@@ -27,6 +29,7 @@ export function CompanyBranchPicker({
   disabled,
 }: CompanyBranchPickerProps) {
   const { t } = useTranslation("organization");
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const enabled = access.availability("GET /api/v1/company/branches").state === "enabled";
   const branches = useQuery({ ...companyBranchesQuery(access.user?.publicId ?? ""), enabled });
@@ -37,12 +40,15 @@ export function CompanyBranchPicker({
       id={id}
       value={value}
       onChange={onChange}
-      options={branches.data?.items.map((entry) => ({
-        value: entry.publicId,
-        label: t("branches.pickerOption", entry),
-      }))}
+      options={
+        branches.data &&
+        sortByEntryName(branches.data.items, locale).map((entry) => ({
+          value: entry.publicId,
+          label: t("branches.pickerOption", { ...entry, name: entryName(entry, locale) }),
+        }))
+      }
       failed={branches.isError}
-      held={held}
+      held={held && { ...held, name: entryName(held, locale) }}
       error={error}
       disabled={disabled}
       text={{

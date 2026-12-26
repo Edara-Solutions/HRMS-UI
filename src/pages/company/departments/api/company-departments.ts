@@ -18,7 +18,7 @@ export type DepartmentPatch = z.input<
 
 export type DepartmentMutation =
   | { kind: "create"; draft: DepartmentDraft }
-  | { kind: "update"; id: string; patch: DepartmentPatch }
+  | { kind: "update"; id: string; patch: DepartmentPatch; draft: DepartmentDraft }
   | { kind: "remove"; id: string };
 
 export function companyDepartmentQuery(userPublicId: string, departmentPublicId: string) {
@@ -29,21 +29,22 @@ export function companyDepartmentQuery(userPublicId: string, departmentPublicId:
   });
 }
 
-export async function runDepartmentMutation(change: DepartmentMutation): Promise<void> {
+/** Resolves to the saved Department, or null once it is deleted. */
+export async function runDepartmentMutation(
+  change: DepartmentMutation,
+): Promise<Department | null> {
   switch (change.kind) {
     case "create":
-      await requestCompanyOperation(operations.createDepartment, { body: change.draft });
-      return;
+      return requestCompanyOperation(operations.createDepartment, { body: change.draft });
     case "update":
-      await requestCompanyOperation(operations.updateDepartment, {
+      return requestCompanyOperation(operations.updateDepartment, {
         params: { departmentPublicId: change.id },
         body: change.patch,
       });
-      return;
     case "remove":
       await sendCompanyCommand(operations.deleteDepartment, {
         params: { departmentPublicId: change.id },
       });
-      return;
+      return null;
   }
 }
