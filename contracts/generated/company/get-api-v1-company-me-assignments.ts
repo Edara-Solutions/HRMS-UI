@@ -17,19 +17,37 @@ export const responseSchemas = {
             effectiveToTimeZone: z.union([z.string(), z.null()]),
             branch: z.union([
               z
-                .object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() })
+                .object({
+                  publicId: z.string().uuid(),
+                  name: z.string(),
+                  nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+                  secondName: z.union([z.string(), z.null()]),
+                  deleted: z.boolean(),
+                })
                 .strict(),
               z.null(),
             ]),
             department: z.union([
               z
-                .object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() })
+                .object({
+                  publicId: z.string().uuid(),
+                  name: z.string(),
+                  nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+                  secondName: z.union([z.string(), z.null()]),
+                  deleted: z.boolean(),
+                })
                 .strict(),
               z.null(),
             ]),
             job: z.union([
               z
-                .object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() })
+                .object({
+                  publicId: z.string().uuid(),
+                  name: z.string(),
+                  nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+                  secondName: z.union([z.string(), z.null()]),
+                  deleted: z.boolean(),
+                })
                 .strict(),
               z.null(),
             ]),

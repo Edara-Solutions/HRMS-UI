@@ -14,6 +14,8 @@ import { CompanyDepartmentsPage } from "./company-departments-page";
 const department = {
   publicId: "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
   name: "Finance",
+  nameLanguage: "en" as const,
+  secondName: null,
   createdAt: "2026-04-01T00:00:00.000Z",
   updatedAt: "2026-04-01T00:00:00.000Z",
 };

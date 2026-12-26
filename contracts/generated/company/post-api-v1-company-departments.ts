@@ -4,12 +4,21 @@ import { z } from "zod";
 import { defineOperation } from "@/shared/api/contracts/contract-runtime";
 
 export const requestSchema = z
-  .object({ body: z.object({ name: z.string().min(1).max(120) }).strict() })
+  .object({
+    body: z
+      .object({
+        name: z.string().min(1).max(120),
+        secondName: z.union([z.string().min(1).max(120), z.null()]).optional(),
+      })
+      .strict(),
+  })
   .strict();
 export const responseSchemas = {
   "201": z
     .object({
       name: z.string().min(1).max(120),
+      nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+      secondName: z.union([z.string(), z.null()]),
       publicId: z.string().uuid(),
       createdAt: z.string().datetime({ offset: true }),
       updatedAt: z.string().datetime({ offset: true }),

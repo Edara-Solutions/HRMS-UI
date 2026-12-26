@@ -78,7 +78,6 @@ export const requestSchema = z
               z.literal("email.template_assignment.removed"),
               z.literal("email.template_assignment.migrated"),
               z.literal("auth.session.started"),
-              z.literal("auth.session.started"),
               z.literal("auth.session.ended"),
               z.literal("auth.session.revoked"),
               z.literal("auth.session.refreshed"),
@@ -88,7 +87,6 @@ export const requestSchema = z
               z.literal("auth.credential.reset_completed"),
               z.literal("auth.invitation.issued"),
               z.literal("auth.invitation.accepted"),
-              z.literal("platform.session.started"),
               z.literal("platform.session.started"),
               z.literal("platform.session.ended"),
               z.literal("platform.session.revoked"),
@@ -4030,75 +4028,6 @@ export const responseSchemas = {
             .strict(),
           z
             .object({
-              eventType: z.literal("auth.session.started"),
-              eventVersion: z.literal(2),
-              occurredAt: z.string().datetime({ offset: true }),
-              scope: z.literal("COMPANY"),
-              companyPublicId: z.string().uuid(),
-              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
-              actor: z.union([
-                z
-                  .object({
-                    kind: z.literal("USER"),
-                    publicId: z.string().uuid(),
-                    name: z.union([z.string(), z.null()]),
-                  })
-                  .strict(),
-                z
-                  .object({
-                    kind: z.literal("PLATFORM_USER"),
-                    publicId: z.string().uuid(),
-                    name: z.union([z.string(), z.null()]),
-                  })
-                  .strict(),
-                z
-                  .object({
-                    kind: z.literal("SYSTEM"),
-                    component: z.union([
-                      z.literal("EMAIL_WORKER"),
-                      z.literal("SCHEDULER"),
-                      z.literal("SCRIPT"),
-                    ]),
-                  })
-                  .strict(),
-                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
-                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
-                z.object({ kind: z.literal("ERASED_USER") }).strict(),
-              ]),
-              traceId: z.union([z.string(), z.null()]),
-              origin: z
-                .object({
-                  ip: z.union([z.string(), z.null()]),
-                  userAgent: z.union([z.string(), z.null()]),
-                  country: z.union([z.string(), z.null()]),
-                  city: z.union([z.string(), z.null()]),
-                })
-                .strict(),
-              targets: z.array(
-                z
-                  .object({
-                    targetType: z.string(),
-                    publicId: z.string(),
-                    name: z.union([z.string(), z.null()]).optional(),
-                  })
-                  .strict(),
-              ),
-              details: z
-                .object({
-                  clientType: z.string(),
-                  usedTemporaryCredentials: z.boolean(),
-                  reason: z.union([z.string(), z.null()]),
-                  ipAddress: z.union([z.string(), z.null()]),
-                  country: z.union([z.string(), z.null()]),
-                  city: z.union([z.string(), z.null()]),
-                })
-                .strict(),
-              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
-              recordedAt: z.string().datetime({ offset: true }),
-            })
-            .strict(),
-          z
-            .object({
               eventType: z.literal("auth.session.ended"),
               eventVersion: z.literal(1),
               occurredAt: z.string().datetime({ offset: true }),
@@ -4699,75 +4628,6 @@ export const responseSchemas = {
                   clientType: z.string(),
                   usedTemporaryCredentials: z.boolean(),
                   reason: z.union([z.string(), z.null()]),
-                })
-                .strict(),
-              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
-              recordedAt: z.string().datetime({ offset: true }),
-            })
-            .strict(),
-          z
-            .object({
-              eventType: z.literal("platform.session.started"),
-              eventVersion: z.literal(2),
-              occurredAt: z.string().datetime({ offset: true }),
-              scope: z.literal("PLATFORM"),
-              companyPublicId: z.null(),
-              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
-              actor: z.union([
-                z
-                  .object({
-                    kind: z.literal("USER"),
-                    publicId: z.string().uuid(),
-                    name: z.union([z.string(), z.null()]),
-                  })
-                  .strict(),
-                z
-                  .object({
-                    kind: z.literal("PLATFORM_USER"),
-                    publicId: z.string().uuid(),
-                    name: z.union([z.string(), z.null()]),
-                  })
-                  .strict(),
-                z
-                  .object({
-                    kind: z.literal("SYSTEM"),
-                    component: z.union([
-                      z.literal("EMAIL_WORKER"),
-                      z.literal("SCHEDULER"),
-                      z.literal("SCRIPT"),
-                    ]),
-                  })
-                  .strict(),
-                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
-                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
-                z.object({ kind: z.literal("ERASED_USER") }).strict(),
-              ]),
-              traceId: z.union([z.string(), z.null()]),
-              origin: z
-                .object({
-                  ip: z.union([z.string(), z.null()]),
-                  userAgent: z.union([z.string(), z.null()]),
-                  country: z.union([z.string(), z.null()]),
-                  city: z.union([z.string(), z.null()]),
-                })
-                .strict(),
-              targets: z.array(
-                z
-                  .object({
-                    targetType: z.string(),
-                    publicId: z.string(),
-                    name: z.union([z.string(), z.null()]).optional(),
-                  })
-                  .strict(),
-              ),
-              details: z
-                .object({
-                  clientType: z.string(),
-                  usedTemporaryCredentials: z.boolean(),
-                  reason: z.union([z.string(), z.null()]),
-                  ipAddress: z.union([z.string(), z.null()]),
-                  country: z.union([z.string(), z.null()]),
-                  city: z.union([z.string(), z.null()]),
                 })
                 .strict(),
               recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
@@ -6621,6 +6481,735 @@ export const responseSchemas = {
                     z.literal("PROVISIONING"),
                     z.literal("CUSTOMER_REQUEST"),
                   ]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.branch.created"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.branch.updated"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  previousName: z.string().min(1).max(120),
+                  name: z.string().min(1).max(120),
+                  previousSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.branch.deleted"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.department.created"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.department.updated"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  previousName: z.string().min(1).max(120),
+                  name: z.string().min(1).max(120),
+                  previousSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.department.deleted"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.job.created"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.job.updated"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  previousName: z.string().min(1).max(120),
+                  name: z.string().min(1).max(120),
+                  previousSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.job.deleted"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("auth.session.started"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  clientType: z.string(),
+                  usedTemporaryCredentials: z.boolean(),
+                  reason: z.union([z.string(), z.null()]),
+                  ipAddress: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("platform.session.started"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("PLATFORM"),
+              companyPublicId: z.null(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  clientType: z.string(),
+                  usedTemporaryCredentials: z.boolean(),
+                  reason: z.union([z.string(), z.null()]),
+                  ipAddress: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
                 })
                 .strict(),
               recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),

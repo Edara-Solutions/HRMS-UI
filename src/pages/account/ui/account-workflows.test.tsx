@@ -280,6 +280,11 @@ describe("SELF employment history", () => {
 });
 
 describe("SELF assignment history", () => {
+  /**
+   * @given A Company employee holds the Auditor job and has a Manager and an HR contact.
+   * @when They open their own assignment history.
+   * @then The entry names the job, the Manager and the HR contact, and offers no button or text field.
+   */
   it("shows a Company employee their own assignments read-only, with their Manager and HR by name", async () => {
     const service = companyService();
     service.readAssignmentHistory.mockResolvedValue({
@@ -295,6 +300,8 @@ describe("SELF assignment history", () => {
           job: {
             publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
             name: "Auditor",
+            nameLanguage: "en",
+            secondName: null,
             deleted: false,
           },
           level: "L2",

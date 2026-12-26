@@ -152,7 +152,12 @@ describe("target predicates", () => {
 });
 
 describe("rehire rule", () => {
-  const job = { publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Fax Operator" };
+  const job = {
+    publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+    name: "Fax Operator",
+    nameLanguage: "en" as const,
+    secondName: null,
+  };
   const former = operations.user.responses["200"].parse(
     personBody(peopleIds.colleague, {
       status: "RESIGNED",
@@ -179,9 +184,24 @@ describe("rehire rule", () => {
     expect(deletedAssignmentsToReplace(activeJob, reactivate)).toEqual([]);
   });
 
+  /**
+   * @given A former employee still holds a deleted branch, department and job.
+   * @when Their status is set back to Active.
+   * @then All three fields ask for a replacement, and a cleared field stops asking.
+   */
   it("asks for every deleted branch, department and job the person still holds", () => {
-    const branch = { publicId: "d1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Port Said Office" };
-    const department = { publicId: "e1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Telex Room" };
+    const branch = {
+      publicId: "d1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+      name: "Port Said Office",
+      nameLanguage: "en" as const,
+      secondName: null,
+    };
+    const department = {
+      publicId: "e1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+      name: "Telex Room",
+      nameLanguage: "en" as const,
+      secondName: null,
+    };
     const holdsAll = {
       ...former,
       branchPublicId: branch.publicId,

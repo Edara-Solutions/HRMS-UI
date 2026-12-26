@@ -12,7 +12,12 @@ import { operationNetwork } from "../../../../test/operation-request-mock";
 import { BulkAddDialog } from "./bulk-add-dialog";
 
 const at = "2026-04-01T00:00:00.000Z";
-const recruiter = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Recruiter" };
+const recruiter = {
+  publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
+  name: "Recruiter",
+  nameLanguage: "en" as const,
+  secondName: null,
+};
 
 function renderBulkAdd(permissions: string[], companyTimeZone = "UTC") {
   const net = operationNetwork.install();

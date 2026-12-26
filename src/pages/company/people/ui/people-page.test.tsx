@@ -339,7 +339,12 @@ describe("Company roster", () => {
 });
 
 describe("Bulk assignment change", () => {
-  const auditor = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Auditor" };
+  const auditor = {
+    publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
+    name: "Auditor",
+    nameLanguage: "en" as const,
+    secondName: null,
+  };
   const at = "2026-04-01T00:00:00.000Z";
 
   it("moves everyone chosen to one Job from one effective date and names who was refused", async () => {

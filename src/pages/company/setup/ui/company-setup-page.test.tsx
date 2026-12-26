@@ -74,6 +74,8 @@ function renderSetup({
       items: ["Accountant", "Recruiter"].map((name, index) => ({
         publicId: `6666666${index}-6666-4666-8666-666666666666`,
         name,
+        nameLanguage: "en" as const,
+        secondName: null,
         createdAt: "2026-04-01T00:00:00.000Z",
         updatedAt: "2026-04-01T00:00:00.000Z",
       })),

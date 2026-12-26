@@ -335,6 +335,8 @@
   "company.job.updated": "Job updated",
   "company.job.deleted": "Job deleted",
   "field.previousName": "Previous name",
+  "field.previousSecondName": "Previous second name",
+  "field.secondName": "Second name",
   "field.periodPublicId": "Employment period",
   "field.startDate": "Start date",
   "field.endDate": "End date",

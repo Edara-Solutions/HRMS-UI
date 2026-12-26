@@ -347,6 +347,8 @@
   "company.job.updated": "تم تعديل الوظيفة",
   "company.job.deleted": "تم حذف الوظيفة",
   "field.previousName": "الاسم السابق",
+  "field.previousSecondName": "الاسم الثاني السابق",
+  "field.secondName": "الاسم الثاني",
   "field.periodPublicId": "فترة التوظيف",
   "field.startDate": "تاريخ البدء",
   "field.endDate": "تاريخ الانتهاء",

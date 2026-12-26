@@ -31,6 +31,9 @@ const branchUpdate = "PATCH /api/v1/company/branches/{branchPublicId}";
 const branch = {
   publicId: "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
   name: "HQ",
+  nameLanguage: "en" as const,
+  secondName: null,
+  streetAddress: null,
   city: "Cairo",
   country: "Egypt",
   timeZone: null as string | null,
