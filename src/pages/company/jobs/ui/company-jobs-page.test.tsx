@@ -126,6 +126,25 @@ describe("Company Jobs", () => {
     expect(await screen.findByText("Job saved.")).toBeVisible();
   });
 
+  it("reopens a renamed job with its new name before the refetch ends", async () => {
+    const network = renderJobs([accountant]);
+    network.on("PATCH /api/v1/company/jobs/{jobPublicId}", () => {
+      network.on("GET /api/v1/company/jobs/{jobPublicId}", () => new Promise(() => {}));
+      return { status: 200, body: { ...accountant, name: "Renamed" } };
+    });
+
+    const [edit] = await screen.findAllByRole("button", { name: "Edit" });
+    await waitFor(() => expect(edit).toBeEnabled());
+    fireEvent.click(edit);
+    const name = await screen.findByLabelText("Job name");
+    fireEvent.change(name, { target: { value: "Renamed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save job" }));
+    await screen.findByText("Job saved.");
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+    expect(await screen.findByLabelText("Job name")).toHaveValue("Renamed");
+  });
+
   it("explains that current employees block deletion", async () => {
     const network = renderJobs([accountant]);
     network.on("DELETE /api/v1/company/jobs/{jobPublicId}", (input) => {

@@ -80,6 +80,28 @@ describe("Company Departments", () => {
     expect(await screen.findAllByText("Finance")).not.toHaveLength(0);
   });
 
+  it("reopens a renamed department with its new name before the refetch ends", async () => {
+    const network = renderDepartments([department]);
+    network.on("PATCH /api/v1/company/departments/{departmentPublicId}", () => {
+      network.on(
+        "GET /api/v1/company/departments/{departmentPublicId}",
+        () => new Promise(() => {}),
+      );
+      return { status: 200, body: { ...department, name: "Renamed" } };
+    });
+
+    const [edit] = await screen.findAllByRole("button", { name: "Edit" });
+    await waitFor(() => expect(edit).toBeEnabled());
+    fireEvent.click(edit);
+    const name = await screen.findByLabelText("Department name");
+    fireEvent.change(name, { target: { value: "Renamed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save department" }));
+    await screen.findByText("Department saved.");
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+    expect(await screen.findByLabelText("Department name")).toHaveValue("Renamed");
+  });
+
   it("explains how to resolve an assignment conflict when deleting", async () => {
     const network = renderDepartments([department]);
     network.on("DELETE /api/v1/company/departments/{departmentPublicId}", (input) => {

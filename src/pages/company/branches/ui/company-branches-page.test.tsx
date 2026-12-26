@@ -171,6 +171,25 @@ describe("Company Branches", () => {
     expect(await screen.findByText("Branch saved.")).toBeInTheDocument();
   });
 
+  it("reopens a renamed branch with its new name before the refetch ends", async () => {
+    const network = renderBranches([branch]);
+    network.on("PATCH /api/v1/company/branches/{branchPublicId}", () => {
+      network.on("GET /api/v1/company/branches/{branchPublicId}", () => new Promise(() => {}));
+      return { status: 200, body: { ...branch, name: "Renamed" } };
+    });
+
+    const [edit] = await screen.findAllByRole("button", { name: "Edit" });
+    await waitFor(() => expect(edit).toBeEnabled());
+    fireEvent.click(edit);
+    const name = await screen.findByLabelText("Branch name");
+    fireEvent.change(name, { target: { value: "Renamed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save branch" }));
+    await screen.findByText("Branch saved.");
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+
+    expect(await screen.findByLabelText("Branch name")).toHaveValue("Renamed");
+  });
+
   it("requires a new region after changing the country in Edit Branch", async () => {
     const network = renderBranches([branch]);
     network.on(branchUpdate, (input) => {

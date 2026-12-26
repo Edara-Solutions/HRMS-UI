@@ -70,7 +70,10 @@ export function CompanyBranchesPage() {
   const mutation = useMutation({
     retry: false,
     mutationFn: runBranchMutation,
-    onSuccess: (_, change) => {
+    onSuccess: (saved, change) => {
+      // The dialog may reopen before the refetch ends, and its form reads this once.
+      if (saved)
+        queryClient.setQueryData(companyBranchQuery(identity, saved.publicId).queryKey, saved);
       if (change.kind === "update" && dialog?.kind === "view" && dialog.focusSecondName)
         focusEditOf(change.id);
       setDialog(null);

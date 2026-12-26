@@ -26,23 +26,22 @@ export function companyJobQuery(userPublicId: string, jobPublicId: string) {
   });
 }
 
-export async function runJobMutation(change: JobMutation): Promise<void> {
+/** Resolves to the saved Job, or null once it is deleted. */
+export async function runJobMutation(change: JobMutation): Promise<Job | null> {
   switch (change.kind) {
     case "create":
-      await requestCompanyOperation(operations.createJob, { body: change.draft });
-      return;
+      return requestCompanyOperation(operations.createJob, { body: change.draft });
     case "update":
-      await requestCompanyOperation(operations.updateJob, {
+      return requestCompanyOperation(operations.updateJob, {
         params: { jobPublicId: change.id },
         body: change.patch,
       });
-      return;
     case "remove":
       await sendCompanyCommand(operations.deleteJob, {
         params: { jobPublicId: change.id },
       });
-      return;
+      return null;
     default:
-      return;
+      return null;
   }
 }

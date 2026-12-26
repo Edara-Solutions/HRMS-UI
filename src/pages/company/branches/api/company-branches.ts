@@ -25,20 +25,19 @@ export function companyBranchQuery(userPublicId: string, branchPublicId: string)
   });
 }
 
-export async function runBranchMutation(change: BranchMutation): Promise<void> {
+/** Resolves to the saved Branch, or null once it is deleted. */
+export async function runBranchMutation(change: BranchMutation): Promise<Branch | null> {
   switch (change.kind) {
     case "create":
-      await requestCompanyOperation(operations.createBranch, { body: change.draft });
-      return;
+      return requestCompanyOperation(operations.createBranch, { body: change.draft });
     case "update":
-      await requestCompanyOperation(operations.updateBranch, {
+      return requestCompanyOperation(operations.updateBranch, {
         params: { branchPublicId: change.id },
         body: change.patch,
       });
-      return;
     case "remove":
       await sendCompanyCommand(operations.deleteBranch, { params: { branchPublicId: change.id } });
-      return;
+      return null;
   }
 }
 
