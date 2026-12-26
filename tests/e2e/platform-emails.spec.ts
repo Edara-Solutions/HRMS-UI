@@ -13,6 +13,11 @@ import {
 } from "./platform-communications-fixtures";
 
 for (const crossed of [false, true])
+  /**
+   * @given The Platform fixture exposes the Edara owner invitation and a Company-only email.
+   * @when The operator opens the catalogue in each theme, locale, and viewport combination.
+   * @then The Edara sample stays sandboxed, displays its default revision, and makes no variant requests.
+   */
   test(`catalogue isolation and presentation ${crossed}`, async ({ page }, info) => {
     const arabic = info.project.name === "chromium-rtl";
     const copy = arabic ? ar : en;
@@ -25,6 +30,10 @@ for (const crossed of [false, true])
     await frame.getByText("Open", { exact: true }).click({ force: true });
     expect(await page.evaluate(() => "previewScriptCanary" in window)).toBe(false);
     expect(escapes).toEqual([]);
+    await expect(page.getByText("edara-owner-invitation-v1", { exact: true })).toBeVisible();
+    expect(
+      calls.filter((call) => /\/variants$|\/email-template-variants\//.test(call.key)),
+    ).toEqual([]);
     await page.getByRole("button", { name: copy["locale.ar"], exact: true }).first().click();
     await expect(page.getByText("دعوة إلى الفريق", { exact: true })).toBeVisible();
     await assertCommunicationsLayout(page);
@@ -37,24 +46,6 @@ for (const crossed of [false, true])
       ),
     ).toBe(true);
   });
-test("variant migration confirms an approved replacement", async ({ page }, info) => {
-  const arabic = info.project.name === "chromium-rtl";
-  const copy = arabic ? ar : en;
-  const { calls } = await communicationsBrowser(page, arabic);
-  await page.goto("/platform/emails");
-  await page.getByLabel(copy["variantMigration.selectLegacy"]).selectOption("invitation.legacy");
-  await page.getByLabel(copy.replacement).selectOption("invitation.warm");
-  await page.getByLabel(copy.reason).fill("Retire legacy revision");
-  await page.getByRole("button", { name: copy["variantMigration.migrate"], exact: true }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText("invitation.legacy → invitation.warm");
-  await dialog.getByRole("button", { name: copy["variantMigration.migrate"], exact: true }).click();
-  await expect(page.getByText(copy["result.success"], { exact: true })).toBeVisible();
-  expect(calls.find((call) => call.key.endsWith("/migrate"))?.body).toEqual({
-    toRevisionKey: "invitation.warm",
-    reason: "Retire legacy revision",
-  });
-});
 for (const status of [400, 403, 409, 429, 500])
   test(`test-send ${status} is bounded and not replayed`, async ({ page }, info) => {
     const arabic = info.project.name === "chromium-rtl";

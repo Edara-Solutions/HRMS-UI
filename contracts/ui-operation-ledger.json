@@ -451,7 +451,8 @@
   {
     "key": "GET /api/v1/platform/email-template-variants/{key}/removal-readiness",
     "audience": "platform",
-    "consumers": ["src/pages/platform/emails/api/emails.ts"]
+    "headless": true,
+    "reason": "Template retirement readiness remains available through the backend for operators."
   },
   {
     "key": "GET /api/v1/platform/email-types",
@@ -474,7 +475,8 @@
   {
     "key": "GET /api/v1/platform/email-types/{key}/variants",
     "audience": "platform",
-    "consumers": ["src/pages/platform/emails/api/emails.ts"]
+    "headless": true,
+    "reason": "Company variant inventory remains available through the backend for operators."
   },
   {
     "key": "GET /api/v1/platform/emails/deliveries",
@@ -1042,7 +1044,8 @@
   {
     "key": "POST /api/v1/platform/email-template-variants/{key}/migrate",
     "audience": "platform",
-    "consumers": ["src/pages/platform/emails/api/emails.ts"]
+    "headless": true,
+    "reason": "Template assignment migration remains available through the backend for operators."
   },
   {
     "key": "POST /api/v1/platform/emails/deliveries/{context}/{publicId}/cancel",

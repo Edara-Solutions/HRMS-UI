@@ -23,7 +23,6 @@ import { emailQueries } from "../api/emails";
 import { contextLabel, criticalityLabel, platformEmailTypes } from "../model/emails";
 import { TemplatePreview } from "./template-preview";
 import { TestSendForm } from "./test-send-form";
-import { VariantMigration } from "./variant-migration";
 
 export function PlatformEmailsPage() {
   const { t } = useTranslation("platform-emails");
@@ -169,7 +168,6 @@ function EmailTypeDetail({ type }: { type: ReturnType<typeof platformEmailTypes>
             <>
               {canPreview && <TemplatePreview type={current} />}
               <TestSendForm type={current} />
-              <VariantMigration type={current} />
             </>
           )}
         </QueryPanel>

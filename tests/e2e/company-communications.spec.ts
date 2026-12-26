@@ -137,15 +137,15 @@ async function open(
         return route.fulfill({ json: { ready: false, reason: "NOT_VERIFIED" } });
       case "GET /api/v1/company/email-types":
         return route.fulfill({ json: emailTypesBody() });
-      case "GET /api/v1/company/email-types/company.payslip-ready":
+      case "GET /api/v1/company/email-types/employee-invitation":
         return route.fulfill({ json: emailTypesBody().items[0] });
       case "GET /api/v1/company/email-template-assignments":
         return route.fulfill({ json: { items: [] } });
-      case "GET /api/v1/company/email-types/company.payslip-ready/variants":
+      case "GET /api/v1/company/email-types/employee-invitation/variants":
         return route.fulfill({ json: variantsBody() });
-      case "GET /api/v1/company/email-template-assignments/company.payslip-ready/effective":
+      case "GET /api/v1/company/email-template-assignments/employee-invitation/effective":
         return route.fulfill({ json: effectiveBody() });
-      case "GET /api/v1/company/email-types/company.payslip-ready/preview":
+      case "GET /api/v1/company/email-types/employee-invitation/preview":
         return route.fulfill({
           json: previewBody(url.searchParams.get("locale") === "ar" ? "ar" : "en"),
         });
@@ -247,6 +247,11 @@ test("previews a Company template in an inert frame that loads nothing remote", 
   await expectCalmLayout(page);
 });
 
+/**
+ * @given The Company session can open the catalogue but the employee invitation detail returns a Company-wide restriction.
+ * @when The user opens the invitation template.
+ * @then Editing controls are withheld and self-service recovery remains available.
+ */
 test("a Company-wide refusal on email type detail hides template controls and keeps SELF recovery", async ({
   page,
 }, info) => {
@@ -254,7 +259,7 @@ test("a Company-wide refusal on email type detail hides template controls and ke
   const { requests } = await open(page, {
     arabic,
     overrides: {
-      "GET /api/v1/company/email-types/company.payslip-ready": (route) =>
+      "GET /api/v1/company/email-types/employee-invitation": (route) =>
         route.fulfill({
           status: 403,
           json: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "BLOCKED" }),

@@ -201,6 +201,10 @@ function EmailTypeDetail({ type }: { type: EmailType }) {
   const options = eligibleVariants(type, variants?.items ?? []).filter(
     (variant) => variant.key !== assignment?.templateRevisionKey,
   );
+  const selectedVariant = options.find((variant) => variant.key === variantKey);
+  const templateKey =
+    effective?.templateKey ?? assignment?.templateRevisionKey ?? type.defaultTemplateKey;
+  const isCustomTemplate = templateKey !== type.defaultTemplateKey;
   const command = useMutation({
     retry: false,
     mutationFn: async (action: PendingCommand) => {
@@ -242,14 +246,11 @@ function EmailTypeDetail({ type }: { type: EmailType }) {
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               <span className="break-all font-mono text-xs" dir="ltr">
-                {effective?.templateKey ?? type.defaultTemplateKey}
+                {templateKey}
               </span>
-              <Badge variant={assignment ? "primary" : "default"}>
-                {assignment ? t("templates.custom") : t("templates.default")}
+              <Badge variant={isCustomTemplate ? "primary" : "default"}>
+                {isCustomTemplate ? t("templates.custom") : t("templates.default")}
               </Badge>
-              {effective?.deprecated && (
-                <Badge variant="warning">{t("templates.deprecated")}</Badge>
-              )}
             </div>
             {assign.state !== "hidden" && (
               <div className="flex flex-wrap items-end gap-2">
@@ -257,7 +258,7 @@ function EmailTypeDetail({ type }: { type: EmailType }) {
                   <Label htmlFor="template-variant">{t("templates.chooseVariant")}</Label>
                   <EnumSelect
                     id="template-variant"
-                    value={variantKey}
+                    value={selectedVariant?.key}
                     placeholder={
                       options.length ? t("templates.variantPlaceholder") : t("templates.noVariants")
                     }
@@ -271,8 +272,11 @@ function EmailTypeDetail({ type }: { type: EmailType }) {
                 <Button
                   intent="action"
                   size="sm"
-                  disabled={assign.state === "disabled" || !variantKey || command.isPending}
-                  onClick={() => variantKey && setPending({ kind: "assign", variantKey })}
+                  disabled={assign.state === "disabled" || !selectedVariant || command.isPending}
+                  onClick={() =>
+                    selectedVariant &&
+                    setPending({ kind: "assign", variantKey: selectedVariant.key })
+                  }
                 >
                   {t("templates.assign")}
                 </Button>
