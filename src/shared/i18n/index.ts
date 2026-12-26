@@ -10,3 +10,4 @@ export {
   otherLanguage,
   sortByEntryName,
 } from "./entry-name";
+export { jobTitleParts } from "./job-title";

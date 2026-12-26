@@ -40,6 +40,8 @@ export function EntryNameFields({
   const [open, setOpen] = useState(() => focusSecondName || getValues("secondName") !== "");
   const [focusRequested, setFocusRequested] = useState(focusSecondName);
   const language = otherLanguage(name.trim() ? nameLanguageOf(name) : locale);
+  // A second name can arrive after opening, when the record is read again; once shown it stays.
+  if (!open && secondName !== "") setOpen(true);
   const refusedField = refusal?.field;
   const showSecond = open || refusedField === "secondName";
 

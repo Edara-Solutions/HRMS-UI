@@ -72,6 +72,26 @@ export const otherOwner = {
   ownerContinuity: { holdsOwnerRole: true, isLastUsableOwner: false },
 } as const;
 
+/** A Level as a person or assignment record embeds it, and as the Level list returns it. */
+export const seniorLevel = {
+  publicId: "a1b2c3d4-0000-4a1b-8c2d-000000000001",
+  name: "Senior",
+  nameLanguage: "en",
+  secondName: "خبير",
+} as const;
+
+export function levelListBody(...levels: readonly Record<string, unknown>[]) {
+  return {
+    items: levels.map((level, index) => ({
+      ...level,
+      position: index + 1,
+      heldBy: 0,
+      createdAt: at,
+      updatedAt: at,
+    })),
+  };
+}
+
 export function rosterBody(publicIds: readonly string[], totalPages = 1) {
   return {
     items: publicIds.map((publicId) => personBody(publicId)),

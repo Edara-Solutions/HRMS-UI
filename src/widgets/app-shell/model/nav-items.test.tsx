@@ -23,11 +23,24 @@ describe("sidebar group map", () => {
     },
   );
 
+  /**
+   * @given A Company Owner.
+   * @when The sidebar groups are built.
+   * @then Every Company workflow sits in its agreed group.
+   */
   it("places the Owner's Company workflows in the agreed groups with dev labels", () => {
     expect(outline(buildNavGroups(company([], true), "en"))).toEqual([
       [
         "Overview",
-        ["Dashboard", "Company profile", "Setup checklist", "Branches", "Departments", "Jobs"],
+        [
+          "Dashboard",
+          "Company profile",
+          "Setup checklist",
+          "Branches",
+          "Departments",
+          "Jobs",
+          "Levels",
+        ],
       ],
       ["Workforce", ["People", "Roles"]],
       ["Operations", ["Email settings", "Notification routing", "Audit Log"]],

@@ -149,6 +149,7 @@ export function latestLeavingDateOf(
 export interface AssignmentChange {
   branchPublicId?: string | null;
   departmentPublicId?: string | null;
+  levelPublicId?: string | null;
   jobPublicId?: string | null;
   effectiveDate: string;
 }
@@ -164,6 +165,7 @@ export function assignmentChangeItems(
     ...(change.departmentPublicId !== undefined && {
       departmentPublicId: change.departmentPublicId,
     }),
+    ...(change.levelPublicId !== undefined && { levelPublicId: change.levelPublicId }),
     ...(change.jobPublicId !== undefined && { jobPublicId: change.jobPublicId }),
     ...(change.effectiveDate !== "" && { assignmentEffectiveDate: change.effectiveDate }),
   }));

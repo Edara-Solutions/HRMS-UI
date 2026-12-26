@@ -46,7 +46,7 @@ export const personFormSchema = z
     branchPublicId: z.string().uuid().nullable(),
     departmentPublicId: z.string().uuid().nullable(),
     jobPublicId: z.string().uuid().nullable(),
-    level: z.string().trim().max(80, "tooLong"),
+    levelPublicId: z.string().uuid().nullable(),
     hireDate: z.string().trim().min(1, "required"),
     terminationDate: z.string().trim(),
     terminationNote: z.string().trim().max(employmentNoteMaxLength, "tooLong"),
@@ -81,7 +81,7 @@ export function toPersonForm(person: PersonRecord): PersonFormValues {
     branchPublicId: person.branchPublicId ?? null,
     departmentPublicId: person.departmentPublicId ?? null,
     jobPublicId: person.job?.publicId ?? null,
-    level: person.level ?? "",
+    levelPublicId: person.level?.publicId ?? null,
     hireDate: person.hireDate.slice(0, 10),
     terminationDate: person.terminationDate?.slice(0, 10) ?? "",
     terminationNote: person.terminationNote ?? "",
@@ -99,7 +99,7 @@ const assignmentFields = [
   "branchPublicId",
   "departmentPublicId",
   "jobPublicId",
-  "level",
+  "levelPublicId",
   "employmentType",
   "workLocation",
   "managerPublicId",
@@ -126,6 +126,7 @@ export function isReactivation(from: PersonRecord["status"], to: PersonRecord["s
 const heldFields = [
   { field: "branchPublicId", reference: "branch" },
   { field: "departmentPublicId", reference: "department" },
+  { field: "levelPublicId", reference: "level" },
   { field: "jobPublicId", reference: "job" },
 ] as const;
 export type HeldField = (typeof heldFields)[number]["field"];
@@ -166,7 +167,7 @@ export function buildPersonUpdate(
   if (dirty.branchPublicId) update.branchPublicId = values.branchPublicId;
   if (dirty.departmentPublicId) update.departmentPublicId = values.departmentPublicId;
   if (dirty.jobPublicId) update.jobPublicId = values.jobPublicId;
-  if (dirty.level) update.level = values.level || null;
+  if (dirty.levelPublicId) update.levelPublicId = values.levelPublicId;
   if (dirty.hireDate) update.hireDate = values.hireDate;
   if (dirty.status) update.status = values.status;
   if (dirty.employmentType) update.employmentType = values.employmentType;

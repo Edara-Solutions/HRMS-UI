@@ -55,12 +55,35 @@ function lowerFirst(value: string): string {
   return value.charAt(0).toLowerCase() + value.slice(1);
 }
 
+/** A `changes` object of `{ previous, current }` pairs, one for each field that moved. */
+function isChangeSet(
+  value: unknown,
+): value is Record<string, { previous: unknown; current: unknown }> {
+  return (
+    isRecord(value) &&
+    Object.values(value).every(
+      (change) => isRecord(change) && "previous" in change && "current" in change,
+    )
+  );
+}
+
 export function collectTransitions(details: Record<string, unknown>): {
   transitions: Transition[];
   consumedKeys: Set<string>;
 } {
   const transitions: Transition[] = [];
   const consumedKeys = new Set<string>();
+
+  if (isChangeSet(details.changes)) {
+    consumedKeys.add("changes");
+    for (const [field, { previous, current }] of Object.entries(details.changes))
+      transitions.push({
+        beforeKey: `previous ${field}`,
+        afterKey: field,
+        before: previous,
+        after: current,
+      });
+  }
 
   for (const [beforeKey, before] of Object.entries(details)) {
     const match = /^(previous|before|from)([A-Z].+)$/.exec(beforeKey);

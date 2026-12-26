@@ -420,6 +420,36 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-jobs:delete",
   },
+  "GET /api/v1/company/levels": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-levels:read",
+  },
+  "POST /api/v1/company/levels": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-levels:create",
+  },
+  "GET /api/v1/company/levels/{levelPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-levels:read",
+  },
+  "PATCH /api/v1/company/levels/{levelPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-levels:update",
+  },
+  "DELETE /api/v1/company/levels/{levelPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-levels:delete",
+  },
+  "PUT /api/v1/company/levels/{levelPublicId}/position": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-levels:update",
+  },
   "GET /api/v1/company/profile": {
     audience: "company",
     authorization: "C",

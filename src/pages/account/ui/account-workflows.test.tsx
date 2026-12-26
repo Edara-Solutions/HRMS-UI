@@ -281,9 +281,9 @@ describe("SELF employment history", () => {
 
 describe("SELF assignment history", () => {
   /**
-   * @given A Company employee holds the Auditor job and has a Manager and an HR contact.
+   * @given A Company employee holds the Senior level and Auditor job and has a Manager and an HR contact.
    * @when They open their own assignment history.
-   * @then The entry names the job, the Manager and the HR contact, and offers no button or text field.
+   * @then The entry names the Job Title, the Manager and the HR contact, and offers no button or text field.
    */
   it("shows a Company employee their own assignments read-only, with their Manager and HR by name", async () => {
     const service = companyService();
@@ -304,7 +304,13 @@ describe("SELF assignment history", () => {
             secondName: null,
             deleted: false,
           },
-          level: "L2",
+          level: {
+            publicId: "a1b2c3d4-0000-4a1b-8c2d-000000000001",
+            name: "Senior",
+            nameLanguage: "en",
+            secondName: null,
+            deleted: false,
+          },
           employmentType: "FULL_TIME",
           workLocation: "REMOTE",
           manager: {
@@ -326,7 +332,7 @@ describe("SELF assignment history", () => {
 
     const history = await screen.findByRole("region", { name: "Assignment history" });
     const [entry] = await within(history).findAllByRole("listitem");
-    expect(entry).toHaveTextContent("Auditor");
+    expect(entry).toHaveTextContent("Senior Auditor");
     expect(entry).toHaveTextContent("Karim Kamal");
     expect(entry).toHaveTextContent("Hala Fouad");
     expect(within(history).queryByRole("button")).toBeNull();

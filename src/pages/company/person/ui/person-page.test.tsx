@@ -12,11 +12,13 @@ import { accessPolicyBody } from "../../../../test/company-organization-fixtures
 import {
   assignmentBody,
   lastUsableOwner,
+  levelListBody,
   otherOwner,
   peopleCanaries,
   peopleIds,
   personBody,
   rolesBody,
+  seniorLevel,
   sessionsBody,
 } from "../../../../test/company-people-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
@@ -167,20 +169,25 @@ async function chooseOption(combobox: string, option: string) {
 }
 
 describe("Company person detail", () => {
+  /**
+   * @given An administrator on an employee's page.
+   * @when Only the phone is changed and saved.
+   * @then The update carries the phone alone.
+   */
   it("saves only edited allow-listed fields by public ID", async () => {
     const net = renderPerson();
     net.on("PATCH /api/v1/company/users/{publicId}", () => ({
       status: 200,
-      body: personBody(peopleIds.colleague, { level: "L3" }),
+      body: personBody(peopleIds.colleague, { phone: "+201" }),
     }));
-    const level = await screen.findByLabelText("Level");
-    await waitFor(() => expect(level).toBeEnabled());
-    fireEvent.change(level, { target: { value: "L3" } });
+    const phone = await screen.findByLabelText("Phone");
+    await waitFor(() => expect(phone).toBeEnabled());
+    fireEvent.change(phone, { target: { value: "+201" } });
     fireEvent.click(screen.getByRole("button", { name: "Save details" }));
     expect(await screen.findByText("Details saved.")).toBeInTheDocument();
     expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toEqual({
       params: { publicId: peopleIds.colleague },
-      body: { level: "L3" },
+      body: { phone: "+201" },
     });
   });
 
@@ -514,11 +521,17 @@ describe("Company person leaving and rehire", () => {
     return net;
   }
 
+  /**
+   * @given A former employee still holding a deleted job.
+   * @when Their page is opened without changing the status.
+   * @then The job is named and marked deleted, and saving is not blocked.
+   */
   it("shows a former employee's deleted job by name with no forced choice", async () => {
     renderFormerHolder();
 
-    expect(await screen.findByText("Fax Operator")).toBeVisible();
-    expect(screen.getByText("Deleted")).toBeVisible();
+    const details = await screen.findByRole("region", { name: "Details" });
+    expect(await within(details).findByText("Fax Operator")).toBeVisible();
+    expect(within(details).getByText("Deleted")).toBeVisible();
     expect(screen.queryByText(/can’t be reactivated/)).toBeNull();
     expect(await screen.findByText("Change job…")).toBeVisible();
     expect(screen.queryByText("Select an active job…")).toBeNull();
@@ -870,20 +883,28 @@ describe("Company person assignments", () => {
     );
   });
 
+  /**
+   * @given An employee without a Level.
+   * @when A Level is picked and HR backdates the effective date.
+   * @then The date starts at today and only the backdated day is sent with the Level.
+   */
   it("dates an assignment change from today unless HR backdates it, and sends only a backdated day", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-04-10T12:00:00Z"));
     try {
-      const net = renderPerson();
+      const net = renderPerson({ permissions: [...administrator, "company-levels:read"] });
+      net.on("GET /api/v1/company/levels", () => ({
+        status: 200,
+        body: levelListBody(seniorLevel),
+      }));
       net.on("PATCH /api/v1/company/users/{publicId}", () => ({
         status: 200,
-        body: personBody(peopleIds.colleague, { level: "L3" }),
+        body: personBody(peopleIds.colleague, { level: { ...seniorLevel, deleted: false } }),
       }));
-      const level = await screen.findByLabelText("Level");
-      await waitFor(() => expect(level).toBeEnabled());
+      await screen.findByRole("combobox", { name: "Level" });
       expect(screen.queryByLabelText("Effective from")).not.toBeInTheDocument();
 
-      fireEvent.change(level, { target: { value: "L3" } });
+      await chooseOption("Level", "Senior");
       const effective = await screen.findByLabelText("Effective from");
       expect(effective).toHaveValue("2026-04-10");
       expect(effective).toHaveAttribute("max", "2026-04-10");
@@ -894,7 +915,7 @@ describe("Company person assignments", () => {
       expect(await screen.findByText("Details saved.")).toBeInTheDocument();
       expect(net.calls.find((call) => call.key.startsWith("PATCH"))?.input).toEqual({
         params: { publicId: peopleIds.colleague },
-        body: { level: "L3", assignmentEffectiveDate: "2026-03-15" },
+        body: { levelPublicId: seniorLevel.publicId, assignmentEffectiveDate: "2026-03-15" },
       });
     } finally {
       vi.useRealTimers();
@@ -1032,7 +1053,7 @@ describe("Company person catalog names for an Arabic reader", () => {
   /**
    * @given An Arabic reader who may not edit, and an employee holding a job with both names and a deleted department with one.
    * @when The details and the assignment history are shown.
-   * @then Both name the job in Arabic and keep the department's only name.
+   * @then Both name the job in Arabic, the history in its title and its row, and keep the department's only name.
    */
   it("names held entries and history in the reader's language", async () => {
     usePreferencesStore.setState({ locale: "ar" });
@@ -1048,7 +1069,192 @@ describe("Company person catalog names for an Arabic reader", () => {
     expect(within(details).getByText("محاسب")).toBeInTheDocument();
     expect(within(details).getByText("Auditor")).toBeInTheDocument();
     const history = await screen.findByRole("region", { name: "Assignment history" });
-    expect(await within(history).findByText("محاسب")).toBeInTheDocument();
+    // Once in the entry's Job Title and once in its Job row.
+    expect(await within(history).findAllByText("محاسب")).toHaveLength(2);
     expect(within(history).getByText("Auditor")).toBeInTheDocument();
+  });
+});
+
+describe("Company person Level and Job Title", () => {
+  const junior = {
+    publicId: "a1b2c3d4-0000-4a1b-8c2d-000000000002",
+    name: "Junior",
+    nameLanguage: "en" as const,
+    secondName: "مبتدئ",
+  };
+  const retired = {
+    publicId: "a1b2c3d4-0000-4a1b-8c2d-000000000003",
+    name: "Grade B",
+    nameLanguage: "en" as const,
+    secondName: null,
+    deleted: true,
+  };
+  const accountant = {
+    publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+    name: "Accountant",
+    nameLanguage: "en" as const,
+    secondName: "محاسب",
+    deleted: false,
+  };
+  const senior = { ...seniorLevel, deleted: false };
+
+  function renderWithLevels(person: Record<string, unknown>) {
+    const net = renderPerson({
+      permissions: [...administrator, "company-levels:read"],
+      person,
+    });
+    net.on("GET /api/v1/company/levels", () => ({
+      status: 200,
+      body: levelListBody(junior, seniorLevel),
+    }));
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague),
+    }));
+    return net;
+  }
+
+  const patchBody = (net: ReturnType<typeof renderPerson>) =>
+    net.calls.find((call) => call.key.startsWith("PATCH"))?.input;
+
+  /**
+   * @given An employee holding a Level.
+   * @when The Level is cleared and the details are saved.
+   * @then The update sends an empty Level.
+   */
+  it("clears a Level", async () => {
+    const net = renderWithLevels({ level: senior });
+    await chooseOption("Level", "No level");
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(patchBody(net)).toMatchObject({ body: { levelPublicId: null } });
+  });
+
+  /**
+   * @given A former employee still holding a deleted Level.
+   * @when They are reactivated and an active Level is then chosen.
+   * @then Saving waits for the replacement and sends it.
+   */
+  it("asks for an active Level before rehiring", async () => {
+    const net = renderWithLevels({
+      status: "RESIGNED",
+      terminationDate: "2025-06-30",
+      level: retired,
+    });
+    const details = await screen.findByRole("region", { name: "Details" });
+    expect(await within(details).findByText("Deleted")).toBeVisible();
+
+    await chooseOption("Status", "Active");
+
+    expect(screen.getByText("Choose an active level or No level.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Save details" })).toBeDisabled();
+    await chooseOption("Level", "Junior");
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(patchBody(net)).toMatchObject({
+      body: { status: "ACTIVE", levelPublicId: junior.publicId },
+    });
+  });
+
+  /**
+   * @given A Level that was deleted after the list was read.
+   * @when The server refuses it on save.
+   * @then The Level field says it is no longer available.
+   */
+  it("shows the server's refusal on the Level field", async () => {
+    const net = renderWithLevels({});
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: ["/levelPublicId"] }),
+    }));
+    await chooseOption("Level", "Senior");
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(
+      await screen.findByText("Select an active level. This one is no longer available."),
+    ).toBeInTheDocument();
+    // The list is read again, so the refused Level stops being offered.
+    await waitFor(() => expect(net.count("GET /api/v1/company/levels")).toBe(2));
+  });
+
+  /**
+   * @given A former employee holding a deleted Level, and a reader who cannot get the Level list.
+   * @when They clear the Level and reactivate the employee.
+   * @then The cleared Level is sent with the return.
+   */
+  it.each([
+    ["without permission to read Levels", []],
+    ["when the Level list fails", ["company-levels:read"]],
+  ])("lets a deleted Level be cleared %s", async (_, extra) => {
+    const net = renderPerson({
+      permissions: [...administrator, ...extra],
+      person: { status: "RESIGNED", terminationDate: "2025-06-30", level: retired },
+    });
+    net.on("GET /api/v1/company/levels", () => ({ status: 500, body: problemBody(500) }));
+    net.on("PATCH /api/v1/company/users/{publicId}", () => ({
+      status: 200,
+      body: personBody(peopleIds.colleague),
+    }));
+    await chooseOption("Status", "Active");
+    expect(screen.getByRole("button", { name: "Save details" })).toBeDisabled();
+
+    await chooseOption("Level", "No level");
+    fireEvent.click(screen.getByRole("button", { name: "Save details" }));
+
+    expect(await screen.findByText("Details saved.")).toBeInTheDocument();
+    expect(patchBody(net)).toMatchObject({ body: { status: "ACTIVE", levelPublicId: null } });
+  });
+
+  /**
+   * @given An employee with a Level, a Job, both or neither, read in either language.
+   * @when Their page is shown to someone who may not edit it.
+   * @then The header and the details show one Job Title, or none, and no separate Level.
+   */
+  it.each([
+    ["en", senior, accountant, "Senior Accountant"],
+    ["ar", senior, accountant, "محاسب خبير"],
+    ["en", null, null, null],
+  ] as const)("shows the Job Title in %s", async (locale, level, job, title) => {
+    usePreferencesStore.setState({ locale });
+    renderPerson({ permissions: ["users:read"], person: { level, job } });
+    const heading = await screen.findByRole("heading", { level: 1, name: "Omar Nabil" });
+    const header = heading.parentElement;
+    const details = screen.getByText("EMP-7").closest("dl");
+
+    expect(header?.querySelector("p")?.textContent ?? null).toBe(title);
+    expect(
+      [...(details?.querySelectorAll("dd") ?? [])].filter((cell) => cell.textContent === title),
+    ).toHaveLength(title === null ? 0 : 1);
+    expect(screen.queryByText("Level")).toBeNull();
+  });
+
+  /**
+   * @given An employee promoted from one Level to another.
+   * @when Their assignment history is shown.
+   * @then Each period is titled with the Level and Job it had.
+   */
+  it("titles each past period with its own Level and Job", async () => {
+    renderPerson({
+      assignments: [
+        assignmentEntry({
+          publicId: "a0000000-0000-4000-8000-000000000002",
+          effectiveFrom: "2026-03-01",
+          level: senior,
+          job: accountant,
+        }),
+        assignmentEntry({
+          effectiveTo: "2026-03-01",
+          level: { ...junior, deleted: false },
+          job: accountant,
+        }),
+      ],
+    });
+    const history = await screen.findByRole("region", { name: "Assignment history" });
+    const titles = (await within(history).findAllByRole("listitem")).map(
+      (entry) => entry.querySelector("p")?.textContent,
+    );
+    expect(titles).toEqual(["Senior Accountant", "Junior Accountant"]);
   });
 });

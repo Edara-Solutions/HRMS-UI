@@ -309,7 +309,7 @@
   "field.accessSessionPublicId": "Access Session",
   "field.actions": "Permissions",
   "field.addedActions": "Added permissions",
-  "field.assignmentPublicId": "Role assignment",
+  "field.assignmentPublicId": "Assignment",
   "field.expiresAt": "Expires at",
   "field.fields": "Changed fields",
   "field.portal": "Portal",
@@ -353,5 +353,11 @@
   "field.level": "Level",
   "field.manager": "Manager",
   "field.timeZone": "Timezone",
-  "field.workLocation": "Work location"
+  "field.workLocation": "Work location",
+  "company.level.created": "Level created",
+  "company.level.updated": "Level updated",
+  "company.level.moved": "Level moved",
+  "company.level.deleted": "Level deleted",
+  "field.position": "Position",
+  "field.previousPosition": "Previous position"
 }

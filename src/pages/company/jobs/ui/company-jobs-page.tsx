@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import {
   editButtonProps,
+  EntryNameForm,
   EntryNameStack,
   useDuplicateName,
   useEditFocus,
@@ -29,7 +30,6 @@ import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { companyJobQuery, type Job, runJobMutation } from "../api/company-jobs";
-import { JobForm } from "./job-form";
 
 type JobDialog = { kind: "add" } | { kind: "view"; job: Job; focusSecondName?: boolean };
 
@@ -227,7 +227,11 @@ export function CompanyJobsPage() {
           </div>
         )}
         {canEdit && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
-          <JobForm
+          <EntryNameForm
+            idPrefix="job"
+            label={t("jobs.field.name")}
+            requiredMessage={t("jobs.error.required")}
+            saveLabel={t("jobs.save")}
             key={jobId}
             initial={jobId ? detail.data : undefined}
             busy={mutation.isPending}

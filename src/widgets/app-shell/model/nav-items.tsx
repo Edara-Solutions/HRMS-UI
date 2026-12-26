@@ -14,6 +14,7 @@ import {
   History,
   IdCard,
   KeyRound,
+  Layers,
   LayoutDashboard,
   Mail,
   MailCheck,
@@ -82,6 +83,7 @@ const groupMap: Record<AudienceName, GroupSpec[]> = {
         { path: "branches", icon: <Building2 size={17} /> },
         { path: "departments", icon: <Network size={17} /> },
         { path: "jobs", icon: <BriefcaseBusiness size={17} /> },
+        { path: "levels", icon: <Layers size={17} /> },
       ],
     },
     {

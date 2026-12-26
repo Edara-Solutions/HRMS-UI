@@ -24,6 +24,7 @@ import { DataTable } from "@/shared/ui/data-table";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { Input } from "@/shared/ui/input";
+import { JobTitle } from "@/shared/ui/job-title";
 import { Label } from "@/shared/ui/label";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { employmentNoteMaxLength } from "@/widgets/employment-history";
@@ -53,6 +54,7 @@ interface CompanyPeoplePageProps {
 
 export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
   const { t } = useTranslation("people");
+  const { t: tOrganization } = useTranslation("organization");
   const locale = usePreferencesStore((state) => state.locale);
   const navigate = useNavigate();
   const access = useCompanyAccess();
@@ -335,7 +337,7 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
               </Button>
             </>
           )}
-          {canBulkUpdate.state !== "hidden" && (
+          {canBulkUpdate.state !== "hidden" && !access.facts.supportDelegate && (
             <Button
               intent="action"
               disabled={canBulkUpdate.state === "disabled" || bulk.isPending}
@@ -455,6 +457,15 @@ export function CompanyPeoplePage({ search }: CompanyPeoplePageProps) {
                       </Link>
                       {person.publicId === self && (
                         <Badge variant="primary">{t("roster.you")}</Badge>
+                      )}
+                      {(person.level || person.job) && (
+                        <span className="w-full min-w-0 break-words text-xs text-[var(--color-text-muted)]">
+                          <JobTitle
+                            level={person.level}
+                            job={person.job}
+                            deletedLabel={tOrganization("catalog.deleted")}
+                          />
+                        </span>
                       )}
                     </span>
                   ),

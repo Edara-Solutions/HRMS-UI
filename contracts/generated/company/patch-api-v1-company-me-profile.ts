@@ -20,7 +20,18 @@ export const responseSchemas = {
     .object({
       employeeCode: z.string(),
       phone: z.union([z.string(), z.null()]),
-      level: z.union([z.string(), z.null()]),
+      level: z.union([
+        z
+          .object({
+            publicId: z.string().uuid(),
+            name: z.string(),
+            nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+            secondName: z.union([z.string(), z.null()]),
+            deleted: z.boolean(),
+          })
+          .strict(),
+        z.null(),
+      ]),
       hireDate: z.union([z.string(), z.null()]),
       locale: z.string(),
       timezone: z.union([z.string(), z.null()]),

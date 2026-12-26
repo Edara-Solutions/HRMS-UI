@@ -150,6 +150,31 @@ describe("Company Jobs", () => {
     expect(await screen.findByLabelText("Job name")).toHaveValue("Renamed");
   });
 
+  /**
+   * @given A job a colleague renames after this reader last opened it.
+   * @when It is opened again, and the name is typed over before the fresh record arrives.
+   * @then The untouched second name follows the record and the typed name stays.
+   */
+  it("follows a colleague's rename when job Edit is reopened", async () => {
+    const network = renderJobs([accountant]);
+    const [edit] = await screen.findAllByRole("button", { name: "Edit" });
+    await waitFor(() => expect(edit).toBeEnabled());
+    fireEvent.click(edit);
+    await screen.findByLabelText("Job name");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    const reply = Promise.withResolvers<{ status: number; body: unknown }>();
+    network.on("GET /api/v1/company/jobs/{jobPublicId}", () => reply.promise);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0] as HTMLElement);
+    const name = await screen.findByLabelText("Job name");
+    fireEvent.change(name, { target: { value: "Typed" } });
+    reply.resolve({ status: 200, body: { ...accountant, name: "Renamed", secondName: "محاسب" } });
+
+    expect(await screen.findByLabelText("Arabic name (optional)")).toHaveValue("محاسب");
+    expect(name).toHaveValue("Typed");
+  });
+
   it("explains that current employees block deletion", async () => {
     const network = renderJobs([accountant]);
     network.on("DELETE /api/v1/company/jobs/{jobPublicId}", (input) => {

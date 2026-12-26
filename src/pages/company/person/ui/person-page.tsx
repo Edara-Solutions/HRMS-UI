@@ -16,6 +16,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { JobTitle } from "@/shared/ui/job-title";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { personQueries, personRoots } from "../api/person";
@@ -96,6 +97,7 @@ function PersonWorkspace({
   canReadRoles: boolean;
 }) {
   const { t } = useTranslation("people");
+  const { t: tOrganization } = useTranslation("organization");
   const navigate = useNavigate();
   const access = useCompanyAccess();
   const actor = access.user;
@@ -126,6 +128,15 @@ function PersonWorkspace({
         </Badge>
         {target.holdsOwnerRole && <Badge variant="primary">{t("person.owner")}</Badge>}
         {target.self && <Badge variant="default">{t("roster.you")}</Badge>}
+        {(person.level || person.job) && (
+          <p className="w-full min-w-0 break-words text-sm text-[var(--color-text-muted)]">
+            <JobTitle
+              level={person.level}
+              job={person.job}
+              deletedLabel={tOrganization("catalog.deleted")}
+            />
+          </p>
+        )}
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">

@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
+import { CompanyLevelPicker } from "@/features/company-level-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
@@ -18,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { EnumSelect } from "@/shared/ui/enum-select";
 import { InfoTip } from "@/shared/ui/info-tip";
 import { Input } from "@/shared/ui/input";
+import { JobTitle } from "@/shared/ui/job-title";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import { employmentNoteMaxLength } from "@/widgets/employment-history";
@@ -44,15 +46,7 @@ import {
 } from "../model/person";
 import { CompanyPersonPicker } from "./company-person-picker";
 
-const textFields = [
-  "firstName",
-  "lastName",
-  "email",
-  "employeeCode",
-  "phone",
-  "level",
-  "hireDate",
-] as const;
+const textFields = ["firstName", "lastName", "email", "employeeCode", "phone", "hireDate"] as const;
 const ltrFields: readonly string[] = ["email", "employeeCode", "phone", "hireDate"];
 
 interface Feedback {
@@ -63,7 +57,6 @@ interface Feedback {
 const heldReferences = [
   { reference: "branch", label: "branches.field.branch" },
   { reference: "department", label: "departments.field.department" },
-  { reference: "job", label: "jobs.field.job" },
 ] as const;
 
 export function PersonProfileForm({
@@ -97,23 +90,26 @@ export function PersonProfileForm({
       ),
   });
   const editable = availability.state === "enabled" && !save.isPending;
-  const [status, branchPublicId, departmentPublicId, jobPublicId, hireDate] = form.watch([
-    "status",
-    "branchPublicId",
-    "departmentPublicId",
-    "jobPublicId",
-    "hireDate",
-  ]);
+  const [status, branchPublicId, departmentPublicId, levelPublicId, jobPublicId, hireDate] =
+    form.watch([
+      "status",
+      "branchPublicId",
+      "departmentPublicId",
+      "levelPublicId",
+      "jobPublicId",
+      "hireDate",
+    ]);
   const returnProblem = returnDateProblem(person, { status, hireDate });
   const pendingReplacements = deletedAssignmentsToReplace(person, {
     status,
     branchPublicId,
     departmentPublicId,
+    levelPublicId,
     jobPublicId,
   });
   const blockedByRehire = pendingReplacements.length > 0 || returnProblem !== null;
   // The rehire guard explains itself first; a server refusal naming the field comes second.
-  function heldError(field: HeldField, catalog: "branches" | "departments" | "jobs") {
+  function heldError(field: HeldField, catalog: "branches" | "departments" | "levels" | "jobs") {
     if (pendingReplacements.includes(field)) return tOrganization(`${catalog}.error.replace`);
     if (form.formState.errors[field]) return tOrganization(`${catalog}.error.rejected`);
     return undefined;
@@ -167,7 +163,7 @@ export function PersonProfileForm({
           <CardTitle id="person-details">{t("person.details")}</CardTitle>
         </CardHeader>
         <CardContent className="p-[18px]">
-          <dl className="grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
             {textFields.map((name) => (
               <div key={name} className="min-w-0 space-y-1">
                 <dt className="text-xs text-[var(--color-text-muted)]">{t(`field.${name}`)}</dt>
@@ -189,6 +185,18 @@ export function PersonProfileForm({
                 </div>
               );
             })}
+            {(person.level || person.job) && (
+              <div className="min-w-0 space-y-1">
+                <dt className="text-xs text-[var(--color-text-muted)]">{t("person.jobTitle")}</dt>
+                <dd className="break-words">
+                  <JobTitle
+                    level={person.level}
+                    job={person.job}
+                    deletedLabel={tOrganization("catalog.deleted")}
+                  />
+                </dd>
+              </div>
+            )}
           </dl>
         </CardContent>
       </Card>
@@ -200,7 +208,11 @@ export function PersonProfileForm({
         <CardTitle id="person-details">{t("person.details")}</CardTitle>
       </CardHeader>
       <CardContent className="p-[18px]">
-        <form noValidate className="grid gap-4 sm:grid-cols-2" onSubmit={form.handleSubmit(submit)}>
+        <form
+          noValidate
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+          onSubmit={form.handleSubmit(submit)}
+        >
           {availability.state === "disabled" && (
             <p className="text-sm text-[var(--color-text-muted)] sm:col-span-2">
               {t(`restriction.${availability.reason}`)}
@@ -292,6 +304,20 @@ export function PersonProfileForm({
                 held={person.department}
                 onChange={field.onChange}
                 error={heldError("departmentPublicId", "departments")}
+                disabled={!editable || access.facts.supportDelegate}
+              />
+            )}
+          />
+          <Controller
+            name="levelPublicId"
+            control={form.control}
+            render={({ field }) => (
+              <CompanyLevelPicker
+                id="person-level"
+                value={field.value}
+                held={person.level}
+                onChange={field.onChange}
+                error={heldError("levelPublicId", "levels")}
                 disabled={!editable || access.facts.supportDelegate}
               />
             )}

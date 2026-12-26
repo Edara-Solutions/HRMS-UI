@@ -10,6 +10,11 @@
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
   },
   {
+    "key": "DELETE /api/v1/company/levels/{levelPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
+  },
+  {
     "key": "DELETE /api/v1/company/jobs/{jobPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
@@ -148,6 +153,11 @@
     "consumers": ["src/features/company-department-picker/api/company-departments.ts"]
   },
   {
+    "key": "GET /api/v1/company/levels",
+    "audience": "company",
+    "consumers": ["src/features/company-level-picker/api/company-levels.ts"]
+  },
+  {
     "key": "GET /api/v1/company/jobs",
     "audience": "company",
     "consumers": ["src/features/company-job-picker/api/company-jobs.ts"]
@@ -156,6 +166,11 @@
     "key": "GET /api/v1/company/departments/{departmentPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/levels/{levelPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
   },
   {
     "key": "GET /api/v1/company/jobs/{jobPublicId}",
@@ -667,6 +682,11 @@
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]
   },
   {
+    "key": "PUT /api/v1/company/levels/{levelPublicId}/position",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/use-level-order.ts"]
+  },
+  {
     "key": "PUT /api/v1/company/branches/time-zone",
     "audience": "company",
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]
@@ -675,6 +695,11 @@
     "key": "PATCH /api/v1/company/departments/{departmentPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
+  },
+  {
+    "key": "PATCH /api/v1/company/levels/{levelPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
   },
   {
     "key": "PATCH /api/v1/company/jobs/{jobPublicId}",
@@ -808,6 +833,11 @@
     "key": "POST /api/v1/company/departments",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/levels",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
   },
   {
     "key": "POST /api/v1/company/jobs",

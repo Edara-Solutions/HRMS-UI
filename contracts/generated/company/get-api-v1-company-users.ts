@@ -142,7 +142,18 @@ export const responseSchemas = {
             terminationDate: z.union([z.string(), z.null()]),
             terminationNote: z.union([z.string(), z.null()]),
             effectiveTimeZone: z.string(),
-            level: z.union([z.string(), z.null()]),
+            level: z.union([
+              z
+                .object({
+                  publicId: z.string().uuid(),
+                  name: z.string(),
+                  nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+                  secondName: z.union([z.string(), z.null()]),
+                  deleted: z.boolean(),
+                })
+                .strict(),
+              z.null(),
+            ]),
             dateOfBirth: z.union([z.string(), z.null()]),
             maritalStatus: z.union([z.string(), z.null()]),
             gender: z.union([z.string(), z.null()]),

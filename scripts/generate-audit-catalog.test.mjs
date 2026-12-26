@@ -4,10 +4,15 @@ import { auditEventCatalog, auditEventMetadata } from "../src/shared/audit-catal
 import { collectAuditCatalogMetadata } from "./audit-catalog-metadata.mjs";
 
 describe("Audit Event catalog metadata", () => {
+  /**
+   * @given The contract with its audit event annotations.
+   * @when The catalog metadata is collected.
+   * @then There is one complete entry per catalog event.
+   */
   it("reads one entry per catalog event out of the contract's annotations", () => {
     const collected = collectAuditCatalogMetadata();
 
-    expect(collected).toHaveLength(98);
+    expect(collected).toHaveLength(102);
     expect(collected.map((event) => event.eventType)).toEqual(
       expect.arrayContaining([
         "company.branch.created",

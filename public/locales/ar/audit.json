@@ -321,7 +321,7 @@
   "field.accessSessionPublicId": "جلسة الوصول",
   "field.actions": "الصلاحيات",
   "field.addedActions": "الصلاحيات المضافة",
-  "field.assignmentPublicId": "إسناد الدور",
+  "field.assignmentPublicId": "التعيين",
   "field.expiresAt": "ينتهي في",
   "field.fields": "الحقول المعدلة",
   "field.portal": "البوابة",
@@ -365,5 +365,11 @@
   "field.level": "المستوى",
   "field.manager": "المدير",
   "field.timeZone": "المنطقة الزمنية",
-  "field.workLocation": "مكان العمل"
+  "field.workLocation": "مكان العمل",
+  "company.level.created": "تم إنشاء المستوى",
+  "company.level.updated": "تم تعديل المستوى",
+  "company.level.moved": "تم نقل المستوى",
+  "company.level.deleted": "تم حذف المستوى",
+  "field.position": "الترتيب",
+  "field.previousPosition": "الترتيب السابق"
 }

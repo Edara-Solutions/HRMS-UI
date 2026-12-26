@@ -9,6 +9,7 @@ import { z } from "zod";
 import { companyBranchesQuery, CompanyBranchPicker } from "@/features/company-branch-picker";
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
+import { CompanyLevelPicker, companyLevelsQuery } from "@/features/company-level-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
@@ -27,6 +28,7 @@ const createSchema = z.object({
   hireDate: z.string().trim().min(1, "required"),
   branchPublicId: z.string().uuid().nullable(),
   departmentPublicId: z.string().uuid().nullable(),
+  levelPublicId: z.string().uuid().nullable(),
   jobPublicId: z.string().uuid().nullable(),
 });
 
@@ -77,6 +79,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
     hireDate: hireDayFor(null),
     branchPublicId: null,
     departmentPublicId: null,
+    levelPublicId: null,
     jobPublicId: null,
   });
   const form = useForm<CreateValues>({
@@ -86,7 +89,12 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   const create = useMutation({
     retry: false,
     mutationFn: createPerson,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: rosterRoot(userPublicId) }),
+    onSettled: () =>
+      Promise.all(
+        [rosterRoot(userPublicId), companyLevelsQuery(userPublicId).queryKey].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 
   function close() {
@@ -107,6 +115,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
         hireDate: values.hireDate,
         branchPublicId: values.branchPublicId ?? undefined,
         departmentPublicId: values.departmentPublicId ?? undefined,
+        levelPublicId: values.levelPublicId ?? undefined,
         jobPublicId: values.jobPublicId ?? undefined,
       });
       close();
@@ -115,7 +124,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       const outcome = await recover(error);
       if (outcome.kind === "invalid")
         for (const field of outcome.fields)
-          if (isCreateField(field) || field === "jobPublicId")
+          if (isCreateField(field) || field === "levelPublicId" || field === "jobPublicId")
             form.setError(field, { message: "rejected" });
       setFailure(t(`outcome.${outcome.kind}`));
     }
@@ -133,7 +142,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       <DialogDescription id={descriptionId}>{t("create.description")}</DialogDescription>
       <form
         noValidate
-        className="mt-4 grid gap-3 sm:grid-cols-2"
+        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2"
         onSubmit={form.handleSubmit(submit)}
       >
         {fields.map((name) => {
@@ -199,6 +208,23 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
               id="create-department"
               value={field.value}
               onChange={field.onChange}
+              disabled={create.isPending}
+            />
+          )}
+        />
+        <Controller
+          name="levelPublicId"
+          control={form.control}
+          render={({ field }) => (
+            <CompanyLevelPicker
+              id="create-level"
+              value={field.value}
+              onChange={field.onChange}
+              error={
+                form.formState.errors.levelPublicId
+                  ? tOrganization("levels.error.rejected")
+                  : undefined
+              }
               disabled={create.isPending}
             />
           )}

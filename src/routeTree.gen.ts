@@ -46,6 +46,7 @@ import { Route as CompanyRolesIndexRouteImport } from "./app/routes/company/role
 import { Route as CompanyProfileIndexRouteImport } from "./app/routes/company/profile/index"
 import { Route as CompanyPeopleIndexRouteImport } from "./app/routes/company/people/index"
 import { Route as CompanyNotificationsIndexRouteImport } from "./app/routes/company/notifications/index"
+import { Route as CompanyLevelsIndexRouteImport } from "./app/routes/company/levels/index"
 import { Route as CompanyJobsIndexRouteImport } from "./app/routes/company/jobs/index"
 import { Route as CompanyEmailIndexRouteImport } from "./app/routes/company/email/index"
 import { Route as CompanyDepartmentsIndexRouteImport } from "./app/routes/company/departments/index"
@@ -264,6 +265,11 @@ const CompanyNotificationsIndexRoute =
     path: "/notifications/",
     getParentRoute: () => CompanyRouteRoute,
   } as any)
+const CompanyLevelsIndexRoute = CompanyLevelsIndexRouteImport.update({
+  id: "/levels/",
+  path: "/levels/",
+  getParentRoute: () => CompanyRouteRoute,
+} as any)
 const CompanyJobsIndexRoute = CompanyJobsIndexRouteImport.update({
   id: "/jobs/",
   path: "/jobs/",
@@ -418,6 +424,7 @@ export interface FileRoutesByFullPath {
   "/company/departments/": typeof CompanyDepartmentsIndexRoute
   "/company/email/": typeof CompanyEmailIndexRoute
   "/company/jobs/": typeof CompanyJobsIndexRoute
+  "/company/levels/": typeof CompanyLevelsIndexRoute
   "/company/notifications/": typeof CompanyNotificationsIndexRoute
   "/company/people/": typeof CompanyPeopleIndexRoute
   "/company/profile/": typeof CompanyProfileIndexRoute
@@ -478,6 +485,7 @@ export interface FileRoutesByTo {
   "/company/departments": typeof CompanyDepartmentsIndexRoute
   "/company/email": typeof CompanyEmailIndexRoute
   "/company/jobs": typeof CompanyJobsIndexRoute
+  "/company/levels": typeof CompanyLevelsIndexRoute
   "/company/notifications": typeof CompanyNotificationsIndexRoute
   "/company/people": typeof CompanyPeopleIndexRoute
   "/company/profile": typeof CompanyProfileIndexRoute
@@ -541,6 +549,7 @@ export interface FileRoutesById {
   "/company/departments/": typeof CompanyDepartmentsIndexRoute
   "/company/email/": typeof CompanyEmailIndexRoute
   "/company/jobs/": typeof CompanyJobsIndexRoute
+  "/company/levels/": typeof CompanyLevelsIndexRoute
   "/company/notifications/": typeof CompanyNotificationsIndexRoute
   "/company/people/": typeof CompanyPeopleIndexRoute
   "/company/profile/": typeof CompanyProfileIndexRoute
@@ -605,6 +614,7 @@ export interface FileRouteTypes {
     | "/company/departments/"
     | "/company/email/"
     | "/company/jobs/"
+    | "/company/levels/"
     | "/company/notifications/"
     | "/company/people/"
     | "/company/profile/"
@@ -665,6 +675,7 @@ export interface FileRouteTypes {
     | "/company/departments"
     | "/company/email"
     | "/company/jobs"
+    | "/company/levels"
     | "/company/notifications"
     | "/company/people"
     | "/company/profile"
@@ -727,6 +738,7 @@ export interface FileRouteTypes {
     | "/company/departments/"
     | "/company/email/"
     | "/company/jobs/"
+    | "/company/levels/"
     | "/company/notifications/"
     | "/company/people/"
     | "/company/profile/"
@@ -1036,6 +1048,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof CompanyNotificationsIndexRouteImport
       parentRoute: typeof CompanyRouteRoute
     }
+    "/company/levels/": {
+      id: "/company/levels/"
+      path: "/levels"
+      fullPath: "/company/levels/"
+      preLoaderRoute: typeof CompanyLevelsIndexRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
     "/company/jobs/": {
       id: "/company/jobs/"
       path: "/jobs"
@@ -1210,6 +1229,7 @@ interface CompanyRouteRouteChildren {
   CompanyDepartmentsIndexRoute: typeof CompanyDepartmentsIndexRoute
   CompanyEmailIndexRoute: typeof CompanyEmailIndexRoute
   CompanyJobsIndexRoute: typeof CompanyJobsIndexRoute
+  CompanyLevelsIndexRoute: typeof CompanyLevelsIndexRoute
   CompanyNotificationsIndexRoute: typeof CompanyNotificationsIndexRoute
   CompanyPeopleIndexRoute: typeof CompanyPeopleIndexRoute
   CompanyProfileIndexRoute: typeof CompanyProfileIndexRoute
@@ -1231,6 +1251,7 @@ const CompanyRouteRouteChildren: CompanyRouteRouteChildren = {
   CompanyDepartmentsIndexRoute: CompanyDepartmentsIndexRoute,
   CompanyEmailIndexRoute: CompanyEmailIndexRoute,
   CompanyJobsIndexRoute: CompanyJobsIndexRoute,
+  CompanyLevelsIndexRoute: CompanyLevelsIndexRoute,
   CompanyNotificationsIndexRoute: CompanyNotificationsIndexRoute,
   CompanyPeopleIndexRoute: CompanyPeopleIndexRoute,
   CompanyProfileIndexRoute: CompanyProfileIndexRoute,
