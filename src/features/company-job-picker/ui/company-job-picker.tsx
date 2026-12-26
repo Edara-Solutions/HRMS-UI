@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useCompanyAccess } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, type EntryNames, sortByEntryName } from "@/shared/i18n";
 import { CatalogSelect, type HeldEntry } from "@/shared/ui/catalog-select";
 
 import { companyJobsQuery } from "../api/company-jobs";
@@ -11,7 +13,7 @@ interface CompanyJobPickerProps {
   value: string | null;
   onChange: (jobPublicId: string | null) => void;
   /** The job the employee holds now, so a deleted one still shows by name. */
-  held?: HeldEntry | null;
+  held?: (HeldEntry & EntryNames) | null;
   /** A translated message shown on the field when it needs the user's attention. */
   error?: string;
   disabled?: boolean;
@@ -27,6 +29,7 @@ export function CompanyJobPicker({
   disabled,
 }: CompanyJobPickerProps) {
   const { t } = useTranslation("organization");
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const enabled = access.availability("GET /api/v1/company/jobs").state === "enabled";
   const jobs = useQuery({ ...companyJobsQuery(access.user?.publicId ?? ""), enabled });
@@ -37,12 +40,15 @@ export function CompanyJobPicker({
       id={id}
       value={value}
       onChange={onChange}
-      options={jobs.data?.items.map((entry) => ({
-        value: entry.publicId,
-        label: entry.name,
-      }))}
+      options={
+        jobs.data &&
+        sortByEntryName(jobs.data.items, locale).map((entry) => ({
+          value: entry.publicId,
+          label: entryName(entry, locale),
+        }))
+      }
       failed={jobs.isError}
-      held={held}
+      held={held && { ...held, name: entryName(held, locale) }}
       error={error}
       disabled={disabled}
       text={{

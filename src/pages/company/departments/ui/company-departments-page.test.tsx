@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { useCompanySession } from "@/shared/auth";
 
@@ -20,10 +20,16 @@ const department = {
   updatedAt: "2026-04-01T00:00:00.000Z",
 };
 
-function renderDepartments(items: (typeof department)[]) {
+function renderDepartments(
+  items: (Omit<typeof department, "secondName"> & { secondName: string | null })[],
+) {
   operationNetwork.install();
   const network = operationNetwork.current;
   network.on("GET /api/v1/company/departments", () => ({ status: 200, body: { items } }));
+  network.on("GET /api/v1/company/departments/{departmentPublicId}", () => ({
+    status: 200,
+    body: items[0],
+  }));
   network.on("GET /api/v1/company/access-policy", () => ({
     status: 200,
     body: accessPolicyBody("NORMAL"),
@@ -34,6 +40,7 @@ function renderDepartments(items: (typeof department)[]) {
         "company-access-policies:read",
         "company-departments:read",
         "company-departments:create",
+        "company-departments:update",
         "company-departments:delete",
       ],
     }),
@@ -87,5 +94,44 @@ describe("Company Departments", () => {
     expect(
       await within(dialog).findByText("Reassign employees before deleting this department."),
     ).toBeVisible();
+  });
+});
+
+describe("Company Departments in two languages", () => {
+  const sales = {
+    ...department,
+    publicId: "b1d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+    name: "Sales",
+    secondName: "المبيعات",
+  };
+
+  async function openMissingName() {
+    const [add] = await screen.findAllByRole("button", { name: "Add Arabic name for Finance" });
+    fireEvent.click(add as HTMLElement);
+    const dialog = screen.getByRole("dialog");
+    const second = await within(dialog).findByLabelText("Arabic name (optional)");
+    await waitFor(() => expect(second).toHaveFocus());
+    return { dialog, second };
+  }
+
+  /**
+   * @given A department without an Arabic name, and another holding one.
+   * @when That name is added to the first from the list and refused as a duplicate.
+   * @then The message is on the Arabic name.
+   */
+  it("marks the clashing Arabic name", async () => {
+    const network = renderDepartments([department, sales]);
+    network.on("PATCH /api/v1/company/departments/{departmentPublicId}", () => ({
+      status: 409,
+      body: problemBody(409),
+    }));
+
+    const { dialog, second } = await openMissingName();
+    fireEvent.change(second, { target: { value: "المبيعات" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save department" }));
+
+    await waitFor(() =>
+      expect(second).toHaveAccessibleDescription("A department with this name already exists."),
+    );
   });
 });

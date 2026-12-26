@@ -14,7 +14,7 @@ export type BranchPatch = z.input<(typeof operations.updateBranch)["requestSchem
 
 export type BranchMutation =
   | { kind: "create"; draft: BranchDraft }
-  | { kind: "update"; id: string; patch: BranchPatch }
+  | { kind: "update"; id: string; patch: BranchPatch; draft: BranchDraft }
   | { kind: "remove"; id: string };
 
 export function companyBranchQuery(userPublicId: string, branchPublicId: string) {

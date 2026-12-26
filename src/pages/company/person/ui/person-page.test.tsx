@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { z } from "zod";
 
 import { useCompanySession } from "@/shared/auth";
+import { usePreferencesStore } from "@/shared/config";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
@@ -147,6 +148,7 @@ function renderPerson({
 afterEach(() => {
   cleanup();
   useCompanySession.getState().clearSession();
+  usePreferencesStore.setState({ locale: "en" });
 });
 
 async function confirmIn(name: string, typed?: string) {
@@ -968,5 +970,85 @@ describe("Company person assignments", () => {
     renderPerson({ person: { manager: contact(peopleIds.owner, "Karim", true) } });
     expect(await screen.findByText("Karim Kamal")).toBeInTheDocument();
     expect(screen.getAllByText("Former employee").length).toBeGreaterThan(0);
+  });
+});
+
+describe("Company person catalog names for an Arabic reader", () => {
+  const accountant = {
+    publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+    name: "Accountant",
+    nameLanguage: "en" as const,
+    secondName: "محاسب",
+  };
+  const auditor = {
+    publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
+    name: "Auditor",
+    nameLanguage: "en" as const,
+    secondName: null,
+  };
+  const stamped = (entry: Record<string, unknown>) => ({ ...entry, createdAt: at, updatedAt: at });
+  const branchRow = (entry: Record<string, unknown>) =>
+    stamped({ ...entry, city: "Cairo", country: "Egypt", streetAddress: null, timeZone: null });
+
+  /**
+   * @given An Arabic reader editing an employee, with catalog entries with and without Arabic names.
+   * @when The Branch, Department and Job pickers are opened.
+   * @then Each shows Arabic where it exists and the existing name otherwise, sorted by what is shown.
+   */
+  it("names picker options in the reader's language", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    const net = renderPerson({
+      permissions: [
+        ...administrator,
+        "company-branches:read",
+        "company-departments:read",
+        "company-jobs:read",
+      ],
+    });
+    net.on("GET /api/v1/company/branches", () => ({
+      status: 200,
+      body: { items: [branchRow(accountant), branchRow(auditor)] },
+    }));
+    for (const catalog of ["departments", "jobs"])
+      net.on(`GET /api/v1/company/${catalog}`, () => ({
+        status: 200,
+        body: { items: [stamped(accountant), stamped(auditor)] },
+      }));
+
+    for (const [picker, expected] of [
+      ["Branch", ["Unassigned", "محاسب — Cairo, Egypt", "Auditor — Cairo, Egypt"]],
+      ["Department", ["Unassigned", "محاسب", "Auditor"]],
+      ["Job", ["No job", "محاسب", "Auditor"]],
+    ] as const) {
+      const trigger = await screen.findByRole("combobox", { name: picker });
+      await waitFor(() => expect(trigger).toBeEnabled());
+      fireEvent.click(trigger);
+      const options = await screen.findAllByRole("option");
+      expect(options.map((option) => option.textContent)).toEqual([...expected]);
+      fireEvent.click(options[0] as HTMLElement);
+    }
+  });
+
+  /**
+   * @given An Arabic reader who may not edit, and an employee holding a job with both names and a deleted department with one.
+   * @when The details and the assignment history are shown.
+   * @then Both name the job in Arabic and keep the department's only name.
+   */
+  it("names held entries and history in the reader's language", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    const job = { ...accountant, deleted: false };
+    const department = { ...auditor, deleted: true };
+    renderPerson({
+      permissions: ["users:read", "company-access-policies:read"],
+      person: { job, jobPublicId: job.publicId, department, departmentPublicId: auditor.publicId },
+      assignments: [assignmentEntry({ job, department })],
+    });
+
+    const details = await screen.findByRole("region", { name: "Details" });
+    expect(within(details).getByText("محاسب")).toBeInTheDocument();
+    expect(within(details).getByText("Auditor")).toBeInTheDocument();
+    const history = await screen.findByRole("region", { name: "Assignment history" });
+    expect(await within(history).findByText("محاسب")).toBeInTheDocument();
+    expect(within(history).getByText("Auditor")).toBeInTheDocument();
   });
 });

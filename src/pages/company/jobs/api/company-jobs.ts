@@ -15,7 +15,7 @@ export type JobPatch = OperationInput<typeof operations.updateJob>["body"];
 
 export type JobMutation =
   | { kind: "create"; draft: JobDraft }
-  | { kind: "update"; id: string; patch: JobPatch }
+  | { kind: "update"; id: string; patch: JobPatch; draft: JobDraft }
   | { kind: "remove"; id: string };
 
 export function companyJobQuery(userPublicId: string, jobPublicId: string) {

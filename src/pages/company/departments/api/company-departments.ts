@@ -18,7 +18,7 @@ export type DepartmentPatch = z.input<
 
 export type DepartmentMutation =
   | { kind: "create"; draft: DepartmentDraft }
-  | { kind: "update"; id: string; patch: DepartmentPatch }
+  | { kind: "update"; id: string; patch: DepartmentPatch; draft: DepartmentDraft }
   | { kind: "remove"; id: string };
 
 export function companyDepartmentQuery(userPublicId: string, departmentPublicId: string) {

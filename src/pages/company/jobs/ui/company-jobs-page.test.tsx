@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { useCompanySession } from "@/shared/auth";
+import { usePreferencesStore } from "@/shared/config";
+import { i18next } from "@/shared/i18n";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
@@ -21,11 +23,16 @@ const accountant = {
   updatedAt: at,
 };
 
-function renderJobs(items: (typeof accountant)[], permissions: string[] = []) {
+type JobRow = Omit<typeof accountant, "nameLanguage" | "secondName"> & {
+  nameLanguage: "en" | "ar";
+  secondName: string | null;
+};
+
+function renderJobs(items: JobRow[], mayEdit = true) {
   operationNetwork.install();
   const network = operationNetwork.current;
   network.on("GET /api/v1/company/jobs", () => ({ status: 200, body: { items } }));
-  network.on("GET /api/v1/company/jobs/{jobPublicId}", () => ({ status: 200, body: accountant }));
+  network.on("GET /api/v1/company/jobs/{jobPublicId}", () => ({ status: 200, body: items[0] }));
   network.on("GET /api/v1/company/access-policy", () => ({
     status: 200,
     body: accessPolicyBody("NORMAL"),
@@ -36,9 +43,8 @@ function renderJobs(items: (typeof accountant)[], permissions: string[] = []) {
         "company-access-policies:read",
         "company-jobs:read",
         "company-jobs:create",
-        "company-jobs:update",
+        ...(mayEdit ? ["company-jobs:update"] : []),
         "company-jobs:delete",
-        ...permissions,
       ],
     }),
   );
@@ -51,9 +57,11 @@ function renderJobs(items: (typeof accountant)[], permissions: string[] = []) {
   return network;
 }
 
-afterEach(() => {
+afterEach(async () => {
   cleanup();
   useCompanySession.getState().clearSession();
+  usePreferencesStore.setState({ locale: "en" });
+  await i18next.changeLanguage("en");
 });
 
 describe("Company Jobs", () => {
@@ -139,5 +147,212 @@ describe("Company Jobs", () => {
     expect(
       await within(dialog).findByText("Reassign current employees before deleting this job."),
     ).toBeVisible();
+  });
+});
+
+describe("Company Jobs in two languages", () => {
+  const bilingual = { ...accountant, secondName: "محاسب" };
+  const recruiter = {
+    ...accountant,
+    publicId: "b1d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+    name: "مسؤول توظيف",
+    nameLanguage: "ar" as const,
+  };
+
+  async function openAdd() {
+    const add = await screen.findByRole("button", { name: "Add job" });
+    await waitFor(() => expect(add).toBeEnabled());
+    fireEvent.click(add);
+    return screen.getByRole("dialog");
+  }
+
+  function fill(dialog: HTMLElement, name: string, secondName: string) {
+    fireEvent.change(within(dialog).getByLabelText("Job name"), { target: { value: name } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Add Arabic name" }));
+    fireEvent.change(within(dialog).getByLabelText("Arabic name (optional)"), {
+      target: { value: secondName },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save job" }));
+  }
+
+  /**
+   * @given The add dialog.
+   * @when Both names are typed and saved.
+   * @then The request carries both, trimmed.
+   */
+  it("creates a job with a second name", async () => {
+    const network = renderJobs([]);
+    network.on("POST /api/v1/company/jobs", (input) => {
+      expect(input).toEqual({ body: { name: "Accountant", secondName: "محاسب" } });
+      return { status: 201, body: bilingual };
+    });
+
+    fill(await openAdd(), "Accountant", " محاسب ");
+
+    expect(await screen.findByText("Job saved.")).toBeVisible();
+  });
+
+  /**
+   * @given A job with both names.
+   * @when The Arabic name is cleared and saved.
+   * @then Only the second name is sent, as null.
+   */
+  it("clears a second name", async () => {
+    const network = renderJobs([bilingual]);
+    network.on("PATCH /api/v1/company/jobs/{jobPublicId}", (input) => {
+      expect(input).toEqual({
+        params: { jobPublicId: accountant.publicId },
+        body: { secondName: null },
+      });
+      return { status: 200, body: accountant };
+    });
+
+    const [edit] = await screen.findAllByRole("button", { name: "Edit" });
+    await waitFor(() => expect(edit).toBeEnabled());
+    fireEvent.click(edit as HTMLElement);
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(await within(dialog).findByLabelText("Arabic name (optional)"), {
+      target: { value: "" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save job" }));
+
+    expect(await screen.findByText("Job saved.")).toBeVisible();
+  });
+
+  /**
+   * @given A job without an Arabic name.
+   * @when "Add Arabic" is chosen in the list.
+   * @then The edit dialog opens with focus in the Arabic name.
+   */
+  it("opens the missing name from the list", async () => {
+    renderJobs([accountant]);
+    const [add] = await screen.findAllByRole("button", {
+      name: "Add Arabic name for Accountant",
+    });
+    fireEvent.click(add as HTMLElement);
+
+    const second = await screen.findByLabelText("Arabic name (optional)");
+    await waitFor(() => expect(second).toHaveFocus());
+  });
+
+  /**
+   * @given Another job holds a name in each language.
+   * @when A new job is refused for repeating one of them.
+   * @then The duplicate message is on the field that repeats it, which takes focus.
+   */
+  it.each([
+    ["Bookkeeper", "محاسب", "Arabic name (optional)"],
+    ["Accountant", "ماسك دفاتر", "Job name"],
+  ])("marks the clashing name of %s", async (name, secondName, label) => {
+    const network = renderJobs([bilingual]);
+    network.on("POST /api/v1/company/jobs", () => ({ status: 409, body: problemBody(409) }));
+
+    const dialog = await openAdd();
+    fill(dialog, name, secondName);
+
+    const field = within(dialog).getByLabelText(label);
+    await waitFor(() => expect(field).toHaveFocus());
+    expect(field).toHaveAccessibleDescription("A job with this name already exists.");
+    expect(within(dialog).getAllByRole("alert")).toHaveLength(1);
+  });
+
+  /**
+   * @given Names the form accepts.
+   * @when The server refuses the save with 422.
+   * @then The page shows its usual outcome, and neither name is marked.
+   */
+  it("shows the page's outcome for a 422", async () => {
+    const network = renderJobs([]);
+    network.on("POST /api/v1/company/jobs", () => ({ status: 422, body: problemBody(422) }));
+
+    const dialog = await openAdd();
+    fill(dialog, "Accountant", "محاسب");
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "The job changed. Refresh the list before trying again.",
+    );
+    expect(within(dialog).getByLabelText("Job name")).toHaveAttribute("aria-invalid", "false");
+    expect(within(dialog).getByLabelText("Arabic name (optional)")).toHaveAttribute(
+      "aria-invalid",
+      "false",
+    );
+  });
+
+  /**
+   * @given A job without an Arabic name.
+   * @when It is added through "Add Arabic", which the save removes, or through Edit.
+   * @then Focus ends on that job's Edit button.
+   */
+  it.each(["Add Arabic name for Accountant", "Edit"])(
+    "returns focus to Edit after saving from %s",
+    async (trigger) => {
+      const items: JobRow[] = [accountant];
+      const network = renderJobs(items);
+      network.on("PATCH /api/v1/company/jobs/{jobPublicId}", () => {
+        items[0] = bilingual;
+        return { status: 200, body: bilingual };
+      });
+
+      const [open] = await screen.findAllByRole("button", { name: trigger });
+      await waitFor(() => expect(open).toBeEnabled());
+      (open as HTMLElement).focus();
+      fireEvent.click(open as HTMLElement);
+      const dialog = screen.getByRole("dialog");
+      if (trigger === "Edit")
+        fireEvent.click(await within(dialog).findByRole("button", { name: "Add Arabic name" }));
+      fireEvent.change(await within(dialog).findByLabelText("Arabic name (optional)"), {
+        target: { value: "محاسب" },
+      });
+      fireEvent.click(within(dialog).getByRole("button", { name: "Save job" }));
+
+      await waitFor(() =>
+        expect(screen.queryByRole("button", { name: /name for/ })).not.toBeInTheDocument(),
+      );
+      await waitFor(() =>
+        expect(screen.getAllByRole("button", { name: "Edit" })).toContain(
+          document.activeElement as HTMLElement,
+        ),
+      );
+    },
+  );
+
+  /**
+   * @given An Arabic reader, one job with both names and one with only an Arabic name.
+   * @when The list is shown.
+   * @then Arabic comes first, and the missing English name can be added.
+   */
+  it("puts the reader's language first", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    renderJobs([bilingual, recruiter]);
+
+    const [, ...rows] = await screen.findAllByRole("row");
+    const headers = screen.getAllByRole("columnheader").map((header) => header.textContent);
+    expect(headers.slice(0, 2)).toEqual(["العربية", "الإنجليزية"]);
+    expect(rows.map((row) => within(row).getAllByRole("cell")[0]?.textContent)).toEqual([
+      "محاسب",
+      "مسؤول توظيف",
+    ]);
+    expect(
+      within(rows[1] as HTMLElement).getByRole("button", {
+        name: "إضافة الاسم الإنجليزي لـ مسؤول توظيف",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  /**
+   * @given A reader who may not edit jobs.
+   * @when The list shows a job without an Arabic name and one is viewed.
+   * @then The gap reads "Not added" with no way to add, and the view shows the names that exist.
+   */
+  it("offers no way to add a name without edit permission", async () => {
+    renderJobs([bilingual, recruiter], false);
+    const [view] = await screen.findAllByRole("button", { name: "View" });
+
+    expect(screen.queryByRole("button", { name: /name for/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Not added")).toBeInTheDocument();
+    fireEvent.click(view as HTMLElement);
+    const dialog = screen.getByRole("dialog");
+    expect(await within(dialog).findByText("محاسب")).toBeInTheDocument();
   });
 });
