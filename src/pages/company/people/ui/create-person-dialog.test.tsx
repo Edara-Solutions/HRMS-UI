@@ -17,6 +17,9 @@ const at = "2026-01-01T00:00:00.000Z";
 const branch = (publicId: string, name: string, timeZone: string | null) => ({
   publicId,
   name,
+  nameLanguage: "en" as const,
+  secondName: null,
+  streetAddress: null,
   city: name,
   country: "Egypt",
   timeZone,

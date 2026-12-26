@@ -6,13 +6,20 @@ import { defineOperation } from "@/shared/api/contracts/contract-runtime";
 export const requestSchema = z
   .object({
     params: z.object({ departmentPublicId: z.string().uuid() }).strict(),
-    body: z.object({ name: z.string().min(1).max(120).optional() }).strict(),
+    body: z
+      .object({
+        name: z.string().min(1).max(120).optional(),
+        secondName: z.union([z.string().min(1).max(120), z.null()]).optional(),
+      })
+      .strict(),
   })
   .strict();
 export const responseSchemas = {
   "200": z
     .object({
       name: z.string().min(1).max(120),
+      nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+      secondName: z.union([z.string(), z.null()]),
       publicId: z.string().uuid(),
       createdAt: z.string().datetime({ offset: true }),
       updatedAt: z.string().datetime({ offset: true }),

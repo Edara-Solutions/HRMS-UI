@@ -13,13 +13,14 @@ import type {
 } from "@/shared/api";
 
 /**
- * @given Job creation requires a name, and a separate schema supplies a default.
+ * @given Job creation requires a name and accepts a second name, and a separate schema supplies a default.
  * @when The compiler extracts the inputs accepted by the two request schemas.
- * @then The job name stays required, and the defaulted input may be omitted.
+ * @then The job name stays required, and the second name and the defaulted input may be omitted.
  */
 it("uses request input types before schema defaults", () => {
   expectTypeOf<OperationInput<typeof operations.createJob>["body"]>().toEqualTypeOf<{
     name: string;
+    secondName?: string | null;
   }>();
   expectTypeOf<OperationInput<{ requestSchema: z.ZodDefault<z.ZodString> }>>().toEqualTypeOf<
     string | undefined

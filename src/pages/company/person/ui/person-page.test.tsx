@@ -481,8 +481,18 @@ function returnOn(day: string) {
 
 describe("Company person leaving and rehire", () => {
   returnOn("2026-11-15");
-  const retired = { publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Fax Operator" };
-  const archiveClerk = { publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718", name: "Archive Clerk" };
+  const retired = {
+    publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+    name: "Fax Operator",
+    nameLanguage: "en" as const,
+    secondName: null,
+  };
+  const archiveClerk = {
+    publicId: "d2b3c4d5-e6f7-4081-9a2b-c3d4e5f60718",
+    name: "Archive Clerk",
+    nameLanguage: "en" as const,
+    secondName: null,
+  };
   const formerHolder = {
     status: "RESIGNED",
     terminationDate: "2026-06-30",
@@ -575,9 +585,24 @@ describe("Company person leaving and rehire", () => {
     });
   });
 
+  /**
+   * @given A former employee still holds a deleted branch.
+   * @when HR sets the status to Active, then picks an active branch and saves.
+   * @then Save stays disabled until the branch is replaced, and one update sends the status and the new branch.
+   */
   it("treats a deleted branch like a deleted job when reactivating", async () => {
-    const portSaid = { publicId: "f1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Port Said Office" };
-    const cairo = { publicId: "f2a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607", name: "Cairo HQ" };
+    const portSaid = {
+      publicId: "f1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+      name: "Port Said Office",
+      nameLanguage: "en" as const,
+      secondName: null,
+    };
+    const cairo = {
+      publicId: "f2a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+      name: "Cairo HQ",
+      nameLanguage: "en" as const,
+      secondName: null,
+    };
     const net = renderPerson({
       permissions: [...administrator, "company-branches:read"],
       person: {
@@ -595,6 +620,7 @@ describe("Company person leaving and rehire", () => {
             ...cairo,
             city: "Cairo",
             country: "Egypt",
+            streetAddress: null,
             timeZone: null,
             createdAt: at,
             updatedAt: at,
@@ -790,6 +816,11 @@ const contact = (publicId: string, firstName: string, former = false) => ({
 });
 
 describe("Company person assignments", () => {
+  /**
+   * @given A person has two assignments; the newer one is in another timezone, with a deleted job and a former Manager.
+   * @when Their page shows the assignment history.
+   * @then The newer one is first and marks the timezone, the deleted job, the former Manager and the changed job, but not the unchanged level.
+   */
   it("lists assignments newest first, marking what changed, deleted entries, former contacts and another zone", async () => {
     renderPerson({
       assignments: [
@@ -797,12 +828,24 @@ describe("Company person assignments", () => {
           publicId: "a0000000-0000-4000-8000-000000000002",
           effectiveFrom: "2026-03-01",
           timeZone: "Asia/Dubai",
-          job: { publicId: peopleIds.employeeRole, name: "Auditor", deleted: true },
+          job: {
+            publicId: peopleIds.employeeRole,
+            name: "Auditor",
+            nameLanguage: "en",
+            secondName: null,
+            deleted: true,
+          },
           manager: contact(peopleIds.owner, "Karim", true),
         }),
         assignmentEntry({
           effectiveTo: "2026-03-01",
-          job: { publicId: peopleIds.managerRole, name: "Accountant", deleted: false },
+          job: {
+            publicId: peopleIds.managerRole,
+            name: "Accountant",
+            nameLanguage: "en",
+            secondName: null,
+            deleted: false,
+          },
           manager: contact(peopleIds.owner, "Karim"),
         }),
       ],

@@ -11,6 +11,8 @@ export const responseSchemas = {
         z
           .object({
             name: z.string().min(1).max(120),
+            nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+            secondName: z.union([z.string(), z.null()]),
             publicId: z.string().uuid(),
             createdAt: z.string().datetime({ offset: true }),
             updatedAt: z.string().datetime({ offset: true }),

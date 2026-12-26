@@ -14,16 +14,40 @@ export const responseSchemas = {
       branchPublicId: z.union([z.string().uuid(), z.null()]).optional(),
       departmentPublicId: z.union([z.string().uuid(), z.null()]).optional(),
       branch: z.union([
-        z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
+        z
+          .object({
+            publicId: z.string().uuid(),
+            name: z.string(),
+            nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+            secondName: z.union([z.string(), z.null()]),
+            deleted: z.boolean(),
+          })
+          .strict(),
         z.null(),
       ]),
       department: z.union([
-        z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
+        z
+          .object({
+            publicId: z.string().uuid(),
+            name: z.string(),
+            nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+            secondName: z.union([z.string(), z.null()]),
+            deleted: z.boolean(),
+          })
+          .strict(),
         z.null(),
       ]),
       jobPublicId: z.union([z.string().uuid(), z.null()]),
       job: z.union([
-        z.object({ publicId: z.string().uuid(), name: z.string(), deleted: z.boolean() }).strict(),
+        z
+          .object({
+            publicId: z.string().uuid(),
+            name: z.string(),
+            nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+            secondName: z.union([z.string(), z.null()]),
+            deleted: z.boolean(),
+          })
+          .strict(),
         z.null(),
       ]),
       manager: z.union([
