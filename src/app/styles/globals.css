@@ -267,6 +267,13 @@ select {
   }
 }
 
+/* A row is being carried: one cursor wherever the pointer goes, and nothing is selected. */
+[data-row-dragging],
+[data-row-dragging] * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

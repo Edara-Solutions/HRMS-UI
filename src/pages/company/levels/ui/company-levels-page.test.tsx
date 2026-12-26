@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -366,6 +366,37 @@ describe("Company Levels", () => {
     );
   });
 
+  // jsdom has neither media queries nor the Web Animations API.
+  let reducedMotion = false;
+  const slides: { row: Element; duration: unknown; animation: Animation }[] = [];
+  const { matchMedia } = window;
+  const { animate } = Element.prototype;
+  beforeEach(() => {
+    reducedMotion = false;
+    slides.length = 0;
+    window.matchMedia = (query) => ({ matches: reducedMotion, media: query }) as MediaQueryList;
+    Element.prototype.animate = function (this: Element, _, options) {
+      const animation = { cancel: () => {}, onfinish: null } as Animation;
+      const duration = typeof options === "object" ? options.duration : options;
+      slides.push({ row: this, duration, animation });
+      return animation;
+    };
+  });
+  afterEach(() => {
+    window.matchMedia = matchMedia;
+    Element.prototype.animate = animate;
+  });
+
+  /** Each row's name and the number beside it. */
+  async function numbers() {
+    const [, ...rows] = (await table()).getAllByRole("row");
+    return rows.map(
+      (row) => `${row.querySelector("bdi")?.textContent} ${row.querySelector("td")?.textContent}`,
+    );
+  }
+
+  const rowElements = async () => (await table()).getAllByRole("row").slice(1);
+
   /** Rows 40px tall, so a pointer's height says which rows it has passed. */
   async function grab(name: string) {
     const handle = (await table()).getByRole("button", { name: `Reorder ${name}` });
@@ -383,7 +414,7 @@ describe("Company Levels", () => {
   /**
    * @given A level picked up by its handle.
    * @when It is carried past the others and dropped.
-   * @then The list previews the order and one request is sent on the drop.
+   * @then The numbers preview the order in place, and one request is sent on the drop.
    */
   it("moves a level by dragging", async () => {
     const page = renderLevels();
@@ -391,48 +422,211 @@ describe("Company Levels", () => {
     await grab("Trainee");
 
     pointer(window, "pointermove", 70);
+    await waitFor(async () =>
+      expect(await numbers()).toEqual(["Trainee 2", "Junior 1", "Mid-level 3"]),
+    );
     pointer(window, "pointermove", 110);
-    expect(await shownNames()).toEqual(["Junior", "Mid-level", "Trainee"]);
+    await waitFor(async () =>
+      expect(await numbers()).toEqual(["Trainee 3", "Junior 1", "Mid-level 2"]),
+    );
+    // The pressed handle's row stays where it is in the page; only transforms move.
+    expect(await shownNames()).toEqual(["Trainee", "Junior", "Mid-level"]);
+    expect((await rowElements()).map((row) => row.style.transform)).toEqual([
+      "translateY(80px)",
+      "translateY(-40px)",
+      "translateY(-40px)",
+    ]);
+    expect(document.documentElement).toHaveAttribute("data-row-dragging");
     expect(moves.sent).toEqual([]);
     pointer(window, "pointerup", 110);
 
+    expect(await shownNames()).toEqual(["Junior", "Mid-level", "Trainee"]);
+    expect((await rowElements()).map((row) => row.style.transform)).toEqual(["", "", ""]);
+    expect(document.documentElement).not.toHaveAttribute("data-row-dragging");
     expect(moves.sent).toEqual([moveInput(trainee, 3)]);
     expect(screen.getByText("Trainee moved to position 3 of 3.")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Reorder Trainee" })).toContain(
+      document.activeElement as HTMLElement,
+    );
   });
 
   /**
-   * @given A level being dragged.
+   * @given A level picked up and put down where it was.
+   * @when It is released.
+   * @then Nothing is sent.
+   */
+  it("sends nothing for a drop in place", async () => {
+    const page = renderLevels();
+    const moves = holdMoves(page);
+    await grab("Trainee");
+    pointer(window, "pointermove", 30);
+    pointer(window, "pointerup", 30);
+
+    expect(moves.sent).toEqual([]);
+    expect((await rowElements())[0].style.transform).toBe("");
+  });
+
+  /**
+   * @given A reader who does or does not ask for reduced motion.
+   * @when A level is dragged and dropped.
+   * @then Rows slide only without the request; the carried row follows the pointer either way.
+   */
+  it.each([true, false])("slides rows unless motion is reduced (%p)", async (reduced) => {
+    reducedMotion = reduced;
+    const page = renderLevels();
+    holdMoves(page);
+    await grab("Trainee");
+    pointer(window, "pointermove", 95);
+    await waitFor(async () =>
+      expect((await rowElements())[0].style.transform).toBe("translateY(75px)"),
+    );
+    // The stylesheet cuts this short for reduced motion.
+    expect((await rowElements())[1].style.transition).toContain("transform");
+    const [first] = await rowElements();
+    // As the production stylesheet writes the token.
+    for (const row of await rowElements()) row.style.setProperty("--motion-base", ".18s");
+    // Where the rows are seen follows their transforms.
+    for (const row of await rowElements()) {
+      const layout = row.getBoundingClientRect.bind(row);
+      row.getBoundingClientRect = () => {
+        const { y, width, height } = layout();
+        const shift = Number(/translateY\((.+)px\)/.exec(row.style.transform)?.[1] ?? 0);
+        return new DOMRect(0, y + shift, width, height);
+      };
+    }
+    pointer(window, "pointerup", 95);
+
+    expect(first.style.transform).toBe("");
+    expect(slides.length > 0).toBe(!reduced);
+    // The dropped row stays above the others until it has landed.
+    expect(first.style.zIndex).toBe(reduced ? "" : "1");
+    expect(slides.map((slide) => slide.duration)).toEqual(slides.map(() => 180));
+    for (const { animation } of slides)
+      animation.onfinish?.call(animation, new Event("finish") as AnimationPlaybackEvent);
+    expect(first.style.zIndex).toBe("");
+    expect(first.style.boxShadow).toBe("");
+  });
+
+  /** Frames pass, in which edge scrolling would happen. */
+  const frames = () => new Promise((resolve) => setTimeout(resolve, 100));
+
+  /**
+   * @given A handle held near the top edge of the scrolling area.
+   * @when The pointer is still, or barely moves, and then moves.
+   * @then The area scrolls only once it has moved.
+   */
+  it("does not scroll at an edge until the pointer moves", async () => {
+    const page = renderLevels();
+    const moves = holdMoves(page);
+    const scrolls: number[] = [];
+    Object.defineProperty(document.documentElement, "scrollTop", {
+      configurable: true,
+      get: () => 0,
+      set: (top: number) => scrolls.push(top),
+    });
+    try {
+      await grab("Trainee");
+      await frames();
+      pointer(window, "pointermove", 22);
+      await frames();
+      expect(scrolls).toEqual([]);
+
+      pointer(window, "pointermove", 10);
+      await waitFor(() => expect(scrolls.length).toBeGreaterThan(0));
+      fireEvent.keyDown(window, { key: "Escape" });
+      expect(moves.sent).toEqual([]);
+    } finally {
+      Reflect.deleteProperty(document.documentElement, "scrollTop");
+    }
+  });
+
+  /**
+   * @given A level carried to a new place.
+   * @when The layout changes before the release: the rows are hidden, narrower or taller.
+   * @then The drag ends, nothing is sent and no row keeps a drag style.
+   */
+  it.each([
+    ["hidden", { width: 600, height: 0 }],
+    ["narrower", { width: 500, height: 40 }],
+    ["taller", { width: 600, height: 60 }],
+  ])("ends a drag when the rows become %s", async (_, size) => {
+    for (const release of [true, false]) {
+      const page = renderLevels();
+      const moves = holdMoves(page);
+      await grab("Trainee");
+      pointer(window, "pointermove", 110);
+      await waitFor(async () => expect((await numbers())[0]).toBe("Trainee 3"));
+
+      const rows = await rowElements();
+      const list = rows[0].parentElement as HTMLElement;
+      list.getBoundingClientRect = () => new DOMRect(0, 0, 600 - size.width, 0);
+      for (const row of rows) row.getBoundingClientRect = () => new DOMRect(0, 0, 600, size.height);
+      if (release) pointer(window, "pointerup", 110);
+      else await frames();
+
+      await waitFor(() =>
+        expect(document.documentElement).not.toHaveAttribute("data-row-dragging"),
+      );
+      expect(rows.map((row) => row.getAttribute("style") ?? "")).toEqual(["", "", ""]);
+      pointer(window, "pointerup", 110);
+      expect(moves.sent).toEqual([]);
+      cleanup();
+    }
+  });
+
+  /**
+   * @given A window that was resized.
+   * @when A level is then moved with its button.
+   * @then The rows still slide to their new places.
+   */
+  it("slides on the first move after a resize", async () => {
+    const page = renderLevels();
+    holdMoves(page);
+    await grab("Trainee");
+    pointer(window, "pointerup", 20);
+    fireEvent.resize(window);
+
+    await press("Move Trainee down");
+
+    expect(slides.length).toBeGreaterThan(0);
+  });
+
+  /**
+   * @given A level carried to a new place.
    * @when Escape is pressed.
-   * @then It returns to its place and nothing is sent.
+   * @then The numbers and rows are as before and nothing is sent.
    */
   it("cancels a drag with Escape", async () => {
     const page = renderLevels();
     const moves = holdMoves(page);
     await grab("Trainee");
     pointer(window, "pointermove", 110);
+    await waitFor(async () => expect((await numbers())[0]).toBe("Trainee 3"));
 
     fireEvent.keyDown(window, { key: "Escape" });
     pointer(window, "pointerup", 110);
 
-    expect(await shownNames()).toEqual(["Trainee", "Junior", "Mid-level"]);
+    expect(await numbers()).toEqual(["Trainee 1", "Junior 2", "Mid-level 3"]);
+    expect((await rowElements()).map((row) => row.style.transform)).toEqual(["", "", ""]);
     expect(moves.sent).toEqual([]);
   });
 
   /**
-   * @given A level being dragged.
+   * @given A level carried to a new place.
    * @when The release is lost, or the window loses focus.
-   * @then The drag is abandoned and nothing is sent.
+   * @then The drag is abandoned, the numbers are as before and nothing is sent.
    */
   it.each(["a move with no button held", "window blur"])("abandons a drag on %s", async (loss) => {
     const page = renderLevels();
     const moves = holdMoves(page);
     await grab("Trainee");
     pointer(window, "pointermove", 110);
+    await waitFor(async () => expect((await numbers())[0]).toBe("Trainee 3"));
 
     if (loss === "window blur") fireEvent.blur(window);
     else pointer(window, "pointermove", 110, { buttons: 0 });
 
-    expect(await shownNames()).toEqual(["Trainee", "Junior", "Mid-level"]);
+    expect(await numbers()).toEqual(["Trainee 1", "Junior 2", "Mid-level 3"]);
     pointer(window, "pointerup", 110);
     expect(moves.sent).toEqual([]);
   });
@@ -475,6 +669,29 @@ describe("Company Levels", () => {
     pointer(window, "pointermove", 10);
     pointer(window, "pointerup", 10);
 
+    expect(moves.sent).toEqual([]);
+  });
+
+  /**
+   * @given A level being dragged.
+   * @when A colleague's new order arrives.
+   * @then The drag is abandoned, the rows are shown as saved and nothing is sent.
+   */
+  it("abandons a drag when the order changes", async () => {
+    const page = renderLevels();
+    const moves = holdMoves(page);
+    await grab("Trainee");
+    pointer(window, "pointermove", 70);
+    await waitFor(async () => expect((await numbers())[0]).toBe("Trainee 2"));
+
+    page.save([mid, junior, trainee]);
+    await page.queries.refetchQueries();
+
+    await waitFor(async () =>
+      expect(await numbers()).toEqual(["Mid-level 1", "Junior 2", "Trainee 3"]),
+    );
+    expect((await rowElements()).map((row) => row.style.transform)).toEqual(["", "", ""]);
+    pointer(window, "pointerup", 70);
     expect(moves.sent).toEqual([]);
   });
 

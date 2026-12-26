@@ -20,7 +20,6 @@ import {
 } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
-import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
@@ -33,12 +32,11 @@ import { companyLevelQuery, type Level, runLevelMutation } from "../api/company-
 import { useLevelOrder } from "../api/use-level-order";
 import { type LevelMove, moveLevel } from "../model/level-order";
 import { LevelDeleteDialog } from "./level-delete-dialog";
+import { levelRowProps } from "./level-rows";
 import { useLevelDrag } from "./use-level-drag";
 import { type LevelControl, useOrderFocus } from "./use-order-focus";
 
 type LevelDialog = { kind: "add" } | { kind: "view"; level: Level; focusSecondName?: boolean };
-
-type Layout = "table" | "cards";
 
 export function CompanyLevelsPage() {
   const { t } = useTranslation("organization");
@@ -101,16 +99,21 @@ export function CompanyLevelsPage() {
         total: order.items.length,
       }),
     );
+    capture();
     order.move(change);
   }
 
-  const { drag, start } = useLevelDrag(move);
-  // While a row is carried the list previews where it would land.
-  const items = drag ? moveLevel(order.items, drag) : order.items;
-  const focusOnReorder = useOrderFocus(
-    items.map((level) => level.publicId).join(),
-    order.settled && !drag,
-  );
+  const items = order.items;
+  const orderKey = items.map((level) => level.publicId).join();
+  const listRoot = useRef<HTMLDivElement>(null);
+  const { preview, start, capture } = useLevelDrag({
+    root: listRoot,
+    order: orderKey,
+    onDrop: move,
+  });
+  // While a row is carried the numbers preview where it would land.
+  const numbered = preview ? moveLevel(items, preview) : items;
+  const focusOnReorder = useOrderFocus(orderKey, order.settled && !preview);
 
   /** A deleted row takes focus with it: the next row, else the one before, else the heading. */
   function focusBeside(levelPublicId: string) {
@@ -192,14 +195,11 @@ export function CompanyLevelsPage() {
     move({ levelPublicId: level.publicId, position });
   }
 
-  function positionCell(level: Level, layout: Layout) {
+  function positionCell(level: Level) {
     const position = items.indexOf(level) + 1;
     const name = entryName(level, locale);
     return (
-      <span
-        className="inline-flex items-center gap-2"
-        data-dragging={drag?.levelPublicId === level.publicId || undefined}
-      >
+      <span className="inline-flex items-center gap-2" {...levelRowProps(level.publicId)}>
         {reorder.state !== "hidden" && (
           <Button
             intent="toggle"
@@ -210,10 +210,9 @@ export function CompanyLevelsPage() {
             className="cursor-grab touch-none active:cursor-grabbing"
             data-level={level.publicId}
             data-level-control="handle"
-            data-layout={layout}
             onPointerDown={(event) => {
               focusOnReorder(level.publicId, "handle");
-              start(event, level.publicId, position);
+              start(event, level.publicId);
             }}
             onKeyDown={(event: KeyboardEvent) => {
               if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
@@ -224,7 +223,10 @@ export function CompanyLevelsPage() {
             <GripVertical aria-hidden="true" size={15} />
           </Button>
         )}
-        <span className="tabular-nums">{position}</span>
+        {/* As wide as the longest number, so the preview never rewraps the name beside it. */}
+        <span className="tabular-nums" style={{ minWidth: `${String(items.length).length}ch` }}>
+          {numbered.indexOf(level) + 1}
+        </span>
       </span>
     );
   }
@@ -341,19 +343,18 @@ export function CompanyLevelsPage() {
       ) : items.length === 0 ? (
         <EmptyState icon={Layers} title={t("levels.empty")} />
       ) : (
-        <div className="space-y-2">
+        <div ref={listRoot} className="space-y-2">
           <p className="text-xs text-[var(--color-text-muted)]">{t("levels.hint")}</p>
           <Card>
             <DataTable
               items={[...items]}
               getRowKey={(level) => level.publicId}
               minWidth="720px"
-              className="[&_tr:has([data-dragging])]:bg-[var(--color-surface-2)]"
               columns={[
                 {
                   id: "position",
                   header: t("levels.number"),
-                  cell: (level) => positionCell(level, "table"),
+                  cell: positionCell,
                 },
                 ...nameColumns,
                 { id: "held-by", header: t("levels.heldByColumn"), cell: heldBy },
@@ -362,13 +363,10 @@ export function CompanyLevelsPage() {
               renderMobileItem={(level) => (
                 <div
                   data-level-card
-                  className={cn(
-                    "space-y-2 border-b border-[var(--color-border)] p-4 last:border-b-0",
-                    drag?.levelPublicId === level.publicId && "bg-[var(--color-surface-2)]",
-                  )}
+                  className="space-y-2 border-b border-[var(--color-border)] p-4 last:border-b-0"
                 >
                   <div className="flex items-start gap-3">
-                    {positionCell(level, "cards")}
+                    {positionCell(level)}
                     <EntryNameStack
                       entry={level}
                       onAdd={update.state === "enabled" ? () => addSecondName(level) : undefined}
