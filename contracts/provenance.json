@@ -1,6 +1,6 @@
 {
-  "commit": "0741ba4df7d1ee1c75cf6f1ec46d09ae4cf46f5a",
-  "ref": "feat/371-employee-level",
+  "commit": "9b13a89942866b2583771856b2f7fee1bfc57f48",
+  "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
