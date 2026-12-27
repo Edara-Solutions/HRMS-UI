@@ -6,11 +6,14 @@ import { toTwelveHour } from "@/shared/ui/time-picker";
 
 import {
   type DayKind,
+  endsAtMidnight,
   endsNextDay,
   groupDays,
+  isNight,
+  type Period,
   type Repeats,
   type ShiftDay,
-  summarizeWeek,
+  summarizeDays,
 } from "../model/shift-week";
 
 /** A Shift's days in the reader's language, on the clock they chose. */
@@ -32,7 +35,7 @@ export function useShiftWords() {
     );
   const dayName = (day: number, repeats: Repeats = "week") =>
     repeats === "week" ? weekday(day, "long") : t("shifts.dayNumber", { number: day + 1 });
-  const length = (total: number) => {
+  const shortDuration = (total: number) => {
     const hours = Math.floor(total / 60);
     const minutes = total % 60;
     if (!minutes) return t("shifts.length.hours", { hours });
@@ -41,27 +44,99 @@ export function useShiftWords() {
       : t("shifts.length.minutes", { minutes });
   };
 
+  const range = ({ start, end }: Period) => t("shifts.range", { from: time(start), to: time(end) });
+
   /** "22:00 to 06:00, ends the next day", or "Off". */
   function hours(day: ShiftDay) {
     if (day.kind === "off") return t("shifts.kind.off");
     return day.periods
       .map((period) => {
-        const range = t("shifts.range", { from: time(period.start), to: time(period.end) });
-        return endsNextDay(period)
-          ? `${range}${t("shifts.listSeparator")}${t("shifts.endsNextDay")}`
-          : range;
+        const note = endsNextDay(period)
+          ? t("shifts.endsNextDay")
+          : endsAtMidnight(period)
+            ? t("shifts.endsAtMidnight")
+            : null;
+        return note ? `${range(period)}${t("shifts.listSeparator")}${note}` : range(period);
       })
       .join(t("shifts.listSeparator"));
   }
 
-  /** "40 hours a week", or a Rotation's "32 hours in 8 days". */
+  const placed = (text: string, remote: boolean) =>
+    remote ? `${text} (${t("shifts.kind.remote")})` : text;
+
+  /** "9 hours", or "9 h 30 min" when not whole. */
+  const duration = (minutes: number) =>
+    minutes % 60 ? shortDuration(minutes) : t("shifts.summary.hours", { count: minutes / 60 });
+
+  /** "40 hours a week", or a Rotation's "37 h 20 min a week on average". */
   function total(days: ShiftDay[], repeats: Repeats) {
-    const { minutes } = summarizeWeek(days);
-    const worked =
-      minutes % 60 ? length(minutes) : t("shifts.summary.hours", { count: minutes / 60 });
-    return repeats === "week"
-      ? t("shifts.summary.aWeek", { total: worked })
-      : t("shifts.summary.inDays", { total: worked, count: days.length });
+    const cycle = summarizeDays(days).minutes;
+    const minutes = repeats === "week" ? cycle : Math.round((cycle * 7) / days.length);
+    return t(repeats === "week" ? "shifts.summary.aWeek" : "shifts.summary.onAverage", {
+      total: duration(minutes),
+    });
+  }
+
+  /** The times alone, for where the words around them already say which are nights. */
+  const times = (day: ShiftDay) =>
+    day.kind === "off" ? "" : day.periods.map(range).join(t("shifts.listSeparator"));
+  const shared = (days: ShiftDay[], say: (day: ShiftDay) => string) => {
+    const [one, ...others] = new Set(days.map(say));
+    return others.length ? null : one;
+  };
+
+  const daysOff = (days: ShiftDay[]) => {
+    const { off } = summarizeDays(days);
+    return off ? [t("shifts.summary.off", { count: off })] : [];
+  };
+
+  /** "2 days on 07:00 to 19:00, 2 nights on 19:00 to 07:00, 4 days off". */
+  function daysAndNights(days: ShiftDay[], byDay: number, nights: number, shown: string[]) {
+    const [dayHours, nightHours] = shown;
+    return [
+      ...(byDay ? [`${t("shifts.rotation.on", { count: byDay })} ${dayHours}`] : []),
+      `${t("shifts.rotation.nights", { count: nights })} ${nightHours}`,
+      ...daysOff(days),
+    ];
+  }
+
+  /** "4 days on, 2 days off, 09:00 to 17:00", ending in the hours or that they differ. */
+  function countsThenHours(days: ShiftDay[], byDay: number, nights: number) {
+    const worked = days.filter((day) => day.kind !== "off");
+    const one = shared(worked, hours);
+    return [
+      ...(byDay || !nights ? [t("shifts.rotation.on", { count: byDay })] : []),
+      ...(nights ? [t("shifts.rotation.nights", { count: nights })] : []),
+      ...daysOff(days),
+      ...(worked.length ? [!nights && one ? one : t("shifts.rotation.differentHours")] : []),
+    ];
+  }
+
+  /** A cycle is too long to list day by day. */
+  function cyclePattern(days: ShiftDay[]) {
+    const worked = days.filter((day) => day.kind !== "off");
+    const nights = worked.filter(isNight);
+    const byDay = worked.filter((day) => !isNight(day));
+    const dayHours = shared(byDay, times);
+    const nightHours = shared(nights, times);
+    const parts =
+      nights.length && dayHours !== null && nightHours !== null
+        ? daysAndNights(days, byDay.length, nights.length, [dayHours ?? "", nightHours ?? ""])
+        : countsThenHours(days, byDay.length, nights.length);
+    const remote = worked.length > 0 && worked.every((day) => day.kind === "remote");
+    return placed(parts.join(t("shifts.listSeparator")), remote);
+  }
+
+  /** "Sunday to Thursday 09:00 to 17:00", or a Rotation's days on and off. */
+  function pattern(days: ShiftDay[], repeats: Repeats) {
+    if (repeats === "rotation") return cyclePattern(days);
+    return groupDays(days)
+      .map(({ from, to, day }) => {
+        const first = dayName(from);
+        const names = from === to ? first : t("shifts.range", { from: first, to: dayName(to) });
+        return placed(`${names} ${hours(day)}`, day.kind === "remote");
+      })
+      .join(t("shifts.groupSeparator"));
   }
 
   return {
@@ -70,26 +145,22 @@ export function useShiftWords() {
     initialDayName: (day: number) => weekday(day, "narrow"),
     kind: (kind: DayKind) => t(`shifts.kind.${kind}`),
     hours,
-    length,
+    range,
+    time,
+    shortDuration,
+    duration,
     total,
     /** A mark on the 24-hour scale: "06:00", or "6 AM". */
     hourMark: (hour: number) => {
       const value = `${String(hour % 24).padStart(2, "0")}:00`;
       return clock === "12h" ? twelveHour(value).replace(":00", "") : value;
     },
-    /** "Sunday to Thursday 09:00 to 17:00". */
-    pattern: (days: ShiftDay[], repeats: Repeats) =>
-      groupDays(days)
-        .map(({ from, to, day }) => {
-          const first = dayName(from, repeats);
-          const names =
-            from === to ? first : t("shifts.range", { from: first, to: dayName(to, repeats) });
-          const place = day.kind === "remote" ? ` (${t("shifts.kind.remote")})` : "";
-          return `${names} ${hours(day)}${place}`;
-        })
-        .join(t("shifts.groupSeparator")),
+    pattern,
+    placed,
+    dayCount: (count: number) => t("shifts.dayCount", { count }),
     summary(days: ShiftDay[], repeats: Repeats) {
-      const { working, off } = summarizeWeek(days);
+      if (repeats === "rotation") return `${pattern(days, repeats)}. ${total(days, repeats)}.`;
+      const { working, off } = summarizeDays(days);
       const parts = [
         total(days, repeats),
         t("shifts.summary.working", { count: working }),

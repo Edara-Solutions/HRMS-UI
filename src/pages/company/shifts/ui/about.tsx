@@ -3,7 +3,17 @@ import { useTranslation } from "react-i18next";
 import { InfoTip } from "@/shared/ui/info-tip";
 
 interface AboutProps {
-  topic: "usualHours" | "secondPeriod" | "workingDays" | "remote" | "holidays";
+  topic:
+    | "usualHours"
+    | "dayHours"
+    | "nightHours"
+    | "rest"
+    | "secondPeriod"
+    | "workingDays"
+    | "remote"
+    | "holidays"
+    | "repeats"
+    | "rotation";
   name: string;
 }
 

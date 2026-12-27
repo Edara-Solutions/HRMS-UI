@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/cn";
 
-import type { Repeats, ShiftDay } from "../model/shift-week";
+import { LONG_CYCLE_DAYS, type Repeats, type ShiftDay } from "../model/shift-week";
 import { useShiftWords } from "./use-shift-words";
 
 const styles = {
@@ -13,6 +13,8 @@ const styles = {
 /** The days at a glance, seven to a line; the hours in words beside it say the same. */
 export function WeekStrip({ days, repeats }: { days: ShiftDay[]; repeats: Repeats }) {
   const words = useShiftWords();
+  // Past two weeks the squares say less than their number does.
+  if (days.length > LONG_CYCLE_DAYS) return <span>{words.dayCount(days.length)}</span>;
   return (
     <span aria-hidden="true" className="flex w-39 flex-wrap gap-0.5">
       {days.map((day, index) => {

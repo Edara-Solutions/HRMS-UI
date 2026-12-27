@@ -12,7 +12,8 @@ import { useShiftWords } from "./use-shift-words";
 const kinds = ["onsite", "remote", "off"] as const;
 
 interface DayEditorProps {
-  day: number;
+  /** "Monday", or a Rotation's "Day 3". */
+  name: string;
   kind: DayKind;
   periods: Period[];
   /** The day has hours of its own rather than the usual ones. */
@@ -26,7 +27,7 @@ interface DayEditorProps {
 
 /** One day's place and hours, changed in its own row. */
 export function DayEditor({
-  day,
+  name,
   kind,
   periods,
   own,
@@ -44,7 +45,7 @@ export function DayEditor({
     firstChoice.current?.focus();
   }
   return (
-    <div className="mt-3 space-y-3 border-t border-[var(--color-border)] pt-3">
+    <div data-day-editor className="mt-3 space-y-3 border-t border-[var(--color-border)] pt-3">
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label={t("shifts.place")} className="flex gap-1">
           {kinds.map((choice) => (
@@ -63,12 +64,7 @@ export function DayEditor({
       </div>
       {kind !== "off" && (
         <>
-          <PeriodFields
-            periods={periods}
-            what={words.dayName(day)}
-            problemId={problemId}
-            onChange={onPeriods}
-          />
+          <PeriodFields periods={periods} what={name} problemId={problemId} onChange={onPeriods} />
           {own && (
             <Button variant="link" size="xs" onClick={takeUsual}>
               {t("shifts.useUsual")}

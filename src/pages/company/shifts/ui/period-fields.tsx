@@ -7,7 +7,14 @@ import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
 import { TimePicker } from "@/shared/ui/time-picker";
 
-import { type Period, SECOND_PERIOD } from "../model/shift-week";
+import {
+  dayMinutes,
+  endsAtMidnight,
+  endsNextDay,
+  type Period,
+  SECOND_PERIOD,
+} from "../model/shift-week";
+import { useShiftWords } from "./use-shift-words";
 
 interface PeriodFieldsProps {
   periods: Period[];
@@ -26,6 +33,17 @@ export function PeriodFields({ periods, what, onChange, problemId, about }: Peri
   const clock = usePreferencesStore((state) => state.clock);
   const secondRow = useRef<HTMLDivElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
+  const words = useShiftWords();
+  const last = periods.at(-1);
+  const whole = periods.every(({ start, end }) => start && end && start !== end);
+  const crossing =
+    whole && last
+      ? endsNextDay(last)
+        ? "shifts.crosses.nextDay"
+        : endsAtMidnight(last)
+          ? "shifts.crosses.midnight"
+          : null
+      : null;
   const text = {
     list: t("shifts.time.list"),
     invalid: t("shifts.time.invalid"),
@@ -43,6 +61,12 @@ export function PeriodFields({ periods, what, onChange, problemId, about }: Peri
         text={text}
         invalid={Boolean(problemId)}
         aria-describedby={problemId}
+        describeOption={
+          field === "end"
+            ? (end) =>
+                endsNextDay({ start: period.start, end }) ? t("shifts.time.nextDay") : undefined
+            : undefined
+        }
         onChange={(value) =>
           onChange(
             periods.map((current, index) =>
@@ -89,6 +113,11 @@ export function PeriodFields({ periods, what, onChange, problemId, about }: Peri
           )}
         </div>
       ))}
+      {crossing && (
+        <p className="text-xs text-[var(--color-text-muted)]">
+          {t(crossing, { length: words.shortDuration(dayMinutes({ kind: "onsite", periods })) })}
+        </p>
+      )}
       {periods.length === 1 && (
         <div className="flex items-center gap-2">
           <Button
