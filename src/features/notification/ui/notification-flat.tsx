@@ -10,6 +10,7 @@ import { Button } from "@/shared/ui/button";
 import { focusRovingChoice, nextRovingChoice } from "../lib/roving-choice";
 import { useOverlayDismiss } from "../lib/use-overlay-dismiss";
 import type { NotificationShapeProps } from "../model/notification-shape";
+import { ANCHORED_POSITION } from "./anchored-position";
 import { NotificationFeedStatus } from "./notification-feed-status";
 import { NotificationLifecycleAlert } from "./notification-lifecycle-alert";
 import { NotificationOlderFooter } from "./notification-older-footer";
@@ -60,7 +61,9 @@ export function NotificationFlat({
       inert={!open}
       aria-hidden={!open}
       className={cn(
-        "absolute top-[calc(100%+8px)] end-0 z-40 flex max-h-[min(560px,calc(100dvh-88px))] w-[352px] max-w-[calc(100vw-24px)] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-md)] outline-none",
+        ANCHORED_POSITION,
+        "sm:w-[352px]",
+        "z-40 flex max-h-[min(560px,calc(100dvh-88px))] flex-col overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] shadow-[var(--shadow-md)] outline-none",
         "origin-top transition-[transform,opacity,visibility] ease-[var(--motion-easing)] ltr:origin-top-right rtl:origin-top-left",
         open
           ? "visible translate-y-0 scale-100 opacity-100 duration-[var(--motion-base)]"
