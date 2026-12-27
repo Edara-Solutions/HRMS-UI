@@ -74,13 +74,14 @@ export function collectTransitions(details: Record<string, unknown>): {
         : `${prefix === "before" ? "after" : "to"}${suffix}`;
     if (!(afterKey in details)) continue;
 
-    transitions.push({
-      beforeKey,
-      afterKey,
-      before,
-      after: details[afterKey],
-    });
+    const after = details[afterKey];
     consumedKeys.add(beforeKey);
+    // An unchanged pair stays as one plain value, which names the entry; an empty one says nothing.
+    if (before === after) {
+      if (after === null) consumedKeys.add(afterKey);
+      continue;
+    }
+    transitions.push({ beforeKey, afterKey, before, after });
     consumedKeys.add(afterKey);
   }
 

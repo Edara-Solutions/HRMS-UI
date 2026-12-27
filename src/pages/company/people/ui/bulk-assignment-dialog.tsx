@@ -6,6 +6,8 @@ import { companyBranchesQuery } from "@/features/company-branch-picker";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import { companyJobsQuery } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, sortByEntryName } from "@/shared/i18n";
 import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
@@ -53,6 +55,7 @@ export function BulkAssignmentDialog({
   const { t } = useTranslation("people");
   const { t: tOrganization } = useTranslation("organization");
   const { titleId, descriptionId } = useDialogIds();
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
@@ -136,10 +139,10 @@ export function BulkAssignmentDialog({
               options={[
                 { value: KEEP, label: t("bulkAssignment.keep") },
                 { value: NONE, label: t("bulkAssignment.clear") },
-                ...(catalogs[catalog].data?.items.map((entry) => ({
+                ...sortByEntryName(catalogs[catalog].data?.items ?? [], locale).map((entry) => ({
                   value: entry.publicId,
-                  label: entry.name,
-                })) ?? []),
+                  label: entryName(entry, locale),
+                })),
               ]}
               onValueChange={(value) => setChoices((current) => ({ ...current, [catalog]: value }))}
             />

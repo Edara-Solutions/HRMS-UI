@@ -10,6 +10,7 @@ import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
+import { entryName } from "@/shared/i18n";
 import { formatCalendarDate, todayCalendarDate } from "@/shared/lib/format-date";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -182,7 +183,7 @@ export function PersonProfileForm({
                 <div key={reference} className="min-w-0 space-y-1">
                   <dt className="text-xs text-[var(--color-text-muted)]">{tOrganization(label)}</dt>
                   <dd className="flex min-w-0 flex-wrap items-center gap-2 break-words">
-                    {held.name}
+                    {entryName(held, locale)}
                     {held.deleted && <Badge>{tOrganization("catalog.deleted")}</Badge>}
                   </dd>
                 </div>

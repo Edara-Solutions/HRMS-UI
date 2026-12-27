@@ -3,6 +3,13 @@ import { BriefcaseBusiness, Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import {
+  editButtonProps,
+  EntryNameStack,
+  useDuplicateName,
+  useEditFocus,
+  useEntryNameColumns,
+} from "@/features/company-entry-names";
 import { companyJobsQuery } from "@/features/company-job-picker";
 import {
   isCompanyBlocked,
@@ -10,6 +17,8 @@ import {
   useCompanyAccess,
   useCompanyMutationRecovery,
 } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, sortByEntryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
@@ -22,10 +31,11 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { companyJobQuery, type Job, runJobMutation } from "../api/company-jobs";
 import { JobForm } from "./job-form";
 
-type JobDialog = { kind: "add" } | { kind: "view"; job: Job };
+type JobDialog = { kind: "add" } | { kind: "view"; job: Job; focusSecondName?: boolean };
 
 export function CompanyJobsPage() {
   const { t } = useTranslation("organization");
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
@@ -35,12 +45,12 @@ export function CompanyJobsPage() {
   const [deleting, setDeleting] = useState<Job | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [nameError, setNameError] = useState<string | null>(null);
   const listQuery = companyJobsQuery(identity);
   const list = useQuery({ ...listQuery, enabled: Boolean(identity) });
   const jobId = dialog?.kind === "view" ? dialog.job.publicId : "";
   const detailQuery = companyJobQuery(identity, jobId);
   const detail = useQuery({ ...detailQuery, enabled: Boolean(jobId) });
+  const duplicate = useDuplicateName(list.data?.items, jobId, t("jobs.duplicate"));
 
   const create = access.availability("POST /api/v1/company/jobs");
   const update = access.availability("PATCH /api/v1/company/jobs/{jobPublicId}");
@@ -49,22 +59,27 @@ export function CompanyJobsPage() {
   function clearFeedback() {
     setSuccess(null);
     setFailure(null);
-    setNameError(null);
+    duplicate.clear();
   }
 
   const mutation = useMutation({
     retry: false,
     mutationFn: runJobMutation,
-    onSuccess: (_, change) => {
+    onSuccess: (saved, change) => {
+      // The dialog may reopen before the refetch ends, and its form reads this once.
+      if (saved)
+        queryClient.setQueryData(companyJobQuery(identity, saved.publicId).queryKey, saved);
+      if (change.kind === "update" && dialog?.kind === "view" && dialog.focusSecondName)
+        focusEditOf(change.id);
       setDialog(null);
       setDeleting(null);
       setSuccess(change.kind === "remove" ? t("jobs.deleted") : t("jobs.saved"));
     },
     onError: async (error, change) => {
       const outcome = await recover(error);
-      if (error instanceof OperationRefusal && error.status === 409) {
-        if (change.kind === "remove") setFailure(t("jobs.held"));
-        else setNameError(t("jobs.duplicate"));
+      if (change.kind !== "remove" && duplicate.refuse(error, change.draft)) return;
+      if (change.kind === "remove" && error instanceof OperationRefusal && error.status === 409) {
+        setFailure(t("jobs.held"));
         return;
       }
       setFailure(t(`jobs.outcome.${outcome.kind}`));
@@ -82,6 +97,11 @@ export function CompanyJobsPage() {
       ]),
   });
 
+  const focusEditOf = useEditFocus(mutation.isPending);
+  const nameColumns = useEntryNameColumns<Job>(
+    update.state === "enabled" ? addSecondName : undefined,
+  );
+
   if (isCompanyBlocked(list.error)) throw list.error;
   if (list.error instanceof OperationRefusal && [403, 404].includes(list.error.status))
     throw list.error;
@@ -92,10 +112,19 @@ export function CompanyJobsPage() {
     setDialog(next);
   }
 
+  function addSecondName(job: Job) {
+    open({ kind: "view", job, focusSecondName: true });
+  }
+
   function rowActions(job: Job) {
     return (
       <div className="flex flex-wrap justify-end gap-2">
-        <Button intent="action" size="sm" onClick={() => open({ kind: "view", job })}>
+        <Button
+          intent="action"
+          size="sm"
+          {...editButtonProps(job.publicId)}
+          onClick={() => open({ kind: "view", job })}
+        >
           {t(update.state === "enabled" ? "jobs.edit" : "jobs.view")}
         </Button>
         {remove.state !== "hidden" && (
@@ -115,7 +144,7 @@ export function CompanyJobsPage() {
     );
   }
 
-  const items = list.data?.items ?? [];
+  const items = sortByEntryName(list.data?.items ?? [], locale);
   const canEdit = (dialog?.kind === "add" ? create : update).state === "enabled";
 
   return (
@@ -154,18 +183,17 @@ export function CompanyJobsPage() {
           <DataTable
             items={items}
             getRowKey={(job) => job.publicId}
-            minWidth="360px"
+            minWidth="560px"
             columns={[
-              {
-                id: "name",
-                header: t("jobs.field.name"),
-                cell: (job) => <strong>{job.name}</strong>,
-              },
+              ...nameColumns,
               { id: "actions", header: t("jobs.actions"), cell: rowActions, align: "end" },
             ]}
             renderMobileItem={(job) => (
               <div className="space-y-3 border-b border-[var(--color-border)] p-4 last:border-b-0">
-                <p className="min-w-0 break-words font-medium">{job.name}</p>
+                <EntryNameStack
+                  entry={job}
+                  onAdd={update.state === "enabled" ? () => addSecondName(job) : undefined}
+                />
                 {rowActions(job)}
               </div>
             )}
@@ -186,7 +214,7 @@ export function CompanyJobsPage() {
         dismissible={!mutation.isPending}
       >
         <DialogTitle id={titleId}>
-          {dialog?.kind === "add" ? t("jobs.add") : dialog?.job.name}
+          {dialog?.kind === "add" ? t("jobs.add") : dialog && entryName(dialog.job, locale)}
         </DialogTitle>
         <DialogDescription id={descriptionId}>
           {t(canEdit ? "jobs.formDescription" : "jobs.description")}
@@ -194,19 +222,22 @@ export function CompanyJobsPage() {
         {dialog?.kind === "view" && detail.isPending && <Skeleton className="mt-4 h-40 w-full" />}
         {dialog?.kind === "view" && detail.isError && <p role="alert">{t("state.loadFailed")}</p>}
         {dialog?.kind === "view" && detail.data && !canEdit && (
-          <p className="mt-4 break-words font-medium">{detail.data.name}</p>
+          <div className="mt-4">
+            <EntryNameStack entry={detail.data} />
+          </div>
         )}
         {canEdit && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
           <JobForm
             key={jobId}
             initial={jobId ? detail.data : undefined}
             busy={mutation.isPending}
-            nameError={nameError}
+            refusal={duplicate.refusal}
+            focusSecondName={dialog.kind === "view" && dialog.focusSecondName}
             onCancel={() => setDialog(null)}
-            onSubmit={(draft) => {
+            onSubmit={(draft, patch) => {
               clearFeedback();
               mutation.mutate(
-                jobId ? { kind: "update", id: jobId, patch: draft } : { kind: "create", draft },
+                jobId ? { kind: "update", id: jobId, patch, draft } : { kind: "create", draft },
               );
             }}
           />
@@ -221,7 +252,9 @@ export function CompanyJobsPage() {
       <ConfirmDialog
         open={deleting !== null}
         title={t("jobs.delete")}
-        description={failure ?? t("jobs.confirmDelete", { name: deleting?.name })}
+        description={
+          failure ?? t("jobs.confirmDelete", { name: deleting && entryName(deleting, locale) })
+        }
         cancelLabel={t("state.cancel")}
         confirmLabel={t("jobs.delete")}
         tone="destructive"

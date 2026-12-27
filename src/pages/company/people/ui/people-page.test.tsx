@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { useCompanySession } from "@/shared/auth";
+import { usePreferencesStore } from "@/shared/config";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
@@ -65,6 +66,7 @@ function renderRoster({
 afterEach(() => {
   cleanup();
   useCompanySession.getState().clearSession();
+  usePreferencesStore.setState({ locale: "en" });
 });
 
 describe("Company roster", () => {
@@ -394,5 +396,42 @@ describe("Bulk assignment change", () => {
         },
       ],
     });
+  });
+
+  /**
+   * @given An Arabic reader changing assignments, with jobs with and without Arabic names.
+   * @when The Job choice is opened.
+   * @then Each job shows Arabic where it exists and its existing name otherwise, sorted by what is shown.
+   */
+  it("names the choices in the reader's language", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    const net = renderRoster();
+    net.on("GET /api/v1/company/jobs", () => ({
+      status: 200,
+      body: {
+        items: [
+          { ...auditor, createdAt: at, updatedAt: at },
+          {
+            ...auditor,
+            publicId: peopleIds.managerRole,
+            name: "Driver",
+            secondName: "سائق",
+            createdAt: at,
+            updatedAt: at,
+          },
+        ],
+      },
+    }));
+    net.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [] } }));
+    net.on("GET /api/v1/company/departments", () => ({ status: 200, body: { items: [] } }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change assignment" }));
+
+    const job = within(await screen.findByRole("dialog")).getByRole("combobox", { name: "Job" });
+    await waitFor(() => expect(job).toBeEnabled());
+    fireEvent.click(job);
+
+    const options = await screen.findAllByRole("option");
+    expect(options.slice(2).map((option) => option.textContent)).toEqual(["سائق", "Auditor"]);
   });
 });

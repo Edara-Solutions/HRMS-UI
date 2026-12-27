@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
 import { useCompanyAccess } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, type EntryNames, sortByEntryName } from "@/shared/i18n";
 import { CatalogSelect, type HeldEntry } from "@/shared/ui/catalog-select";
 
 import { companyDepartmentsQuery } from "../api/company-departments";
@@ -11,7 +13,7 @@ interface CompanyDepartmentPickerProps {
   value: string | null;
   onChange: (departmentPublicId: string | null) => void;
   /** The department the employee holds now, so a deleted one still shows by name. */
-  held?: HeldEntry | null;
+  held?: (HeldEntry & EntryNames) | null;
   /** A translated message shown on the field when it needs the user's attention. */
   error?: string;
   disabled?: boolean;
@@ -27,6 +29,7 @@ export function CompanyDepartmentPicker({
   disabled,
 }: CompanyDepartmentPickerProps) {
   const { t } = useTranslation("organization");
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const enabled = access.availability("GET /api/v1/company/departments").state === "enabled";
   const departments = useQuery({
@@ -40,12 +43,15 @@ export function CompanyDepartmentPicker({
       id={id}
       value={value}
       onChange={onChange}
-      options={departments.data?.items.map((entry) => ({
-        value: entry.publicId,
-        label: entry.name,
-      }))}
+      options={
+        departments.data &&
+        sortByEntryName(departments.data.items, locale).map((entry) => ({
+          value: entry.publicId,
+          label: entryName(entry, locale),
+        }))
+      }
       failed={departments.isError}
-      held={held}
+      held={held && { ...held, name: entryName(held, locale) }}
       error={error}
       disabled={disabled}
       text={{

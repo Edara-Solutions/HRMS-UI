@@ -55,6 +55,29 @@ describe("AuditDetail", () => {
     expect(screen.getByText("Completed")).toBeInTheDocument();
   });
 
+  /**
+   * @given A version 2 job update that changed only the second name, and one with no second name at all.
+   * @when Its details are shown.
+   * @then An unchanged name appears once without an arrow, and an absent pair is left out.
+   */
+  it.each([
+    [{ previousSecondName: null, secondName: "محاسب" }, 1],
+    [{ previousSecondName: null, secondName: null }, 0],
+  ])("shows unchanged pairs once: %o", (second, arrows) => {
+    render(
+      <AuditDetail
+        {...baseProps}
+        eventKey="company_job.updated"
+        eventVersion={2}
+        details={{ previousName: "Accountant", name: "Accountant", ...second }}
+      />,
+    );
+
+    expect(screen.getAllByText("Accountant")).toHaveLength(1);
+    expect(screen.queryAllByText("changed to")).toHaveLength(arrows);
+    expect(screen.queryAllByText("Second name")).toHaveLength(arrows);
+  });
+
   it("resolves entity references against targets", () => {
     render(<AuditDetail {...baseProps} details={{ employeePublicId: "employee-1" }} />);
 
