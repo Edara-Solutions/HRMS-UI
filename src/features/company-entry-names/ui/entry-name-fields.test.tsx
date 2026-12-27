@@ -132,4 +132,33 @@ describe("Entry name fields", () => {
     await waitFor(() => expect(second).toHaveFocus());
     expect(second).toHaveAccessibleDescription("Taken.");
   });
+
+  /**
+   * @given The second name just opened, its focus due on the next frame.
+   * @when The server's refusal lands on the main name before that frame.
+   * @then The main name takes focus and keeps it, also once the refusal clears.
+   */
+  it("keeps focus on the refused field when the second name was just opened", async () => {
+    const { rerender } = render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Arabic name" }));
+    rerender(<Harness refusal={{ field: "name", message: "Taken." }} />);
+
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByLabelText("Job name")).toHaveFocus();
+
+    rerender(<Harness />);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.getByLabelText("Job name")).toHaveFocus();
+  });
+
+  /**
+   * @given A refusal shown on the main name.
+   * @when The second name is opened.
+   * @then It takes focus.
+   */
+  it("focuses the second name opened while a refusal shows", async () => {
+    render(<Harness refusal={{ field: "name", message: "Taken." }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Add Arabic name" }));
+    await waitFor(() => expect(screen.getByLabelText("Arabic name (optional)")).toHaveFocus());
+  });
 });
