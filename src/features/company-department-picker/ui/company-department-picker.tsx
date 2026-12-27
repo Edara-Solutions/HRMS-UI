@@ -36,13 +36,12 @@ export function CompanyDepartmentPicker({
     ...companyDepartmentsQuery(access.user?.publicId ?? ""),
     enabled,
   });
-  if (!enabled) return null;
-
   return (
     <CatalogSelect
       id={id}
       value={value}
       onChange={onChange}
+      readable={enabled}
       options={
         departments.data &&
         sortByEntryName(departments.data.items, locale).map((entry) => ({

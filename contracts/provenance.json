@@ -1,23 +1,23 @@
 {
-  "commit": "a471dda71a592d8abab842ab4a5097fde7076f70",
-  "ref": "dev",
+  "commit": "0741ba4df7d1ee1c75cf6f1ec46d09ae4cf46f5a",
+  "ref": "feat/371-employee-level",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "a4e2d27c2ab2610c6218f4bdf7edbf3965831cbc1fb818e50f357e477b870293"
+      "sha256": "b0c4f6118a1e6160d57915baecd74ec7def6a43302a1bb7af92607ef1e879ddb"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "3b3d10bdb45810bf240ef4d8445910ee27689653a51f60a06fdef17ab2649e6d"
+      "sha256": "1a52e27470b06efe67f669b25deaf50842fdfdc778238af9c8ee74b6c2a7c7ec"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "bd1090cac80d9459e146d918a4121bf0a60c3e34d87b40c61b46b4ac53fcbb21"
+      "sha256": "fc51b3528d0d8f7cdf14705e18e882e7cb6320a74ed8cf22ac75e19e8445262e"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "ea2dfcfd3c25d4a88aa8972c8f5d7af4f49bcc112254df83326c43bbf07f52fb"
+      "sha256": "09e2baba1517ddaaccf7cf2f4884b1bfc7f988ca4f4d226b9d571151f47d33d9"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -41,6 +41,10 @@
       {
         "file": "delete-api-v1-company-jobs-jobpublicid.ts",
         "key": "DELETE /api/v1/company/jobs/{jobPublicId}"
+      },
+      {
+        "file": "delete-api-v1-company-levels-levelpublicid.ts",
+        "key": "DELETE /api/v1/company/levels/{levelPublicId}"
       },
       {
         "file": "delete-api-v1-company-me-sessions-sessionid.ts",
@@ -137,6 +141,14 @@
       {
         "file": "get-api-v1-company-jobs-jobpublicid.ts",
         "key": "GET /api/v1/company/jobs/{jobPublicId}"
+      },
+      {
+        "file": "get-api-v1-company-levels.ts",
+        "key": "GET /api/v1/company/levels"
+      },
+      {
+        "file": "get-api-v1-company-levels-levelpublicid.ts",
+        "key": "GET /api/v1/company/levels/{levelPublicId}"
       },
       {
         "file": "get-api-v1-company-me.ts",
@@ -251,6 +263,10 @@
         "key": "PATCH /api/v1/company/jobs/{jobPublicId}"
       },
       {
+        "file": "patch-api-v1-company-levels-levelpublicid.ts",
+        "key": "PATCH /api/v1/company/levels/{levelPublicId}"
+      },
+      {
         "file": "patch-api-v1-company-me-profile.ts",
         "key": "PATCH /api/v1/company/me/profile"
       },
@@ -317,6 +333,10 @@
       {
         "file": "post-api-v1-company-jobs.ts",
         "key": "POST /api/v1/company/jobs"
+      },
+      {
+        "file": "post-api-v1-company-levels.ts",
+        "key": "POST /api/v1/company/levels"
       },
       {
         "file": "post-api-v1-company-me-email.ts",
@@ -389,6 +409,10 @@
       {
         "file": "put-api-v1-company-email-settings.ts",
         "key": "PUT /api/v1/company/email-settings"
+      },
+      {
+        "file": "put-api-v1-company-levels-levelpublicid-position.ts",
+        "key": "PUT /api/v1/company/levels/{levelPublicId}/position"
       },
       {
         "file": "put-api-v1-company-notification-settings-typekey.ts",

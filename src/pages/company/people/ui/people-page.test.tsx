@@ -5,15 +5,18 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 
 import { useCompanySession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
+import { i18next } from "@/shared/i18n";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
 import {
   lastUsableOwner,
+  levelListBody,
   peopleCanaries,
   peopleIds,
   personBody,
   rosterBody,
+  seniorLevel,
 } from "../../../../test/company-people-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -36,11 +39,13 @@ function renderRoster({
   permissions = manager,
   mode = "NORMAL",
   search = {},
+  delegated = false,
   roster = rosterBody([peopleIds.actor, peopleIds.colleague, peopleIds.owner]),
 }: {
   permissions?: string[];
   mode?: string;
   search?: RosterSearch;
+  delegated?: boolean;
   roster?: unknown;
 } = {}) {
   const net = operationNetwork.install();
@@ -50,9 +55,13 @@ function renderRoster({
     body: accessPolicyBody(mode),
   }));
   navigations.length = 0;
-  useCompanySession
-    .getState()
-    .setSession(companySessionFixture({ publicId: peopleIds.actor, permissions }));
+  useCompanySession.getState().setSession(
+    companySessionFixture({
+      publicId: peopleIds.actor,
+      permissions,
+      ...(delegated && { delegation: supportDelegation }),
+    }),
+  );
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -68,6 +77,13 @@ afterEach(() => {
   useCompanySession.getState().clearSession();
   usePreferencesStore.setState({ locale: "en" });
 });
+const supportDelegation = {
+  accessSessionPublicId: "5d2f7b0e-31a4-4c55-9a0e-0d6f3c2b1a90",
+  companyName: "Edara Labs",
+  reason: "SUPPORT_REQUEST",
+  scope: "CHANGE",
+  expiresAt: "2099-01-01T00:00:00.000Z",
+} as const;
 
 describe("Company roster", () => {
   it("reads one bounded, Company-bound page from the URL search", async () => {
@@ -433,5 +449,114 @@ describe("Bulk assignment change", () => {
 
     const options = await screen.findAllByRole("option");
     expect(options.slice(2).map((option) => option.textContent)).toEqual(["سائق", "Auditor"]);
+  });
+});
+
+describe("Company roster Job Titles", () => {
+  const accountant = {
+    publicId: "c1a2b3c4-d5e6-4f70-8a91-b2c3d4e5f607",
+    name: "Accountant",
+    nameLanguage: "en" as const,
+    secondName: "محاسب",
+    deleted: true,
+  };
+
+  /**
+   * @given A person with a Level and a deleted Job, read in Arabic.
+   * @when The roster is shown.
+   * @then Their Job Title is under their name, marked deleted after the whole title.
+   */
+  it("shows each person's Job Title", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    renderRoster({
+      roster: {
+        ...rosterBody([]),
+        items: [
+          personBody(peopleIds.colleague, {
+            level: { ...seniorLevel, deleted: false },
+            job: accountant,
+          }),
+        ],
+      },
+    });
+    const table = await screen.findByRole("table");
+    const name = within(table).getByRole("link", { name: "Omar Nabil" }).closest("td");
+    await waitFor(() => expect(name?.textContent).toBe("Omar Nabilمحاسب خبيرمحذوف"));
+    await i18next.changeLanguage("en");
+  });
+
+  /**
+   * @given A support operator, whose changes to assignment fields are all refused.
+   * @when People are selected.
+   * @then Changing their assignment is not offered.
+   */
+  it("offers no assignment change to a support operator", async () => {
+    renderRoster({ delegated: true });
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    expect(screen.getByRole("region", { name: "Selected people" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change assignment" })).toBeNull();
+  });
+
+  /**
+   * @given Someone changing assignments who may not read Levels, or whose Level list fails.
+   * @when The dialog opens.
+   * @then There is no Level choice without permission, and a failure is said.
+   */
+  it.each([
+    [[], null],
+    [["company-levels:read"], "Levels could not be loaded"],
+  ])("handles an unreadable Level list with %j", async (extra, message) => {
+    const net = renderRoster({ permissions: [...manager, ...extra] });
+    net.on("GET /api/v1/company/levels", () => ({ status: 500, body: problemBody(500) }));
+    for (const catalog of ["branches", "departments", "jobs"])
+      net.on(`GET /api/v1/company/${catalog}`, () => ({ status: 200, body: { items: [] } }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change assignment" }));
+    const dialog = within(await screen.findByRole("dialog"));
+
+    if (message === null) expect(dialog.queryByRole("combobox", { name: "Level" })).toBeNull();
+    else expect(await dialog.findByText(message)).toBeInTheDocument();
+  });
+
+  /**
+   * @given People chosen for one assignment change, and Levels ranked in an order that is not alphabetical.
+   * @when A Level is picked and applied.
+   * @then The choices keep the ranking and everyone gets that Level.
+   */
+  it("moves everyone chosen to one Level", async () => {
+    const trainee = {
+      ...seniorLevel,
+      publicId: "a1b2c3d4-0000-4a1b-8c2d-000000000002",
+      name: "Trainee",
+    };
+    const net = renderRoster({ permissions: [...manager, "company-levels:read"] });
+    net.on("GET /api/v1/company/levels", () => ({
+      status: 200,
+      body: levelListBody(trainee, seniorLevel),
+    }));
+    for (const catalog of ["branches", "departments", "jobs"])
+      net.on(`GET /api/v1/company/${catalog}`, () => ({ status: 200, body: { items: [] } }));
+    net.on(bulkUpdateKey, () => ({
+      status: 200,
+      body: { success: [personBody(peopleIds.colleague)], errors: [] },
+    }));
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select Omar Nabil" }));
+    fireEvent.click(screen.getByRole("button", { name: "Change assignment" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    const level = dialog.getByRole("combobox", { name: "Level" });
+    await waitFor(() => expect(level).toBeEnabled());
+    fireEvent.click(level);
+    const options = await screen.findAllByRole("option");
+    expect(options.slice(2).map((option) => option.textContent)).toEqual(["Trainee", "Senior"]);
+    fireEvent.click(screen.getByRole("option", { name: "Senior" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Apply change" }));
+
+    await waitFor(() => expect(net.count(bulkUpdateKey)).toBe(1));
+    expect(net.calls.find((call) => call.key === bulkUpdateKey)?.input).toEqual({
+      body: [{ publicId: peopleIds.colleague, levelPublicId: seniorLevel.publicId }],
+    });
+    // Holder counts changed, so the Level list is read again.
+    expect(net.count("GET /api/v1/company/levels")).toBe(2);
   });
 });

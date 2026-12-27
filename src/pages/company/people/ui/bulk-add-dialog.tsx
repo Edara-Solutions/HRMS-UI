@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { CompanyJobPicker } from "@/features/company-job-picker";
+import { CompanyLevelPicker, companyLevelsQuery } from "@/features/company-level-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
@@ -31,6 +32,7 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   const queryClient = useQueryClient();
   const userPublicId = access.user?.publicId ?? "";
   const [text, setText] = useState("");
+  const [levelPublicId, setLevelPublicId] = useState<string | null>(null);
   const [jobPublicId, setJobPublicId] = useState<string | null>(null);
   // Bulk-added people join with no Branch, so their "today" is the Company's.
   const companyToday = () => todayCalendarDate(access.user?.companyTimeZone);
@@ -40,11 +42,17 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
   const create = useMutation({
     retry: false,
     mutationFn: createPeople,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: rosterRoot(userPublicId) }),
+    onSettled: () =>
+      Promise.all(
+        [rosterRoot(userPublicId), companyLevelsQuery(userPublicId).queryKey].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 
   function close() {
     setText("");
+    setLevelPublicId(null);
     setJobPublicId(null);
     setHireDate(companyToday());
     setProblem(null);
@@ -69,9 +77,11 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
       return;
     }
     try {
-      const outcome = await create.mutateAsync(
-        jobPublicId ? parsed.rows.map((row) => ({ ...row, jobPublicId })) : parsed.rows,
-      );
+      const shared = {
+        ...(levelPublicId && { levelPublicId }),
+        ...(jobPublicId && { jobPublicId }),
+      };
+      const outcome = await create.mutateAsync(parsed.rows.map((row) => ({ ...row, ...shared })));
       setResult({
         summary: summarizeBulk(outcome, parsed.rows.length),
         labels: parsed.rows.map((row) => `${row.firstName} ${row.lastName}`),
@@ -133,15 +143,20 @@ export function BulkAddDialog({ open, onClose }: BulkAddDialogProps) {
                 {t("bulkAdd.hireDateHint")}
               </p>
             </div>
-            <div className="space-y-1">
-              <CompanyJobPicker
-                id={`${inputId}-job`}
-                value={jobPublicId}
-                onChange={setJobPublicId}
-                disabled={create.isPending}
-              />
-              <p className="text-xs text-[var(--color-text-muted)]">{t("bulkAdd.jobHint")}</p>
-            </div>
+            <CompanyLevelPicker
+              id={`${inputId}-level`}
+              value={levelPublicId}
+              onChange={setLevelPublicId}
+              disabled={create.isPending}
+              hint={t("bulkAdd.levelHint")}
+            />
+            <CompanyJobPicker
+              id={`${inputId}-job`}
+              value={jobPublicId}
+              onChange={setJobPublicId}
+              disabled={create.isPending}
+              hint={t("bulkAdd.jobHint")}
+            />
             {problem && (
               <p role="alert" className="text-sm">
                 {problem}

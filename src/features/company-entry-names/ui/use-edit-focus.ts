@@ -4,6 +4,18 @@ import { useEffect, useState } from "react";
 export const editButtonProps = (publicId: string) => ({ "data-edit-entry": publicId });
 
 /**
+ * Focuses the first match that takes focus. Tables and phone cards render the same controls, and
+ * one in the hidden layout does not take it.
+ */
+export function focusShown(selector: string): boolean {
+  for (const element of document.querySelectorAll<HTMLElement>(selector)) {
+    element.focus();
+    if (document.activeElement === element) return true;
+  }
+  return false;
+}
+
+/**
  * Saving a missing name removes the "Add" link that opened the dialog, so once the save is over
  * focus goes to that row's Edit button: the table's or the phone card's, whichever is shown.
  */
@@ -12,12 +24,7 @@ export function useEditFocus(saving: boolean) {
 
   useEffect(() => {
     if (saving || publicId === null) return;
-    const selector = `[data-edit-entry="${publicId}"]`;
-    for (const button of document.querySelectorAll<HTMLElement>(selector)) {
-      button.focus();
-      // A hidden button does not take focus.
-      if (document.activeElement === button) break;
-    }
+    focusShown(`[data-edit-entry="${publicId}"]`);
     setPublicId(null);
   }, [saving, publicId]);
 

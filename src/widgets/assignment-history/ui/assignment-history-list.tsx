@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/cn";
 import { formatCalendarDate } from "@/shared/lib/format-date";
 import { Badge } from "@/shared/ui/badge";
 import { InfoTip } from "@/shared/ui/info-tip";
+import { JobTitle } from "@/shared/ui/job-title";
 
 /** One Organization Assignment as the history read returns it; `effectiveTo` is exclusive. */
 export type AssignmentEntry = z.output<
@@ -107,6 +108,11 @@ export function AssignmentHistoryList({ entries, companyTimeZone }: AssignmentHi
                 </span>
               )}
             </div>
+            {(entry.level || entry.job) && (
+              <p className="break-words font-medium">
+                <JobTitle level={entry.level} job={entry.job} />
+              </p>
+            )}
             <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {fields.map((field) => {
                 const changed =

@@ -35,6 +35,10 @@ interface CatalogSelectProps {
   /** A translated message shown on the field when it needs the user's attention. */
   error?: string;
   disabled?: boolean;
+  /** False when this person may not read the catalog: only a held entry is then shown. */
+  readable: boolean;
+  /** A translated line under the field saying what a choice here does. */
+  hint?: string;
 }
 
 const NONE = "none";
@@ -42,6 +46,7 @@ const NONE = "none";
 /**
  * Picks an active catalog entry or none. A held deleted entry shows by name with a Deleted badge
  * and is never offered as an option; it stays the value until the user picks something else.
+ * A held entry can always be cleared, whether or not the catalog can be read.
  */
 export function CatalogSelect({
   id,
@@ -53,14 +58,25 @@ export function CatalogSelect({
   held,
   error,
   disabled,
+  readable,
+  hint,
 }: CatalogSelectProps) {
+  if (!readable && !held) return null;
   const holdsDeleted = held?.deleted === true && value === held.publicId;
   const heldId = `${id}-held`;
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const listed = readable ? options : [];
   let placeholder = text.loading;
   if (failed) placeholder = text.unavailable;
-  else if (options && holdsDeleted) placeholder = error ? text.selectActive : text.change;
-  const describedBy = [holdsDeleted ? heldId : null, error ? errorId : null]
+  else if (listed && holdsDeleted) placeholder = error ? text.selectActive : text.change;
+  // The held entry stays selectable while the list cannot name it.
+  const kept =
+    held && !held.deleted && !listed?.some((option) => option.value === held.publicId)
+      ? [{ value: held.publicId, label: held.name }]
+      : [];
+  const known = listed !== undefined || Boolean(held);
+  const describedBy = [holdsDeleted ? heldId : null, error ? errorId : null, hint ? hintId : null]
     .filter((part) => part !== null)
     .join(" ");
 
@@ -75,16 +91,26 @@ export function CatalogSelect({
       )}
       <EnumSelect
         id={id}
-        value={options && !holdsDeleted ? (value ?? NONE) : undefined}
+        value={known && !holdsDeleted ? (value ?? NONE) : undefined}
         placeholder={placeholder}
-        options={[{ value: NONE, label: text.none }, ...(options ?? [])]}
-        disabled={disabled || !options}
+        options={[{ value: NONE, label: text.none }, ...kept, ...(listed ?? [])]}
+        disabled={disabled || !known}
         aria-describedby={describedBy || undefined}
         onValueChange={(next) => onChange(next === NONE ? null : next)}
       />
+      {failed && held && !holdsDeleted && (
+        <p role="alert" className="text-xs text-[var(--color-danger)]">
+          {text.unavailable}
+        </p>
+      )}
       {error && (
         <p id={errorId} className="text-xs text-[var(--color-danger)]">
           {error}
+        </p>
+      )}
+      {hint && (
+        <p id={hintId} className="text-xs text-[var(--color-text-muted)]">
+          {hint}
         </p>
       )}
     </div>

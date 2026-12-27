@@ -67,7 +67,8 @@ export function BranchForm({
   const { t } = useTranslation("organization");
   const form = useForm<BranchFormValues>({
     resolver: zodResolver(branchFormSchema),
-    defaultValues: {
+    // Fields nobody typed in follow the record as it is read again.
+    values: {
       name: initial?.name ?? "",
       secondName: initial?.secondName ?? "",
       city: initial?.city ?? "",
@@ -75,6 +76,7 @@ export function BranchForm({
       timeZone: initial?.timeZone ?? null,
       streetAddress: initial?.streetAddress ?? "",
     },
+    resetOptions: { keepDirtyValues: true },
   });
 
   const { dirtyFields, isDirty } = form.formState;

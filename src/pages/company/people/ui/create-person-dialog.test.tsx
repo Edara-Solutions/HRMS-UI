@@ -7,6 +7,8 @@ import { useCompanySession } from "@/shared/auth";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
+import { levelListBody, seniorLevel } from "../../../../test/company-people-fixtures";
+import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import "../../../../test/router-mock";
 import { CreatePersonDialog } from "./create-person-dialog";
@@ -29,7 +31,7 @@ const branch = (publicId: string, name: string, timeZone: string | null) => ({
 const dubai = branch("b1d67fb0-9562-4d94-a6d4-dce8e3ac17b6", "Dubai", "Asia/Dubai");
 const cairo = branch("a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6", "Cairo", null);
 
-function renderDialog() {
+function renderDialog(extraPermissions: string[] = []) {
   const net = operationNetwork.install();
   net.on("GET /api/v1/company/access-policy", () => ({
     status: 200,
@@ -39,10 +41,19 @@ function renderDialog() {
     status: 200,
     body: { employeeCode: "EMP-9" },
   }));
+  net.on("GET /api/v1/company/levels", () => ({
+    status: 200,
+    body: levelListBody(seniorLevel),
+  }));
   net.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [dubai, cairo] } }));
   useCompanySession.getState().setSession(
     companySessionFixture({
-      permissions: ["users:create", "company-branches:read", "company-access-policies:read"],
+      permissions: [
+        "users:create",
+        "company-branches:read",
+        "company-access-policies:read",
+        ...extraPermissions,
+      ],
       companyTimeZone: "America/New_York",
       displayTimeZone: "Asia/Tokyo",
     }),
@@ -95,5 +106,39 @@ describe("Hire date default", () => {
 
     await pickBranch(dialog, /^Dubai/);
     expect(hireDate).toHaveValue("2026-02-15");
+  });
+});
+
+describe("New person's Level", () => {
+  /**
+   * @given Someone who may read Levels, adding a person.
+   * @when A Level is chosen and the server refuses it as unavailable.
+   * @then The Level is sent by public ID and the field says why it was refused.
+   */
+  it("sends the chosen Level and shows its refusal on the field", async () => {
+    const dialog = renderDialog(["company-levels:read"]);
+    const net = operationNetwork.current;
+    net.on("POST /api/v1/company/users", () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: ["/levelPublicId"] }),
+    }));
+    for (const [label, value] of [
+      ["First name", "Omar"],
+      ["Last name", "Nabil"],
+      ["Work email", "omar@edara.test"],
+    ] as const)
+      fireEvent.change(dialog.getByLabelText(label), { target: { value } });
+    const level = await dialog.findByRole("combobox", { name: "Level" });
+    await waitFor(() => expect(level).toBeEnabled());
+    fireEvent.click(level);
+    fireEvent.click(await screen.findByRole("option", { name: "Senior" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Add person" }));
+
+    expect(
+      await dialog.findByText("Select an active level. This one is no longer available."),
+    ).toBeInTheDocument();
+    expect(net.calls.find((call) => call.key.startsWith("POST"))?.input).toMatchObject({
+      body: { levelPublicId: seniorLevel.publicId },
+    });
   });
 });

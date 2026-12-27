@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 
 import { auditNamespace, humanizeAuditKey } from "@/features/audit-filters";
 import type { SupportedLocale } from "@/shared/i18n";
+import { formatCalendarDate } from "@/shared/lib/format-date";
 import { formatFullInstant, formatInstant } from "@/shared/lib/format-instant";
 
 import {
@@ -49,6 +50,21 @@ interface DetailValueProps {
   locale: SupportedLocale;
 }
 
+// Changed fields that record a catalogue entry or a person as its public id.
+const referenceFields: readonly string[] = [
+  "branch",
+  "department",
+  "level",
+  "job",
+  "manager",
+  "hr",
+];
+// Version 1 of an assignment change recorded a Level as free text, which stays readable.
+// Closed sets the people screens already word.
+const peopleEnumFields: readonly string[] = ["employmentType", "workLocation"];
+const calendarDateShape = /^\d{4}-\d{2}-\d{2}$/;
+const publicIdShape = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 function findTarget(value: unknown, targets: AuditTarget[]): AuditTarget | undefined {
   if (typeof value !== "string") return undefined;
   return targets.find((target) => target.publicId === value);
@@ -56,6 +72,7 @@ function findTarget(value: unknown, targets: AuditTarget[]): AuditTarget | undef
 
 function DetailValue({ field, value, targets, locale }: DetailValueProps) {
   const { t } = useTranslation(auditNamespace);
+  const { t: tPeople } = useTranslation("people");
 
   if (value === null || value === undefined || value === "") {
     return <span className="text-[var(--color-text-faint)]">{t("chrome.none")}</span>;
@@ -66,14 +83,16 @@ function DetailValue({ field, value, targets, locale }: DetailValueProps) {
   }
 
   if (typeof value === "string" && isInstantKey(field)) {
-    return <span className="tabular-nums">{formatInstant(value, locale)}</span>;
+    // A day without a time is not an instant: no timezone may move it.
+    const format = calendarDateShape.test(value) ? formatCalendarDate : formatInstant;
+    return <span className="tabular-nums">{format(value, locale)}</span>;
   }
 
-  if (field.endsWith("PublicId")) {
+  const isReference =
+    referenceFields.includes(field) && typeof value === "string" && publicIdShape.test(value);
+  if (field.endsWith("PublicId") || isReference) {
     const target = findTarget(value, targets);
-    const label = target
-      ? humanizeAuditKey(target.targetType)
-      : humanizeAuditKey(field.slice(0, -"PublicId".length));
+    const label = target ? humanizeAuditKey(target.targetType) : auditFieldLabel(t, field);
     return (
       <span>
         {label}{" "}
@@ -82,6 +101,11 @@ function DetailValue({ field, value, targets, locale }: DetailValueProps) {
         </span>
       </span>
     );
+  }
+
+  if (typeof value === "string" && peopleEnumFields.includes(field)) {
+    const defaultValue = humanizeAuditKey(value);
+    return <span>{tPeople(`${field}.${value}`, { defaultValue })}</span>;
   }
 
   if (typeof value === "string" && isAuditEnumField(field)) {

@@ -17,6 +17,7 @@ interface CompanyJobPickerProps {
   /** A translated message shown on the field when it needs the user's attention. */
   error?: string;
   disabled?: boolean;
+  hint?: string;
 }
 
 /** Picks an active job or none. A held deleted job shows by name with a Deleted badge. */
@@ -27,19 +28,19 @@ export function CompanyJobPicker({
   held,
   error,
   disabled,
+  hint,
 }: CompanyJobPickerProps) {
   const { t } = useTranslation("organization");
   const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const enabled = access.availability("GET /api/v1/company/jobs").state === "enabled";
   const jobs = useQuery({ ...companyJobsQuery(access.user?.publicId ?? ""), enabled });
-  if (!enabled) return null;
-
   return (
     <CatalogSelect
       id={id}
       value={value}
       onChange={onChange}
+      readable={enabled}
       options={
         jobs.data &&
         sortByEntryName(jobs.data.items, locale).map((entry) => ({
@@ -51,6 +52,7 @@ export function CompanyJobPicker({
       held={held && { ...held, name: entryName(held, locale) }}
       error={error}
       disabled={disabled}
+      hint={hint}
       text={{
         label: t("jobs.field.job"),
         none: t("jobs.unassigned"),

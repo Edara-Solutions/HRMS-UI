@@ -51,7 +51,18 @@ export const responseSchemas = {
                 .strict(),
               z.null(),
             ]),
-            level: z.union([z.string(), z.null()]),
+            level: z.union([
+              z
+                .object({
+                  publicId: z.string().uuid(),
+                  name: z.string(),
+                  nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+                  secondName: z.union([z.string(), z.null()]),
+                  deleted: z.boolean(),
+                })
+                .strict(),
+              z.null(),
+            ]),
             employmentType: z.union([
               z.union([
                 z.literal("FULL_TIME"),

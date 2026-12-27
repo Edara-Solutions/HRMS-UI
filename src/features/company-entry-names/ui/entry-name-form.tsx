@@ -2,40 +2,54 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/shared/ui/button";
+
+import type { NameRefusal } from "../model/duplicate-name";
 import {
   entryNameDraft,
-  EntryNameFields,
   entryNamePatch,
   entryNamesSchema,
   type EntryNameValues,
-  type NameRefusal,
-} from "@/features/company-entry-names";
-import { Button } from "@/shared/ui/button";
+} from "../model/entry-names-form";
+import { EntryNameFields } from "./entry-name-fields";
 
-import type { JobDraft, JobPatch } from "../api/company-jobs";
-
-interface JobFormProps {
+interface EntryNameFormProps {
+  idPrefix: string;
+  /** Already translated, as are the other two texts. */
+  label: string;
+  requiredMessage: string;
+  saveLabel: string;
   initial?: { name: string; secondName: string | null };
   busy: boolean;
   /** A server refusal that belongs on a name field. */
   refusal?: NameRefusal | null;
   focusSecondName?: boolean;
   onCancel: () => void;
-  onSubmit: (draft: JobDraft, patch: JobPatch) => void;
+  onSubmit: (
+    draft: ReturnType<typeof entryNameDraft>,
+    patch: ReturnType<typeof entryNamePatch>,
+  ) => void;
 }
 
-export function JobForm({
+/** The dialog form of a catalog entry that has only its names. */
+export function EntryNameForm({
+  idPrefix,
+  label,
+  requiredMessage,
+  saveLabel,
   initial,
   busy,
   refusal,
   focusSecondName,
   onCancel,
   onSubmit,
-}: JobFormProps) {
+}: EntryNameFormProps) {
   const { t } = useTranslation("organization");
   const form = useForm<EntryNameValues>({
     resolver: zodResolver(entryNamesSchema),
-    defaultValues: { name: initial?.name ?? "", secondName: initial?.secondName ?? "" },
+    // Fields nobody typed in follow the record as it is read again.
+    values: { name: initial?.name ?? "", secondName: initial?.secondName ?? "" },
+    resetOptions: { keepDirtyValues: true },
   });
   const { isDirty, dirtyFields } = form.formState;
   const canSave = !busy && (!initial || isDirty);
@@ -50,9 +64,9 @@ export function JobForm({
         })}
       >
         <EntryNameFields
-          idPrefix="job"
-          label={t("jobs.field.name")}
-          requiredMessage={t("jobs.error.required")}
+          idPrefix={idPrefix}
+          label={label}
+          requiredMessage={requiredMessage}
           busy={busy}
           refusal={refusal}
           focusSecondName={focusSecondName}
@@ -62,7 +76,7 @@ export function JobForm({
             {t("state.cancel")}
           </Button>
           <Button type="submit" intent="cta" isLoading={busy} disabled={!canSave}>
-            {t("jobs.save")}
+            {saveLabel}
           </Button>
         </div>
       </form>

@@ -33,13 +33,12 @@ export function CompanyBranchPicker({
   const access = useCompanyAccess();
   const enabled = access.availability("GET /api/v1/company/branches").state === "enabled";
   const branches = useQuery({ ...companyBranchesQuery(access.user?.publicId ?? ""), enabled });
-  if (!enabled) return null;
-
   return (
     <CatalogSelect
       id={id}
       value={value}
       onChange={onChange}
+      readable={enabled}
       options={
         branches.data &&
         sortByEntryName(branches.data.items, locale).map((entry) => ({

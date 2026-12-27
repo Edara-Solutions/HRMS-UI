@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 
+import { companyLevelsQuery } from "@/features/company-level-picker";
 import {
   companyPeopleOperations as operations,
   companyQueryKey,
@@ -73,6 +74,8 @@ export function personRoots(userPublicId: string) {
     companyQueryKey(userPublicId, operations.userEmploymentPeriods),
     companyQueryKey(userPublicId, operations.userAssignments),
     companyQueryKey(userPublicId, operations.roles),
+    // How many hold each Level.
+    companyLevelsQuery(userPublicId).queryKey,
   ];
 }
 

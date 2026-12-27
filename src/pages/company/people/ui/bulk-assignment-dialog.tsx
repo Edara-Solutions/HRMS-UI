@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { companyBranchesQuery } from "@/features/company-branch-picker";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import { companyJobsQuery } from "@/features/company-job-picker";
+import { companyLevelsQuery } from "@/features/company-level-picker";
 import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName, sortByEntryName } from "@/shared/i18n";
@@ -28,7 +29,7 @@ import {
 const KEEP = "keep";
 const NONE = "none";
 
-type Catalog = "branch" | "department" | "job";
+type Catalog = "branch" | "department" | "level" | "job";
 type Choice = string;
 
 interface BulkAssignmentDialogProps {
@@ -42,7 +43,7 @@ const toField = (choice: Choice): string | null | undefined =>
   choice === KEEP ? undefined : choice === NONE ? null : choice;
 
 /**
- * Moves everyone chosen to the same Branch, Department or Job in one change, effective the same day.
+ * Moves everyone chosen to the same Branch, Department, Level or Job in one change, effective the same day.
  * Each person is checked against today on their own clock, so the date may suit some and not others;
  * the summary names who was refused.
  */
@@ -60,14 +61,20 @@ export function BulkAssignmentDialog({
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
   const userPublicId = access.user?.publicId ?? "";
+  const readsLevels = access.availability("GET /api/v1/company/levels").state === "enabled";
   const catalogs = {
     branch: useQuery({ ...companyBranchesQuery(userPublicId), enabled: open }),
     department: useQuery({ ...companyDepartmentsQuery(userPublicId), enabled: open }),
+    level: useQuery({
+      ...companyLevelsQuery(userPublicId),
+      enabled: open && readsLevels,
+    }),
     job: useQuery({ ...companyJobsQuery(userPublicId), enabled: open }),
   };
   const [choices, setChoices] = useState<Record<Catalog, Choice>>({
     branch: KEEP,
     department: KEEP,
+    level: KEEP,
     job: KEEP,
   });
   const [effectiveDate, setEffectiveDate] = useState("");
@@ -76,12 +83,17 @@ export function BulkAssignmentDialog({
     retry: false,
     mutationFn: (body: AssignmentChange) =>
       changePeopleAssignment(assignmentChangeItems(targets, body)),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: rosterRoot(userPublicId) }),
+    onSettled: () =>
+      Promise.all(
+        [rosterRoot(userPublicId), companyLevelsQuery(userPublicId).queryKey].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
   const nothingChosen = Object.values(choices).every((choice) => choice === KEEP);
 
   function close() {
-    setChoices({ branch: KEEP, department: KEEP, job: KEEP });
+    setChoices({ branch: KEEP, department: KEEP, level: KEEP, job: KEEP });
     setEffectiveDate("");
     setFailure(null);
     onClose();
@@ -93,6 +105,7 @@ export function BulkAssignmentDialog({
       const result = await change.mutateAsync({
         branchPublicId: toField(choices.branch),
         departmentPublicId: toField(choices.department),
+        levelPublicId: toField(choices.level),
         jobPublicId: toField(choices.job),
         effectiveDate,
       });
@@ -107,7 +120,16 @@ export function BulkAssignmentDialog({
   const catalogLabels: Record<Catalog, string> = {
     branch: tOrganization("branches.field.branch"),
     department: tOrganization("departments.field.department"),
+    level: tOrganization("levels.field.level"),
     job: tOrganization("jobs.field.job"),
+  };
+  const fields = (["branch", "department", "level", "job"] as const).filter(
+    (catalog) => catalog !== "level" || readsLevels,
+  );
+  // Levels keep the order the Company ranks them in; the other catalogs read by name.
+  const entriesOf = (catalog: Catalog) => {
+    const items = catalogs[catalog].data?.items ?? [];
+    return catalog === "level" ? items : sortByEntryName(items, locale);
   };
 
   return (
@@ -129,7 +151,7 @@ export function BulkAssignmentDialog({
           void submit();
         }}
       >
-        {(["branch", "department", "job"] as const).map((catalog) => (
+        {fields.map((catalog) => (
           <div key={catalog} className="space-y-1.5">
             <Label htmlFor={`bulk-assignment-${catalog}`}>{catalogLabels[catalog]}</Label>
             <EnumSelect
@@ -139,13 +161,18 @@ export function BulkAssignmentDialog({
               options={[
                 { value: KEEP, label: t("bulkAssignment.keep") },
                 { value: NONE, label: t("bulkAssignment.clear") },
-                ...sortByEntryName(catalogs[catalog].data?.items ?? [], locale).map((entry) => ({
+                ...entriesOf(catalog).map((entry) => ({
                   value: entry.publicId,
                   label: entryName(entry, locale),
                 })),
               ]}
               onValueChange={(value) => setChoices((current) => ({ ...current, [catalog]: value }))}
             />
+            {catalog === "level" && catalogs.level.isError && (
+              <p role="alert" className="text-xs text-[var(--color-danger)]">
+                {tOrganization("levels.unavailable")}
+              </p>
+            )}
           </div>
         ))}
         <div className="space-y-1.5">

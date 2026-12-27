@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import {
   editButtonProps,
+  EntryNameForm,
   EntryNameStack,
   useDuplicateName,
   useEditFocus,
@@ -33,7 +34,6 @@ import {
   type Department,
   runDepartmentMutation,
 } from "../api/company-departments";
-import { DepartmentForm } from "./department-form";
 
 type DepartmentDialog =
   { kind: "add" } | { kind: "view"; department: Department; focusSecondName?: boolean };
@@ -231,7 +231,11 @@ export function CompanyDepartmentsPage() {
           </div>
         )}
         {canEdit && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
-          <DepartmentForm
+          <EntryNameForm
+            idPrefix="department"
+            label={t("departments.field.name")}
+            requiredMessage={t("departments.error.required")}
+            saveLabel={t("departments.save")}
             key={departmentId}
             initial={departmentId ? detail.data : undefined}
             busy={mutation.isPending}

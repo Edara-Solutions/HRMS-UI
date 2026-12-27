@@ -6,6 +6,7 @@ import { fieldErrorMap, fieldErrors as toFieldErrors } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { InfoTip } from "@/shared/ui/info-tip";
 import { Input } from "@/shared/ui/input";
+import { JobTitle } from "@/shared/ui/job-title";
 import { Label } from "@/shared/ui/label";
 import { TimeZoneSelect } from "@/shared/ui/time-zone-select";
 
@@ -18,6 +19,7 @@ interface ProfileEditorProps {
 
 export function ProfileEditor({ identity, service }: ProfileEditorProps) {
   const { t } = useTranslation("auth");
+  const { t: tOrganization } = useTranslation("organization");
   const queries = useQueryClient();
   const queryKey = [identity.audience, identity.publicId, "self-profile"];
   const profile = useQuery({
@@ -94,7 +96,17 @@ export function ProfileEditor({ identity, service }: ProfileEditorProps) {
           .map(([name, value]) => (
             <div key={name}>
               <dt className="text-xs text-[var(--color-text-muted)]">{t(`account.${name}`)}</dt>
-              <dd className="mt-1 break-words text-sm">{value ?? t("account.notProvided")}</dd>
+              <dd className="mt-1 break-words text-sm">
+                {value !== null && typeof value === "object" ? (
+                  <JobTitle
+                    level={value}
+                    job={null}
+                    deletedLabel={tOrganization("catalog.deleted")}
+                  />
+                ) : (
+                  (value ?? t("account.notProvided"))
+                )}
+              </dd>
             </div>
           ))}
       </dl>

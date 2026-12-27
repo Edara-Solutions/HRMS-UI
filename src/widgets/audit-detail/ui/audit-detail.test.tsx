@@ -1,6 +1,9 @@
-import { describe, expect, it } from "bun:test";
+import { afterEach, describe, expect, it } from "bun:test";
 
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
+
+import { usePreferencesStore } from "@/shared/config";
+import { i18next } from "@/shared/i18n";
 
 import { AuditDetail } from "./audit-detail";
 
@@ -14,6 +17,91 @@ const baseProps = {
 };
 
 describe("AuditDetail", () => {
+  const displayTimeZone = usePreferencesStore.getState().displayTimeZone;
+  afterEach(async () => {
+    cleanup();
+    usePreferencesStore.setState({ locale: "en", displayTimeZone });
+    await i18next.changeLanguage("en");
+  });
+
+  /**
+   * @given A reader whose timezone is behind UTC.
+   * @when Recorded days without a time are shown.
+   * @then Each reads as the recorded day.
+   */
+  it("keeps a recorded day in every timezone", () => {
+    usePreferencesStore.setState({ displayTimeZone: "America/New_York" });
+    render(
+      <AuditDetail
+        {...baseProps}
+        details={{
+          effectiveFrom: "2026-03-01",
+          changes: { endDate: { previous: null, current: "2026-03-01" } },
+        }}
+      />,
+    );
+
+    expect(screen.getAllByText("1 Mar 2026")).toHaveLength(2);
+  });
+
+  /**
+   * @given An Arabic reader of an assignment change.
+   * @when The change is read.
+   * @then References, employment type and work location are all named in Arabic.
+   */
+  it("reads an assignment change in Arabic", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    const current = "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6";
+    const { container } = render(
+      <AuditDetail
+        {...baseProps}
+        locale="ar"
+        eventKey="user.assignment.changed"
+        eventVersion={2}
+        details={{
+          assignmentPublicId: current,
+          changes: {
+            level: { previous: null, current },
+            employmentType: { previous: null, current: "FULL_TIME" },
+            workLocation: { previous: null, current: "ONSITE" },
+          },
+        }}
+      />,
+    );
+
+    expect(await screen.findByText("دوام كامل")).toBeInTheDocument();
+    expect(await screen.findByText("من المقر", { exact: false })).toBeInTheDocument();
+    expect(await screen.findByText("التعيين", { selector: "dt" })).toBeInTheDocument();
+    expect(container).toHaveTextContent("المستوى " + current);
+    expect(container).not.toHaveTextContent("Level");
+  });
+
+  /**
+   * @given Assignment changes recording a Level as a public ID, and as the free text it once was.
+   * @when Each change is read.
+   * @then The ID reads as other references do and the text reads as it was written.
+   */
+  it.each([
+    [2, "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6", "Level a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6"],
+    [1, "L3", "L3"],
+  ])("reads a version %i assignment change", (eventVersion, current, shown) => {
+    const { container } = render(
+      <AuditDetail
+        {...baseProps}
+        eventKey="user.assignment.changed"
+        eventVersion={eventVersion}
+        details={{ changes: { level: { previous: null, current } } }}
+      />,
+    );
+
+    const value = [...container.querySelectorAll("dd")].find((cell) =>
+      cell.textContent?.includes(current),
+    );
+    expect(value).toHaveTextContent(shown);
+    expect(container).not.toHaveTextContent("Unable to display value");
+  });
+
   it("dispatches field diffs by payload shape", () => {
     const { container } = render(
       <AuditDetail
@@ -76,6 +164,26 @@ describe("AuditDetail", () => {
     expect(screen.getAllByText("Accountant")).toHaveLength(1);
     expect(screen.queryAllByText("changed to")).toHaveLength(arrows);
     expect(screen.queryAllByText("Second name")).toHaveLength(arrows);
+  });
+
+  /**
+   * @given A level that moved from third to first place.
+   * @when Its details are shown.
+   * @then The position reads as one transition and the unchanged names appear once.
+   */
+  it("shows a level move as a position transition", () => {
+    render(
+      <AuditDetail
+        {...baseProps}
+        eventKey="company_level.moved"
+        details={{ name: "Senior", secondName: "خبير", previousPosition: 3, position: 1 }}
+      />,
+    );
+
+    expect(screen.getAllByText("Position")).toHaveLength(1);
+    expect(screen.getByText("Position").nextElementSibling).toHaveTextContent("3changed to1");
+    expect(screen.getAllByText("Senior")).toHaveLength(1);
+    expect(screen.getAllByText("خبير")).toHaveLength(1);
   });
 
   it("resolves entity references against targets", () => {

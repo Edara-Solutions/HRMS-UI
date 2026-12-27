@@ -26,14 +26,24 @@ const person = operations.user.responses["200"].parse(personBody(peopleIds.colle
 const actor = companySessionFixture({ publicId: peopleIds.actor }).user;
 
 describe("person update", () => {
+  /**
+   * @given An edited form with an emptied phone and a cleared Level.
+   * @when The update is built.
+   * @then It carries only those fields, both as null.
+   */
   it("sends only edited allow-listed fields and clears optional text to null", () => {
-    const values = { ...toPersonForm(person), phone: "", level: "L3", firstName: "Omar" };
-    expect(buildPersonUpdate(values, { phone: true, level: true })).toEqual({
+    const values = { ...toPersonForm(person), phone: "", levelPublicId: null, firstName: "Omar" };
+    expect(buildPersonUpdate(values, { phone: true, levelPublicId: true })).toEqual({
       phone: null,
-      level: "L3",
+      levelPublicId: null,
     });
   });
 
+  /**
+   * @given Every editable field marked as edited.
+   * @when The update is built and extra fields are added to it.
+   * @then Only allow-listed fields are present and the extras are refused.
+   */
   it("cannot express Company, credential, role, Owner or deletion fields", () => {
     const update = buildPersonUpdate(toPersonForm(person), {
       firstName: true,
@@ -41,7 +51,7 @@ describe("person update", () => {
       email: true,
       employeeCode: true,
       phone: true,
-      level: true,
+      levelPublicId: true,
       hireDate: true,
       status: true,
       employmentType: true,
@@ -55,7 +65,7 @@ describe("person update", () => {
         "firstName",
         "hireDate",
         "lastName",
-        "level",
+        "levelPublicId",
         "phone",
         "status",
         "workLocation",

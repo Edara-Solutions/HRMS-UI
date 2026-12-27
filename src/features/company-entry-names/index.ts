@@ -9,4 +9,5 @@ export {
 export { type NameRefusal, useDuplicateName } from "./model/duplicate-name";
 export { EntryNameFields } from "./ui/entry-name-fields";
 export { EntryNameStack, useEntryNameColumns } from "./ui/entry-name-list";
-export { editButtonProps, useEditFocus } from "./ui/use-edit-focus";
+export { editButtonProps, focusShown, useEditFocus } from "./ui/use-edit-focus";
+export { EntryNameForm } from "./ui/entry-name-form";

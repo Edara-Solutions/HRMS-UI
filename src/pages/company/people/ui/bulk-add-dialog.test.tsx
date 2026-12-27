@@ -7,7 +7,12 @@ import { useCompanySession } from "@/shared/auth";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
-import { peopleIds, personBody } from "../../../../test/company-people-fixtures";
+import {
+  levelListBody,
+  peopleIds,
+  personBody,
+  seniorLevel,
+} from "../../../../test/company-people-fixtures";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import { BulkAddDialog } from "./bulk-add-dialog";
 
@@ -24,6 +29,10 @@ function renderBulkAdd(permissions: string[], companyTimeZone = "UTC") {
   net.on("GET /api/v1/company/jobs", () => ({
     status: 200,
     body: { items: [{ ...recruiter, createdAt: at, updatedAt: at }] },
+  }));
+  net.on("GET /api/v1/company/levels", () => ({
+    status: 200,
+    body: levelListBody(seniorLevel),
   }));
   net.on("GET /api/v1/company/access-policy", () => ({
     status: 200,
@@ -70,6 +79,31 @@ describe("Bulk add people", () => {
     await waitFor(() => expect(net.count("POST /api/v1/company/users/bulk")).toBe(1));
     const body = requestRows(net.calls.find((call) => call.key.startsWith("POST"))?.input);
     expect(body.map((row) => row.jobPublicId)).toEqual([recruiter.publicId, recruiter.publicId]);
+  });
+
+  /**
+   * @given A list of new people and a readable Level list.
+   * @when A Level is chosen and the list is added.
+   * @then Everyone in the list gets that Level.
+   */
+  it("gives everyone in the list the chosen level", async () => {
+    const net = renderBulkAdd(["company-levels:read"]);
+    const level = await screen.findByRole("combobox", { name: "Level" });
+    await waitFor(() => expect(level).toBeEnabled());
+    expect(level).toHaveAccessibleDescription(
+      "Optional. Everyone in this list gets the selected level.",
+    );
+    fireEvent.click(level);
+    fireEvent.click(await screen.findByRole("option", { name: "Senior" }));
+    fireEvent.change(screen.getByLabelText("People"), { target: { value: pasted } });
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+
+    await waitFor(() => expect(net.count("POST /api/v1/company/users/bulk")).toBe(1));
+    const body = requestRows(net.calls.find((call) => call.key.startsWith("POST"))?.input);
+    expect(body.map((row) => row.levelPublicId)).toEqual([
+      seniorLevel.publicId,
+      seniorLevel.publicId,
+    ]);
   });
 
   it("sends no job when none is chosen or the catalog is not readable", async () => {
