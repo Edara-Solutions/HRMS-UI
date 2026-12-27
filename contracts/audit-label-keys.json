@@ -44,6 +44,11 @@
     "company.setup.step_completed",
     "company.setup.step_skipped",
     "company.setup.step_started",
+    "company.shift.created",
+    "company.shift.deleted",
+    "company.shift.hours_cancelled",
+    "company.shift.hours_changed",
+    "company.shift.renamed",
     "company.subscription.trial_expired",
     "company.subscription.trial_extended",
     "email.delivery.cancelled",
@@ -125,6 +130,7 @@
     "field.context",
     "field.country",
     "field.current",
+    "field.days",
     "field.deliveryPublicId",
     "field.department",
     "field.effectiveFrom",
@@ -133,8 +139,10 @@
     "field.emailTypeKey",
     "field.employeeCode",
     "field.employmentType",
+    "field.end",
     "field.endDate",
     "field.endReason",
+    "field.endsOn",
     "field.expiredAt",
     "field.expiresAt",
     "field.familyId",
@@ -158,14 +166,17 @@
     "field.manager",
     "field.mode",
     "field.name",
+    "field.newHours",
     "field.note",
     "field.numberOfAttempts",
     "field.operation",
     "field.periodPublicId",
+    "field.periods",
     "field.planPublicId",
     "field.portal",
     "field.position",
     "field.previous",
+    "field.previousHours",
     "field.previousMode",
     "field.previousName",
     "field.previousPlanPublicId",
@@ -177,6 +188,8 @@
     "field.reissued",
     "field.rejoined",
     "field.removedActions",
+    "field.repeats",
+    "field.replacedHours",
     "field.replacementContactPublicId",
     "field.requestId",
     "field.requestedMinutes",
@@ -187,7 +200,9 @@
     "field.secondName",
     "field.sessionPublicId",
     "field.source",
+    "field.start",
     "field.startDate",
+    "field.startsOn",
     "field.status",
     "field.stepType",
     "field.subjectType",
@@ -202,7 +217,8 @@
     "field.wasPrimary",
     "field.wasRoot",
     "field.website",
-    "field.workLocation"
+    "field.workLocation",
+    "field.worksOnHolidays"
   ],
   "enums": {
     "afterStatus": [
@@ -229,7 +245,10 @@
     ],
     "kind": [
       "HIRE",
-      "REHIRE"
+      "REHIRE",
+      "off",
+      "onsite",
+      "remote"
     ],
     "locale": [
       "ar",
@@ -259,6 +278,10 @@
       "INCIDENT_RESPONSE",
       "PROVISIONING",
       "SUPPORT_REQUEST"
+    ],
+    "repeats": [
+      "rotation",
+      "week"
     ],
     "scope": [
       "CHANGE",

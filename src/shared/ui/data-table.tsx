@@ -16,7 +16,7 @@ interface DataTableProps<TItem> {
   columns: Array<DataTableColumn<TItem>>;
   getRowKey: (item: TItem) => string;
   minWidth?: string;
-  mobileBreakpoint?: "sm" | "md" | "lg";
+  mobileBreakpoint?: "sm" | "md" | "lg" | "xl";
   renderMobileItem?: (item: TItem) => ReactNode;
   className?: string;
 }
@@ -31,12 +31,14 @@ const desktopDisplayClassName = {
   sm: "sm:block",
   md: "md:block",
   lg: "lg:block",
+  xl: "xl:block",
 };
 
 const mobileDisplayClassName = {
   sm: "sm:hidden",
   md: "md:hidden",
   lg: "lg:hidden",
+  xl: "xl:hidden",
 };
 
 export function DataTable<TItem>({

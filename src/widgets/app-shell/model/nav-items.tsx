@@ -84,6 +84,7 @@ const groupMap: Record<AudienceName, GroupSpec[]> = {
         { path: "departments", icon: <Network size={17} /> },
         { path: "jobs", icon: <BriefcaseBusiness size={17} /> },
         { path: "levels", icon: <Layers size={17} /> },
+        { path: "shifts", icon: <Clock size={17} /> },
       ],
     },
     {

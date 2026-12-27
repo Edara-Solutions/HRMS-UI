@@ -1,4 +1,5 @@
 export {
+  type ClockStyle,
   defaultPresentation,
   NOTIFICATION_SOUND_CHOICES,
   NOTIFICATION_SOUNDS,

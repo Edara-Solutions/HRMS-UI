@@ -142,6 +142,29 @@ describe("Company setup checklist", () => {
     expect(within(jobs).getByRole("button", { name: "Skip Jobs" })).toBeEnabled();
   });
 
+  /**
+   * @given A checklist with the Shift step and a reader who may open Shifts.
+   * @when The checklist is read.
+   * @then The step links to Shifts and counts them.
+   */
+  it("links the shift step with its count", async () => {
+    renderSetup({
+      permissions: [...allPermissions, "company-shifts:read"],
+      steps: [setupStep("SET_SHIFTS", "PENDING")],
+    });
+    operationNetwork.current.on("GET /api/v1/company/shifts", () => ({
+      status: 200,
+      body: { items: [] },
+    }));
+
+    const shifts = await screen.findByRole("listitem", { name: "Shifts" });
+    expect(within(shifts).getByRole("link", { name: "Manage shifts" })).toHaveAttribute(
+      "href",
+      "/company/shifts",
+    );
+    expect(await within(shifts).findByText("0 shifts")).toBeInTheDocument();
+  });
+
   it("offers only the transitions valid for each step's current server state", async () => {
     renderSetup({
       steps: [

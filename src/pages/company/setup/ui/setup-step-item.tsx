@@ -29,6 +29,7 @@ const catalogRoutes = {
   branches: "/company/branches",
   departments: "/company/departments",
   jobs: "/company/jobs",
+  shifts: "/company/shifts",
 } as const;
 
 /** The catalog a step manages, when the caller may open it, with its active count once loaded. */

@@ -11,6 +11,7 @@ export type NotificationSound = (typeof NOTIFICATION_SOUNDS)[number];
 export const NOTIFICATION_SOUND_CHOICES = [...NOTIFICATION_SOUNDS, "off"] as const;
 export type NotificationSoundChoice = (typeof NOTIFICATION_SOUND_CHOICES)[number];
 const DEFAULT_SOUND: NotificationSoundChoice = "handover";
+export type ClockStyle = "24h" | "12h";
 export type PreferenceScope = `${"company" | "platform"}:${string}`;
 const presentationSchema = z
   .object({
@@ -23,7 +24,12 @@ const presentationSchema = z
       .catch(DEFAULT_SOUND),
   })
   .strict();
-const globalSchema = z.object({ locale: z.enum(["en", "ar"]), theme: z.enum(["light", "dark"]) });
+const globalSchema = z.object({
+  locale: z.enum(["en", "ar"]),
+  theme: z.enum(["light", "dark"]),
+  // Fills in choices stored before the clock existed.
+  clock: z.enum(["24h", "12h"]).default("24h").catch("24h"),
+});
 const preferencesSchema = globalSchema
   .extend({
     scopes: z.record(z.string().regex(/^(company|platform):[0-9a-f-]{36}$/i), presentationSchema),
@@ -34,11 +40,13 @@ export const defaultPresentation = {
   notificationListStyle: "panel",
   notificationSound: DEFAULT_SOUND,
 } as const;
-const defaults = { locale: "en", theme: "light", scopes: {} } as const;
+const defaults = { locale: "en", theme: "light", clock: "24h", scopes: {} } as const;
 
 interface PreferencesState {
   locale: SupportedLocale;
   theme: ThemeMode;
+  /** How times of day are shown. */
+  clock: ClockStyle;
   scopes: Record<string, z.infer<typeof presentationSchema>>;
   /**
    * The zone the signed-in person sees instants in, published by the portal shell from their
@@ -49,6 +57,7 @@ interface PreferencesState {
   setLocale: (locale: SupportedLocale) => void;
   setTheme: (theme: ThemeMode) => void;
   toggleTheme: () => void;
+  setClock: (clock: ClockStyle) => void;
   setPresentation: (
     scope: PreferenceScope,
     patch: Partial<z.infer<typeof presentationSchema>>,
@@ -65,12 +74,14 @@ export const usePreferencesStore = create<PreferencesState>()(
       setDisplayTimeZone: (displayTimeZone) => set({ displayTimeZone }),
       setLocale: (locale) => set({ locale }),
       setTheme: (theme) => set({ theme }),
+      setClock: (clock) => set({ clock }),
       toggleTheme: () => set((state) => ({ theme: state.theme === "light" ? "dark" : "light" })),
       setPresentation: (scope, patch) =>
         set((state) => {
           const candidate = preferencesSchema.safeParse({
             locale: state.locale,
             theme: state.theme,
+            clock: state.clock,
             scopes: {
               ...state.scopes,
               [scope]: { ...(state.scopes[scope] ?? defaultPresentation), ...patch },
@@ -103,7 +114,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         setItem: (name, value) => localStorage.setItem(name, value),
         removeItem: (name) => localStorage.removeItem(name),
       })),
-      partialize: ({ locale, theme, scopes }) => ({ locale, theme, scopes }),
+      partialize: ({ locale, theme, clock, scopes }) => ({ locale, theme, clock, scopes }),
     },
   ),
 );

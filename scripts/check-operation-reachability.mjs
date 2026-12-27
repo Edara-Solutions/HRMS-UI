@@ -195,7 +195,12 @@ export function inspectOperationConsumers() {
 }
 
 /** Operations this app never sends, each with the reason no product screen needs it. */
+const noHoursPage = "Planning a change of a Shift's hours has no page yet.";
 const headlessOperations = new Map([
+  ["GET /api/v1/company/shifts/{shiftPublicId}/hours", noHoursPage],
+  ["POST /api/v1/company/shifts/{shiftPublicId}/hours", noHoursPage],
+  ["POST /api/v1/company/shifts/{shiftPublicId}/hours/preview", noHoursPage],
+  ["POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel", noHoursPage],
   ["GET /health", "Operational health probe; no product UI"],
   [
     "GET /api/v1/platform/email-types/{key}/variants",
@@ -270,8 +275,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 234 ||
-    counts.company !== 99 ||
+    operations.length !== 243 ||
+    counts.company !== 108 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 3

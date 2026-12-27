@@ -150,6 +150,25 @@ const companyWorkRoutes: RouteDeclaration[] = [
     label: { en: "Levels", ar: "المستويات" },
   },
   {
+    path: "/company/shifts",
+    audience: "company",
+    category: "work",
+    operation: "GET /api/v1/company/shifts",
+    label: { en: "Shifts", ar: "الورديات" },
+  },
+  {
+    path: "/company/shifts/new",
+    audience: "company",
+    category: "work",
+    operation: "POST /api/v1/company/shifts",
+  },
+  {
+    path: "/company/shifts/$publicId",
+    audience: "company",
+    category: "work",
+    operation: "GET /api/v1/company/shifts/{shiftPublicId}",
+  },
+  {
     path: "/company/profile",
     audience: "company",
     category: "work",

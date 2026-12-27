@@ -14,6 +14,7 @@ export const stepIds = {
   branches: "33333333-3333-4333-8333-333333333333",
   departments: "44444444-4444-4444-8444-444444444444",
   jobs: "55555555-5555-4555-8555-555555555555",
+  shifts: "77777777-7777-4777-8777-777777777777",
 } as const;
 
 const setupStepTypes = [
@@ -22,6 +23,7 @@ const setupStepTypes = [
   "SET_BRANCHES",
   "SET_DEPARTMENTS",
   "SET_JOBS",
+  "SET_SHIFTS",
 ] as const;
 
 export function setupStep(

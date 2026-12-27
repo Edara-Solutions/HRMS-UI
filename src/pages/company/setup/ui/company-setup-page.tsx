@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { companyBranchesQuery } from "@/features/company-branch-picker";
 import { companyDepartmentsQuery } from "@/features/company-department-picker";
 import { companyJobsQuery } from "@/features/company-job-picker";
+import { companyShiftsQuery } from "@/features/company-shifts";
 import {
   classifyMutationFailure,
   type CompanySetup,
@@ -79,6 +80,12 @@ export function CompanySetupPage() {
     ...companyJobsQuery(access.user?.publicId ?? ""),
     enabled: canOpenJobs && hasJobStep === true,
   });
+  const canOpenShifts = access.availability("GET /api/v1/company/shifts").state === "enabled";
+  const hasShiftStep = checklist?.steps.some((step) => step.stepType === "SET_SHIFTS");
+  const { data: shifts } = useQuery({
+    ...companyShiftsQuery(access.user?.publicId ?? ""),
+    enabled: canOpenShifts && hasShiftStep === true,
+  });
   const catalogs: Partial<Record<SetupStep["stepType"], SetupStepCatalog>> = {
     ...(canOpenBranches && {
       SET_BRANCHES: { kind: "branches", count: branches?.items.length },
@@ -87,6 +94,7 @@ export function CompanySetupPage() {
       SET_DEPARTMENTS: { kind: "departments", count: departments?.items.length },
     }),
     ...(canOpenJobs && { SET_JOBS: { kind: "jobs", count: jobs?.items.length } }),
+    ...(canOpenShifts && { SET_SHIFTS: { kind: "shifts", count: shifts?.items.length } }),
   };
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [skipTarget, setSkipTarget] = useState<SetupStep | null>(null);

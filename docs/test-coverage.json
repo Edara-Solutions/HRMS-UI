@@ -126,11 +126,11 @@
     "src/pages/company/dashboard/model/company-dashboard.test.ts": "5d400fc04410ed6b8814832fa1456d3c1d348f1f709910fe9caa8afa974ee076",
     "src/pages/company/dashboard/model/company-dashboard.ts": "4e856e5992efaff2704019181865174e9221b27bd497f8f4b9f4fd147ce24f1d",
     "src/shared/auth/access-projections.test.ts": "c13fbb0ec98f9382442b930abf142e2f1f8ca949e95a33ebd35afac7d03bcdc2",
-    "src/shared/auth/access-projections.ts": "d755d37ddcdc172238f759c3a52fa2e0e6bf7122cd4cca76f6d116d16ef36160",
+    "src/shared/auth/access-projections.ts": "ce2678b349dfea889d7323c1f1aa613221163c11c514d2b1fab60be9d3506dd1",
     "src/pages/platform/conversion-requests/api/review.test.ts": "c15e3c9e7322e98f46fdcc5cc2a111a6f1bd9cb6b04cb0691404dbc8cbb1cbdf",
     "src/pages/platform/conversion-requests/api/review.ts": "c29bd4c482234f001f7553f2dc9fc880149f747b4d4b4b2cff90e13df4eebb05",
-    "src/shared/config/preferences-store.test.ts": "12be33ec012714bdaafce29e86e3cc20ee480a6f865b5f36b63d4cb390c4f6ac",
-    "src/shared/config/preferences-store.ts": "0c47e7887d4fe797f41e86c417f03dcad7d316bacbcf7320a0f921491b36ddd7",
+    "src/shared/config/preferences-store.test.ts": "498026b7396a57fc4423a16190bac505b60991989c08f973f89a4970f387b014",
+    "src/shared/config/preferences-store.ts": "95fa7fbb5cb6554a63cb77c1823ccaf326f4b179e0ac2600939b7828b20dd545",
     "scripts/test-explorer/reviewed-rules.json": "c5ad9551d71b930d86bf0b4563ea514afd7f301db35fd01b039bdc294efec9b0"
   }
 }
