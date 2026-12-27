@@ -18,6 +18,7 @@ export const auditEnumFields: readonly string[] = [
   "operation",
   "previousMode",
   "reason",
+  "repeats",
   "scope",
   "status",
   "stepType",

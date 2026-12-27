@@ -359,5 +359,20 @@
   "company.level.moved": "Level moved",
   "company.level.deleted": "Level deleted",
   "field.position": "Position",
-  "field.previousPosition": "Previous position"
+  "field.previousPosition": "Previous position",
+  "company.shift.created": "Shift created",
+  "company.shift.renamed": "Shift renamed",
+  "company.shift.deleted": "Shift deleted",
+  "field.days": "Days",
+  "field.start": "Start",
+  "field.end": "End",
+  "field.periods": "Work periods",
+  "field.startsOn": "Starts on",
+  "field.worksOnHolidays": "Works on holidays",
+  "enum.kind.onsite": "Onsite",
+  "enum.kind.remote": "Remote",
+  "enum.kind.off": "Off",
+  "field.repeats": "Repeats",
+  "enum.repeats.week": "Weekly",
+  "enum.repeats.rotation": "Rotation"
 }

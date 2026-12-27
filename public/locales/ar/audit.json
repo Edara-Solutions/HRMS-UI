@@ -371,5 +371,20 @@
   "company.level.moved": "تم نقل المستوى",
   "company.level.deleted": "تم حذف المستوى",
   "field.position": "الترتيب",
-  "field.previousPosition": "الترتيب السابق"
+  "field.previousPosition": "الترتيب السابق",
+  "company.shift.created": "تم إنشاء وردية",
+  "company.shift.renamed": "تمت إعادة تسمية وردية",
+  "company.shift.deleted": "تم حذف وردية",
+  "field.days": "الأيام",
+  "field.start": "البداية",
+  "field.end": "النهاية",
+  "field.periods": "فترات العمل",
+  "field.startsOn": "تبدأ في",
+  "field.worksOnHolidays": "تعمل في العطلات الرسمية",
+  "enum.kind.onsite": "من المقر",
+  "enum.kind.remote": "عن بُعد",
+  "enum.kind.off": "راحة",
+  "field.repeats": "التكرار",
+  "enum.repeats.week": "أسبوعي",
+  "enum.repeats.rotation": "مناوبة دورية"
 }

@@ -1,5 +1,30 @@
 [
   {
+    "key": "DELETE /api/v1/company/shifts/{shiftPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/shifts",
+    "audience": "company",
+    "consumers": ["src/features/company-shifts/api/company-shifts.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/shifts/{shiftPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
+  },
+  {
+    "key": "PATCH /api/v1/company/shifts/{shiftPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/shifts",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
+  },
+  {
     "key": "DELETE /api/v1/company/branches/{branchPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]

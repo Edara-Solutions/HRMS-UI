@@ -2,6 +2,7 @@ import { operation as deleteBranch } from "@/generated/company/delete-api-v1-com
 import { operation as deleteDepartment } from "@/generated/company/delete-api-v1-company-departments-departmentpublicid";
 import { operation as deleteJob } from "@/generated/company/delete-api-v1-company-jobs-jobpublicid";
 import { operation as deleteLevel } from "@/generated/company/delete-api-v1-company-levels-levelpublicid";
+import { operation as deleteShift } from "@/generated/company/delete-api-v1-company-shifts-shiftpublicid";
 import { operation as activation } from "@/generated/company/get-api-v1-company-activation";
 import { operation as listBranches } from "@/generated/company/get-api-v1-company-branches";
 import { operation as branch } from "@/generated/company/get-api-v1-company-branches-branchpublicid";
@@ -14,12 +15,15 @@ import { operation as level } from "@/generated/company/get-api-v1-company-level
 import { operation as profile } from "@/generated/company/get-api-v1-company-profile";
 import { operation as registry } from "@/generated/company/get-api-v1-company-registry";
 import { operation as setup } from "@/generated/company/get-api-v1-company-setup";
+import { operation as listShifts } from "@/generated/company/get-api-v1-company-shifts";
+import { operation as shift } from "@/generated/company/get-api-v1-company-shifts-shiftpublicid";
 import { operation as subscription } from "@/generated/company/get-api-v1-company-subscription";
 import { operation as updateBranch } from "@/generated/company/patch-api-v1-company-branches-branchpublicid";
 import { operation as updateDepartment } from "@/generated/company/patch-api-v1-company-departments-departmentpublicid";
 import { operation as updateJob } from "@/generated/company/patch-api-v1-company-jobs-jobpublicid";
 import { operation as updateLevel } from "@/generated/company/patch-api-v1-company-levels-levelpublicid";
 import { operation as updateProfile } from "@/generated/company/patch-api-v1-company-profile";
+import { operation as renameShift } from "@/generated/company/patch-api-v1-company-shifts-shiftpublicid";
 import { operation as createBranch } from "@/generated/company/post-api-v1-company-branches";
 import { operation as createDepartment } from "@/generated/company/post-api-v1-company-departments";
 import { operation as createJob } from "@/generated/company/post-api-v1-company-jobs";
@@ -27,6 +31,7 @@ import { operation as createLevel } from "@/generated/company/post-api-v1-compan
 import { operation as completeSetupStep } from "@/generated/company/post-api-v1-company-setup-steppublicid-complete";
 import { operation as skipSetupStep } from "@/generated/company/post-api-v1-company-setup-steppublicid-skip";
 import { operation as startSetupStep } from "@/generated/company/post-api-v1-company-setup-steppublicid-start";
+import { operation as createShift } from "@/generated/company/post-api-v1-company-shifts";
 import { operation as applyBranchTimeZone } from "@/generated/company/put-api-v1-company-branches-time-zone";
 import { operation as moveLevel } from "@/generated/company/put-api-v1-company-levels-levelpublicid-position";
 
@@ -59,6 +64,11 @@ export const companyOrganizationOperations = {
   updateLevel,
   deleteLevel,
   moveLevel,
+  listShifts,
+  shift,
+  createShift,
+  renameShift,
+  deleteShift,
   activation,
   subscription,
   profile,

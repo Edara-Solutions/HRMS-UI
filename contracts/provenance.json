@@ -1,23 +1,23 @@
 {
-  "commit": "9b13a89942866b2583771856b2f7fee1bfc57f48",
+  "commit": "a0c4d4565e9f562410cf7ce37c172bc9db194e27",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "b0c4f6118a1e6160d57915baecd74ec7def6a43302a1bb7af92607ef1e879ddb"
+      "sha256": "9c07d315f1f57e93d9bfe0b0823d7a2d0190d4a88036373686799de83c3d92ba"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "1a52e27470b06efe67f669b25deaf50842fdfdc778238af9c8ee74b6c2a7c7ec"
+      "sha256": "52b16d693340f08ddab3ce033c3fe1800f52917b3a9beb570f2e391249f22863"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "fc51b3528d0d8f7cdf14705e18e882e7cb6320a74ed8cf22ac75e19e8445262e"
+      "sha256": "c2ff81f157b9caf2082a18e63e0020a65820380bc2808a1bad393c4072369822"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "09e2baba1517ddaaccf7cf2f4884b1bfc7f988ca4f4d226b9d571151f47d33d9"
+      "sha256": "b3b9e60bb9c873a120e01a66d5831448abf50b6929ac411948f9d4c56b1a81cb"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -53,6 +53,10 @@
       {
         "file": "delete-api-v1-company-roles-publicid.ts",
         "key": "DELETE /api/v1/company/roles/{publicId}"
+      },
+      {
+        "file": "delete-api-v1-company-shifts-shiftpublicid.ts",
+        "key": "DELETE /api/v1/company/shifts/{shiftPublicId}"
       },
       {
         "file": "delete-api-v1-company-users-publicid.ts",
@@ -219,6 +223,14 @@
         "key": "GET /api/v1/company/setup"
       },
       {
+        "file": "get-api-v1-company-shifts.ts",
+        "key": "GET /api/v1/company/shifts"
+      },
+      {
+        "file": "get-api-v1-company-shifts-shiftpublicid.ts",
+        "key": "GET /api/v1/company/shifts/{shiftPublicId}"
+      },
+      {
         "file": "get-api-v1-company-subscription.ts",
         "key": "GET /api/v1/company/subscription"
       },
@@ -277,6 +289,10 @@
       {
         "file": "patch-api-v1-company-roles-publicid.ts",
         "key": "PATCH /api/v1/company/roles/{publicId}"
+      },
+      {
+        "file": "patch-api-v1-company-shifts-shiftpublicid.ts",
+        "key": "PATCH /api/v1/company/shifts/{shiftPublicId}"
       },
       {
         "file": "patch-api-v1-company-users-publicid.ts",
@@ -381,6 +397,10 @@
       {
         "file": "post-api-v1-company-setup-steppublicid-start.ts",
         "key": "POST /api/v1/company/setup/{stepPublicId}/start"
+      },
+      {
+        "file": "post-api-v1-company-shifts.ts",
+        "key": "POST /api/v1/company/shifts"
       },
       {
         "file": "post-api-v1-company-users.ts",
