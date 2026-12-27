@@ -24,7 +24,7 @@ const shapeComponent: Record<NotificationListStyle, ComponentType<NotificationSh
 export function NotificationBell() {
   const { t } = useTranslation("notification", { useSuspense: false });
   const { data } = useUnreadNotificationCount();
-  const { selected: listStyle } = useNotificationPreference();
+  const { listStyle } = useNotificationPreference();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<NotificationCenterView>("feed");
   const bellRef = useRef<HTMLButtonElement>(null);

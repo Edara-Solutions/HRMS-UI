@@ -6,11 +6,21 @@ import type { SupportedLocale } from "@/shared/i18n";
 
 export type ThemeMode = "light" | "dark";
 export type NotificationListStyle = "panel" | "sheet" | "flat";
+export const NOTIFICATION_SOUNDS = ["handover", "marimba", "bubbles", "glass"] as const;
+export type NotificationSound = (typeof NOTIFICATION_SOUNDS)[number];
+export const NOTIFICATION_SOUND_CHOICES = [...NOTIFICATION_SOUNDS, "off"] as const;
+export type NotificationSoundChoice = (typeof NOTIFICATION_SOUND_CHOICES)[number];
+const DEFAULT_SOUND: NotificationSoundChoice = "handover";
 export type PreferenceScope = `${"company" | "platform"}:${string}`;
 const presentationSchema = z
   .object({
     sidebarCollapsed: z.boolean(),
     notificationListStyle: z.enum(["panel", "sheet", "flat"]),
+    // Fills in choices stored before sounds existed, and any sound removed since.
+    notificationSound: z
+      .enum(NOTIFICATION_SOUND_CHOICES)
+      .default(DEFAULT_SOUND)
+      .catch(DEFAULT_SOUND),
   })
   .strict();
 const globalSchema = z.object({ locale: z.enum(["en", "ar"]), theme: z.enum(["light", "dark"]) });
@@ -22,6 +32,7 @@ const preferencesSchema = globalSchema
 export const defaultPresentation = {
   sidebarCollapsed: false,
   notificationListStyle: "panel",
+  notificationSound: DEFAULT_SOUND,
 } as const;
 const defaults = { locale: "en", theme: "light", scopes: {} } as const;
 
@@ -43,6 +54,8 @@ interface PreferencesState {
     patch: Partial<z.infer<typeof presentationSchema>>,
   ) => void;
 }
+
+const STORAGE_KEY = "hrms-preferences:v2";
 
 export const usePreferencesStore = create<PreferencesState>()(
   persist(
@@ -67,7 +80,7 @@ export const usePreferencesStore = create<PreferencesState>()(
         }),
     }),
     {
-      name: "hrms-preferences:v2",
+      name: STORAGE_KEY,
       version: 2,
       storage: createJSONStorage(() => ({
         getItem: (name) => {
@@ -94,3 +107,11 @@ export const usePreferencesStore = create<PreferencesState>()(
     },
   ),
 );
+
+// Every tab follows a choice made in another one. Otherwise its next change would store its own
+// older copy and undo that choice.
+if (typeof window !== "undefined")
+  window.addEventListener("storage", (event) => {
+    if (event.storageArea === localStorage && (event.key === STORAGE_KEY || event.key === null))
+      void usePreferencesStore.persist.rehydrate();
+  });

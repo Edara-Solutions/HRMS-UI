@@ -10,19 +10,20 @@ import { Button } from "@/shared/ui/button";
 import { focusRovingChoice, nextRovingChoice } from "../lib/roving-choice";
 import { NOTIFICATION_LIST_STYLES } from "../model/notification-list-style";
 import { useNotificationPreference } from "../model/use-notification-preference";
+import { NotificationSoundPicker } from "./notification-sound-picker";
 import { NotificationStylePreview } from "./notification-style-preview";
 
 interface NotificationStylePickerProps {
   onBack: () => void;
 }
 
-/** The style choice, shown in place of the feed inside whichever shape is open. */
+/** The style and sound choices, shown in place of the feed inside whichever shape is open. */
 export function NotificationStylePicker({ onBack }: NotificationStylePickerProps) {
   const { t } = useTranslation("notification", { useSuspense: false });
   const locale = usePreferencesStore((preferences) => preferences.locale);
-  const { selected, setStyle } = useNotificationPreference();
+  const { listStyle, setStyle } = useNotificationPreference();
   const optionsRef = useRef<HTMLDivElement>(null);
-  const [focused, setFocused] = useState(selected);
+  const [focused, setFocused] = useState(listStyle);
 
   const direction = getDirection(locale);
   const BackIcon = direction === "rtl" ? ArrowRight : ArrowLeft;
@@ -30,8 +31,8 @@ export function NotificationStylePicker({ onBack }: NotificationStylePickerProps
   // Choosing a style rebuilds the shape around the picker, taking the focused option with it,
   // so the remounted picker puts focus back where the reader left it.
   useEffect(() => {
-    focusRovingChoice(optionsRef.current, selected);
-  }, [selected]);
+    focusRovingChoice(optionsRef.current, listStyle);
+  }, [listStyle]);
 
   /**
    * Arrows move the focus, and Enter or Space takes the option. Selection deliberately does
@@ -60,7 +61,7 @@ export function NotificationStylePicker({ onBack }: NotificationStylePickerProps
           iconOnly
         />
         <h2 className="text-sm font-semibold tracking-tight text-[var(--color-text)]">
-          {t("picker.title")}
+          {t("picker.open")}
         </h2>
       </header>
 
@@ -79,7 +80,7 @@ export function NotificationStylePicker({ onBack }: NotificationStylePickerProps
               style={style}
               name={t(`style.${style}.name`)}
               hint={t(`style.${style}.hint`)}
-              selected={style === selected}
+              selected={style === listStyle}
               focused={style === focused}
               onSelect={() => {
                 setFocused(style);
@@ -88,6 +89,8 @@ export function NotificationStylePicker({ onBack }: NotificationStylePickerProps
             />
           ))}
         </div>
+
+        <NotificationSoundPicker />
       </div>
     </>
   );

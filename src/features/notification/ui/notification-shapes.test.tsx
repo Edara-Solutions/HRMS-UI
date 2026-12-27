@@ -10,6 +10,7 @@ import { AudienceSessionProvider, useCompanySession } from "@/shared/auth";
 import { type NotificationListStyle, usePreferencesStore } from "@/shared/config";
 
 import { companySessionFixture } from "../../../test/audience-fixtures";
+import { installAudio } from "../../../test/audio-mock";
 import { notificationId, notificationItem } from "../../../test/notification-fixtures";
 import { operationNetwork } from "../../../test/operation-request-mock";
 import { useBulkReadCursor } from "../model/notification-read-state";
@@ -23,6 +24,8 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 
 const testI18n = i18next.createInstance();
+
+let audio: ReturnType<typeof installAudio> | undefined;
 
 const session = companySessionFixture();
 
@@ -117,6 +120,8 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  audio?.remove();
+  audio = undefined;
   vi.useRealTimers();
   cleanup();
   navigateMock.mockReset();
@@ -269,6 +274,51 @@ describe("notification style picker", () => {
       usePreferencesStore.getState().scopes[`company:${session.user.publicId}`]
         ?.notificationListStyle,
     ).toBe("sheet");
+  });
+
+  /**
+   * @given The settings are open in the panel.
+   * @when The reader presses Tab past the last control, or Shift and Tab before the first.
+   * @then Focus moves between the back button and the chosen sound without leaving the panel.
+   */
+  it("keeps Tab inside the open panel, with one stop for the sounds", async () => {
+    stubEndpoints({ items: [unreadRow] });
+    await openCenter("panel");
+    fireEvent.click(screen.getByRole("button", { name: "Notification settings" }));
+    const back = screen.getByRole("button", { name: "Back to notifications" });
+    const chosenSound = screen.getByRole("radio", { name: "Handover" });
+
+    back.focus();
+    fireEvent.keyDown(back, { key: "Tab", shiftKey: true });
+    expect(chosenSound).toHaveFocus();
+
+    fireEvent.keyDown(chosenSound, { key: "Tab" });
+    expect(back).toHaveFocus();
+  });
+
+  /**
+   * @given The settings are open with Handover chosen.
+   * @when The reader chooses Marimba and then No sound.
+   * @then Marimba plays once, No sound is silent, and each choice is stored.
+   */
+  it("plays a sound when it is chosen, and keeps the choice", async () => {
+    audio = installAudio();
+    stubEndpoints({ items: [unreadRow] });
+    await openCenter("panel");
+
+    fireEvent.click(screen.getByRole("button", { name: "Notification settings" }));
+    const sounds = within(screen.getByRole("group", { name: "Sound" }));
+    const storedSound = () =>
+      usePreferencesStore.getState().scopes[`company:${session.user.publicId}`]?.notificationSound;
+    expect(sounds.getByRole("radio", { name: "Handover" })).toBeChecked();
+
+    fireEvent.click(sounds.getByRole("radio", { name: "Marimba" }));
+    expect(storedSound()).toBe("marimba");
+    expect(audio.plays()).toBe(1);
+
+    fireEvent.click(sounds.getByRole("radio", { name: "No sound" }));
+    expect(storedSound()).toBe("off");
+    expect(audio.plays()).toBe(1);
   });
 
   it("returns to the feed from the picker's back control", async () => {

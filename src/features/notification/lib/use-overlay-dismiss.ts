@@ -1,6 +1,13 @@
 import { type RefObject, useEffect } from "react";
 
-const FOCUSABLE_SELECTOR = 'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])';
+/** What Tab stops at. A group of radio inputs is one stop, at the chosen one. */
+const FOCUSABLE_SELECTOR = [
+  'button:not([disabled], [tabindex="-1"])',
+  "a[href]",
+  'input:not([disabled], [type="radio"])',
+  'input[type="radio"]:checked:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
 
 interface OverlayDismissOptions {
   open: boolean;
