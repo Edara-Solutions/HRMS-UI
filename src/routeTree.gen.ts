@@ -41,6 +41,7 @@ import { Route as PlatformCompaniesIndexRouteImport } from "./app/routes/platfor
 import { Route as PlatformAuditIndexRouteImport } from "./app/routes/platform/audit/index"
 import { Route as PlatformAnnouncementsIndexRouteImport } from "./app/routes/platform/announcements/index"
 import { Route as PlatformAccessRequestsIndexRouteImport } from "./app/routes/platform/access-requests/index"
+import { Route as CompanyShiftsIndexRouteImport } from "./app/routes/company/shifts/index"
 import { Route as CompanySetupIndexRouteImport } from "./app/routes/company/setup/index"
 import { Route as CompanyRolesIndexRouteImport } from "./app/routes/company/roles/index"
 import { Route as CompanyProfileIndexRouteImport } from "./app/routes/company/profile/index"
@@ -60,6 +61,8 @@ import { Route as PlatformLeadsPublicIdRouteImport } from "./app/routes/platform
 import { Route as PlatformConversionRequestsPublicIdRouteImport } from "./app/routes/platform/conversion-requests/$publicId"
 import { Route as PlatformCompaniesPublicIdRouteImport } from "./app/routes/platform/companies/$publicId"
 import { Route as PlatformAccessSessionsSessionPublicIdRouteImport } from "./app/routes/platform/access-sessions/$sessionPublicId"
+import { Route as CompanyShiftsNewRouteImport } from "./app/routes/company/shifts/new"
+import { Route as CompanyShiftsPublicIdRouteImport } from "./app/routes/company/shifts/$publicId"
 import { Route as CompanyRolesPublicIdRouteImport } from "./app/routes/company/roles/$publicId"
 import { Route as CompanyPeoplePublicIdRouteImport } from "./app/routes/company/people/$publicId"
 import { Route as PlatformMeSessionsIndexRouteImport } from "./app/routes/platform/me/sessions/index"
@@ -239,6 +242,11 @@ const PlatformAccessRequestsIndexRoute =
     path: "/access-requests/",
     getParentRoute: () => PlatformRouteRoute,
   } as any)
+const CompanyShiftsIndexRoute = CompanyShiftsIndexRouteImport.update({
+  id: "/shifts/",
+  path: "/shifts/",
+  getParentRoute: () => CompanyRouteRoute,
+} as any)
 const CompanySetupIndexRoute = CompanySetupIndexRouteImport.update({
   id: "/setup/",
   path: "/setup/",
@@ -338,6 +346,16 @@ const PlatformAccessSessionsSessionPublicIdRoute =
     path: "/access-sessions/$sessionPublicId",
     getParentRoute: () => PlatformRouteRoute,
   } as any)
+const CompanyShiftsNewRoute = CompanyShiftsNewRouteImport.update({
+  id: "/shifts/new",
+  path: "/shifts/new",
+  getParentRoute: () => CompanyRouteRoute,
+} as any)
+const CompanyShiftsPublicIdRoute = CompanyShiftsPublicIdRouteImport.update({
+  id: "/shifts/$publicId",
+  path: "/shifts/$publicId",
+  getParentRoute: () => CompanyRouteRoute,
+} as any)
 const CompanyRolesPublicIdRoute = CompanyRolesPublicIdRouteImport.update({
   id: "/roles/$publicId",
   path: "/roles/$publicId",
@@ -411,6 +429,8 @@ export interface FileRoutesByFullPath {
   "/platform/": typeof PlatformIndexRoute
   "/company/people/$publicId": typeof CompanyPeoplePublicIdRoute
   "/company/roles/$publicId": typeof CompanyRolesPublicIdRoute
+  "/company/shifts/$publicId": typeof CompanyShiftsPublicIdRoute
+  "/company/shifts/new": typeof CompanyShiftsNewRoute
   "/platform/access-sessions/$sessionPublicId": typeof PlatformAccessSessionsSessionPublicIdRoute
   "/platform/companies/$publicId": typeof PlatformCompaniesPublicIdRoute
   "/platform/conversion-requests/$publicId": typeof PlatformConversionRequestsPublicIdRoute
@@ -430,6 +450,7 @@ export interface FileRoutesByFullPath {
   "/company/profile/": typeof CompanyProfileIndexRoute
   "/company/roles/": typeof CompanyRolesIndexRoute
   "/company/setup/": typeof CompanySetupIndexRoute
+  "/company/shifts/": typeof CompanyShiftsIndexRoute
   "/platform/access-requests/": typeof PlatformAccessRequestsIndexRoute
   "/platform/announcements/": typeof PlatformAnnouncementsIndexRoute
   "/platform/audit/": typeof PlatformAuditIndexRoute
@@ -472,6 +493,8 @@ export interface FileRoutesByTo {
   "/platform": typeof PlatformIndexRoute
   "/company/people/$publicId": typeof CompanyPeoplePublicIdRoute
   "/company/roles/$publicId": typeof CompanyRolesPublicIdRoute
+  "/company/shifts/$publicId": typeof CompanyShiftsPublicIdRoute
+  "/company/shifts/new": typeof CompanyShiftsNewRoute
   "/platform/access-sessions/$sessionPublicId": typeof PlatformAccessSessionsSessionPublicIdRoute
   "/platform/companies/$publicId": typeof PlatformCompaniesPublicIdRoute
   "/platform/conversion-requests/$publicId": typeof PlatformConversionRequestsPublicIdRoute
@@ -491,6 +514,7 @@ export interface FileRoutesByTo {
   "/company/profile": typeof CompanyProfileIndexRoute
   "/company/roles": typeof CompanyRolesIndexRoute
   "/company/setup": typeof CompanySetupIndexRoute
+  "/company/shifts": typeof CompanyShiftsIndexRoute
   "/platform/access-requests": typeof PlatformAccessRequestsIndexRoute
   "/platform/announcements": typeof PlatformAnnouncementsIndexRoute
   "/platform/audit": typeof PlatformAuditIndexRoute
@@ -536,6 +560,8 @@ export interface FileRoutesById {
   "/platform/": typeof PlatformIndexRoute
   "/company/people/$publicId": typeof CompanyPeoplePublicIdRoute
   "/company/roles/$publicId": typeof CompanyRolesPublicIdRoute
+  "/company/shifts/$publicId": typeof CompanyShiftsPublicIdRoute
+  "/company/shifts/new": typeof CompanyShiftsNewRoute
   "/platform/access-sessions/$sessionPublicId": typeof PlatformAccessSessionsSessionPublicIdRoute
   "/platform/companies/$publicId": typeof PlatformCompaniesPublicIdRoute
   "/platform/conversion-requests/$publicId": typeof PlatformConversionRequestsPublicIdRoute
@@ -555,6 +581,7 @@ export interface FileRoutesById {
   "/company/profile/": typeof CompanyProfileIndexRoute
   "/company/roles/": typeof CompanyRolesIndexRoute
   "/company/setup/": typeof CompanySetupIndexRoute
+  "/company/shifts/": typeof CompanyShiftsIndexRoute
   "/platform/access-requests/": typeof PlatformAccessRequestsIndexRoute
   "/platform/announcements/": typeof PlatformAnnouncementsIndexRoute
   "/platform/audit/": typeof PlatformAuditIndexRoute
@@ -601,6 +628,8 @@ export interface FileRouteTypes {
     | "/platform/"
     | "/company/people/$publicId"
     | "/company/roles/$publicId"
+    | "/company/shifts/$publicId"
+    | "/company/shifts/new"
     | "/platform/access-sessions/$sessionPublicId"
     | "/platform/companies/$publicId"
     | "/platform/conversion-requests/$publicId"
@@ -620,6 +649,7 @@ export interface FileRouteTypes {
     | "/company/profile/"
     | "/company/roles/"
     | "/company/setup/"
+    | "/company/shifts/"
     | "/platform/access-requests/"
     | "/platform/announcements/"
     | "/platform/audit/"
@@ -662,6 +692,8 @@ export interface FileRouteTypes {
     | "/platform"
     | "/company/people/$publicId"
     | "/company/roles/$publicId"
+    | "/company/shifts/$publicId"
+    | "/company/shifts/new"
     | "/platform/access-sessions/$sessionPublicId"
     | "/platform/companies/$publicId"
     | "/platform/conversion-requests/$publicId"
@@ -681,6 +713,7 @@ export interface FileRouteTypes {
     | "/company/profile"
     | "/company/roles"
     | "/company/setup"
+    | "/company/shifts"
     | "/platform/access-requests"
     | "/platform/announcements"
     | "/platform/audit"
@@ -725,6 +758,8 @@ export interface FileRouteTypes {
     | "/platform/"
     | "/company/people/$publicId"
     | "/company/roles/$publicId"
+    | "/company/shifts/$publicId"
+    | "/company/shifts/new"
     | "/platform/access-sessions/$sessionPublicId"
     | "/platform/companies/$publicId"
     | "/platform/conversion-requests/$publicId"
@@ -744,6 +779,7 @@ export interface FileRouteTypes {
     | "/company/profile/"
     | "/company/roles/"
     | "/company/setup/"
+    | "/company/shifts/"
     | "/platform/access-requests/"
     | "/platform/announcements/"
     | "/platform/audit/"
@@ -1013,6 +1049,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof PlatformAccessRequestsIndexRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    "/company/shifts/": {
+      id: "/company/shifts/"
+      path: "/shifts"
+      fullPath: "/company/shifts/"
+      preLoaderRoute: typeof CompanyShiftsIndexRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
     "/company/setup/": {
       id: "/company/setup/"
       path: "/setup"
@@ -1146,6 +1189,20 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof PlatformAccessSessionsSessionPublicIdRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    "/company/shifts/new": {
+      id: "/company/shifts/new"
+      path: "/shifts/new"
+      fullPath: "/company/shifts/new"
+      preLoaderRoute: typeof CompanyShiftsNewRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
+    "/company/shifts/$publicId": {
+      id: "/company/shifts/$publicId"
+      path: "/shifts/$publicId"
+      fullPath: "/company/shifts/$publicId"
+      preLoaderRoute: typeof CompanyShiftsPublicIdRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
     "/company/roles/$publicId": {
       id: "/company/roles/$publicId"
       path: "/roles/$publicId"
@@ -1223,6 +1280,8 @@ interface CompanyRouteRouteChildren {
   CompanyIndexRoute: typeof CompanyIndexRoute
   CompanyPeoplePublicIdRoute: typeof CompanyPeoplePublicIdRoute
   CompanyRolesPublicIdRoute: typeof CompanyRolesPublicIdRoute
+  CompanyShiftsPublicIdRoute: typeof CompanyShiftsPublicIdRoute
+  CompanyShiftsNewRoute: typeof CompanyShiftsNewRoute
   CompanyAuditIndexRoute: typeof CompanyAuditIndexRoute
   CompanyBranchesIndexRoute: typeof CompanyBranchesIndexRoute
   CompanyDashboardIndexRoute: typeof CompanyDashboardIndexRoute
@@ -1235,6 +1294,7 @@ interface CompanyRouteRouteChildren {
   CompanyProfileIndexRoute: typeof CompanyProfileIndexRoute
   CompanyRolesIndexRoute: typeof CompanyRolesIndexRoute
   CompanySetupIndexRoute: typeof CompanySetupIndexRoute
+  CompanyShiftsIndexRoute: typeof CompanyShiftsIndexRoute
   CompanyEmailTemplatesIndexRoute: typeof CompanyEmailTemplatesIndexRoute
   CompanyMeProfileIndexRoute: typeof CompanyMeProfileIndexRoute
   CompanyMeSecurityIndexRoute: typeof CompanyMeSecurityIndexRoute
@@ -1245,6 +1305,8 @@ const CompanyRouteRouteChildren: CompanyRouteRouteChildren = {
   CompanyIndexRoute: CompanyIndexRoute,
   CompanyPeoplePublicIdRoute: CompanyPeoplePublicIdRoute,
   CompanyRolesPublicIdRoute: CompanyRolesPublicIdRoute,
+  CompanyShiftsPublicIdRoute: CompanyShiftsPublicIdRoute,
+  CompanyShiftsNewRoute: CompanyShiftsNewRoute,
   CompanyAuditIndexRoute: CompanyAuditIndexRoute,
   CompanyBranchesIndexRoute: CompanyBranchesIndexRoute,
   CompanyDashboardIndexRoute: CompanyDashboardIndexRoute,
@@ -1257,6 +1319,7 @@ const CompanyRouteRouteChildren: CompanyRouteRouteChildren = {
   CompanyProfileIndexRoute: CompanyProfileIndexRoute,
   CompanyRolesIndexRoute: CompanyRolesIndexRoute,
   CompanySetupIndexRoute: CompanySetupIndexRoute,
+  CompanyShiftsIndexRoute: CompanyShiftsIndexRoute,
   CompanyEmailTemplatesIndexRoute: CompanyEmailTemplatesIndexRoute,
   CompanyMeProfileIndexRoute: CompanyMeProfileIndexRoute,
   CompanyMeSecurityIndexRoute: CompanyMeSecurityIndexRoute,

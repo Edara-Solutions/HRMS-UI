@@ -4,7 +4,7 @@ import { defaultPresentation, usePreferencesStore } from "./preferences-store";
 
 const id = "11111111-1111-4111-8111-111111111111";
 afterEach(() => {
-  usePreferencesStore.setState({ locale: "en", theme: "light", scopes: {} });
+  usePreferencesStore.setState({ locale: "en", theme: "light", clock: "24h", scopes: {} });
   localStorage.clear();
 });
 describe("identity-scoped presentation", () => {
@@ -53,6 +53,23 @@ describe("identity-scoped presentation", () => {
       notificationListStyle: "sheet",
       notificationSound: "handover",
     });
+  });
+  /**
+   * @given Stored choices have no clock.
+   * @when They are read, the 12-hour clock is chosen and they are read again.
+   * @then The clock starts at 24-hour and the choice is remembered.
+   */
+  it("remembers the chosen clock, starting at 24-hour", async () => {
+    localStorage.setItem(
+      "hrms-preferences:v2",
+      JSON.stringify({ version: 2, state: { locale: "ar", theme: "dark", scopes: {} } }),
+    );
+    await usePreferencesStore.persist.rehydrate();
+    expect(usePreferencesStore.getState()).toMatchObject({ locale: "ar", clock: "24h" });
+
+    usePreferencesStore.getState().setClock("12h");
+    await usePreferencesStore.persist.rehydrate();
+    expect(usePreferencesStore.getState().clock).toBe("12h");
   });
   /**
    * @given The stored sound has since been removed.
