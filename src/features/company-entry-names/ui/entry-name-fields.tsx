@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
@@ -39,6 +39,7 @@ export function EntryNameFields({
   const [name, secondName] = useWatch({ control, name: ["name", "secondName"] });
   const [open, setOpen] = useState(() => focusSecondName || getValues("secondName") !== "");
   const [focusRequested, setFocusRequested] = useState(focusSecondName);
+  const focusFrame = useRef(0);
   const language = otherLanguage(name.trim() ? nameLanguageOf(name) : locale);
   // A second name can arrive after opening, when the record is read again; once shown it stays.
   if (!open && secondName !== "") setOpen(true);
@@ -48,13 +49,15 @@ export function EntryNameFields({
   // A frame later, so a dialog opening in the same commit has recorded its trigger first.
   useEffect(() => {
     if (!focusRequested) return;
-    const frame = requestAnimationFrame(() => setFocus("secondName"));
-    return () => cancelAnimationFrame(frame);
+    focusFrame.current = requestAnimationFrame(() => setFocus("secondName"));
+    return () => cancelAnimationFrame(focusFrame.current);
   }, [focusRequested, setFocus]);
 
   // Inputs are disabled while saving and cannot take focus until it is over.
   useEffect(() => {
-    if (!busy && refusedField) setFocus(refusedField);
+    if (busy || !refusedField) return;
+    cancelAnimationFrame(focusFrame.current);
+    setFocus(refusedField);
   }, [busy, refusedField, setFocus]);
 
   function errorFor(field: keyof EntryNameValues) {
