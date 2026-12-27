@@ -1,6 +1,7 @@
 import ky, { HTTPError, type KyInstance } from "ky";
 
 import type { AudienceTokens as LoginTokens } from "../../auth/audience-session";
+import { withTabLock } from "../../browser";
 import { ContractViolation } from "../contracts/contract-runtime";
 import { apiBaseUrl } from "./config";
 import { OperationRefusal } from "./operation-request";
@@ -11,6 +12,8 @@ export interface AudienceClientOptions {
   getAccessToken: () => string | undefined;
   refresh: (refreshToken: string) => Promise<LoginTokens>;
   getRefreshToken: () => string | undefined;
+  /** Takes over the tokens last stored by any tab. Null once a tab has signed out. */
+  takeLatestTokens: () => LoginTokens | null;
   getSessionGeneration: () => string;
   updateTokens: (tokens: LoginTokens) => void;
   clearSession: () => void;
@@ -24,18 +27,49 @@ export interface AudienceClient extends KyInstance {
   readonly audience: AudienceClientOptions["audience"] | "delegated";
 }
 
+/** The session a request was sent with. */
+interface SentSession {
+  accessToken: string;
+  refreshToken: string;
+  generation: string;
+}
+
 const apiOrigin = apiBaseUrl.replace(/\/api\/v1\/?$/, "");
 const retryHeader = "X-Edara-Audience-Retry";
 
 export function createAudienceClient(options: AudienceClientOptions): AudienceClient {
   const getGeneration = options.getSessionGeneration;
-  const requestSessions = new WeakMap<
-    object,
-    { accessToken: string; refreshToken: string; generation: string | undefined }
-  >();
+  const requestSessions = new WeakMap<object, SentSession>();
   let rotation:
-    | { refreshToken: string; generation: string | undefined; promise: Promise<LoginTokens> }
-    | undefined;
+    { refreshToken: string; generation: string; promise: Promise<LoginTokens | null> } | undefined;
+
+  /**
+   * Trades the refresh token for new tokens. The server ends the whole sign-in when a refresh
+   * token comes back a second time, so one tab renews at a time and the others take its result.
+   * Resolves to null when another tab signed out meanwhile.
+   */
+  function renew({
+    accessToken,
+    refreshToken,
+    generation,
+  }: SentSession): Promise<LoginTokens | null> {
+    return withTabLock(`hrms-${options.audience}-session-renewal`, async () => {
+      const latest = options.takeLatestTokens();
+      if (latest?.refreshToken !== refreshToken || latest.accessToken !== accessToken)
+        return latest;
+
+      const tokens = await options.refresh(refreshToken);
+      if (getGeneration() !== generation || options.getRefreshToken() !== refreshToken)
+        return tokens;
+
+      options.updateTokens(tokens);
+      // Confirmed before the next tab's turn, so that tab is sure to find these tokens stored.
+      if (getGeneration() === generation && options.getAccessToken() === tokens.accessToken)
+        await options.validateRefreshedIdentity?.();
+      return tokens;
+    });
+  }
+
   const client = ky.create({
     prefixUrl: apiOrigin,
     credentials: "omit",
@@ -114,33 +148,15 @@ export function createAudienceClient(options: AudienceClientOptions): AudienceCl
               rotation?.refreshToken !== refreshToken ||
               rotation.generation !== snapshot.generation
             ) {
-              if (
-                options.getRefreshToken() !== refreshToken ||
-                options.getAccessToken() !== snapshot.accessToken
-              )
-                return response;
               rotation = {
                 refreshToken,
                 generation: snapshot.generation,
-                promise: options.refresh(refreshToken).then(async (tokens) => {
-                  if (
-                    getGeneration() === snapshot.generation &&
-                    options.getRefreshToken() === refreshToken &&
-                    options.getAccessToken() === snapshot.accessToken
-                  ) {
-                    options.updateTokens(tokens);
-                    if (
-                      getGeneration() === snapshot.generation &&
-                      options.getAccessToken() === tokens.accessToken
-                    )
-                      await options.validateRefreshedIdentity?.();
-                  }
-                  return tokens;
-                }),
+                promise: renew(snapshot),
               };
             }
             const tokens = await rotation.promise;
             if (
+              !tokens ||
               getGeneration() !== snapshot.generation ||
               options.getRefreshToken() !== tokens.refreshToken ||
               options.getAccessToken() !== tokens.accessToken

@@ -24,10 +24,8 @@ interface RevalidationOptions {
   joinExisting?: boolean;
 }
 
-const persistedGenerationSchema = z.object({
-  version: z.literal(1),
-  state: z.object({ audience: z.string(), generation: z.string() }),
-});
+const persistedEnvelopeSchema = z.object({ version: z.literal(1), state: z.unknown() });
+const persistedGenerationSchema = z.object({ audience: z.string(), generation: z.string() });
 
 export interface AudienceSessionState<User extends { mustChangePassword: boolean }> {
   generation: string;
@@ -41,11 +39,30 @@ export interface AudienceSessionState<User extends { mustChangePassword: boolean
   setAuthenticating: () => number;
   isCurrentAttempt: (attempt: number) => boolean;
   isCurrentGeneration: (generation: string) => boolean;
+  /** Takes over the session last stored by any tab, when it differs from the one held here. */
+  takeLatestSession: () => AudienceSession<User> | null;
   revalidate: (loadUser: () => Promise<User>, options?: RevalidationOptions) => Promise<void>;
   authenticate: (
     loadSession: () => Promise<AudienceSession<User>>,
   ) => Promise<AudienceSession<User>>;
   stopStorageSync: () => void;
+}
+
+/**
+ * Whether storage holds a change that another tab made to this same sign-in, such as renewed
+ * tokens. It is taken as it is: confirming the identity again would close every page and lose
+ * what is typed there.
+ */
+function continuesSignIn(
+  current: { session: unknown; status: AudienceStatus; generation: string },
+  stored: { session: unknown; generation: string },
+) {
+  return (
+    current.session !== null &&
+    stored.session !== null &&
+    current.generation === stored.generation &&
+    (current.status === "authenticated" || current.status === "hydrating")
+  );
 }
 
 export function createAudienceSessionStore<User extends { mustChangePassword: boolean }>(
@@ -70,25 +87,28 @@ export function createAudienceSessionStore<User extends { mustChangePassword: bo
     : undefined;
   let attempt = 0;
   let validation: { attempt: number; promise: Promise<void> } | undefined;
-  const hasCurrentGeneration = () => {
+  const readStoredState = (): unknown => {
     try {
       const envelope: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-      const parsed = persistedGenerationSchema.safeParse(envelope);
-      return (
-        parsed.success &&
-        parsed.data.state.audience === audience &&
-        parsed.data.state.generation === store.getState().generation
-      );
+      return persistedEnvelopeSchema.safeParse(envelope).data?.state;
     } catch {
-      return false;
+      return undefined;
     }
   };
+  const hasCurrentGeneration = () => {
+    const stored = persistedGenerationSchema.safeParse(readStoredState()).data;
+    return stored?.audience === audience && stored.generation === store.getState().generation;
+  };
+  const readStoredSession = () => persistedSessionSchema?.safeParse(readStoredState()).data;
   const adoptStorage = () => {
-    const previous = store.getState().session;
-    attempt += 1;
-    clearIdentityCache();
+    const previous = store.getState();
+    const stored = readStoredSession();
+    if (!stored || !continuesSignIn(previous, stored)) {
+      attempt += 1;
+      clearIdentityCache();
+    }
     void store.persist?.rehydrate();
-    onStorageAdopted(previous, store.getState().session);
+    onStorageAdopted(previous.session, store.getState().session);
   };
   const synchronizeStorage = (event: StorageEvent) => {
     if (event.storageArea !== localStorage || (event.key !== storageKey && event.key !== null))
@@ -145,8 +165,10 @@ export function createAudienceSessionStore<User extends { mustChangePassword: bo
           });
         },
         setStatus: (status) => {
-          if (!hasCurrentGeneration()) adoptStorage();
-          else set({ status });
+          const { generation } = get();
+          // Storing this tab's own tokens again must not undo a renewal made by another one.
+          get().takeLatestSession();
+          if (get().generation === generation) set({ status });
         },
         setAuthenticating: () => {
           if (!hasCurrentGeneration()) adoptStorage();
@@ -158,6 +180,13 @@ export function createAudienceSessionStore<User extends { mustChangePassword: bo
         isCurrentAttempt: (candidate) => candidate === attempt && hasCurrentGeneration(),
         isCurrentGeneration: (candidate) =>
           candidate === get().generation && hasCurrentGeneration(),
+        takeLatestSession: () => {
+          const stored = readStoredSession();
+          const hasOtherTokens =
+            stored && stored.session?.refreshToken !== get().session?.refreshToken;
+          if (hasOtherTokens || !hasCurrentGeneration()) adoptStorage();
+          return get().session;
+        },
         authenticate: async (loadSession) => {
           const currentAttempt = get().setAuthenticating();
           try {
@@ -182,12 +211,9 @@ export function createAudienceSessionStore<User extends { mustChangePassword: bo
             set({ status: "hydrating" });
           const promise = loadUser()
             .then((user) => {
-              const session = get().session;
+              if (attempt !== currentAttempt) return;
+              const session = get().takeLatestSession();
               if (attempt !== currentAttempt || !session) return;
-              if (!hasCurrentGeneration()) {
-                adoptStorage();
-                return;
-              }
               set({
                 session: { ...session, user, mustChangePassword: user.mustChangePassword },
                 status: user.mustChangePassword ? "must_change_password" : "authenticated",
@@ -195,8 +221,8 @@ export function createAudienceSessionStore<User extends { mustChangePassword: bo
             })
             .catch((error: unknown) => {
               if (attempt === currentAttempt && get().session) {
-                if (!hasCurrentGeneration()) adoptStorage();
-                else set({ status: "unavailable" });
+                get().takeLatestSession();
+                if (attempt === currentAttempt) set({ status: "unavailable" });
               }
               throw error;
             })
@@ -222,13 +248,12 @@ export function createAudienceSessionStore<User extends { mustChangePassword: bo
           if (!persistedSessionSchema) return anonymous;
           const parsed = persistedSessionSchema.safeParse(persisted);
           if (!parsed.success) return anonymous;
-          return {
-            ...current,
-            session: parsed.data.session,
-            generation: parsed.data.generation,
-            eventKind: parsed.data.eventKind,
-            status: parsed.data.session ? "hydrating" : "anonymous",
-          };
+          const { session, generation, eventKind } = parsed.data;
+          const needsNewPassword = session?.mustChangePassword || session?.user.mustChangePassword;
+          let status: AudienceStatus = session ? "hydrating" : "anonymous";
+          if (continuesSignIn(current, parsed.data))
+            status = needsNewPassword ? "must_change_password" : current.status;
+          return { ...current, session, generation, eventKind, status };
         },
       },
     ),

@@ -11,6 +11,7 @@ export const platformApiClient = createAudienceClient({
   audience: "platform",
   getAccessToken: () => currentSession()?.accessToken,
   getRefreshToken: () => currentSession()?.refreshToken,
+  takeLatestTokens: () => usePlatformSession.getState().takeLatestSession(),
   getSessionGeneration: () => usePlatformSession.getState().generation,
   refresh: refreshPlatformTokens,
   updateTokens: (tokens) => usePlatformSession.getState().updateTokens(tokens),

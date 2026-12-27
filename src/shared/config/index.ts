@@ -1,6 +1,10 @@
 export {
   defaultPresentation,
+  NOTIFICATION_SOUND_CHOICES,
+  NOTIFICATION_SOUNDS,
   type NotificationListStyle,
+  type NotificationSound,
+  type NotificationSoundChoice,
   type PreferenceScope,
   type ThemeMode,
   usePreferencesStore,

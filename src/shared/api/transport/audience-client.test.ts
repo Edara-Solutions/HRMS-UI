@@ -2,7 +2,19 @@ import { afterEach, describe, expect, it, vi } from "bun:test";
 
 import { createAudienceClient } from "./audience-client";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Reflect.deleteProperty(navigator, "locks");
+});
+
+/** One tab on its own: what storage holds is what the tab holds. */
+const heldTokens = (accessToken: string, refreshToken: string) => ({
+  accessToken,
+  refreshToken,
+  sessionId: "session",
+  expiresIn: 900,
+  mustChangePassword: false,
+});
 
 function clientFixture() {
   const refresh = vi.fn(async () => ({
@@ -18,6 +30,7 @@ function clientFixture() {
     audience: "company",
     getAccessToken: () => "company-token",
     getRefreshToken: () => "refresh",
+    takeLatestTokens: () => heldTokens("company-token", "refresh"),
     getSessionGeneration: () => "generation",
     refresh,
     clearSession,
@@ -31,6 +44,7 @@ describe("audience-bound transport", () => {
    * @given A Company request is unauthorized and rotation requires a password change.
    * @when The client processes the refusal.
    * @then The original request runs once.
+   * @reviewed 4193d9964cdd2f92c57bdf8b
    */
   it("does not replay protected work after rotation reports a forced password change", async () => {
     let accessToken = "old-access";
@@ -41,6 +55,7 @@ describe("audience-bound transport", () => {
       audience: "company",
       getAccessToken: () => accessToken,
       getRefreshToken: () => refreshToken,
+      takeLatestTokens: () => heldTokens(accessToken, refreshToken),
       getSessionGeneration: () => "generation",
       refresh: async () => ({
         accessToken: "rotated",
@@ -62,6 +77,7 @@ describe("audience-bound transport", () => {
    * @given An authenticated read receives two unauthorized responses.
    * @when The client retries once after rotation.
    * @then It clears the bound session and surfaces the refusal.
+   * @reviewed 03a51fbbf52eadc7e95df534
    */
   it("clears only the bound session when a replay remains unauthorized", async () => {
     let accessToken = "company-token";
@@ -73,6 +89,7 @@ describe("audience-bound transport", () => {
       audience: "company",
       getAccessToken: () => accessToken,
       getRefreshToken: () => refreshToken,
+      takeLatestTokens: () => heldTokens(accessToken, refreshToken),
       getSessionGeneration: () => "generation",
       refresh: async () => ({
         accessToken: "rotated",
@@ -92,9 +109,136 @@ describe("audience-bound transport", () => {
     expect(clearSession).toHaveBeenCalledOnce();
   });
   /**
+   * @given A read was sent just before another tab renewed the session.
+   * @when Its refusal arrives after this tab took over the new tokens.
+   * @then The read runs again with them and nothing is renewed twice.
+   */
+  it("replays a read whose tokens another tab renewed while it was on its way", async () => {
+    let held = heldTokens("expired", "first-refresh");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) => {
+        if (request.headers.get("Authorization") === "Bearer renewed") return new Response("{}");
+        held = heldTokens("renewed", "second-refresh");
+        return new Response(null, { status: 401 });
+      }),
+    );
+    const refresh = vi.fn();
+    const client = createAudienceClient({
+      audience: "company",
+      getAccessToken: () => held.accessToken,
+      getRefreshToken: () => held.refreshToken,
+      takeLatestTokens: () => held,
+      getSessionGeneration: () => "generation",
+      refresh,
+      updateTokens: vi.fn(),
+      clearSession: vi.fn(),
+    });
+
+    const response = await client.get("api/v1/company/me");
+
+    expect(response.status).toBe(200);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+  /**
+   * @given A read finds its token expired.
+   * @when Another tab has signed out by the time this one may renew.
+   * @then No refresh token is sent and the read ends unauthorized.
+   */
+  it("does not renew a session that another tab has signed out of", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 401 })),
+    );
+    const refresh = vi.fn();
+    const client = createAudienceClient({
+      audience: "company",
+      getAccessToken: () => "expired",
+      getRefreshToken: () => "refresh",
+      takeLatestTokens: () => null,
+      getSessionGeneration: () => "generation",
+      refresh,
+      updateTokens: vi.fn(),
+      clearSession: vi.fn(),
+    });
+
+    const response = await client.get("api/v1/company/me", { throwHttpErrors: false });
+
+    expect(response.status).toBe(401);
+    expect(refresh).not.toHaveBeenCalled();
+  });
+  /**
+   * @given Two tabs hold the same expired tokens.
+   * @when Both find out at the same moment.
+   * @then One renews, the other uses its result, and the refresh token is sent only once.
+   */
+  it("renews once for several tabs and never sends a refresh token twice", async () => {
+    const queues = new Map<string, Promise<unknown>>();
+    Object.defineProperty(navigator, "locks", {
+      configurable: true,
+      value: {
+        request: (name: string, work: () => Promise<unknown>) => {
+          const turn = (queues.get(name) ?? Promise.resolve()).then(work);
+          queues.set(
+            name,
+            turn.catch(() => {}),
+          );
+          return turn;
+        },
+      },
+    });
+    const session = (accessToken: string, refreshToken: string) => ({
+      accessToken,
+      refreshToken,
+      sessionId: "session",
+      expiresIn: 900,
+      mustChangePassword: false,
+    });
+    let stored = session("expired", "first-refresh");
+    const refresh = vi.fn(async (refreshToken: string) =>
+      session("renewed", `after-${refreshToken}`),
+    );
+    const clearSession = vi.fn();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (request: Request) =>
+        request.headers.get("Authorization") === "Bearer renewed"
+          ? new Response("{}")
+          : new Response(null, { status: 401 }),
+      ),
+    );
+
+    /** Each tab holds its own copy, which only catches up when it reads storage. */
+    function openTab() {
+      let held = stored;
+      return createAudienceClient({
+        audience: "company",
+        getAccessToken: () => held.accessToken,
+        getRefreshToken: () => held.refreshToken,
+        takeLatestTokens: () => (held = stored),
+        getSessionGeneration: () => "generation",
+        refresh,
+        updateTokens: (tokens) => {
+          held = { ...held, ...tokens };
+          stored = held;
+        },
+        clearSession,
+      });
+    }
+
+    const responses = await Promise.all(
+      [openTab(), openTab()].map((tab) => tab.get("api/v1/company/me/profile")),
+    );
+
+    expect(responses.map((response) => response.status)).toEqual([200, 200]);
+    expect(refresh.mock.calls).toEqual([["first-refresh"]]);
+    expect(clearSession).not.toHaveBeenCalled();
+  });
+  /**
    * @given Two reads use the same expired Company token.
    * @when They both receive unauthorized responses.
    * @then One rotation serves both successful replays.
+   * @reviewed de3e2554ccefc0f1f4e59918
    */
   it("shares one rotation and replays both concurrent reads once", async () => {
     let accessToken = "company-token";
@@ -121,6 +265,7 @@ describe("audience-bound transport", () => {
       audience: "company",
       getAccessToken: () => accessToken,
       getRefreshToken: () => refreshToken,
+      takeLatestTokens: () => heldTokens(accessToken, refreshToken),
       getSessionGeneration: () => "company-generation",
       refresh,
       clearSession: vi.fn(),
@@ -163,6 +308,7 @@ describe("audience-bound transport", () => {
    * @given A session changes while a request is pending.
    * @when The old request returns unauthorized.
    * @then The client surfaces the response without refreshing the replacement.
+   * @reviewed 08c01e6262a42e6d113a62da
    */
   it("does not refresh a replacement session after an old request returns unauthorized", async () => {
     let accessToken = "old-access";
@@ -179,6 +325,7 @@ describe("audience-bound transport", () => {
       audience: "company",
       getAccessToken: () => accessToken,
       getRefreshToken: () => "new-refresh",
+      takeLatestTokens: () => heldTokens(accessToken, "new-refresh"),
       getSessionGeneration: () => "generation",
       refresh,
       updateTokens: vi.fn(),

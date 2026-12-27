@@ -10,11 +10,21 @@ import { executeOperationRequest } from "./operation-request";
 
 afterEach(() => vi.unstubAllGlobals());
 
+/** One tab on its own: what storage holds is what the tab holds. */
+const heldTokens = (accessToken: string, refreshToken: string) => ({
+  accessToken,
+  refreshToken,
+  sessionId: "session",
+  expiresIn: 900,
+  mustChangePassword: false,
+});
+
 function companyClient() {
   return createAudienceClient({
     audience: "company",
     getAccessToken: () => "company-token",
     getRefreshToken: () => "company-refresh",
+    takeLatestTokens: () => heldTokens("company-token", "company-refresh"),
     getSessionGeneration: () => "company-generation",
     refresh: vi.fn(),
     updateTokens: vi.fn(),
@@ -27,6 +37,7 @@ describe("explicit generated operation request", () => {
    * @given A Company read gets a malformed 401 body.
    * @when The executor validates the response.
    * @then It raises a contract violation and preserves the session without refreshing.
+   * @reviewed 19e44555dbc9c3c41bc04e27
    */
   it("does not refresh or clear credentials for a malformed unauthorized response", async () => {
     const refresh = vi.fn();
@@ -35,6 +46,7 @@ describe("explicit generated operation request", () => {
       audience: "company",
       getAccessToken: () => "company-token",
       getRefreshToken: () => "company-refresh",
+      takeLatestTokens: () => heldTokens("company-token", "company-refresh"),
       getSessionGeneration: () => "generation",
       refresh,
       updateTokens: vi.fn(),
@@ -55,6 +67,7 @@ describe("explicit generated operation request", () => {
    * @given A Company mutation gets a valid unauthorized refusal.
    * @when The executor handles the response.
    * @then It clears the bound generation after a single request and skips refresh.
+   * @reviewed 7931cccaa0f5de10fa47e14b
    */
   it("clears the matching generation after a validated mutation refusal without replaying it", async () => {
     const refresh = vi.fn();
@@ -63,6 +76,7 @@ describe("explicit generated operation request", () => {
       audience: "company",
       getAccessToken: () => "company-token",
       getRefreshToken: () => "company-refresh",
+      takeLatestTokens: () => heldTokens("company-token", "company-refresh"),
       getSessionGeneration: () => "generation",
       refresh,
       updateTokens: vi.fn(),

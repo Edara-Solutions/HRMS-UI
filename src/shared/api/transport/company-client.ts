@@ -11,6 +11,7 @@ export const companyApiClient = createAudienceClient({
   audience: "company",
   getAccessToken: () => currentSession()?.accessToken,
   getRefreshToken: () => currentSession()?.refreshToken,
+  takeLatestTokens: () => useCompanySession.getState().takeLatestSession(),
   getSessionGeneration: () => useCompanySession.getState().generation,
   refresh: refreshCompanyTokens,
   updateTokens: (tokens) => useCompanySession.getState().updateTokens(tokens),
