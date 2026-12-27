@@ -5,10 +5,12 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 
-import { WEEK_DAYS } from "../model/shift-week";
+import { WEEK_DAYS, worksNights } from "../model/shift-week";
 import type { useShiftDraft } from "../model/use-shift-draft";
 import { About } from "./about";
-import { PeriodFields } from "./period-fields";
+import { HoursFields } from "./hours-fields";
+import { RepeatsChoice } from "./repeats-choice";
+import { RotationFields } from "./rotation-fields";
 import { useShiftWords } from "./use-shift-words";
 
 interface ShiftFieldsProps {
@@ -17,13 +19,19 @@ interface ShiftFieldsProps {
   nameError: string | null;
   /** What is wrong with the usual hours, already translated. */
   usualProblem: string | null;
+  nightProblem: string | null;
+  badCount: Record<"on" | "nights" | "off", boolean>;
+  badTotal: boolean;
 }
 
-/** What is typed once for the whole week: name, usual hours, working days and holidays. */
-export function ShiftFields({ form, nameRef, nameError, usualProblem }: ShiftFieldsProps) {
+/** What is typed once for all the days: name, how they repeat, usual hours and holidays. */
+export function ShiftFields(props: ShiftFieldsProps) {
+  const { form, nameRef, nameError, badCount, badTotal } = props;
+  const { usualProblem, nightProblem } = props;
   const { t } = useTranslation("organization");
   const words = useShiftWords();
   const { draft } = form;
+  const nights = worksNights(draft);
   const heading = "flex items-center gap-1.5 text-sm font-semibold";
   return (
     <div className="space-y-5">
@@ -46,51 +54,61 @@ export function ShiftFields({ form, nameRef, nameError, usualProblem }: ShiftFie
         )}
       </div>
 
-      <div className="space-y-2">
-        <p className={heading}>
-          {t("shifts.usualHours")}
-          <About topic="usualHours" name={t("shifts.usualHours")} />
-        </p>
-        <PeriodFields
-          periods={draft.usual}
-          what={t("shifts.usualHours")}
-          problemId={usualProblem ? "usual-hours-problem" : undefined}
-          onChange={form.setUsual}
-          about={<About topic="secondPeriod" name={t("shifts.secondPeriod")} />}
-        />
-        {usualProblem && (
-          <p
-            id="usual-hours-problem"
-            role="alert"
-            data-problem
-            tabIndex={-1}
-            className="text-xs text-[var(--color-danger)]"
-          >
-            {usualProblem}
-          </p>
-        )}
-      </div>
+      <RepeatsChoice value={draft.repeats} onChange={form.setRepeats} />
 
-      <div className="space-y-2">
-        <p className={heading}>
-          {t("shifts.workingDays")}
-          <About topic="workingDays" name={t("shifts.workingDays")} />
-        </p>
-        <div role="group" aria-label={t("shifts.workingDays")} className="flex flex-wrap gap-1">
-          {WEEK_DAYS.map((day) => (
-            <Button
-              key={day}
-              intent="action"
-              size="sm"
-              aria-label={words.dayName(day)}
-              pressed={draft.days[day]?.off === false}
-              onClick={() => form.toggleDay(day)}
-            >
-              {words.shortDayName(day)}
-            </Button>
-          ))}
+      {/* A Rotation's counts come first: they call for the hours below them. */}
+      {draft.repeats === "rotation" && (
+        <RotationFields
+          pattern={draft.pattern}
+          badCount={badCount}
+          badTotal={badTotal}
+          onChange={form.setPattern}
+          onPreset={form.setPreset}
+        />
+      )}
+
+      <HoursFields
+        title={t(nights ? "shifts.dayHours" : "shifts.usualHours")}
+        topic={nights ? "dayHours" : "usualHours"}
+        periods={draft.usual}
+        onChange={form.setUsual}
+        problem={usualProblem}
+        // With nights in the cycle each set of hours has its own boxes.
+        quick={!nights}
+        about={<About topic="secondPeriod" name={t("shifts.secondPeriod")} />}
+      />
+      {nights && (
+        <HoursFields
+          title={t("shifts.nightHours")}
+          topic="nightHours"
+          periods={draft.night}
+          onChange={form.setNight}
+          problem={nightProblem}
+        />
+      )}
+
+      {draft.repeats === "week" && (
+        <div className="space-y-2">
+          <p className={heading}>
+            {t("shifts.workingDays")}
+            <About topic="workingDays" name={t("shifts.workingDays")} />
+          </p>
+          <div role="group" aria-label={t("shifts.workingDays")} className="flex flex-wrap gap-1">
+            {WEEK_DAYS.map((day) => (
+              <Button
+                key={day}
+                intent="action"
+                size="sm"
+                aria-label={words.dayName(day)}
+                pressed={draft.week[day]?.off === false}
+                onClick={() => form.toggleDay(day)}
+              >
+                {words.shortDayName(day)}
+              </Button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="flex items-center gap-1.5">
         <label className="flex items-center gap-2 text-sm font-semibold">

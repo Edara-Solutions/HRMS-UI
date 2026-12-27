@@ -115,6 +115,9 @@ export interface CalendarGridProps {
   onSelectDay: (day: number) => void;
   /** Which calendar the month, weekday and day names are spelled in. */
   locale?: SupportedLocale;
+  numberingSystem?: "latn";
+  /** The day marked as today, as "YYYY-MM-DD"; the machine's by default. */
+  today?: string;
   previousMonthLabel?: string;
   nextMonthLabel?: string;
 }
@@ -125,18 +128,29 @@ export function CalendarGrid({
   onMonthChange,
   onSelectDay,
   locale = "en",
+  numberingSystem,
+  today,
   previousMonthLabel = "Previous month",
   nextMonthLabel = "Next month",
 }: CalendarGridProps) {
   const firstWeekday = (month.getDay() + 6) % 7;
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const selectedKey = selected ? toDateKey(selected) : undefined;
-  const todayKey = toDateKey(new Date());
-  const monthLabel = dateFormatterFor(locale, "month", {
+  const todayKey = today ?? toDateKey(new Date());
+  const digits = numberingSystem ?? "own";
+  const monthLabel = dateFormatterFor(locale, `month-${digits}`, {
     month: "long",
     year: "numeric",
+    numberingSystem,
   }).format(month);
-  const dayLabels = dateFormatterFor(locale, "day", { dateStyle: "full" });
+  // `dateStyle` takes no other option, so the parts are asked for one by one.
+  const dayLabels = dateFormatterFor(locale, `day-${digits}`, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    numberingSystem,
+  });
 
   return (
     <div className="rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface-2)] p-4">
@@ -186,6 +200,7 @@ export function CalendarGrid({
               )}
               onClick={() => onSelectDay(day)}
               aria-pressed={selectedDay}
+              aria-current={dateKey === todayKey ? "date" : undefined}
               aria-label={dayLabels.format(date)}
             >
               {day}
@@ -250,6 +265,10 @@ interface DatePickerProps {
   description?: string;
   placeholder?: string;
   locale?: SupportedLocale;
+  /** For a screen whose other numbers are Western; the locale's own digits otherwise. */
+  numberingSystem?: "latn";
+  /** The day the calendar marks as today, as "YYYY-MM-DD"; the machine's by default. */
+  today?: string;
   text?: Partial<DatePickerText>;
 }
 
@@ -264,6 +283,8 @@ export function DatePicker({
   description,
   placeholder,
   locale = "en",
+  numberingSystem,
+  today,
   text,
 }: DatePickerProps) {
   const copy = { ...defaultDatePickerText, ...text };
@@ -272,7 +293,7 @@ export function DatePicker({
   const { titleId, descriptionId } = useDialogIds();
   const accessibleLabel = label ?? pickerPlaceholder;
   const selectedDate = parseDateValue(value);
-  const initialDraft = selectedDate ?? new Date();
+  const initialDraft = selectedDate ?? parseDateValue(today) ?? new Date();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Date | undefined>(selectedDate);
   const [draftEdgeDateType, setDraftEdgeDateType] = useState<DateEdgeType>(edgeDateType);
@@ -281,7 +302,7 @@ export function DatePicker({
   );
 
   function openPicker() {
-    const nextDraft = parseDateValue(value) ?? new Date();
+    const nextDraft = parseDateValue(value) ?? parseDateValue(today) ?? new Date();
     setDraft(parseDateValue(value));
     setDraftEdgeDateType(edgeDateType);
     setMonth(new Date(nextDraft.getFullYear(), nextDraft.getMonth(), 1));
@@ -317,10 +338,11 @@ export function DatePicker({
           }
         >
           {selectedDate
-            ? dateFormatterFor(locale, "picked", {
+            ? dateFormatterFor(locale, `picked-${numberingSystem ?? "own"}`, {
                 day: "2-digit",
                 month: "short",
                 year: "numeric",
+                numberingSystem,
               }).format(selectedDate)
             : pickerPlaceholder}
         </span>
@@ -344,6 +366,8 @@ export function DatePicker({
             onMonthChange={setMonth}
             onSelectDay={selectDay}
             locale={locale}
+            numberingSystem={numberingSystem}
+            today={today}
             previousMonthLabel={copy.previousMonth}
             nextMonthLabel={copy.nextMonth}
           />

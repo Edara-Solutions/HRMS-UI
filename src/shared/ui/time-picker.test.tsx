@@ -278,4 +278,25 @@ describe("TimePicker", () => {
     expect(box().value).toBe("10:30");
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
   });
+
+  /**
+   * @given A note for some of the times.
+   * @when The list is opened.
+   * @then Those times say it and the others do not.
+   */
+  it("notes listed times when asked to", () => {
+    render(
+      <TimePicker
+        aria-label="Start"
+        value={undefined}
+        onChange={() => {}}
+        describeOption={(time) => (time === "00:30" ? "next day" : undefined)}
+      />,
+    );
+
+    fireEvent.click(box());
+
+    expect(screen.getByRole("option", { name: "00:30 next day" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "01:00" })).toBeInTheDocument();
+  });
 });

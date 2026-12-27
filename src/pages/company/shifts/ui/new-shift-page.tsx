@@ -23,10 +23,11 @@ import { type DayProblem, draftProblems, readRefusedFields } from "../model/shif
 import { useShiftDraft } from "../model/use-shift-draft";
 import { BackToShifts } from "./back-to-shifts";
 import { ClockChoice } from "./clock-choice";
-import { DayEditor } from "./day-editor";
+import { DraftDays } from "./draft-days";
 import { LeaveGuard } from "./leave-guard";
+import { Problem } from "./problem";
+import { RotationPreview } from "./rotation-preview";
 import { ShiftFields } from "./shift-fields";
-import { dayProblemId, ShiftWeek } from "./shift-week";
 import { useShiftWords } from "./use-shift-words";
 
 /** Focuses the refused name, or else the first thing said to be wrong. */
@@ -44,8 +45,9 @@ export function NewShiftPage() {
   const identity = access.user?.publicId ?? "";
   const form = useShiftDraft();
   const { draft, days } = form;
-  const [editing, setEditing] = useState<number | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  // Kept here, so that a look at the week does not lose it.
+  const [previewFrom, setPreviewFrom] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const saved = useRef(false);
@@ -60,7 +62,6 @@ export function NewShiftPage() {
       if (!mayRead) {
         form.reset();
         setSubmitted(false);
-        setEditing(null);
         return;
       }
       saved.current = true;
@@ -102,15 +103,32 @@ export function NewShiftPage() {
 
   const found = draftProblems(draft);
   const hoursRefused = JSON.stringify(sent?.days) === JSON.stringify(days) ? fields : null;
-  const message = ({ day, code }: DayProblem) =>
-    t(`shifts.problem.${code}`, { day: words.dayName((day + 1) % days.length) });
+  /** The end of a night and the start of the day it runs into. */
+  function boundary(day: number) {
+    const [ending, starting] = [days[day], days[(day + 1) % days.length]];
+    const end = ending && ending.kind !== "off" ? ending.periods.at(-1)?.end : undefined;
+    const start = starting && starting.kind !== "off" ? starting.periods[0]?.start : undefined;
+    return { end: words.time(end ?? ""), start: words.time(start ?? "") };
+  }
+  // A night is told with both days and the earliest start that works.
+  function message({ day, code }: DayProblem) {
+    if (code !== "night") return t(`shifts.problem.${code}`);
+    return t("shifts.problem.night", {
+      day: words.dayName(day, draft.repeats),
+      next: words.dayName((day + 1) % days.length, draft.repeats),
+      ...boundary(day),
+    });
+  }
   const problems: Partial<Record<number, string>> = {};
   for (const day of hoursRefused?.days ?? []) problems[day] = t("shifts.problem.refused");
   for (const problem of found.days) problems[problem.day] = message(problem);
-  const usualProblem =
-    found.usual && t(`shifts.problem.${found.usual === "night" ? "usualNight" : found.usual}`);
-  const hoursFit = !found.usual && found.days.length === 0;
-  const weekProblem = found.noWork
+  const hoursProblem = (problem: DayProblem | null) => {
+    if (!problem) return null;
+    if (problem.code !== "night") return t(`shifts.problem.${problem.code}`);
+    return t("shifts.problem.usualNight", boundary(problem.day));
+  };
+  const hoursFit = found.countsFit && !found.usual && !found.night && found.days.length === 0;
+  const daysProblem = found.noWork
     ? t("shifts.problem.noWork")
     : hoursRefused?.week
       ? t("shifts.problem.refused")
@@ -129,7 +147,10 @@ export function NewShiftPage() {
     const name = draft.name.trim();
     if (!name) nameRef.current?.focus();
     else if (found.noWork || !hoursFit) focusProblem(formRef.current);
-    else mutation.mutate({ name, days, worksOnHolidays: draft.worksOnHolidays });
+    else {
+      const { repeats, worksOnHolidays } = draft;
+      mutation.mutate({ name, repeats, days, worksOnHolidays });
+    }
   }
 
   // Enter in a time box or on the checkbox settles that control; only the name saves.
@@ -170,59 +191,26 @@ export function NewShiftPage() {
                 form={form}
                 nameRef={nameRef}
                 nameError={nameError}
-                usualProblem={usualProblem}
+                usualProblem={hoursProblem(found.usual)}
+                nightProblem={hoursProblem(found.night)}
+                badCount={found.badCount}
+                badTotal={found.badTotal}
               />
               <div className="min-w-0 space-y-3">
-                <ShiftWeek
-                  days={days}
-                  repeats="week"
-                  label={t("shifts.week")}
+                <DraftDays
+                  // Nothing stays open from the other kind of Shift or from the form just saved.
+                  key={`${draft.repeats}-${form.resets}`}
+                  form={form}
                   problems={problems}
-                  lengthUnknown={(day) => {
-                    const current = draft.days[day];
-                    return Boolean(found.usual && current && !current.off && current.own === null);
-                  }}
-                  action={(day) => (
-                    <Button
-                      intent="action"
-                      size="sm"
-                      aria-expanded={editing === day}
-                      aria-label={t(editing === day ? "shifts.doneDay" : "shifts.editDay", {
-                        day: words.dayName(day),
-                      })}
-                      onClick={() => setEditing(editing === day ? null : day)}
-                    >
-                      {t(editing === day ? "shifts.done" : "shifts.edit")}
-                    </Button>
-                  )}
-                  editor={(day) => {
-                    const current = draft.days[day];
-                    return (
-                      editing === day &&
-                      current && (
-                        <DayEditor
-                          day={day}
-                          kind={current.off ? "off" : current.place}
-                          periods={current.own ?? draft.usual}
-                          own={current.own !== null}
-                          problemId={problems[day] ? dayProblemId(day) : undefined}
-                          onKind={(kind) => form.setDayKind(day, kind)}
-                          onPeriods={(periods) => form.setDayPeriods(day, periods)}
-                        />
-                      )
-                    );
-                  }}
+                  wrong={{ usual: Boolean(found.usual), night: Boolean(found.night) }}
+                  adviseRest={hoursFit}
                 />
-                {hoursFit && <p className="text-sm">{words.summary(days, "week")}</p>}
-                {weekProblem && (
-                  <p
-                    role="alert"
-                    data-problem
-                    tabIndex={-1}
-                    className="text-sm text-[var(--color-danger)]"
-                  >
-                    {weekProblem}
-                  </p>
+                {hoursFit && (draft.repeats === "week" || !found.noWork) && (
+                  <p className="text-sm">{words.summary(days, draft.repeats)}</p>
+                )}
+                {daysProblem && <Problem className="text-sm">{daysProblem}</Problem>}
+                {draft.repeats === "rotation" && days.length > 0 && (
+                  <RotationPreview days={days} chosen={previewFrom} onChoose={setPreviewFrom} />
                 )}
               </div>
             </div>

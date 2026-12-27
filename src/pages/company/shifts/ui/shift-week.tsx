@@ -32,11 +32,25 @@ export function ShiftWeek(props: ShiftWeekProps) {
       ? "grid-cols-[minmax(0,1fr)_auto_auto_auto] @3xl:grid-cols-[6rem_4.5rem_minmax(8rem,1fr)_13rem_4.5rem_4.5rem]"
       : "grid-cols-[minmax(0,1fr)_auto_auto] @3xl:grid-cols-[6rem_4.5rem_minmax(8rem,1fr)_13rem_4.5rem]",
   );
+  // A long cycle scrolls in its own area, under the scale.
+  const long = days.length > 14;
+  if (days.length === 0) return null;
   return (
-    <div className="@container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]">
+    <div
+      // Where nothing inside takes focus, the area itself does, so that keys can scroll it.
+      tabIndex={long && !action ? 0 : undefined}
+      className={cn(
+        "@container rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]",
+        long && "max-h-[36rem] overflow-y-auto",
+      )}
+    >
       <div
         aria-hidden="true"
-        className={cn(columns, "border-b border-[var(--color-border)] py-1.5")}
+        className={cn(
+          columns,
+          "border-b border-[var(--color-border)] py-1.5",
+          long && "sticky top-0 z-10 bg-[var(--color-surface)]",
+        )}
       >
         <span
           className={cn(

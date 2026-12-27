@@ -14,7 +14,9 @@ import { BackToShifts } from "./back-to-shifts";
 import { ClockChoice } from "./clock-choice";
 import { DeleteShiftDialog } from "./delete-shift-dialog";
 import { RenameShiftDialog } from "./rename-shift-dialog";
-import { ShiftWeek } from "./shift-week";
+import { RestNotice } from "./rest-notice";
+import { RotationPreview } from "./rotation-preview";
+import { ShiftDays } from "./shift-days";
 import { useShiftWords } from "./use-shift-words";
 
 export function ShiftPage({ publicId }: { publicId: string }) {
@@ -29,6 +31,7 @@ export function ShiftPage({ publicId }: { publicId: string }) {
   });
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [previewFrom, setPreviewFrom] = useState<string>();
   const update = access.availability("PATCH /api/v1/company/shifts/{shiftPublicId}");
   const remove = access.availability("DELETE /api/v1/company/shifts/{shiftPublicId}");
 
@@ -81,14 +84,19 @@ export function ShiftPage({ publicId }: { publicId: string }) {
               )}
             </div>
           </header>
-          <ShiftWeek
+          <ShiftDays
+            adviseRest={update.state !== "hidden"}
             days={shift.days}
             repeats={shift.repeats}
             label={t(shift.repeats === "week" ? "shifts.weekOf" : "shifts.daysOf", {
               name: shift.name,
             })}
           />
+          {update.state !== "hidden" && <RestNotice days={shift.days} repeats={shift.repeats} />}
           <p className="text-sm">{words.summary(shift.days, shift.repeats)}</p>
+          {shift.repeats === "rotation" && (
+            <RotationPreview days={shift.days} chosen={previewFrom} onChoose={setPreviewFrom} />
+          )}
           <dl className="text-sm">
             <dt className="flex items-center gap-1.5 font-semibold">
               {t("shifts.worksOnHolidays")}

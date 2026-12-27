@@ -86,6 +86,8 @@ interface TimePickerProps {
   /** How times are shown. The value stays "HH:mm" on either clock. */
   clock?: ClockStyle;
   text?: Partial<TimePickerText>;
+  /** A short note beside a listed time, such as that it falls on the next day. */
+  describeOption?: (time: string) => string | undefined;
 }
 
 /** A time of day without a date: typed into one box, or chosen from the list under it. */
@@ -97,6 +99,7 @@ export function TimePicker({
   "aria-describedby": describedBy,
   clock = "24h",
   text,
+  describeOption,
 }: TimePickerProps) {
   const copy = { ...defaultText, ...text };
   const inputId = useId();
@@ -301,6 +304,12 @@ export function TimePicker({
                 )}
               >
                 <bdi dir={direction}>{shown(time)}</bdi>
+                {describeOption?.(time) && (
+                  <span className="ms-2 text-[11px] text-[var(--color-text-muted)]">
+                    {" "}
+                    {describeOption(time)}
+                  </span>
+                )}
               </div>
             ))}
           </div>,
