@@ -144,7 +144,8 @@ Use **domain-based, kebab-case** names, not technical-role names.
 4. **Is it a pure utility** (format date, debounce, classnames)? → `shared/lib/`.
 5. **Is it API-client plumbing** (the ky instance, query client, error mapping,
    the generated schema)? → `shared/api/`.
-6. **Is it a token/session/permission concern?** → `shared/auth/`.
+6. **Is it a token/session/permission concern?** → `shared/auth/`. Sharing work
+   between the browser's open tabs → `shared/browser/`.
 7. **Is it a large composite block *already* rendered on multiple pages?** →
    `widgets/`. (Today only the app shell qualifies.)
 8. **Is it a complete interaction *already* used in 2+ places** (e.g. the

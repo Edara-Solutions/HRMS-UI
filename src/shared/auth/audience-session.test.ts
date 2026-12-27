@@ -373,4 +373,158 @@ describe("audience session store", () => {
     expect(localStorage.getItem("deferred-event-company")).not.toContain("stale-rotation");
     company.getState().stopStorageSync();
   });
+
+  describe("when another tab renews the same sign-in", () => {
+    const schema = z.object({
+      accessToken: z.string(),
+      refreshToken: z.string(),
+      sessionId: z.string(),
+      expiresIn: z.number(),
+      mustChangePassword: z.boolean(),
+      user: z.object({ mustChangePassword: z.boolean() }),
+    });
+
+    function renewInAnotherTab(key: string, generation: string, mustChangePassword = false) {
+      const envelope = JSON.stringify({
+        version: 1,
+        state: {
+          audience: "company",
+          generation,
+          eventKind: "rotation",
+          session: {
+            ...tokens,
+            accessToken: "renewed-access",
+            refreshToken: "renewed-refresh",
+            mustChangePassword,
+            user: { mustChangePassword },
+          },
+        },
+      });
+      localStorage.setItem(key, envelope);
+      return new StorageEvent("storage", { key, newValue: envelope, storageArea: localStorage });
+    }
+
+    /**
+     * @given A page is open on a confirmed session.
+     * @when Another tab stores renewed tokens for the same sign-in.
+     * @then This tab uses them while the page and its cached data stay as they are.
+     */
+    it("takes the tokens without confirming the identity again", () => {
+      const clearCache = vi.fn();
+      const company = createAudienceSessionStore("company", "renewed-company", schema, clearCache);
+      company.getState().setSession({ ...tokens, user: { mustChangePassword: false } });
+      clearCache.mockClear();
+      const statuses: string[] = [];
+      const unsubscribe = company.subscribe((state) => statuses.push(state.status));
+
+      window.dispatchEvent(renewInAnotherTab("renewed-company", company.getState().generation));
+
+      expect(company.getState().session?.accessToken).toBe("renewed-access");
+      expect(new Set(statuses)).toEqual(new Set(["authenticated"]));
+      expect(clearCache).not.toHaveBeenCalled();
+      unsubscribe();
+      company.getState().stopStorageSync();
+    });
+
+    /**
+     * @given A tab is still confirming its identity.
+     * @when Another tab stores renewed tokens for the same sign-in.
+     * @then The confirmation in progress still completes.
+     */
+    it("lets a confirmation in progress finish", async () => {
+      const envelope = {
+        audience: "company",
+        generation: "shared",
+        eventKind: "replacement",
+        session: { ...tokens, user: { mustChangePassword: false } },
+      };
+      localStorage.setItem("confirming-company", JSON.stringify({ version: 1, state: envelope }));
+      const company = createAudienceSessionStore("company", "confirming-company", schema);
+      let resolveUser: (user: User) => void = () => {};
+      const validation = company
+        .getState()
+        .revalidate(() => new Promise<User>((resolve) => (resolveUser = resolve)));
+
+      window.dispatchEvent(renewInAnotherTab("confirming-company", "shared"));
+      resolveUser({ mustChangePassword: false });
+      await validation;
+
+      expect(company.getState().status).toBe("authenticated");
+      expect(company.getState().session?.accessToken).toBe("renewed-access");
+      company.getState().stopStorageSync();
+    });
+
+    /**
+     * @given A page is open on a confirmed session.
+     * @when Another tab stores renewed tokens that require a new password.
+     * @then This tab requires the password change too.
+     */
+    it("still stops at a required password change", () => {
+      const company = createAudienceSessionStore("company", "forced-company", schema);
+      company.getState().setSession({ ...tokens, user: { mustChangePassword: false } });
+
+      window.dispatchEvent(
+        renewInAnotherTab("forced-company", company.getState().generation, true),
+      );
+
+      expect(company.getState().status).toBe("must_change_password");
+      company.getState().stopStorageSync();
+    });
+
+    /**
+     * @given A page is open on a confirmed session.
+     * @when Another tab stores a different sign-in.
+     * @then This tab confirms the new identity before showing anything.
+     */
+    it("still confirms the identity for a different sign-in", () => {
+      const company = createAudienceSessionStore("company", "replaced-company", schema);
+      company.getState().setSession({ ...tokens, user: { mustChangePassword: false } });
+
+      window.dispatchEvent(renewInAnotherTab("replaced-company", "another-sign-in"));
+
+      expect(company.getState().status).toBe("hydrating");
+      company.getState().stopStorageSync();
+    });
+
+    /**
+     * @given This tab has not yet heard that another tab renewed the tokens.
+     * @when It stores the outcome of its own identity check.
+     * @then The renewed tokens stay in storage.
+     */
+    it.each(["confirmed", "unavailable"])(
+      "never stores its older tokens over newer ones when the identity is %s",
+      async (outcome) => {
+        const key = `late-${outcome}-company`;
+        const company = createAudienceSessionStore("company", key, schema);
+        company.getState().setSession({ ...tokens, user: { mustChangePassword: false } });
+
+        const check = company.getState().revalidate(async () => {
+          renewInAnotherTab(key, company.getState().generation);
+          if (outcome === "unavailable") throw new TypeError("Offline");
+          return { mustChangePassword: false };
+        });
+        await check.catch(() => {});
+
+        expect(localStorage.getItem(key)).toContain("renewed-refresh");
+        expect(company.getState().session?.refreshToken).toBe("renewed-refresh");
+        company.getState().stopStorageSync();
+      },
+    );
+
+    /**
+     * @given Another tab has renewed the tokens and this tab has not been told yet.
+     * @when This tab asks for the latest session.
+     * @then It gets the renewed tokens and its page stays open.
+     */
+    it("reads newer tokens before the storage event arrives", () => {
+      const company = createAudienceSessionStore("company", "early-company", schema);
+      company.getState().setSession({ ...tokens, user: { mustChangePassword: false } });
+
+      renewInAnotherTab("early-company", company.getState().generation);
+
+      expect(company.getState().takeLatestSession()?.refreshToken).toBe("renewed-refresh");
+      expect(company.getState().status).toBe("authenticated");
+      company.getState().stopStorageSync();
+    });
+  });
 });
