@@ -475,6 +475,26 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-shifts:delete",
   },
+  "GET /api/v1/company/shifts/{shiftPublicId}/hours": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:read",
+  },
+  "POST /api/v1/company/shifts/{shiftPublicId}/hours": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:update",
+  },
+  "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:update",
+  },
+  "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:update",
+  },
   "GET /api/v1/company/profile": {
     audience: "company",
     authorization: "C",

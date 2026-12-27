@@ -1177,6 +1177,269 @@ export const responseSchemas = {
               .strict(),
             z
               .object({
+                eventType: z.literal("company.shift.hours_changed"),
+                eventVersion: z.literal(1),
+                occurredAt: z.string().datetime({ offset: true }),
+                outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+                actor: z
+                  .union([
+                    z
+                      .object({
+                        kind: z.literal("USER"),
+                        publicId: z.string().uuid(),
+                        name: z.union([z.string(), z.null()]),
+                      })
+                      .strict(),
+                    z
+                      .object({
+                        kind: z.literal("SYSTEM"),
+                        component: z.union([
+                          z.literal("EMAIL_WORKER"),
+                          z.literal("SCHEDULER"),
+                          z.literal("SCRIPT"),
+                        ]),
+                      })
+                      .strict(),
+                    z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                    z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                    z.object({ kind: z.literal("ERASED_USER") }).strict(),
+                  ])
+                  .optional(),
+                traceId: z.union([z.string(), z.null()]),
+                origin: z
+                  .object({
+                    ip: z.union([z.string(), z.null()]),
+                    userAgent: z.union([z.string(), z.null()]),
+                    country: z.union([z.string(), z.null()]),
+                    city: z.union([z.string(), z.null()]),
+                  })
+                  .strict()
+                  .optional(),
+                targets: z.array(
+                  z
+                    .object({
+                      targetType: z.string(),
+                      publicId: z.string(),
+                      name: z.union([z.string(), z.null()]).optional(),
+                    })
+                    .strict(),
+                ),
+                details: z
+                  .object({
+                    startsOn: z.string(),
+                    endsOn: z.union([z.string(), z.null()]),
+                    previousHours: z
+                      .object({
+                        days: z
+                          .array(
+                            z.union([
+                              z.object({ kind: z.literal("off") }).strict(),
+                              z
+                                .object({
+                                  kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                                  periods: z
+                                    .array(
+                                      z
+                                        .object({
+                                          start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                          end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                        })
+                                        .strict(),
+                                    )
+                                    .min(1)
+                                    .max(2),
+                                })
+                                .strict(),
+                            ]),
+                          )
+                          .min(1)
+                          .max(56),
+                        worksOnHolidays: z.boolean(),
+                      })
+                      .strict(),
+                    newHours: z
+                      .object({
+                        days: z
+                          .array(
+                            z.union([
+                              z.object({ kind: z.literal("off") }).strict(),
+                              z
+                                .object({
+                                  kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                                  periods: z
+                                    .array(
+                                      z
+                                        .object({
+                                          start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                          end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                        })
+                                        .strict(),
+                                    )
+                                    .min(1)
+                                    .max(2),
+                                })
+                                .strict(),
+                            ]),
+                          )
+                          .min(1)
+                          .max(56),
+                        worksOnHolidays: z.boolean(),
+                      })
+                      .strict(),
+                    replacedHours: z
+                      .array(
+                        z
+                          .object({
+                            endsOn: z.union([z.string(), z.null()]),
+                            days: z
+                              .array(
+                                z.union([
+                                  z.object({ kind: z.literal("off") }).strict(),
+                                  z
+                                    .object({
+                                      kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                                      periods: z
+                                        .array(
+                                          z
+                                            .object({
+                                              start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                              end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                            })
+                                            .strict(),
+                                        )
+                                        .min(1)
+                                        .max(2),
+                                    })
+                                    .strict(),
+                                ]),
+                              )
+                              .min(1)
+                              .max(56),
+                            worksOnHolidays: z.boolean(),
+                          })
+                          .strict(),
+                      )
+                      .max(2),
+                  })
+                  .strict(),
+              })
+              .strict(),
+            z
+              .object({
+                eventType: z.literal("company.shift.hours_cancelled"),
+                eventVersion: z.literal(1),
+                occurredAt: z.string().datetime({ offset: true }),
+                outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+                actor: z
+                  .union([
+                    z
+                      .object({
+                        kind: z.literal("USER"),
+                        publicId: z.string().uuid(),
+                        name: z.union([z.string(), z.null()]),
+                      })
+                      .strict(),
+                    z
+                      .object({
+                        kind: z.literal("SYSTEM"),
+                        component: z.union([
+                          z.literal("EMAIL_WORKER"),
+                          z.literal("SCHEDULER"),
+                          z.literal("SCRIPT"),
+                        ]),
+                      })
+                      .strict(),
+                    z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                    z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                    z.object({ kind: z.literal("ERASED_USER") }).strict(),
+                  ])
+                  .optional(),
+                traceId: z.union([z.string(), z.null()]),
+                origin: z
+                  .object({
+                    ip: z.union([z.string(), z.null()]),
+                    userAgent: z.union([z.string(), z.null()]),
+                    country: z.union([z.string(), z.null()]),
+                    city: z.union([z.string(), z.null()]),
+                  })
+                  .strict()
+                  .optional(),
+                targets: z.array(
+                  z
+                    .object({
+                      targetType: z.string(),
+                      publicId: z.string(),
+                      name: z.union([z.string(), z.null()]).optional(),
+                    })
+                    .strict(),
+                ),
+                details: z
+                  .object({
+                    startsOn: z.string(),
+                    previousHours: z
+                      .object({
+                        days: z
+                          .array(
+                            z.union([
+                              z.object({ kind: z.literal("off") }).strict(),
+                              z
+                                .object({
+                                  kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                                  periods: z
+                                    .array(
+                                      z
+                                        .object({
+                                          start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                          end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                        })
+                                        .strict(),
+                                    )
+                                    .min(1)
+                                    .max(2),
+                                })
+                                .strict(),
+                            ]),
+                          )
+                          .min(1)
+                          .max(56),
+                        worksOnHolidays: z.boolean(),
+                      })
+                      .strict(),
+                    newHours: z
+                      .object({
+                        days: z
+                          .array(
+                            z.union([
+                              z.object({ kind: z.literal("off") }).strict(),
+                              z
+                                .object({
+                                  kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                                  periods: z
+                                    .array(
+                                      z
+                                        .object({
+                                          start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                          end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                        })
+                                        .strict(),
+                                    )
+                                    .min(1)
+                                    .max(2),
+                                })
+                                .strict(),
+                            ]),
+                          )
+                          .min(1)
+                          .max(56),
+                        worksOnHolidays: z.boolean(),
+                      })
+                      .strict(),
+                  })
+                  .strict(),
+              })
+              .strict(),
+            z
+              .object({
                 eventType: z.literal("company.lifecycle.created"),
                 eventVersion: z.literal(1),
                 occurredAt: z.string().datetime({ offset: true }),

@@ -25,6 +25,30 @@
     "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
   },
   {
+    "key": "GET /api/v1/company/shifts/{shiftPublicId}/hours",
+    "audience": "company",
+    "headless": true,
+    "reason": "Planning a change of a Shift's hours has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours",
+    "audience": "company",
+    "headless": true,
+    "reason": "Planning a change of a Shift's hours has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview",
+    "audience": "company",
+    "headless": true,
+    "reason": "Planning a change of a Shift's hours has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel",
+    "audience": "company",
+    "headless": true,
+    "reason": "Planning a change of a Shift's hours has no page yet."
+  },
+  {
     "key": "DELETE /api/v1/company/branches/{branchPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]

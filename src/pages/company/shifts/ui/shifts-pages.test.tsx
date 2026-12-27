@@ -35,6 +35,7 @@ const office = {
   days: [normal, normal, normal, normal, normal, off, off],
   worksOnHolidays: false,
   startsOn: "2026-04-01",
+  nextChangeOn: null,
   createdAt: at,
   updatedAt: at,
 };

@@ -1,23 +1,23 @@
 {
-  "commit": "a0c4d4565e9f562410cf7ce37c172bc9db194e27",
+  "commit": "b8dc1e4d218e729bce05f6bc7b94a93c3dd58c39",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "9c07d315f1f57e93d9bfe0b0823d7a2d0190d4a88036373686799de83c3d92ba"
+      "sha256": "87b0ec86295b79d16261d31d95665f34d041f91f84146af53442839547351f2e"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "52b16d693340f08ddab3ce033c3fe1800f52917b3a9beb570f2e391249f22863"
+      "sha256": "2d826dd01767ffa2b808e6b595eb7da26eee2da195cbfd4ff2b0d6543be5955c"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "c2ff81f157b9caf2082a18e63e0020a65820380bc2808a1bad393c4072369822"
+      "sha256": "df769226e602437a4b7ef3407c25eab8c2ec5207d6c773f37bcc192781661239"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "b3b9e60bb9c873a120e01a66d5831448abf50b6929ac411948f9d4c56b1a81cb"
+      "sha256": "743909afdd7c09200c574c78ba75bd20dd7bfc81b0ac575d4debad76c6fc2218"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -231,6 +231,10 @@
         "key": "GET /api/v1/company/shifts/{shiftPublicId}"
       },
       {
+        "file": "get-api-v1-company-shifts-shiftpublicid-hours.ts",
+        "key": "GET /api/v1/company/shifts/{shiftPublicId}/hours"
+      },
+      {
         "file": "get-api-v1-company-subscription.ts",
         "key": "GET /api/v1/company/subscription"
       },
@@ -401,6 +405,18 @@
       {
         "file": "post-api-v1-company-shifts.ts",
         "key": "POST /api/v1/company/shifts"
+      },
+      {
+        "file": "post-api-v1-company-shifts-shiftpublicid-hours.ts",
+        "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours"
+      },
+      {
+        "file": "post-api-v1-company-shifts-shiftpublicid-hours-hourspublicid-cancel.ts",
+        "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel"
+      },
+      {
+        "file": "post-api-v1-company-shifts-shiftpublicid-hours-preview.ts",
+        "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview"
       },
       {
         "file": "post-api-v1-company-users.ts",

@@ -35,6 +35,7 @@ export const responseSchemas = {
       ),
       worksOnHolidays: z.boolean(),
       startsOn: z.string(),
+      nextChangeOn: z.union([z.string(), z.null()]),
       createdAt: z.string().datetime({ offset: true }),
       updatedAt: z.string().datetime({ offset: true }),
     })
