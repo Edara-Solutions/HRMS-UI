@@ -11,6 +11,7 @@ import {
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 import { companyShiftQuery, deleteShift, type Shift } from "../api/company-shifts";
+import { useSendOnce } from "./use-send-once";
 
 interface DeleteShiftDialogProps {
   /** The Shift being deleted; the dialog is closed without one. */
@@ -47,6 +48,8 @@ export function DeleteShiftDialog({ shift, onClose, onDeleted }: DeleteShiftDial
       queryClient.invalidateQueries({ queryKey: companyShiftsQuery(identity).queryKey }),
   });
 
+  const once = useSendOnce(mutation.mutateAsync);
+
   function close() {
     mutation.reset();
     onClose();
@@ -72,7 +75,7 @@ export function DeleteShiftDialog({ shift, onClose, onDeleted }: DeleteShiftDial
       confirmDisabled={remove.state !== "enabled"}
       onClose={close}
       onConfirm={() => {
-        if (shift && remove.state === "enabled") mutation.mutate(shift.publicId);
+        if (shift && remove.state === "enabled") once.send(shift.publicId);
       }}
     >
       {failure && (

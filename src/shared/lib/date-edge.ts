@@ -72,3 +72,17 @@ export function parseDateEdgeSearchValue(value: unknown): DateEdgeValue | undefi
   if (isRecord(value)) return parseDateEdgeObject(value);
   return undefined;
 }
+
+/** Arithmetic on whole dates, "YYYY-MM-DD", is in UTC, where every day is as long. */
+const MILLISECONDS_PER_DAY = 86_400_000;
+
+const timeOf = (date: string) => Date.parse(`${date}T00:00:00Z`);
+
+export const addDays = (date: string, days: number) =>
+  new Date(timeOf(date) + days * MILLISECONDS_PER_DAY).toISOString().slice(0, 10);
+
+export const daysBetween = (from: string, to: string) =>
+  Math.round((timeOf(to) - timeOf(from)) / MILLISECONDS_PER_DAY);
+
+/** Sunday is 0. */
+export const weekdayOf = (date: string) => new Date(timeOf(date)).getUTCDay();

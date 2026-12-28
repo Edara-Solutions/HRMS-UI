@@ -195,12 +195,7 @@ export function inspectOperationConsumers() {
 }
 
 /** Operations this app never sends, each with the reason no product screen needs it. */
-const noHoursPage = "Planning a change of a Shift's hours has no page yet.";
 const headlessOperations = new Map([
-  ["GET /api/v1/company/shifts/{shiftPublicId}/hours", noHoursPage],
-  ["POST /api/v1/company/shifts/{shiftPublicId}/hours", noHoursPage],
-  ["POST /api/v1/company/shifts/{shiftPublicId}/hours/preview", noHoursPage],
-  ["POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel", noHoursPage],
   ["GET /health", "Operational health probe; no product UI"],
   [
     "GET /api/v1/platform/email-types/{key}/variants",

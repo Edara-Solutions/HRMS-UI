@@ -2,8 +2,15 @@ import { cn } from "@/shared/lib/cn";
 
 import { dayBars, type ShiftDay } from "../model/shift-week";
 
+interface DayBarProps {
+  days: ShiftDay[];
+  day: number;
+  /** The hours being replaced, drawn faintly behind. */
+  before?: ShiftDay[];
+}
+
 /** One day's 24 hours as a track; the words beside it say the same. */
-export function DayBar({ days, day }: { days: ShiftDay[]; day: number }) {
+export function DayBar({ days, day, before }: DayBarProps) {
   return (
     <span aria-hidden="true" className="relative block h-4 min-w-0">
       {[0, 25, 50, 75, 100].map((line) => (
@@ -13,6 +20,15 @@ export function DayBar({ days, day }: { days: ShiftDay[]; day: number }) {
           style={{ insetInlineStart: `${line}%` }}
         />
       ))}
+      {before &&
+        dayBars(before, day).map((bar) => (
+          <span
+            key={`before-${bar.carried}-${bar.start}-${bar.width}`}
+            data-before
+            className="absolute inset-y-0 rounded-[var(--radius-sm)] bg-[var(--color-text-faint)] opacity-25"
+            style={{ insetInlineStart: `${bar.start}%`, width: `${bar.width}%` }}
+          />
+        ))}
       {dayBars(days, day).map((bar) => (
         <span
           key={`${bar.carried}-${bar.start}-${bar.width}`}

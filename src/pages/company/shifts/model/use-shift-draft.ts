@@ -16,27 +16,31 @@ import {
   type ShiftDraft,
 } from "./shift-week";
 
-const untouched = JSON.stringify(newShiftDraft());
-
-/** The new Shift being typed. */
-export function useShiftDraft() {
-  const [draft, setDraft] = useState(newShiftDraft);
+/** The days being typed: of a new Shift, or new hours of a saved one. */
+export function useShiftDraft(initial: () => ShiftDraft = newShiftDraft) {
+  // What the form was filled with, to tell whether anything has been typed since.
+  const [filled, setFilled] = useState(initial);
+  const [draft, setDraft] = useState(filled);
   const [resets, setResets] = useState(0);
   const change = (patch: Partial<ShiftDraft>) => setDraft((current) => ({ ...current, ...patch }));
   const changeDay = (index: number, patch: Parameters<typeof editDay>[2]) =>
     setDraft((current) => editDay(current, index, patch));
 
+  function load(next: ShiftDraft) {
+    setFilled(next);
+    setDraft(next);
+    setResets((count) => count + 1);
+  }
+
   return {
-    reset: () => {
-      setDraft(newShiftDraft());
-      setResets((count) => count + 1);
-    },
+    load,
+    reset: () => load(newShiftDraft()),
     /** Counts the fresh forms, so that what was open in the last one can be closed. */
     resets,
     draft,
     rows: draftDays(draft),
     days: draftToDays(draft),
-    dirty: JSON.stringify(draft) !== untouched,
+    dirty: JSON.stringify(draft) !== JSON.stringify(filled),
     setName: (name: string) => change({ name }),
     setUsual: (usual: Period[]) => change({ usual }),
     setWorksOnHolidays: (worksOnHolidays: boolean) => change({ worksOnHolidays }),

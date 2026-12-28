@@ -118,7 +118,7 @@ describe("Shift week rules", () => {
    * @given Usual hours that run into the next morning, and one day with hours of its own.
    * @when The form is checked.
    * @then The usual hours are at fault once, and the clash with the other day stays with its day.
-   * @reviewed a1d3d6b8b976286206b414d5
+   * @reviewed df622da3103d57db8bf5de7a
    */
   it("tells a fault of the usual hours once", () => {
     const draft = newShiftDraft();
@@ -137,6 +137,7 @@ describe("Shift week rules", () => {
       usual: null,
       night: null,
       days: [{ code: "night", day: 3 }],
+      hoursFit: false,
     });
     draft.usual = [{ start: "10:00", end: "10:00" }];
     expect(draftProblems(draft)).toMatchObject({ usual: { code: "same" }, days: [] });
@@ -176,10 +177,13 @@ describe("Shift week rules", () => {
    * @given Field paths from a refusal.
    * @when They are read.
    * @then The name, the days and the week as a whole are told apart.
+   * @reviewed c1805bd161f871a504af4539
    */
   it("reads the fields a refusal is about", () => {
     expect(readRefusedFields(["name", "days/2/periods/1", "/days/4/periods", "days"])).toEqual({
       name: true,
+      startsOn: false,
+      endsOn: false,
       days: [2, 4],
       week: true,
     });

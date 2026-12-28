@@ -40,18 +40,22 @@ export function dateFormatterFor(
   return created;
 }
 
-const weekdayNamesByLocale = new Map<SupportedLocale, string[]>();
+/** 0 for Sunday, 1 for Monday. */
+type WeekStart = 0 | 1;
 
-function weekdayNames(locale: SupportedLocale): string[] {
-  const cached = weekdayNamesByLocale.get(locale);
+const weekdayNamesByWeek = new Map<string, string[]>();
+
+function weekdayNames(locale: SupportedLocale, weekStartsOn: WeekStart): string[] {
+  const key = `${locale}:${weekStartsOn}`;
+  const cached = weekdayNamesByWeek.get(key);
   if (cached) return cached;
 
   const formatter = dateFormatterFor(locale, "weekday", { weekday: "short" });
-  // 1 January 2024 was a Monday, and the grid starts its week there.
+  // 1 January 2024 was a Monday.
   const names = Array.from({ length: 7 }, (_, index) =>
-    formatter.format(new Date(2024, 0, 1 + index)),
+    formatter.format(new Date(2024, 0, index + weekStartsOn)),
   );
-  weekdayNamesByLocale.set(locale, names);
+  weekdayNamesByWeek.set(key, names);
   return names;
 }
 
@@ -120,6 +124,10 @@ export interface CalendarGridProps {
   today?: string;
   previousMonthLabel?: string;
   nextMonthLabel?: string;
+  /** The earliest day that can be chosen, as "YYYY-MM-DD". */
+  min?: string;
+  /** The first column of a week. */
+  weekStartsOn?: WeekStart;
 }
 
 export function CalendarGrid({
@@ -132,8 +140,10 @@ export function CalendarGrid({
   today,
   previousMonthLabel = "Previous month",
   nextMonthLabel = "Next month",
+  min,
+  weekStartsOn = 1,
 }: CalendarGridProps) {
-  const firstWeekday = (month.getDay() + 6) % 7;
+  const firstWeekday = (month.getDay() - weekStartsOn + 7) % 7;
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const selectedKey = selected ? toDateKey(selected) : undefined;
   const todayKey = today ?? toDateKey(new Date());
@@ -176,7 +186,7 @@ export function CalendarGrid({
         </Button>
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1.5 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--color-text-faint)]">
-        {weekdayNames(locale).map((day) => (
+        {weekdayNames(locale, weekStartsOn).map((day) => (
           <span key={day}>{day}</span>
         ))}
       </div>
@@ -187,6 +197,7 @@ export function CalendarGrid({
           const date = new Date(month.getFullYear(), month.getMonth(), day);
           const dateKey = toDateKey(date);
           const selectedDay = dateKey === selectedKey;
+          const tooEarly = min !== undefined && dateKey < min;
           return (
             <button
               key={dateKey}
@@ -197,7 +208,9 @@ export function CalendarGrid({
                   ? "bg-[var(--color-primary-fill)] font-semibold text-[var(--color-on-primary)]"
                   : "font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text)]",
                 dateKey === todayKey && !selectedDay && "ring-1 ring-[var(--color-primary)]",
+                tooEarly && "cursor-not-allowed opacity-40 hover:bg-transparent",
               )}
+              disabled={tooEarly}
               onClick={() => onSelectDay(day)}
               aria-pressed={selectedDay}
               aria-current={dateKey === todayKey ? "date" : undefined}
@@ -270,6 +283,12 @@ interface DatePickerProps {
   /** The day the calendar marks as today, as "YYYY-MM-DD"; the machine's by default. */
   today?: string;
   text?: Partial<DatePickerText>;
+  /** The earliest date that can be applied, as "YYYY-MM-DD". */
+  min?: string;
+  /** The first column of the calendar. */
+  weekStartsOn?: WeekStart;
+  /** Keeps a line under a labelled field free, so that a message there moves nothing. */
+  messageSpace?: boolean;
 }
 
 export function DatePicker({
@@ -286,6 +305,9 @@ export function DatePicker({
   numberingSystem,
   today,
   text,
+  min,
+  weekStartsOn,
+  messageSpace = true,
 }: DatePickerProps) {
   const copy = { ...defaultDatePickerText, ...text };
   const pickerPlaceholder = placeholder ?? copy.placeholder;
@@ -302,7 +324,9 @@ export function DatePicker({
   );
 
   function openPicker() {
-    const nextDraft = parseDateValue(value) ?? parseDateValue(today) ?? new Date();
+    const now = parseDateValue(today) ?? new Date();
+    const earliest = parseDateValue(min);
+    const nextDraft = parseDateValue(value) ?? (earliest && earliest > now ? earliest : now);
     setDraft(parseDateValue(value));
     setDraftEdgeDateType(edgeDateType);
     setMonth(new Date(nextDraft.getFullYear(), nextDraft.getMonth(), 1));
@@ -314,7 +338,7 @@ export function DatePicker({
   }
 
   return (
-    <div className={label ? "min-h-[74px]" : undefined}>
+    <div className={label && messageSpace ? "min-h-[74px]" : undefined}>
       {label ? <Label htmlFor={id}>{label}</Label> : null}
       <Button
         id={id}
@@ -347,7 +371,7 @@ export function DatePicker({
             : pickerPlaceholder}
         </span>
       </Button>
-      {label ? <span className="mt-1 block min-h-5" aria-hidden="true" /> : null}
+      {label && messageSpace ? <span className="mt-1 block min-h-5" aria-hidden="true" /> : null}
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
@@ -370,6 +394,8 @@ export function DatePicker({
             today={today}
             previousMonthLabel={copy.previousMonth}
             nextMonthLabel={copy.nextMonth}
+            min={min}
+            weekStartsOn={weekStartsOn}
           />
         </div>
         <EdgeDateTypeField
@@ -389,6 +415,7 @@ export function DatePicker({
             </Button>
             <Button
               size="sm"
+              disabled={min !== undefined && draft !== undefined && toDateKey(draft) < min}
               onClick={() => {
                 const nextValue = draft ? toDateKey(draft) : undefined;
                 if (onEdgeValueChange) {

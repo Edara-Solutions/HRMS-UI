@@ -24,6 +24,7 @@ import {
   renameShift,
   type Shift,
 } from "../api/company-shifts";
+import { useSendOnce } from "./use-send-once";
 
 const renameSchema = z.object({ name: entryNameShape.name });
 
@@ -62,6 +63,8 @@ export function RenameShiftDialog({ shift, onClose, onRenamed }: RenameShiftDial
       ]),
   });
 
+  const once = useSendOnce(mutation.mutateAsync);
+
   function close() {
     mutation.reset();
     onClose();
@@ -93,7 +96,7 @@ export function RenameShiftDialog({ shift, onClose, onRenamed }: RenameShiftDial
             error && !refusal ? t(`shifts.outcome.${classifyMutationFailure(error).kind}`) : null
           }
           onCancel={close}
-          onSubmit={(name) => mutation.mutate({ publicId: shift.publicId, name })}
+          onSubmit={(name) => once.send({ publicId: shift.publicId, name })}
         />
       )}
     </Dialog>

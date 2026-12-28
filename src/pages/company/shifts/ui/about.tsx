@@ -5,6 +5,7 @@ import { InfoTip } from "@/shared/ui/info-tip";
 interface AboutProps {
   topic:
     | "usualHours"
+    | "when"
     | "dayHours"
     | "nightHours"
     | "rest"

@@ -53,6 +53,12 @@ export function ShiftsPage() {
       <bdi>{shift.name}</bdi>
     </Link>
   );
+  const nextChange = (shift: Shift) =>
+    shift.nextChangeOn && (
+      <span className="block text-[var(--color-text-muted)]">
+        {t("shifts.nextChange", { date: words.date(shift.nextChangeOn) })}
+      </span>
+    );
   const holidays = (shift: Shift) => t(shift.worksOnHolidays ? "shifts.yes" : "shifts.no");
 
   function offer(shift: Shift, open: (shift: Shift) => void) {
@@ -150,7 +156,12 @@ export function ShiftsPage() {
               {
                 id: "hours",
                 header: t("shifts.column.hours"),
-                cell: (shift) => words.pattern(shift.days, shift.repeats),
+                cell: (shift) => (
+                  <>
+                    {words.pattern(shift.days, shift.repeats)}
+                    {nextChange(shift)}
+                  </>
+                ),
               },
               {
                 id: "total",
@@ -165,6 +176,7 @@ export function ShiftsPage() {
                 <p>{link(shift)}</p>
                 <WeekStrip days={shift.days} repeats={shift.repeats} />
                 <p>{words.pattern(shift.days, shift.repeats)}</p>
+                {nextChange(shift)}
                 <p className="text-[var(--color-text-muted)]">
                   {words.total(shift.days, shift.repeats)}
                 </p>

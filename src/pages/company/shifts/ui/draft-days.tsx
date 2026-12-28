@@ -4,7 +4,13 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 
-import { changedByHand, hasOwnHours, LONG_CYCLE_DAYS, periodsFor } from "../model/shift-week";
+import {
+  changedByHand,
+  hasOwnHours,
+  LONG_CYCLE_DAYS,
+  periodsFor,
+  type ShiftDay,
+} from "../model/shift-week";
 import type { useShiftDraft } from "../model/use-shift-draft";
 import { DayEditor } from "./day-editor";
 import { RestNotice } from "./rest-notice";
@@ -18,10 +24,12 @@ interface DraftDaysProps {
   wrong: { usual: boolean; night: boolean };
   /** The hours are whole and free of problems, so rest between the days can be judged. */
   adviseRest: boolean;
+  /** The hours being replaced, drawn faintly behind. */
+  before?: ShiftDay[];
 }
 
 /** The days of the Shift being typed, each changed in its own row. */
-export function DraftDays({ form, problems, wrong, adviseRest }: DraftDaysProps) {
+export function DraftDays({ form, problems, wrong, adviseRest, before }: DraftDaysProps) {
   const { t } = useTranslation("organization");
   const words = useShiftWords();
   const [editing, setEditing] = useState<number | null>(null);
@@ -52,6 +60,8 @@ export function DraftDays({ form, problems, wrong, adviseRest }: DraftDaysProps)
       label={t(repeats === "week" ? "shifts.week" : "shifts.cycle")}
       problems={problems}
       adviseRest={adviseRest}
+      // Days of another length of cycle do not answer to each other.
+      before={before?.length === days.length ? before : undefined}
       lengthUnknown={(day) => {
         const row = rows[day];
         return !!row && !row.off && !Array.isArray(row.hours) && wrong[row.hours];

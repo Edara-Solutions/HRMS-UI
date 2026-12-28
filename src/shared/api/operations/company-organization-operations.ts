@@ -17,6 +17,7 @@ import { operation as registry } from "@/generated/company/get-api-v1-company-re
 import { operation as setup } from "@/generated/company/get-api-v1-company-setup";
 import { operation as listShifts } from "@/generated/company/get-api-v1-company-shifts";
 import { operation as shift } from "@/generated/company/get-api-v1-company-shifts-shiftpublicid";
+import { operation as shiftHours } from "@/generated/company/get-api-v1-company-shifts-shiftpublicid-hours";
 import { operation as subscription } from "@/generated/company/get-api-v1-company-subscription";
 import { operation as updateBranch } from "@/generated/company/patch-api-v1-company-branches-branchpublicid";
 import { operation as updateDepartment } from "@/generated/company/patch-api-v1-company-departments-departmentpublicid";
@@ -32,6 +33,9 @@ import { operation as completeSetupStep } from "@/generated/company/post-api-v1-
 import { operation as skipSetupStep } from "@/generated/company/post-api-v1-company-setup-steppublicid-skip";
 import { operation as startSetupStep } from "@/generated/company/post-api-v1-company-setup-steppublicid-start";
 import { operation as createShift } from "@/generated/company/post-api-v1-company-shifts";
+import { operation as changeShiftHours } from "@/generated/company/post-api-v1-company-shifts-shiftpublicid-hours";
+import { operation as cancelShiftHours } from "@/generated/company/post-api-v1-company-shifts-shiftpublicid-hours-hourspublicid-cancel";
+import { operation as previewShiftHours } from "@/generated/company/post-api-v1-company-shifts-shiftpublicid-hours-preview";
 import { operation as applyBranchTimeZone } from "@/generated/company/put-api-v1-company-branches-time-zone";
 import { operation as moveLevel } from "@/generated/company/put-api-v1-company-levels-levelpublicid-position";
 
@@ -69,6 +73,10 @@ export const companyOrganizationOperations = {
   createShift,
   renameShift,
   deleteShift,
+  shiftHours,
+  changeShiftHours,
+  previewShiftHours,
+  cancelShiftHours,
   activation,
   subscription,
   profile,

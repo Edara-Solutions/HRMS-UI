@@ -46,8 +46,8 @@ export function useShiftWords() {
 
   const range = ({ start, end }: Period) => t("shifts.range", { from: time(start), to: time(end) });
 
-  /** "22:00 to 06:00, ends the next day", or "Off". */
-  function hours(day: ShiftDay) {
+  /** "22:00 to 06:00, ends the next day", or "Off". `say` words one period's times. */
+  function hoursSaid(day: ShiftDay, say: typeof range) {
     if (day.kind === "off") return t("shifts.kind.off");
     return day.periods
       .map((period) => {
@@ -56,9 +56,47 @@ export function useShiftWords() {
           : endsAtMidnight(period)
             ? t("shifts.endsAtMidnight")
             : null;
-        return note ? `${range(period)}${t("shifts.listSeparator")}${note}` : range(period);
+        return note ? `${say(period)}${t("shifts.listSeparator")}${note}` : say(period);
       })
       .join(t("shifts.listSeparator"));
+  }
+
+  const hours = (day: ShiftDay) => hoursSaid(day, range);
+
+  /** "Monday 8 Feb 2027", or without the weekday "8 Feb 2027"; digits as the times beside it. */
+  const date = (value: string, weekday = false) =>
+    dateFormatterFor(locale, weekday ? "shift-day-date" : "shift-date", {
+      weekday: weekday ? "long" : undefined,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      numberingSystem: "latn",
+    })
+      .format(new Date(`${value}T00:00:00`))
+      .replace(",", "");
+
+  /** The dates of a period, as seen from `today`. */
+  function dates(startsOn: string, endsOn: string | null, today: string) {
+    const from = date(startsOn);
+    const running = startsOn <= today;
+    if (endsOn === null) {
+      return running ? t("shifts.hours.fromToday") : t("shifts.hours.from", { from });
+    }
+    if (endsOn === startsOn) {
+      return from;
+    }
+    const to = date(endsOn);
+    return running ? t("shifts.hours.fromTodayTo", { to }) : t("shifts.hours.span", { from, to });
+  }
+
+  /** "Sunday to Thursday", or each name of days that are not in a row. */
+  function dayNames(days: number[], repeats: Repeats) {
+    const [first = 0] = days;
+    const last = days.at(-1) ?? first;
+    if (days.length > 2 && last - first === days.length - 1) {
+      return t("shifts.range", { from: dayName(first, repeats), to: dayName(last, repeats) });
+    }
+    return days.map((day) => dayName(day, repeats)).join(t("shifts.listSeparator"));
   }
 
   const placed = (text: string, remote: boolean) =>
@@ -140,11 +178,19 @@ export function useShiftWords() {
   }
 
   return {
+    date,
+    dates,
     dayName,
+    dayNames,
     shortDayName: (day: number) => weekday(day, "short"),
     initialDayName: (day: number) => weekday(day, "narrow"),
     kind: (kind: DayKind) => t(`shifts.kind.${kind}`),
     hours,
+    /** The same beside "instead of", where "from" and "to" would be said twice. */
+    comparedHours: (day: ShiftDay) =>
+      hoursSaid(day, ({ start, end }) =>
+        t("shifts.will.range", { from: time(start), to: time(end) }),
+      ),
     range,
     time,
     shortDuration,

@@ -27,26 +27,22 @@
   {
     "key": "GET /api/v1/company/shifts/{shiftPublicId}/hours",
     "audience": "company",
-    "headless": true,
-    "reason": "Planning a change of a Shift's hours has no page yet."
+    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
     "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours",
     "audience": "company",
-    "headless": true,
-    "reason": "Planning a change of a Shift's hours has no page yet."
+    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
     "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview",
     "audience": "company",
-    "headless": true,
-    "reason": "Planning a change of a Shift's hours has no page yet."
+    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
     "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel",
     "audience": "company",
-    "headless": true,
-    "reason": "Planning a change of a Shift's hours has no page yet."
+    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
     "key": "DELETE /api/v1/company/branches/{branchPublicId}",

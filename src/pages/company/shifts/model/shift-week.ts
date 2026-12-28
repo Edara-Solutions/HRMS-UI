@@ -290,11 +290,16 @@ function dayProblem(days: ShiftDay[], index: number): DayProblemCode | null {
     if (second.from < first.to) return "overlap";
   }
   // The days repeat, so the last is followed by the first; a cycle of one follows itself.
-  const next = days[(index + 1) % days.length];
-  const nextStart = next && periodsOf(next)[0]?.start;
-  const last = second ?? first;
-  if (nextStart && last && last.to > MINUTES_PER_DAY + minuteOfDay(nextStart)) return "night";
+  if (nightRunsInto(day, days[(index + 1) % days.length])) return "night";
   return null;
+}
+
+/** Whether a day's last period is still running when the next day's first one starts. */
+export function nightRunsInto(day: ShiftDay | undefined, next: ShiftDay | undefined): boolean {
+  const last = day && periodsOf(day).at(-1);
+  const ending = last && span(last);
+  const start = next && periodsOf(next)[0]?.start;
+  return !!ending && !!start && ending.to > MINUTES_PER_DAY + minuteOfDay(start);
 }
 
 export function cycleProblems(days: ShiftDay[]): { noWork: boolean; days: DayProblem[] } {
@@ -328,6 +333,8 @@ export function draftProblems(draft: ShiftDraft) {
     usual: told("usual"),
     night: told("night"),
     days: days.filter((problem) => faultOf(problem) === null),
+    /** The hours are whole and do not run into each other; every fault is one of `days`. */
+    hoursFit: countsFit && days.length === 0,
   };
 }
 
@@ -362,8 +369,11 @@ export function groupDays(days: ShiftDay[]): DayGroup[] {
 /** Which parts of a refused Shift its field paths, such as `days/2/periods/1`, are about. */
 export function readRefusedFields(paths: readonly string[]) {
   const fields = paths.map((path) => path.replace(/^\//, "").split("/"));
+  const about = (name: string) => fields.some(([field]) => field === name);
   return {
-    name: fields.some(([field]) => field === "name"),
+    name: about("name"),
+    startsOn: about("startsOn"),
+    endsOn: about("endsOn"),
     days: [
       ...new Set(
         fields.flatMap(([field, day]) =>
