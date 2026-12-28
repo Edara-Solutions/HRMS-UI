@@ -45,11 +45,11 @@ export function resolveNotificationCopy(
     }
   }
 
-  const values = localizeDateParams(
-    entry,
-    localizeEnumParams(entry, readParams(entry, source.params), t),
-    locale,
-  );
+  const params = readParams(entry, source.params);
+  const values = {
+    ...localizeDateParams(entry, localizeEnumParams(entry, params, t), locale),
+    ...periodContext(entry, params),
+  };
 
   return {
     title: t(`${entry.copyKey}.title`, values),
@@ -68,6 +68,15 @@ function neutralCopy(t: TFunction): NotificationCopy {
 function readParams(entry: NotificationTypeEntry, raw: Record<string, unknown>) {
   const parsed = entry.paramsSchema.safeParse(raw);
   return parsed.success ? parsed.data : {};
+}
+
+/** Selects the one-day wording of a period that starts and ends on the same day. */
+function periodContext(entry: NotificationTypeEntry, params: Record<string, unknown>) {
+  if (!entry.periodParams) return {};
+  const [first, last] = entry.periodParams;
+  return typeof params[first] === "string" && params[first] === params[last]
+    ? { context: "oneDay" }
+    : {};
 }
 
 /** Calendar-date params (`YYYY-MM-DD`) read in the reader's locale; they have no time or zone. */

@@ -2,6 +2,9 @@ import {
   ArrowRightLeft,
   Bell,
   Building2,
+  CalendarClock,
+  CalendarRange,
+  CalendarX,
   ClipboardCheck,
   CreditCard,
   KeyRound,
@@ -56,6 +59,11 @@ export interface NotificationTypeEntry {
   readonly enumParams?: readonly string[];
   /** Params holding a calendar date (`YYYY-MM-DD`), shown in the reader's locale. */
   readonly dateParams?: readonly string[];
+  /**
+   * The params holding the first and last day of a period. When both are the same day, the
+   * copy's `oneDay` wording shows it once.
+   */
+  readonly periodParams?: readonly [string, string];
   /** `null` marks an informational type — the row renders without a navigation affordance. */
   readonly route: ((subject: NotificationSubject | null) => NotificationRoute | null) | null;
 }
@@ -253,6 +261,55 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: KeyRound,
     paramsSchema: z.object({ scope: z.enum(["READ", "CHANGE"]), expiresAt: z.string() }),
     enumParams: ["scope"],
+    route: null,
+  }),
+  catalogEntry("company.shift-assigned", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ shiftName: z.string(), date: z.string() }),
+    dateParams: ["date"],
+    route: null,
+  }),
+  catalogEntry("company.shift-temporary", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarRange,
+    paramsSchema: z.object({ shiftName: z.string(), startsOn: z.string(), endsOn: z.string() }),
+    dateParams: ["startsOn", "endsOn"],
+    periodParams: ["startsOn", "endsOn"],
+    route: null,
+  }),
+  catalogEntry("company.shift-change-cancelled", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarX,
+    paramsSchema: z.object({ date: z.string() }),
+    dateParams: ["date"],
+    route: null,
+  }),
+  catalogEntry("company.shift-hours-changed", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ shiftName: z.string(), date: z.string() }),
+    dateParams: ["date"],
+    route: null,
+  }),
+  catalogEntry("company.report-schedule-changed", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ date: z.string() }),
+    dateParams: ["date"],
+    route: null,
+  }),
+  catalogEntry("company.reports-schedules-changed", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ date: z.string(), count: z.number() }),
+    dateParams: ["date"],
     route: null,
   }),
   catalogEntry("company.announcement", {

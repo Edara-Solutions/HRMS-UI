@@ -495,6 +495,26 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-shifts:update",
   },
+  "GET /api/v1/company/users/{publicId}/shift-assignments": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/shift-assignments": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/shift-assignments/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
   "GET /api/v1/company/profile": {
     audience: "company",
     authorization: "C",

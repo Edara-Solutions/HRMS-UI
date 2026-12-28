@@ -44,6 +44,14 @@ export const responseSchemas = {
               z.object({ effectiveFrom: z.string() }).strict(),
               z.object({ date: z.string() }).strict(),
               z.object({ date: z.string() }).strict(),
+              z.object({ shiftName: z.string(), date: z.string() }).strict(),
+              z
+                .object({ shiftName: z.string(), startsOn: z.string(), endsOn: z.string() })
+                .strict(),
+              z.object({ date: z.string() }).strict(),
+              z.object({ shiftName: z.string(), date: z.string() }).strict(),
+              z.object({ date: z.string() }).strict(),
+              z.object({ date: z.string(), count: z.number().int().min(2) }).strict(),
               z
                 .object({
                   announcementPublicId: z.string(),

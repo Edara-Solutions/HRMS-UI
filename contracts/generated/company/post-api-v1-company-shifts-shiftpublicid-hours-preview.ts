@@ -37,6 +37,7 @@ export const responseSchemas = {
           })
           .strict(),
       ),
+      employeesAffected: z.number().int().min(0),
     })
     .strict(),
   "400": z.object({

@@ -194,8 +194,17 @@ export function inspectOperationConsumers() {
   return { operations, mounted: mountedFiles(program, parsed.options) };
 }
 
+const noAssignmentPage = "Assigning an employee's Shift has no page yet.";
+
 /** Operations this app never sends, each with the reason no product screen needs it. */
 const headlessOperations = new Map([
+  ["GET /api/v1/company/users/{publicId}/shift-assignments", noAssignmentPage],
+  ["POST /api/v1/company/users/{publicId}/shift-assignments", noAssignmentPage],
+  ["POST /api/v1/company/users/{publicId}/shift-assignments/preview", noAssignmentPage],
+  [
+    "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
+    noAssignmentPage,
+  ],
   ["GET /health", "Operational health probe; no product UI"],
   [
     "GET /api/v1/platform/email-types/{key}/variants",
@@ -270,8 +279,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 243 ||
-    counts.company !== 108 ||
+    operations.length !== 247 ||
+    counts.company !== 112 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 3
