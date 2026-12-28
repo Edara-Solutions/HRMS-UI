@@ -70,8 +70,11 @@ export const personas: readonly Persona[] = [
   ...companyPersonas("Acme Industries · Active", "SDCO001", [
     { key: "company-owner", label: "Owner", employee: 1 },
     { key: "company-admin", label: "Admin", employee: 2 },
+    { key: "company-hr", label: "HR", employee: 6 },
+    { key: "company-shift-planner", label: "Shift Planner", employee: 7 },
     { key: "company-manager", label: "Manager", employee: 3 },
     { key: "company-employee", label: "Employee", employee: 4 },
+    { key: "company-probation", label: "Employee on probation", employee: 11 },
     { key: "company-suspended-user", label: "Suspended User", employee: 10, signIn: "refused" },
   ]),
   ...companyPersonas("Abu Dhabi Ventures · Onboarding, trial", "SDCO007", [

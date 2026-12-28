@@ -148,7 +148,7 @@
   "routing.importance.normal": "عادي",
   "routing.confirm.title": "تغيير مستلمي {{type}}؟",
   "routing.confirm.description": "من: {{from}}. إلى: {{to}}. تتبع الإشعارات الجديدة هذا فورًا.",
-  "routing.confirm.blast": "سيتلقاه كل فرد نشط في الشركة. من: {{from}}.",
+  "routing.confirm.blast": "سيتلقاه كل موظف نشط وكل من هو تحت التجربة. من: {{from}}.",
   "routing.confirm.action": "حفظ التوجيه",
   "routing.saved": "تم حفظ توجيه {{type}}.",
   "domain.state.verified": "موثّق",
