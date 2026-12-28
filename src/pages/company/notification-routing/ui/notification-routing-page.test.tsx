@@ -101,7 +101,7 @@ describe("Company notification routing", () => {
     await choose("Send to", "Everyone in the company");
     fireEvent.click(screen.getByRole("button", { name: "Review change" }));
     expect(await screen.findByRole("dialog")).toHaveTextContent(
-      "Every active member of the company will receive it.",
+      "Every active employee and everyone on probation will receive it.",
     );
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
     expect(net.count(putKey)).toBe(0);

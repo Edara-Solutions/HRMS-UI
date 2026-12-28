@@ -148,7 +148,7 @@
   "routing.importance.normal": "Normal",
   "routing.confirm.title": "Change who receives {{type}}?",
   "routing.confirm.description": "From: {{from}}. To: {{to}}. New notifications follow this immediately.",
-  "routing.confirm.blast": "Every active member of the company will receive it. From: {{from}}.",
+  "routing.confirm.blast": "Every active employee and everyone on probation will receive it. From: {{from}}.",
   "routing.confirm.action": "Save routing",
   "routing.saved": "Routing for {{type}} saved.",
   "domain.state.verified": "Verified",
