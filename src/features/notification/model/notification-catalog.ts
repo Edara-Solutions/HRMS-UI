@@ -45,6 +45,13 @@ export interface NotificationSubject {
   readonly publicId: string;
 }
 
+/** A Shift as a notice names it; notices sent before second names carry only `shiftName`. */
+const shiftNameParams = {
+  shiftName: z.string(),
+  shiftSecondName: z.string().nullish(),
+  shiftNameLanguage: z.enum(["en", "ar"]).nullish(),
+};
+
 export interface NotificationTypeEntry {
   readonly importance: NotificationImportance;
   readonly tone: NotificationTone;
@@ -267,7 +274,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     importance: "normal",
     tone: "info",
     icon: CalendarClock,
-    paramsSchema: z.object({ shiftName: z.string(), date: z.string() }),
+    paramsSchema: z.object({ ...shiftNameParams, date: z.string() }),
     dateParams: ["date"],
     route: null,
   }),
@@ -275,7 +282,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     importance: "normal",
     tone: "info",
     icon: CalendarRange,
-    paramsSchema: z.object({ shiftName: z.string(), startsOn: z.string(), endsOn: z.string() }),
+    paramsSchema: z.object({ ...shiftNameParams, startsOn: z.string(), endsOn: z.string() }),
     dateParams: ["startsOn", "endsOn"],
     periodParams: ["startsOn", "endsOn"],
     route: null,
@@ -292,7 +299,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     importance: "normal",
     tone: "info",
     icon: CalendarClock,
-    paramsSchema: z.object({ shiftName: z.string(), date: z.string() }),
+    paramsSchema: z.object({ ...shiftNameParams, date: z.string() }),
     dateParams: ["date"],
     route: null,
   }),

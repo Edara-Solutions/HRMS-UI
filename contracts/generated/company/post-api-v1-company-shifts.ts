@@ -8,6 +8,7 @@ export const requestSchema = z
     body: z
       .object({
         name: z.string().min(1).max(120),
+        secondName: z.union([z.string().min(1).max(120), z.null()]).optional(),
         repeats: z.union([z.literal("week"), z.literal("rotation")]).optional(),
         days: z.array(
           z
@@ -29,6 +30,8 @@ export const responseSchemas = {
     .object({
       publicId: z.string().uuid(),
       name: z.string().min(1).max(120),
+      nameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+      secondName: z.union([z.string(), z.null()]),
       repeats: z.union([z.literal("week"), z.literal("rotation")]),
       days: z.array(
         z.union([

@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 
-import type { SupportedLocale } from "@/shared/i18n";
+import { entryName, type SupportedLocale } from "@/shared/i18n";
 import { formatCalendarDate } from "@/shared/lib/format-date";
 
 import {
@@ -47,7 +47,10 @@ export function resolveNotificationCopy(
 
   const params = readParams(entry, source.params);
   const values = {
-    ...localizeDateParams(entry, localizeEnumParams(entry, params, t), locale),
+    ...localizeShiftName(
+      localizeDateParams(entry, localizeEnumParams(entry, params, t), locale),
+      locale,
+    ),
     ...periodContext(entry, params),
   };
 
@@ -68,6 +71,14 @@ function neutralCopy(t: TFunction): NotificationCopy {
 function readParams(entry: NotificationTypeEntry, raw: Record<string, unknown>) {
   const parsed = entry.paramsSchema.safeParse(raw);
   return parsed.success ? parsed.data : {};
+}
+
+/** A Shift with both names is shown by the reader's own one. */
+function localizeShiftName(params: Record<string, unknown>, locale: SupportedLocale) {
+  const { shiftName: name, shiftSecondName: secondName, shiftNameLanguage: nameLanguage } = params;
+  if (typeof name !== "string" || typeof secondName !== "string") return params;
+  if (nameLanguage !== "en" && nameLanguage !== "ar") return params;
+  return { ...params, shiftName: entryName({ name, nameLanguage, secondName }, locale) };
 }
 
 /** Selects the one-day wording of a period that starts and ends on the same day. */

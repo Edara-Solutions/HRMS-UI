@@ -387,5 +387,6 @@
   "field.new": "New",
   "field.replaced": "Replaced",
   "field.shiftName": "Shift name",
+  "field.shiftSecondName": "Shift second name",
   "field.shiftPublicId": "Shift"
 }

@@ -24,18 +24,20 @@ export function companyShiftQuery(userPublicId: string, shiftPublicId: string) {
 export const createShift = (body: CreateShiftBody) =>
   requestCompanyOperation(operations.createShift, { body });
 
-export const renameShift = ({ publicId, name }: { publicId: string; name: string }) =>
+export const renameShift = ({
+  publicId,
+  patch,
+}: {
+  publicId: string;
+  patch: OperationInput<typeof operations.renameShift>["body"];
+}) =>
   requestCompanyOperation(operations.renameShift, {
     params: { shiftPublicId: publicId },
-    body: { name },
+    body: patch,
   });
 
 export const deleteShift = (shiftPublicId: string) =>
   sendCompanyCommand(operations.deleteShift, { params: { shiftPublicId } });
-
-/** Another of the Company's Shifts already has the name. */
-export const isNameInUse = (error: unknown) =>
-  error instanceof OperationRefusal && error.status === 409;
 
 /** The field paths a save was refused about; empty for any other failure. */
 export const refusedShiftFields = (error: unknown): readonly string[] =>

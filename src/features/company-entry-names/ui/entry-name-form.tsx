@@ -21,6 +21,8 @@ interface EntryNameFormProps {
   saveLabel: string;
   initial?: { name: string; secondName: string | null };
   busy: boolean;
+  /** The entry may not be saved just now. */
+  saveDisabled?: boolean;
   /** A server refusal that belongs on a name field. */
   refusal?: NameRefusal | null;
   focusSecondName?: boolean;
@@ -39,6 +41,7 @@ export function EntryNameForm({
   saveLabel,
   initial,
   busy,
+  saveDisabled = false,
   refusal,
   focusSecondName,
   onCancel,
@@ -52,7 +55,7 @@ export function EntryNameForm({
     resetOptions: { keepDirtyValues: true },
   });
   const { isDirty, dirtyFields } = form.formState;
-  const canSave = !busy && (!initial || isDirty);
+  const canSave = !busy && !saveDisabled && (!initial || isDirty);
 
   return (
     <FormProvider {...form}>

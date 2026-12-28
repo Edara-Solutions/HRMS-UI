@@ -1,9 +1,7 @@
-import type { Ref } from "react";
 import { useTranslation } from "react-i18next";
 
+import { EntryNameFields, type NameRefusal } from "@/features/company-entry-names";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
-import { Label } from "@/shared/ui/label";
 
 import { WEEK_DAYS, worksNights } from "../model/shift-week";
 import type { useShiftDraft } from "../model/use-shift-draft";
@@ -15,8 +13,11 @@ import { useShiftWords } from "./use-shift-words";
 
 interface ShiftFieldsProps {
   form: ReturnType<typeof useShiftDraft>;
-  /** A new Shift also takes a name and says how it repeats; new hours of a saved one do not. */
-  name?: { ref: Ref<HTMLInputElement>; error: string | null };
+  /**
+   * A new Shift also takes its names, in a `FormProvider` around these fields, and says how it
+   * repeats; new hours of a saved one do not.
+   */
+  name?: { busy: boolean; refusal: NameRefusal | null };
   /** What is wrong with the usual hours, already translated. */
   usualProblem: string | null;
   nightProblem: string | null;
@@ -37,24 +38,13 @@ export function ShiftFields(props: ShiftFieldsProps) {
     <div className="space-y-5">
       {name && (
         <>
-          <div className="space-y-1.5">
-            <Label htmlFor="shift-name">{t("shifts.field.name")}</Label>
-            <Input
-              ref={name.ref}
-              id="shift-name"
-              maxLength={120}
-              dir={draft.name ? "auto" : undefined}
-              value={draft.name}
-              aria-invalid={Boolean(name.error)}
-              aria-describedby={name.error ? "shift-name-error" : undefined}
-              onChange={(event) => form.setName(event.target.value)}
-            />
-            {name.error && (
-              <p id="shift-name-error" role="alert" className="text-xs text-[var(--color-danger)]">
-                {name.error}
-              </p>
-            )}
-          </div>
+          <EntryNameFields
+            idPrefix="shift"
+            label={t("shifts.field.name")}
+            requiredMessage={t("shifts.error.name")}
+            busy={name.busy}
+            refusal={name.refusal}
+          />
           <RepeatsChoice value={draft.repeats} onChange={form.setRepeats} />
         </>
       )}

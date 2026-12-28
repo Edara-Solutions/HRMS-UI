@@ -44,12 +44,32 @@ export const responseSchemas = {
               z.object({ effectiveFrom: z.string() }).strict(),
               z.object({ date: z.string() }).strict(),
               z.object({ date: z.string() }).strict(),
-              z.object({ shiftName: z.string(), date: z.string() }).strict(),
               z
-                .object({ shiftName: z.string(), startsOn: z.string(), endsOn: z.string() })
+                .object({
+                  shiftName: z.string(),
+                  shiftSecondName: z.union([z.string(), z.null()]).optional(),
+                  shiftNameLanguage: z.union([z.literal("en"), z.literal("ar")]).optional(),
+                  date: z.string(),
+                })
+                .strict(),
+              z
+                .object({
+                  shiftName: z.string(),
+                  shiftSecondName: z.union([z.string(), z.null()]).optional(),
+                  shiftNameLanguage: z.union([z.literal("en"), z.literal("ar")]).optional(),
+                  startsOn: z.string(),
+                  endsOn: z.string(),
+                })
                 .strict(),
               z.object({ date: z.string() }).strict(),
-              z.object({ shiftName: z.string(), date: z.string() }).strict(),
+              z
+                .object({
+                  shiftName: z.string(),
+                  shiftSecondName: z.union([z.string(), z.null()]).optional(),
+                  shiftNameLanguage: z.union([z.literal("en"), z.literal("ar")]).optional(),
+                  date: z.string(),
+                })
+                .strict(),
               z.object({ date: z.string() }).strict(),
               z.object({ date: z.string(), count: z.number().int().min(2) }).strict(),
               z

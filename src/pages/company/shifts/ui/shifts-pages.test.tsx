@@ -33,6 +33,8 @@ const off: ShiftDay = { kind: "off" };
 const office: Shift = {
   publicId: "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
   name: "Office",
+  nameLanguage: "en",
+  secondName: null,
   repeats: "week",
   days: [normal, normal, normal, normal, normal, off, off],
   worksOnHolidays: false,
@@ -1946,5 +1948,320 @@ describe("What the form must catch", () => {
     expect(screen.getByRole("status")).toHaveTextContent(
       "No rest between Sunday and Monday, and between Tuesday and Wednesday. 11 hours or more is usual.",
     );
+  });
+});
+
+const morning: Shift = { ...office, name: "Morning", secondName: "الصباحية" };
+
+async function inArabic() {
+  usePreferencesStore.setState({ locale: "ar" });
+  await i18next.changeLanguage("ar");
+}
+
+async function openRename(name = "Rename Office") {
+  const [rename] = await screen.findAllByRole("button", { name });
+  await waitFor(() => expect(rename).toBeEnabled());
+  fireEvent.click(rename as HTMLElement);
+  return screen.getByRole("dialog");
+}
+
+const sentShift = (network: ReturnType<typeof renderShifts>["network"]) =>
+  network.calls.find((call) => call.key === "POST /api/v1/company/shifts")?.input;
+
+describe("A Shift's second name", () => {
+  /**
+   * @given The new Shift screen.
+   * @when A name and its Arabic name are typed and Enter is pressed in the second.
+   * @then Both names are sent, trimmed.
+   */
+  it("is sent with a new Shift", async () => {
+    const { network, name } = await openNew();
+    network.on("POST /api/v1/company/shifts", () => ({ status: 201, body: morning }));
+
+    fireEvent.change(name, { target: { value: "Morning" } });
+    click("Add Arabic name");
+    const second = await screen.findByLabelText("Arabic name (optional)");
+    fireEvent.change(second, { target: { value: " الصباحية " } });
+    expect(fireEvent.keyDown(second, { key: "Enter" })).toBe(true);
+    fireEvent.submit(screen.getByRole("form", { name: "New shift" }));
+
+    await waitFor(() => expect(network.count("POST /api/v1/company/shifts")).toBe(1));
+    expect(sentShift(network)).toMatchObject({ body: { name: "Morning", secondName: "الصباحية" } });
+  });
+
+  /**
+   * @given An Arabic reader on the new Shift screen.
+   * @when An Arabic name and its English name are saved.
+   * @then The second field asks for English, and both names are sent.
+   */
+  it("is asked for in English of an Arabic name", async () => {
+    await inArabic();
+    const { network } = renderShifts({ path: "/company/shifts/new", items: [] });
+    network.on("POST /api/v1/company/shifts", () => ({ status: 201, body: morning }));
+    const save = await screen.findByRole("button", { name: "حفظ الوردية" });
+    await waitFor(() => expect(save).toBeEnabled());
+
+    fireEvent.change(screen.getByLabelText("اسم الوردية"), { target: { value: "الصباحية" } });
+    click("إضافة الاسم الإنجليزي");
+    fireEvent.change(await screen.findByLabelText("الاسم الإنجليزي (اختياري)"), {
+      target: { value: "Morning" },
+    });
+    fireEvent.click(save);
+
+    await waitFor(() => expect(network.count("POST /api/v1/company/shifts")).toBe(1));
+    expect(sentShift(network)).toMatchObject({ body: { name: "الصباحية", secondName: "Morning" } });
+  });
+
+  /**
+   * @given A second name another Shift already has.
+   * @when A new Shift is saved with it.
+   * @then The second field is marked and takes focus.
+   */
+  it("is marked when it is already taken", async () => {
+    const { network } = renderShifts({ path: "/company/shifts/new", items: [morning] });
+    network.on("POST /api/v1/company/shifts", () => ({ status: 409, body: problemBody(409) }));
+    const save = await screen.findByRole("button", { name: "Save shift" });
+    await waitFor(() => expect(save).toBeEnabled());
+
+    fireEvent.change(screen.getByLabelText("Shift name"), { target: { value: "Early" } });
+    click("Add Arabic name");
+    const second = await screen.findByLabelText("Arabic name (optional)");
+    fireEvent.change(second, { target: { value: "الصباحية" } });
+    fireEvent.click(save);
+
+    expect(await screen.findByText("A shift with this name already exists.")).toBeVisible();
+    await waitFor(() => expect(second).toHaveAttribute("aria-invalid", "true"));
+    await waitFor(() => expect(second).toHaveFocus());
+    expect(screen.getByLabelText("Shift name")).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  /**
+   * @given A server that refuses the second name.
+   * @when A new Shift is saved.
+   * @then The second field says so and takes focus.
+   */
+  it("shows the server's refusal at the second field", async () => {
+    const { network, save, name } = await openNew();
+    network.on("POST /api/v1/company/shifts", () => ({
+      status: 400,
+      body: problemBody(400, { invalidParams: ["/secondName"] }),
+    }));
+
+    fireEvent.change(name, { target: { value: "Morning" } });
+    click("Add Arabic name");
+    const second = await screen.findByLabelText("Arabic name (optional)");
+    fireEvent.change(second, { target: { value: "الصباحية" } });
+    fireEvent.click(save);
+
+    expect(await screen.findByText("This name was not accepted.")).toBeVisible();
+    await waitFor(() => expect(second).toHaveFocus());
+    expect(name).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  /**
+   * @given Two names typed in the same language.
+   * @when The Shift is saved.
+   * @then The second field says which language it wants and nothing is sent.
+   */
+  it("must be in the other language", async () => {
+    const { network, save, name } = await openNew();
+
+    fireEvent.change(name, { target: { value: "Morning" } });
+    click("Add Arabic name");
+    const second = await screen.findByLabelText("Arabic name (optional)");
+    fireEvent.change(second, { target: { value: "Early" } });
+    fireEvent.click(save);
+
+    expect(
+      await screen.findByText("Use Arabic letters here. The name above is already in English."),
+    ).toBeVisible();
+    expect(network.count("POST /api/v1/company/shifts")).toBe(0);
+  });
+
+  /**
+   * @given A Shift with or without a second name.
+   * @when The second name is set, changed or cleared in the rename dialog.
+   * @then Only the second name is sent, as null when cleared.
+   */
+  it.each([
+    ["set", office, "المكتب", "المكتب"],
+    ["changed", { ...office, secondName: "المكتب" }, "الإدارة", "الإدارة"],
+    ["cleared", { ...office, secondName: "المكتب" }, "", null],
+  ])("is %s on rename", async (_, shift, typed, sent) => {
+    const { network } = renderShifts({ items: [shift] });
+    const key = "PATCH /api/v1/company/shifts/{shiftPublicId}";
+    network.on(key, (input) => {
+      expect(input).toStrictEqual({
+        params: { shiftPublicId: office.publicId },
+        body: { secondName: sent },
+      });
+      return { status: 200, body: { ...shift, secondName: sent } };
+    });
+
+    const dialog = await openRename();
+    if (!shift.secondName) fireEvent.click(within(dialog).getByText("Add Arabic name"));
+    const second = await within(dialog).findByLabelText("Arabic name (optional)");
+    fireEvent.change(second, { target: { value: typed } });
+    click("Save name", dialog);
+
+    expect(await screen.findByText("Shift renamed.")).toBeVisible();
+    expect(network.count(key)).toBe(1);
+  });
+
+  /**
+   * @given A rename refused for the second name, as taken or as not accepted.
+   * @when It is saved.
+   * @then The second field is marked, says why and takes focus.
+   */
+  it.each([
+    [409, {}, "A shift with this name already exists."],
+    [400, { invalidParams: ["/secondName"] }, "This name was not accepted."],
+  ])("keeps a rename refused with %i at the second field", async (status, extra, message) => {
+    const nights: Shift = {
+      ...office,
+      publicId: "c0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "Nights",
+      secondName: "الليلية",
+    };
+    const { network } = renderShifts({ items: [office, nights] });
+    network.on("PATCH /api/v1/company/shifts/{shiftPublicId}", () => ({
+      status,
+      body: problemBody(status, extra),
+    }));
+
+    const dialog = await openRename();
+    fireEvent.click(within(dialog).getByText("Add Arabic name"));
+    const second = await within(dialog).findByLabelText("Arabic name (optional)");
+    fireEvent.change(second, { target: { value: "الليلية" } });
+    click("Save name", dialog);
+
+    expect(await within(dialog).findByText(message)).toBeVisible();
+    await waitFor(() => expect(second).toHaveFocus());
+    expect(second).toHaveAttribute("aria-invalid", "true");
+    expect(second).toHaveValue("الليلية");
+  });
+
+  /**
+   * @given A Shift named in English and Arabic.
+   * @when The list is read in each language.
+   * @then The row and its buttons use the reader's name.
+   */
+  it.each([
+    ["en", "Morning", "Rename Morning", "Delete Morning"],
+    ["ar", "الصباحية", "إعادة تسمية الصباحية", "حذف الصباحية"],
+  ] as const)("names a row in %s", async (locale, name, rename, remove) => {
+    if (locale === "ar") await inArabic();
+    renderShifts({ items: [morning] });
+
+    expect(await screen.findAllByRole("link", { name })).not.toHaveLength(0);
+    expect(screen.getAllByRole("button", { name: rename })).not.toHaveLength(0);
+    expect(screen.getAllByRole("button", { name: remove })).not.toHaveLength(0);
+  });
+
+  /**
+   * @given A Shift named in English and Arabic.
+   * @when Its page is read in each language.
+   * @then The heading is the reader's name.
+   */
+  it.each([
+    ["en", "Morning"],
+    ["ar", "الصباحية"],
+  ] as const)("heads the page in %s", async (locale, name) => {
+    if (locale === "ar") await inArabic();
+    renderShifts({ path: `/company/shifts/${office.publicId}`, items: [morning] });
+
+    expect(await screen.findByRole("heading", { level: 1, name })).toBeVisible();
+  });
+  /**
+   * @given A server that refuses the name.
+   * @when A rename is saved.
+   * @then The name field says so and takes focus.
+   */
+  it("shows the server's refusal of a new name at the name field", async () => {
+    const { network } = renderShifts();
+    network.on("PATCH /api/v1/company/shifts/{shiftPublicId}", () => ({
+      status: 400,
+      body: problemBody(400, { invalidParams: ["/name"] }),
+    }));
+
+    const dialog = await openRename();
+    const name = within(dialog).getByLabelText("Shift name");
+    fireEvent.change(name, { target: { value: "Desk" } });
+    click("Save name", dialog);
+
+    expect(await within(dialog).findByText("This name was not accepted.")).toBeVisible();
+    await waitFor(() => expect(name).toHaveFocus());
+  });
+
+  /**
+   * @given Someone else gave the Shift a second name after the rename dialog opened.
+   * @when The save is refused.
+   * @then The dialog shows their second name.
+   */
+  it("reads the Shift again for an open rename", async () => {
+    const items = [office];
+    const { network } = renderShifts({ items });
+    network.on("PATCH /api/v1/company/shifts/{shiftPublicId}", () => {
+      items[0] = { ...office, secondName: "المكتب" };
+      return { status: 422, body: problemBody(422) };
+    });
+
+    const dialog = await openRename();
+    fireEvent.change(within(dialog).getByLabelText("Shift name"), { target: { value: "Desk" } });
+    click("Save name", dialog);
+
+    expect(await within(dialog).findByLabelText("Arabic name (optional)")).toHaveValue("المكتب");
+  });
+
+  /**
+   * @given Shifts whose Arabic names sort the other way from their English ones.
+   * @when The list is read in Arabic.
+   * @then The rows follow the Arabic names.
+   */
+  it("sorts the list by the name shown", async () => {
+    await inArabic();
+    renderShifts({
+      items: [
+        { ...office, name: "Alpha", secondName: "ياسمين" },
+        {
+          ...office,
+          publicId: "c0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+          name: "Beta",
+          secondName: "أرز",
+        },
+      ],
+    });
+
+    const links = await screen.findAllByRole("link", { name: /ياسمين|أرز/ });
+    expect([...new Set(links.map((link) => link.textContent))]).toEqual(["أرز", "ياسمين"]);
+  });
+
+  /**
+   * @given An Arabic reader and a Shift with both names.
+   * @when They ask to delete it.
+   * @then The question uses the Arabic name.
+   */
+  it("asks about deleting in the reader's language", async () => {
+    await inArabic();
+    renderShifts({ items: [morning] });
+    const [remove] = await screen.findAllByRole("button", { name: "حذف الصباحية" });
+    await waitFor(() => expect(remove).toBeEnabled());
+    fireEvent.click(remove as HTMLElement);
+
+    expect(
+      within(screen.getByRole("dialog")).getByText("هل تريد حذف الصباحية؟ لا يمكن التراجع عن ذلك."),
+    ).toBeVisible();
+  });
+
+  /**
+   * @given An Arabic reader and a Shift with both names.
+   * @when Its page is read.
+   * @then The label of its hours uses the Arabic name.
+   */
+  it("labels the hours in the reader's language", async () => {
+    await inArabic();
+    renderShifts({ path: `/company/shifts/${office.publicId}`, items: [morning] });
+
+    expect(await screen.findByRole("list", { name: "أسبوع الصباحية" })).toBeVisible();
   });
 });

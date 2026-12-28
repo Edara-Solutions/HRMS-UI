@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 
 import { companyShiftsQuery } from "@/features/company-shifts";
 import { isCompanyBlocked, OperationRefusal, useCompanyAccess } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName, sortByEntryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
@@ -23,6 +25,7 @@ import { WeekStrip } from "./week-strip";
 export function ShiftsPage() {
   const { t } = useTranslation("organization");
   const words = useShiftWords();
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const navigate = useNavigate();
   const identity = access.user?.publicId ?? "";
@@ -50,7 +53,7 @@ export function ShiftsPage() {
       params={{ publicId: shift.publicId }}
       className="font-medium text-[var(--color-primary)] underline-offset-4 break-words hover:underline"
     >
-      <bdi>{shift.name}</bdi>
+      <bdi>{entryName(shift, locale)}</bdi>
     </Link>
   );
   const nextChange = (shift: Shift) =>
@@ -75,7 +78,7 @@ export function ShiftsPage() {
           intent="action"
           size="sm"
           disabled={update.state !== "enabled"}
-          aria-label={t("shifts.renameNamed", { name: shift.name })}
+          aria-label={t("shifts.renameNamed", { name: entryName(shift, locale) })}
           onClick={offer(shift, setRenaming)}
         >
           {t("shifts.rename")}
@@ -86,7 +89,7 @@ export function ShiftsPage() {
           intent="destructive-trigger"
           size="sm"
           disabled={remove.state !== "enabled"}
-          aria-label={t("shifts.deleteNamed", { name: shift.name })}
+          aria-label={t("shifts.deleteNamed", { name: entryName(shift, locale) })}
           onClick={offer(shift, setDeleting)}
         >
           {t("shifts.delete")}
@@ -95,7 +98,9 @@ export function ShiftsPage() {
     </div>
   );
 
-  const items = list.data?.items ?? [];
+  const items = sortByEntryName(list.data?.items ?? [], locale);
+  // The row as read again, so a name someone else changed meanwhile reaches the open dialog.
+  const renamed = items.find((shift) => shift.publicId === renaming?.publicId) ?? renaming;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -196,7 +201,7 @@ export function ShiftsPage() {
       )}
 
       <RenameShiftDialog
-        shift={renaming}
+        shift={renaming && renamed}
         onClose={() => setRenaming(null)}
         onRenamed={() => setSuccess("renamed")}
       />

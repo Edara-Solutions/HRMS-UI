@@ -4,6 +4,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { isCompanyBlocked, OperationRefusal, useCompanyAccess } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -19,6 +21,7 @@ export function ShiftPage({ publicId }: { publicId: string }) {
   const { t } = useTranslation("organization");
   const access = useCompanyAccess();
   const navigate = useNavigate();
+  const locale = usePreferencesStore((state) => state.locale);
   const identity = access.user?.publicId ?? "";
   const detail = useQuery({
     ...companyShiftQuery(identity, publicId),
@@ -52,7 +55,7 @@ export function ShiftPage({ publicId }: { publicId: string }) {
         <>
           <header className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="min-w-0 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">
-              <bdi>{shift.name}</bdi>
+              <bdi>{entryName(shift, locale)}</bdi>
             </h1>
             <div className="flex flex-wrap items-center gap-2">
               <ClockChoice />
@@ -60,7 +63,7 @@ export function ShiftPage({ publicId }: { publicId: string }) {
                 <Button
                   intent="action"
                   disabled={update.state !== "enabled"}
-                  aria-label={t("shifts.renameNamed", { name: shift.name })}
+                  aria-label={t("shifts.renameNamed", { name: entryName(shift, locale) })}
                   onClick={() => setRenaming(true)}
                 >
                   {t("shifts.rename")}
@@ -70,7 +73,7 @@ export function ShiftPage({ publicId }: { publicId: string }) {
                 <Button
                   intent="destructive-trigger"
                   disabled={remove.state !== "enabled"}
-                  aria-label={t("shifts.deleteNamed", { name: shift.name })}
+                  aria-label={t("shifts.deleteNamed", { name: entryName(shift, locale) })}
                   onClick={() => setDeleting(true)}
                 >
                   {t("shifts.delete")}

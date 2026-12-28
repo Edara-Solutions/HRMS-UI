@@ -4,6 +4,8 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import { useCompanyAccess } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
 
 import type { Shift } from "../api/company-shifts";
@@ -23,6 +25,7 @@ import { useShiftWords } from "./use-shift-words";
 export function ShiftHoursPanel({ shift }: { shift: Shift }) {
   const { t } = useTranslation("organization");
   const words = useShiftWords();
+  const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const identity = access.user?.publicId ?? "";
   const { publicId, repeats } = shift;
@@ -142,7 +145,7 @@ export function ShiftHoursPanel({ shift }: { shift: Shift }) {
             days={shown.days}
             repeats={repeats}
             label={t(repeats === "week" ? "shifts.weekOf" : "shifts.daysOf", {
-              name: shift.name,
+              name: entryName(shift, locale),
             })}
           />
           {mayChange && <RestNotice days={shown.days} repeats={repeats} />}

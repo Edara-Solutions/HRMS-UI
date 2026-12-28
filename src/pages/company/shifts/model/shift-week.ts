@@ -36,7 +36,6 @@ export interface Pattern {
 }
 
 export interface ShiftDraft {
-  name: string;
   usual: Period[];
   /** What a Rotation's nights work. */
   night: Period[];
@@ -156,7 +155,6 @@ export const newCycle = (): Array<DraftDay | null> =>
 /** A normal week: Sunday to Thursday, 09:00 to 17:00, onsite. A Rotation starts as 4 on 2 off. */
 export function newShiftDraft(): ShiftDraft {
   return {
-    name: "",
     usual: [{ ...START_USUAL }],
     night: [{ ...START_NIGHT }],
     repeats: "week",
@@ -372,6 +370,7 @@ export function readRefusedFields(paths: readonly string[]) {
   const about = (name: string) => fields.some(([field]) => field === name);
   return {
     name: about("name"),
+    secondName: about("secondName"),
     startsOn: about("startsOn"),
     endsOn: about("endsOn"),
     days: [

@@ -205,6 +205,10 @@ const headlessOperations = new Map([
     "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
     noAssignmentPage,
   ],
+  ["GET /api/v1/company/shift-assignments/ending", noAssignmentPage],
+  ["GET /api/v1/company/shift-assignments/unassigned", noAssignmentPage],
+  ["POST /api/v1/company/shift-assignments/bulk", noAssignmentPage],
+  ["POST /api/v1/company/shift-assignments/bulk/preview", noAssignmentPage],
   ["GET /health", "Operational health probe; no product UI"],
   [
     "GET /api/v1/platform/email-types/{key}/variants",
@@ -279,8 +283,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 247 ||
-    counts.company !== 112 ||
+    operations.length !== 251 ||
+    counts.company !== 116 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 3
