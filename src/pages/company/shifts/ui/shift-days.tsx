@@ -22,6 +22,8 @@ interface ShiftDaysProps {
   lengthUnknown?: (day: number) => boolean;
   /** Mark the days with little rest between them. */
   adviseRest?: boolean;
+  /** The hours being replaced, drawn faintly behind. */
+  before?: ShiftDay[];
   /** Shown under a day's row while it is being changed. */
   editor?: (day: number) => ReactNode;
 }
@@ -30,7 +32,8 @@ export const dayProblemId = (day: number) => `shift-day-problem-${day}`;
 
 /** A week or a cycle, one row per day, under one scale of hours. */
 export function ShiftDays(props: ShiftDaysProps) {
-  const { days, repeats, label, problems, lengthUnknown, adviseRest, action, editor } = props;
+  const { days, repeats, label, problems, lengthUnknown, adviseRest, before } = props;
+  const { action, editor } = props;
   const { t } = useTranslation("organization");
   const words = useShiftWords();
   const tired = new Set(adviseRest ? shortRests(days).flatMap(({ day, next }) => [day, next]) : []);
@@ -102,7 +105,7 @@ export function ShiftDays(props: ShiftDaysProps) {
                 </span>
                 <span className="order-2 @3xl:order-none">{!off && words.kind(day.kind)}</span>
                 <span className="order-6 col-span-full @3xl:order-none @3xl:col-span-1">
-                  <DayBar days={days} day={index} />
+                  <DayBar days={days} day={index} before={before} />
                 </span>
                 <span
                   className={cn(

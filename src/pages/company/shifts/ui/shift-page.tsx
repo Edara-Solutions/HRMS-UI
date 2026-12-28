@@ -9,19 +9,14 @@ import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { companyShiftQuery } from "../api/company-shifts";
-import { About } from "./about";
 import { BackToShifts } from "./back-to-shifts";
 import { ClockChoice } from "./clock-choice";
 import { DeleteShiftDialog } from "./delete-shift-dialog";
 import { RenameShiftDialog } from "./rename-shift-dialog";
-import { RestNotice } from "./rest-notice";
-import { RotationPreview } from "./rotation-preview";
-import { ShiftDays } from "./shift-days";
-import { useShiftWords } from "./use-shift-words";
+import { ShiftHoursPanel } from "./shift-hours-panel";
 
 export function ShiftPage({ publicId }: { publicId: string }) {
   const { t } = useTranslation("organization");
-  const words = useShiftWords();
   const access = useCompanyAccess();
   const navigate = useNavigate();
   const identity = access.user?.publicId ?? "";
@@ -31,7 +26,6 @@ export function ShiftPage({ publicId }: { publicId: string }) {
   });
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [previewFrom, setPreviewFrom] = useState<string>();
   const update = access.availability("PATCH /api/v1/company/shifts/{shiftPublicId}");
   const remove = access.availability("DELETE /api/v1/company/shifts/{shiftPublicId}");
 
@@ -84,26 +78,7 @@ export function ShiftPage({ publicId }: { publicId: string }) {
               )}
             </div>
           </header>
-          <ShiftDays
-            adviseRest={update.state !== "hidden"}
-            days={shift.days}
-            repeats={shift.repeats}
-            label={t(shift.repeats === "week" ? "shifts.weekOf" : "shifts.daysOf", {
-              name: shift.name,
-            })}
-          />
-          {update.state !== "hidden" && <RestNotice days={shift.days} repeats={shift.repeats} />}
-          <p className="text-sm">{words.summary(shift.days, shift.repeats)}</p>
-          {shift.repeats === "rotation" && (
-            <RotationPreview days={shift.days} chosen={previewFrom} onChoose={setPreviewFrom} />
-          )}
-          <dl className="text-sm">
-            <dt className="flex items-center gap-1.5 font-semibold">
-              {t("shifts.worksOnHolidays")}
-              <About topic="holidays" name={t("shifts.worksOnHolidays")} />
-            </dt>
-            <dd>{t(shift.worksOnHolidays ? "shifts.yes" : "shifts.no")}</dd>
-          </dl>
+          <ShiftHoursPanel key={shift.publicId} shift={shift} />
         </>
       )}
       <RenameShiftDialog

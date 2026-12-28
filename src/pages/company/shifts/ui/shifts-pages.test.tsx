@@ -241,6 +241,75 @@ describe("Company Shifts list", () => {
   });
 });
 
+describe("Pressing twice at once", () => {
+  /**
+   * @given A new Shift ready to be saved.
+   * @when Save is pressed twice before the page is drawn again.
+   * @then One Shift is sent.
+   */
+  it("creates one shift", async () => {
+    const { network, save, name } = await openNew();
+    network.on("POST /api/v1/company/shifts", () => ({ status: 201, body: office }));
+    fireEvent.change(name, { target: { value: "Office" } });
+
+    fireEvent.click(save);
+    fireEvent.click(save);
+
+    await screen.findByText("40 hours a week, 5 working days, 2 days off.");
+    await waitFor(() => expect(network.count("POST /api/v1/company/shifts")).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(network.count("POST /api/v1/company/shifts")).toBe(1);
+  });
+
+  /**
+   * @given A new name typed for a Shift.
+   * @when The form is sent twice before the page is drawn again.
+   * @then One rename is sent.
+   */
+  it("renames once", async () => {
+    const { network } = renderShifts();
+    const key = "PATCH /api/v1/company/shifts/{shiftPublicId}";
+    network.on(key, () => ({ status: 200, body: { ...office, name: "Desk" } }));
+    const [rename] = await screen.findAllByRole("button", { name: "Rename Office" });
+    await waitFor(() => expect(rename).toBeEnabled());
+    fireEvent.click(rename as HTMLElement);
+    const dialog = screen.getByRole("dialog");
+    fireEvent.change(within(dialog).getByLabelText("Shift name"), { target: { value: "Desk" } });
+    const save = within(dialog).getByRole("button", { name: "Save name" });
+
+    fireEvent.click(save);
+    fireEvent.click(save);
+
+    expect(await screen.findByText("Shift renamed.")).toBeVisible();
+    expect(network.count(key)).toBe(1);
+  });
+
+  /**
+   * @given The question whether to delete a Shift.
+   * @when It is confirmed twice before the page is drawn again.
+   * @then One delete is sent.
+   */
+  it("deletes once", async () => {
+    const items = [office];
+    const { network } = renderShifts({ items });
+    const key = "DELETE /api/v1/company/shifts/{shiftPublicId}";
+    network.on(key, () => {
+      items.length = 0;
+      return { status: 204 };
+    });
+    const [remove] = await screen.findAllByRole("button", { name: "Delete Office" });
+    await waitFor(() => expect(remove).toBeEnabled());
+    fireEvent.click(remove as HTMLElement);
+    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Delete" });
+
+    fireEvent.click(confirm);
+    fireEvent.click(confirm);
+
+    expect(await screen.findByText("Shift deleted.")).toBeVisible();
+    expect(network.count(key)).toBe(1);
+  });
+});
+
 describe("A new weekly Shift", () => {
   /**
    * @given The new Shift screen.

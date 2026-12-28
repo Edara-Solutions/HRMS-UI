@@ -5,6 +5,7 @@ import type { companyPeopleOperations } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
+import { addDays } from "@/shared/lib/date-edge";
 import { formatCalendarDate } from "@/shared/lib/format-date";
 import { Badge } from "@/shared/ui/badge";
 import { InfoTip } from "@/shared/ui/info-tip";
@@ -34,11 +35,6 @@ function identityOf(entry: AssignmentEntry, field: Field): string | null {
   const value = entry[field];
   if (value === null) return null;
   return typeof value === "object" ? value.publicId : value;
-}
-
-/** The day before `date`: the last day an assignment ending (exclusively) on `date` applied. */
-function dayBefore(date: string): string {
-  return new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 }
 
 interface AssignmentHistoryListProps {
@@ -94,7 +90,7 @@ export function AssignmentHistoryList({ entries, companyTimeZone }: AssignmentHi
               <span className="font-medium tabular-nums">
                 {formatCalendarDate(entry.effectiveFrom, locale)} –{" "}
                 {entry.effectiveTo
-                  ? formatCalendarDate(dayBefore(entry.effectiveTo), locale)
+                  ? formatCalendarDate(addDays(entry.effectiveTo, -1), locale)
                   : t("employment.present")}
               </span>
               {entry.timeZone !== companyTimeZone && (

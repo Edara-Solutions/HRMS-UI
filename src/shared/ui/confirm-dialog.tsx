@@ -24,6 +24,8 @@ interface ConfirmDialogProps {
   typedConfirmation?: TypedConfirmation;
   isLoading?: boolean;
   confirmDisabled?: boolean;
+  /** For a command that must not be walked away from while it is sent. */
+  cancelDisabled?: boolean;
   children?: ReactNode;
   onConfirm: () => void;
   onClose: () => void;
@@ -40,6 +42,7 @@ export function ConfirmDialog({
   typedConfirmation,
   isLoading = false,
   confirmDisabled = false,
+  cancelDisabled = false,
   children,
   onConfirm,
   onClose,
@@ -81,7 +84,7 @@ export function ConfirmDialog({
       )}
 
       <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
-        <Button intent="dismissive" onClick={close}>
+        <Button intent="dismissive" onClick={close} disabled={cancelDisabled}>
           {cancelLabel}
         </Button>
         <Button

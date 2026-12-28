@@ -15,8 +15,8 @@ import { useShiftWords } from "./use-shift-words";
 
 interface ShiftFieldsProps {
   form: ReturnType<typeof useShiftDraft>;
-  nameRef: Ref<HTMLInputElement>;
-  nameError: string | null;
+  /** A new Shift also takes a name and says how it repeats; new hours of a saved one do not. */
+  name?: { ref: Ref<HTMLInputElement>; error: string | null };
   /** What is wrong with the usual hours, already translated. */
   usualProblem: string | null;
   nightProblem: string | null;
@@ -24,9 +24,9 @@ interface ShiftFieldsProps {
   badTotal: boolean;
 }
 
-/** What is typed once for all the days: name, how they repeat, usual hours and holidays. */
+/** What is typed once for all the days: hours, counts and holidays, and a new Shift's name. */
 export function ShiftFields(props: ShiftFieldsProps) {
-  const { form, nameRef, nameError, badCount, badTotal } = props;
+  const { form, name, badCount, badTotal } = props;
   const { usualProblem, nightProblem } = props;
   const { t } = useTranslation("organization");
   const words = useShiftWords();
@@ -35,26 +35,29 @@ export function ShiftFields(props: ShiftFieldsProps) {
   const heading = "flex items-center gap-1.5 text-sm font-semibold";
   return (
     <div className="space-y-5">
-      <div className="space-y-1.5">
-        <Label htmlFor="shift-name">{t("shifts.field.name")}</Label>
-        <Input
-          ref={nameRef}
-          id="shift-name"
-          maxLength={120}
-          dir={draft.name ? "auto" : undefined}
-          value={draft.name}
-          aria-invalid={Boolean(nameError)}
-          aria-describedby={nameError ? "shift-name-error" : undefined}
-          onChange={(event) => form.setName(event.target.value)}
-        />
-        {nameError && (
-          <p id="shift-name-error" role="alert" className="text-xs text-[var(--color-danger)]">
-            {nameError}
-          </p>
-        )}
-      </div>
-
-      <RepeatsChoice value={draft.repeats} onChange={form.setRepeats} />
+      {name && (
+        <>
+          <div className="space-y-1.5">
+            <Label htmlFor="shift-name">{t("shifts.field.name")}</Label>
+            <Input
+              ref={name.ref}
+              id="shift-name"
+              maxLength={120}
+              dir={draft.name ? "auto" : undefined}
+              value={draft.name}
+              aria-invalid={Boolean(name.error)}
+              aria-describedby={name.error ? "shift-name-error" : undefined}
+              onChange={(event) => form.setName(event.target.value)}
+            />
+            {name.error && (
+              <p id="shift-name-error" role="alert" className="text-xs text-[var(--color-danger)]">
+                {name.error}
+              </p>
+            )}
+          </div>
+          <RepeatsChoice value={draft.repeats} onChange={form.setRepeats} />
+        </>
+      )}
 
       {/* A Rotation's counts come first: they call for the hours below them. */}
       {draft.repeats === "rotation" && (

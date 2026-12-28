@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -19,16 +19,16 @@ import {
   isNameInUse,
   refusedShiftFields,
 } from "../api/company-shifts";
-import { type DayProblem, draftProblems, readRefusedFields } from "../model/shift-week";
+import { draftProblems, readRefusedFields } from "../model/shift-week";
 import { useShiftDraft } from "../model/use-shift-draft";
 import { BackToShifts } from "./back-to-shifts";
 import { ClockChoice } from "./clock-choice";
-import { DraftDays } from "./draft-days";
+import { DraftWeek } from "./draft-week";
+import { keepEnter } from "./keep-enter";
 import { LeaveGuard } from "./leave-guard";
-import { Problem } from "./problem";
-import { RotationPreview } from "./rotation-preview";
 import { ShiftFields } from "./shift-fields";
-import { useShiftWords } from "./use-shift-words";
+import { useDraftProblems } from "./use-draft-problems";
+import { useSendOnce } from "./use-send-once";
 
 /** Focuses the refused name, or else the first thing said to be wrong. */
 function focusProblem(form: HTMLFormElement | null) {
@@ -37,7 +37,6 @@ function focusProblem(form: HTMLFormElement | null) {
 
 export function NewShiftPage() {
   const { t } = useTranslation("organization");
-  const words = useShiftWords();
   const access = useCompanyAccess();
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
@@ -46,8 +45,6 @@ export function NewShiftPage() {
   const form = useShiftDraft();
   const { draft, days } = form;
   const [submitted, setSubmitted] = useState(false);
-  // Kept here, so that a look at the week does not lose it.
-  const [previewFrom, setPreviewFrom] = useState<string>();
   const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const saved = useRef(false);
@@ -101,45 +98,19 @@ export function NewShiftPage() {
       ? t("shifts.error.name")
       : null;
 
-  const found = draftProblems(draft);
   const hoursRefused = JSON.stringify(sent?.days) === JSON.stringify(days) ? fields : null;
-  /** The end of a night and the start of the day it runs into. */
-  function boundary(day: number) {
-    const [ending, starting] = [days[day], days[(day + 1) % days.length]];
-    const end = ending && ending.kind !== "off" ? ending.periods.at(-1)?.end : undefined;
-    const start = starting && starting.kind !== "off" ? starting.periods[0]?.start : undefined;
-    return { end: words.time(end ?? ""), start: words.time(start ?? "") };
-  }
-  // A night is told with both days and the earliest start that works.
-  function message({ day, code }: DayProblem) {
-    if (code !== "night") return t(`shifts.problem.${code}`);
-    return t("shifts.problem.night", {
-      day: words.dayName(day, draft.repeats),
-      next: words.dayName((day + 1) % days.length, draft.repeats),
-      ...boundary(day),
-    });
-  }
-  const problems: Partial<Record<number, string>> = {};
-  for (const day of hoursRefused?.days ?? []) problems[day] = t("shifts.problem.refused");
-  for (const problem of found.days) problems[problem.day] = message(problem);
-  const hoursProblem = (problem: DayProblem | null) => {
-    if (!problem) return null;
-    if (problem.code !== "night") return t(`shifts.problem.${problem.code}`);
-    return t("shifts.problem.usualNight", boundary(problem.day));
-  };
-  const hoursFit = found.countsFit && !found.usual && !found.night && found.days.length === 0;
-  const daysProblem = found.noWork
-    ? t("shifts.problem.noWork")
-    : hoursRefused?.week
-      ? t("shifts.problem.refused")
-      : null;
+  const found = draftProblems(form.draft);
+  const { hoursFit } = found;
+  const checked = useDraftProblems(form, found, hoursRefused);
   const aboutAField = nameInUse || fields.name || fields.week || fields.days.length > 0;
   const failure =
     error && !aboutAField ? t(`shifts.outcome.${classifyMutationFailure(error).kind}`) : null;
 
+  const once = useSendOnce(mutation.mutateAsync);
+
   function save(event: FormEvent) {
     event.preventDefault();
-    if (create.state !== "enabled" || mutation.isPending) return;
+    if (create.state !== "enabled" || once.sending()) return;
     flushSync(() => {
       setSubmitted(true);
       mutation.reset();
@@ -149,15 +120,8 @@ export function NewShiftPage() {
     else if (found.noWork || !hoursFit) focusProblem(formRef.current);
     else {
       const { repeats, worksOnHolidays } = draft;
-      mutation.mutate({ name, repeats, days, worksOnHolidays });
+      once.send({ name, repeats, days, worksOnHolidays });
     }
-  }
-
-  // Enter in a time box or on the checkbox settles that control; only the name saves.
-  function keepEnter(event: KeyboardEvent) {
-    const { key, target } = event;
-    if (key === "Enter" && target instanceof HTMLInputElement && target !== nameRef.current)
-      event.preventDefault();
   }
 
   return (
@@ -183,35 +147,20 @@ export function NewShiftPage() {
           noValidate
           aria-labelledby="new-shift-title"
           onSubmit={save}
-          onKeyDown={keepEnter}
+          onKeyDown={(event) => keepEnter(event, nameRef.current)}
         >
           <fieldset disabled={mutation.isPending} className="min-w-0 space-y-6">
             <div className="grid items-start gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
               <ShiftFields
                 form={form}
-                nameRef={nameRef}
-                nameError={nameError}
-                usualProblem={hoursProblem(found.usual)}
-                nightProblem={hoursProblem(found.night)}
+                name={{ ref: nameRef, error: nameError }}
+                usualProblem={checked.usualProblem}
+                nightProblem={checked.nightProblem}
                 badCount={found.badCount}
                 badTotal={found.badTotal}
               />
               <div className="min-w-0 space-y-3">
-                <DraftDays
-                  // Nothing stays open from the other kind of Shift or from the form just saved.
-                  key={`${draft.repeats}-${form.resets}`}
-                  form={form}
-                  problems={problems}
-                  wrong={{ usual: Boolean(found.usual), night: Boolean(found.night) }}
-                  adviseRest={hoursFit}
-                />
-                {hoursFit && (draft.repeats === "week" || !found.noWork) && (
-                  <p className="text-sm">{words.summary(days, draft.repeats)}</p>
-                )}
-                {daysProblem && <Problem className="text-sm">{daysProblem}</Problem>}
-                {draft.repeats === "rotation" && days.length > 0 && (
-                  <RotationPreview days={days} chosen={previewFrom} onChoose={setPreviewFrom} />
-                )}
+                <DraftWeek form={form} checked={checked} />
               </div>
             </div>
             <div className="space-y-2 border-t border-[var(--color-border)] pt-4">
