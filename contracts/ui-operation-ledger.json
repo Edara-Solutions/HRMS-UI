@@ -45,6 +45,30 @@
     "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
+    "key": "GET /api/v1/company/users/{publicId}/shift-assignments",
+    "audience": "company",
+    "headless": true,
+    "reason": "Assigning an employee's Shift has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments",
+    "audience": "company",
+    "headless": true,
+    "reason": "Assigning an employee's Shift has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/preview",
+    "audience": "company",
+    "headless": true,
+    "reason": "Assigning an employee's Shift has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
+    "audience": "company",
+    "headless": true,
+    "reason": "Assigning an employee's Shift has no page yet."
+  },
+  {
     "key": "DELETE /api/v1/company/branches/{branchPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]

@@ -392,5 +392,12 @@
   "enum.kind.off": "راحة",
   "field.repeats": "التكرار",
   "enum.repeats.week": "أسبوعي",
-  "enum.repeats.rotation": "مناوبة دورية"
+  "enum.repeats.rotation": "مناوبة دورية",
+  "company.shift_assignment.assigned": "تم إسناد وردية",
+  "company.shift_assignment.cancelled": "تم إلغاء إسناد وردية مخطط",
+  "field.cycleStartsOn": "تبدأ الدورة في",
+  "field.new": "الجديد",
+  "field.replaced": "المستبدل",
+  "field.shiftName": "اسم الوردية",
+  "field.shiftPublicId": "الوردية"
 }

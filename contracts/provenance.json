@@ -1,23 +1,23 @@
 {
-  "commit": "b8dc1e4d218e729bce05f6bc7b94a93c3dd58c39",
+  "commit": "72ee0037227c04627f7b296ff8351c666e1cbf9a",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "87b0ec86295b79d16261d31d95665f34d041f91f84146af53442839547351f2e"
+      "sha256": "ab547a18acaddb239cea8841de478b8f454ff2665b586e36917d566d7924a208"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "2d826dd01767ffa2b808e6b595eb7da26eee2da195cbfd4ff2b0d6543be5955c"
+      "sha256": "69e9bd2a82d19cb804a61caa6fc71e12df8c8c58dc4b215fd2adb6d9ca30af23"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "df769226e602437a4b7ef3407c25eab8c2ec5207d6c773f37bcc192781661239"
+      "sha256": "7e5c670438c927c2c39e769ff196bf21e2963070fbdbf458951f1b18895a94c7"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "743909afdd7c09200c574c78ba75bd20dd7bfc81b0ac575d4debad76c6fc2218"
+      "sha256": "57ab2e6b9bb5fa29d3fdcec9ef0d654f487d27035656caca24379750f85f7b97"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -263,6 +263,10 @@
         "key": "GET /api/v1/company/users/{publicId}/sessions"
       },
       {
+        "file": "get-api-v1-company-users-publicid-shift-assignments.ts",
+        "key": "GET /api/v1/company/users/{publicId}/shift-assignments"
+      },
+      {
         "file": "get-api-v1-company-users-generate-code.ts",
         "key": "GET /api/v1/company/users/generate-code"
       },
@@ -433,6 +437,18 @@
       {
         "file": "post-api-v1-company-users-publicid-role.ts",
         "key": "POST /api/v1/company/users/{publicId}/role"
+      },
+      {
+        "file": "post-api-v1-company-users-publicid-shift-assignments.ts",
+        "key": "POST /api/v1/company/users/{publicId}/shift-assignments"
+      },
+      {
+        "file": "post-api-v1-company-users-publicid-shift-assignments-assignmentpublicid-cancel.ts",
+        "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel"
+      },
+      {
+        "file": "post-api-v1-company-users-publicid-shift-assignments-preview.ts",
+        "key": "POST /api/v1/company/users/{publicId}/shift-assignments/preview"
       },
       {
         "file": "post-api-v1-company-users-bulk.ts",

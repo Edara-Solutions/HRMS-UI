@@ -380,5 +380,12 @@
   "enum.kind.off": "Off",
   "field.repeats": "Repeats",
   "enum.repeats.week": "Weekly",
-  "enum.repeats.rotation": "Rotation"
+  "enum.repeats.rotation": "Rotation",
+  "company.shift_assignment.assigned": "Shift assigned",
+  "company.shift_assignment.cancelled": "Planned shift assignment cancelled",
+  "field.cycleStartsOn": "Cycle starts on",
+  "field.new": "New",
+  "field.replaced": "Replaced",
+  "field.shiftName": "Shift name",
+  "field.shiftPublicId": "Shift"
 }

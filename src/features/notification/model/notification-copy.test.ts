@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import i18next from "i18next";
 
 import type { SupportedLocale } from "@/shared/i18n";
+import { formatCalendarDate } from "@/shared/lib/format-date";
 
 import { NOTIFICATION_CATALOG } from "./notification-catalog";
 import { resolveNotificationCopy } from "./notification-copy";
@@ -12,6 +13,9 @@ const readCopy = (locale: SupportedLocale) =>
   JSON.parse(readFileSync(`public/locales/${locale}/notification.json`, "utf8"));
 
 const copyInstance = i18next.createInstance();
+
+const arabicStart = formatCalendarDate("2027-06-01", "ar");
+const arabicEnd = formatCalendarDate("2027-06-14", "ar");
 
 /** One sample per v1 catalog type, carrying the params its backend schema declares. */
 const SAMPLE_PARAMS: Record<string, Record<string, unknown>> = {
@@ -36,6 +40,12 @@ const SAMPLE_PARAMS: Record<string, Record<string, unknown>> = {
   "company.subscription-changed": { planName: "Growth", status: "active" },
   "company.role-assigned": { roleName: "Payroll Manager" },
   "company.user-joined": {},
+  "company.shift-assigned": { shiftName: "Night", date: "2027-06-01" },
+  "company.shift-temporary": { shiftName: "Night", startsOn: "2027-06-01", endsOn: "2027-06-14" },
+  "company.shift-change-cancelled": { date: "2027-06-01" },
+  "company.shift-hours-changed": { shiftName: "Night", date: "2027-06-01" },
+  "company.report-schedule-changed": { date: "2027-06-01" },
+  "company.reports-schedules-changed": { date: "2027-06-01", count: 3 },
 };
 
 function copyFor(
@@ -119,5 +129,142 @@ describe("resolveNotificationCopy", () => {
       ),
     ).toEqual(neutral);
     expect(copyFor("company.not-in-catalog", "ar", {}).title).toBe("إشعار جديد");
+  });
+
+  /**
+   * @given A schedule notice carrying the params the backend declares for its type.
+   * @when It is read in each language.
+   * @then It says what changes, with every date written in the reader's locale.
+   */
+  it.each([
+    [
+      "company.shift-assigned",
+      {
+        title: "Your shift is changing",
+        body: "Your shift changes to Night from 1 Jun 2027.",
+      },
+      {
+        title: "تتغيّر ورديتك",
+        body: `تتغيّر ورديتك إلى Night اعتبارًا من ${arabicStart}.`,
+      },
+    ],
+    [
+      "company.shift-temporary",
+      { title: "Temporary shift", body: "You work Night from 1 Jun 2027 to 14 Jun 2027." },
+      { title: "وردية مؤقتة", body: `تعمل وفق وردية Night من ${arabicStart} إلى ${arabicEnd}.` },
+    ],
+    [
+      "company.shift-change-cancelled",
+      {
+        title: "Shift change cancelled",
+        body: "The shift change planned for 1 Jun 2027 was cancelled.",
+      },
+      { title: "أُلغي تغيير الوردية", body: `أُلغي تغيير الوردية المقرر في ${arabicStart}.` },
+    ],
+    [
+      "company.shift-hours-changed",
+      {
+        title: "Shift days or hours are changing",
+        body: "Night changes from 1 Jun 2027. Check your schedule.",
+      },
+      {
+        title: "تتغيّر أيام الوردية أو ساعاتها",
+        body: `تتغيّر وردية Night اعتبارًا من ${arabicStart}. راجع جدولك.`,
+      },
+    ],
+    [
+      "company.report-schedule-changed",
+      {
+        title: "A report's schedule is changing",
+        body: "The schedule of someone who reports to you changes from 1 Jun 2027.",
+      },
+      {
+        title: "يتغيّر جدول موظف يتبعك",
+        body: `يتغيّر جدول موظف يتبعك اعتبارًا من ${arabicStart}.`,
+      },
+    ],
+    [
+      "company.reports-schedules-changed",
+      {
+        title: "Your reports' schedules are changing",
+        body: "Schedules of people who report to you change from 1 Jun 2027 (3).",
+      },
+      {
+        title: "تتغيّر جداول موظفين يتبعونك",
+        body: `تتغيّر جداول 3 موظفين يتبعونك اعتبارًا من ${arabicStart}.`,
+      },
+    ],
+  ])("words %s in both languages", (typeKey, english, arabic) => {
+    expect(copyFor(typeKey, "en")).toEqual(english);
+    expect(copyFor(typeKey, "ar")).toEqual(arabic);
+  });
+
+  /**
+   * @given A temporary Shift whose first and last day are the same.
+   * @when The notice is read in each language.
+   * @then It shows that one date.
+   */
+  it("shows one date for a one-day temporary Shift", () => {
+    const oneDay = { shiftName: "Night", startsOn: "2027-06-01", endsOn: "2027-06-01" };
+
+    expect(copyFor("company.shift-temporary", "en", oneDay).body).toBe(
+      "You work Night on 1 Jun 2027.",
+    );
+    expect(copyFor("company.shift-temporary", "ar", oneDay).body).toBe(
+      `تعمل وفق وردية Night يوم ${arabicStart}.`,
+    );
+  });
+
+  /**
+   * @given A change to the schedules of 2, 3, 11 or 100 people who report to the reader.
+   * @when The notice is read in Arabic.
+   * @then The people counted take the Arabic form for that number.
+   */
+  it.each([
+    [2, `يتغيّر جدولا موظفَين يتبعانك اعتبارًا من ${arabicStart}.`],
+    [3, `تتغيّر جداول 3 موظفين يتبعونك اعتبارًا من ${arabicStart}.`],
+    [11, `تتغيّر جداول 11 موظفًا يتبعونك اعتبارًا من ${arabicStart}.`],
+    [100, `تتغيّر جداول 100 موظف يتبعونك اعتبارًا من ${arabicStart}.`],
+  ])("counts %i reports in Arabic", (count, body) => {
+    const params = { date: "2027-06-01", count };
+
+    expect(copyFor("company.reports-schedules-changed", "ar", params).body).toBe(body);
+  });
+
+  /**
+   * @given A schedule notice missing one of its params.
+   * @when It is read in each language.
+   * @then Its copy renders uninterpolated, as for any type whose params cannot be read.
+   */
+  it("falls back to uninterpolated copy when a schedule param is missing", () => {
+    expect(copyFor("company.shift-assigned", "en", { shiftName: "Night" }).body).toBe(
+      "Your shift changes to {{shiftName}} from {{date}}.",
+    );
+    expect(copyFor("company.reports-schedules-changed", "en", { date: "2027-06-01" }).body).toBe(
+      "Schedules of people who report to you change from {{date}} ({{count}}).",
+    );
+    expect(copyFor("company.reports-schedules-changed", "ar", { date: "2027-06-01" }).body).toBe(
+      "تتغيّر جداول موظفين يتبعونك اعتبارًا من {{date}} (العدد: {{count}}).",
+    );
+  });
+
+  /**
+   * @given A schedule notice, and no page showing a Schedule.
+   * @when Its click-through is looked up.
+   * @then There is none, including the notice about one report.
+   */
+  it("gives schedule notices no click-through", () => {
+    const scheduleTypes = [
+      "company.shift-assigned",
+      "company.shift-temporary",
+      "company.shift-change-cancelled",
+      "company.shift-hours-changed",
+      "company.report-schedule-changed",
+      "company.reports-schedules-changed",
+    ];
+
+    for (const typeKey of scheduleTypes) {
+      expect(NOTIFICATION_CATALOG.get(typeKey)?.route, typeKey).toBeNull();
+    }
   });
 });

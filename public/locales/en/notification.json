@@ -83,5 +83,18 @@
   "notifications.company.employment-started.title": "A report returned",
   "notifications.company.employment-started.body": "An employee who reports to you returned to the Company on {{date}}.",
   "notifications.company.employment-ended.title": "A report left",
-  "notifications.company.employment-ended.body": "An employee who reports to you left the Company. Their last day was {{date}}."
+  "notifications.company.employment-ended.body": "An employee who reports to you left the Company. Their last day was {{date}}.",
+  "notifications.company.shift-assigned.title": "Your shift is changing",
+  "notifications.company.shift-assigned.body": "Your shift changes to {{shiftName}} from {{date}}.",
+  "notifications.company.shift-temporary.title": "Temporary shift",
+  "notifications.company.shift-temporary.body": "You work {{shiftName}} from {{startsOn}} to {{endsOn}}.",
+  "notifications.company.shift-temporary.body_oneDay": "You work {{shiftName}} on {{startsOn}}.",
+  "notifications.company.shift-change-cancelled.title": "Shift change cancelled",
+  "notifications.company.shift-change-cancelled.body": "The shift change planned for {{date}} was cancelled.",
+  "notifications.company.shift-hours-changed.title": "Shift days or hours are changing",
+  "notifications.company.shift-hours-changed.body": "{{shiftName}} changes from {{date}}. Check your schedule.",
+  "notifications.company.report-schedule-changed.title": "A report's schedule is changing",
+  "notifications.company.report-schedule-changed.body": "The schedule of someone who reports to you changes from {{date}}.",
+  "notifications.company.reports-schedules-changed.title": "Your reports' schedules are changing",
+  "notifications.company.reports-schedules-changed.body": "Schedules of people who report to you change from {{date}} ({{count}})."
 }
