@@ -95,6 +95,12 @@ describe("Company notification routing", () => {
     );
   });
 
+  /**
+   * @given A notification type being routed to everyone in the company.
+   * @when The warning is cancelled, then the default recipients are saved instead.
+   * @then The warning named active employees and those on probation, cancelling saved nothing,
+   * and the default is saved as a null override.
+   */
   it("warns before sending a type to everyone and returns a type to its default with null", async () => {
     const net = renderRouting();
     await change("New member joined");
