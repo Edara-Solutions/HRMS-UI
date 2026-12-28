@@ -1,9 +1,16 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
+import { FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import {
+  entryNameDraft,
+  entryNamesSchema,
+  type EntryNameValues,
+} from "@/features/company-entry-names";
 import { companyShiftsQuery } from "@/features/company-shifts";
 import {
   classifyMutationFailure,
@@ -13,12 +20,7 @@ import {
 import { Button } from "@/shared/ui/button";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 
-import {
-  companyShiftQuery,
-  createShift,
-  isNameInUse,
-  refusedShiftFields,
-} from "../api/company-shifts";
+import { companyShiftQuery, createShift, refusedShiftFields } from "../api/company-shifts";
 import { draftProblems, readRefusedFields } from "../model/shift-week";
 import { useShiftDraft } from "../model/use-shift-draft";
 import { BackToShifts } from "./back-to-shifts";
@@ -28,11 +30,16 @@ import { keepEnter } from "./keep-enter";
 import { LeaveGuard } from "./leave-guard";
 import { ShiftFields } from "./shift-fields";
 import { useDraftProblems } from "./use-draft-problems";
+import { useNameRefusal } from "./use-name-refusal";
 import { useSendOnce } from "./use-send-once";
+
+const NAME_INPUTS = "#shift-name, #shift-second-name";
 
 /** Focuses the refused name, or else the first thing said to be wrong. */
 function focusProblem(form: HTMLFormElement | null) {
-  form?.querySelector<HTMLElement>('#shift-name[aria-invalid="true"], [data-problem]')?.focus();
+  form
+    ?.querySelector<HTMLElement>(`:is(${NAME_INPUTS})[aria-invalid="true"], [data-problem]`)
+    ?.focus();
 }
 
 export function NewShiftPage() {
@@ -44,13 +51,25 @@ export function NewShiftPage() {
   const identity = access.user?.publicId ?? "";
   const form = useShiftDraft();
   const { draft, days } = form;
-  const [submitted, setSubmitted] = useState(false);
+  const nameForm = useForm<EntryNameValues>({
+    resolver: zodResolver(entryNamesSchema),
+    defaultValues: { name: "", secondName: "" },
+  });
+  const { isDirty: namesTyped } = nameForm.formState;
+  const { setFocus } = nameForm;
+  const dirty = form.dirty || namesTyped;
   const formRef = useRef<HTMLFormElement>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
   const saved = useRef(false);
   const create = access.availability("POST /api/v1/company/shifts");
   const mayRead =
     access.availability("GET /api/v1/company/shifts/{shiftPublicId}").state !== "hidden";
+
+  const list = useQuery({
+    ...companyShiftsQuery(identity),
+    enabled:
+      Boolean(identity) && access.availability("GET /api/v1/company/shifts").state !== "hidden",
+  });
+  const names = useNameRefusal(list.data?.items, "");
 
   const mutation = useMutation({
     retry: false,
@@ -58,13 +77,16 @@ export function NewShiftPage() {
     onSuccess: (created) => {
       if (!mayRead) {
         form.reset();
-        setSubmitted(false);
+        nameForm.reset();
         return;
       }
       saved.current = true;
       queryClient.setQueryData(companyShiftQuery(identity, created.publicId).queryKey, created);
     },
-    onError: recover,
+    onError: async (error, body) => {
+      await recover(error);
+      names.refuse(error, body);
+    },
     // A save that answered with a failure may still have been made.
     onSettled: () =>
       queryClient.invalidateQueries({ queryKey: companyShiftsQuery(identity).queryKey }),
@@ -72,8 +94,8 @@ export function NewShiftPage() {
 
   const signedIn = access.user !== undefined;
   useEffect(() => {
-    if (signedIn) nameRef.current?.focus();
-  }, [signedIn]);
+    if (signedIn) setFocus("name");
+  }, [signedIn, setFocus]);
 
   // The locked form lost focus; it can take it again once the save is over. Moving on from
   // here, not from the request, leaves alone someone who left while it was saving.
@@ -81,28 +103,22 @@ export function NewShiftPage() {
   useEffect(() => {
     if (mutation.isError) focusProblem(formRef.current);
     if (!mutation.isSuccess) return;
-    if (!mayRead) nameRef.current?.focus();
+    if (!mayRead) setFocus("name");
     else if (createdId)
       void navigate({ to: "/company/shifts/$publicId", params: { publicId: createdId } });
-  }, [mutation.isError, mutation.isSuccess, createdId, mayRead, navigate]);
+  }, [mutation.isError, mutation.isSuccess, createdId, mayRead, navigate, setFocus]);
 
   if (!access.user) return null;
 
   const { error, variables: sent } = mutation;
   const fields = readRefusedFields(refusedShiftFields(error));
-  const nameInUse = isNameInUse(error);
-  const nameRefused = (nameInUse || fields.name) && draft.name.trim() === sent?.name;
-  const nameError = nameRefused
-    ? t(nameInUse ? "shifts.duplicate" : "shifts.error.nameRefused")
-    : submitted && !draft.name.trim()
-      ? t("shifts.error.name")
-      : null;
+  const nameRefusal = names.of(error);
 
   const hoursRefused = JSON.stringify(sent?.days) === JSON.stringify(days) ? fields : null;
   const found = draftProblems(form.draft);
   const { hoursFit } = found;
   const checked = useDraftProblems(form, found, hoursRefused);
-  const aboutAField = nameInUse || fields.name || fields.week || fields.days.length > 0;
+  const aboutAField = nameRefusal !== null || fields.week || fields.days.length > 0;
   const failure =
     error && !aboutAField ? t(`shifts.outcome.${classifyMutationFailure(error).kind}`) : null;
 
@@ -112,15 +128,18 @@ export function NewShiftPage() {
     event.preventDefault();
     if (create.state !== "enabled" || once.sending()) return;
     flushSync(() => {
-      setSubmitted(true);
       mutation.reset();
+      names.clear();
     });
-    const name = draft.name.trim();
-    if (!name) nameRef.current?.focus();
-    else if (found.noWork || !hoursFit) focusProblem(formRef.current);
+    // Says what is wrong beside a name and focuses it. That is not at once, so the names are
+    // also read here, for the hours to be judged in the same moment.
+    void nameForm.handleSubmit(() => {})();
+    const typed = entryNamesSchema.safeParse(nameForm.getValues());
+    if (!typed.success) return;
+    if (found.noWork || !hoursFit) focusProblem(formRef.current);
     else {
       const { repeats, worksOnHolidays } = draft;
-      once.send({ name, repeats, days, worksOnHolidays });
+      once.send({ ...entryNameDraft(typed.data), repeats, days, worksOnHolidays });
     }
   }
 
@@ -134,7 +153,7 @@ export function NewShiftPage() {
         <ClockChoice />
       </header>
       {access.policy && <CompanyAccessNotice {...access.policy} />}
-      {mutation.isSuccess && !form.dirty && (
+      {mutation.isSuccess && !dirty && (
         <p role="status" className="text-sm">
           {t("shifts.saved")}
         </p>
@@ -147,18 +166,20 @@ export function NewShiftPage() {
           noValidate
           aria-labelledby="new-shift-title"
           onSubmit={save}
-          onKeyDown={(event) => keepEnter(event, nameRef.current)}
+          onKeyDown={(event) => keepEnter(event, NAME_INPUTS)}
         >
           <fieldset disabled={mutation.isPending} className="min-w-0 space-y-6">
             <div className="grid items-start gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
-              <ShiftFields
-                form={form}
-                name={{ ref: nameRef, error: nameError }}
-                usualProblem={checked.usualProblem}
-                nightProblem={checked.nightProblem}
-                badCount={found.badCount}
-                badTotal={found.badTotal}
-              />
+              <FormProvider {...nameForm}>
+                <ShiftFields
+                  form={form}
+                  name={{ busy: mutation.isPending, refusal: nameRefusal }}
+                  usualProblem={checked.usualProblem}
+                  nightProblem={checked.nightProblem}
+                  badCount={found.badCount}
+                  badTotal={found.badTotal}
+                />
+              </FormProvider>
               <div className="min-w-0 space-y-3">
                 <DraftWeek form={form} checked={checked} />
               </div>
@@ -191,7 +212,7 @@ export function NewShiftPage() {
           </fieldset>
         </form>
       )}
-      <LeaveGuard unsaved={() => form.dirty && !saved.current} saving={mutation.isPending} />
+      <LeaveGuard unsaved={() => dirty && !saved.current} saving={mutation.isPending} />
     </div>
   );
 }

@@ -27,6 +27,8 @@ export const responseSchemas = {
             assignmentPublicId: z.union([z.string().uuid(), z.null()]),
             shiftPublicId: z.union([z.string().uuid(), z.null()]),
             shiftName: z.union([z.string(), z.null()]),
+            shiftNameLanguage: z.union([z.literal("en"), z.literal("ar"), z.null()]),
+            shiftSecondName: z.union([z.string(), z.null()]),
           })
           .strict(),
       ),

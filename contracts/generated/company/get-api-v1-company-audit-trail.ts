@@ -4315,6 +4315,378 @@ export const responseSchemas = {
             .strict(),
           z
             .object({
+              eventType: z.literal("company.shift.created"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z
+                .union([
+                  z
+                    .object({
+                      kind: z.literal("USER"),
+                      publicId: z.string().uuid(),
+                      name: z.union([z.string(), z.null()]),
+                    })
+                    .strict(),
+                  z
+                    .object({
+                      kind: z.literal("SYSTEM"),
+                      component: z.union([
+                        z.literal("EMAIL_WORKER"),
+                        z.literal("SCHEDULER"),
+                        z.literal("SCRIPT"),
+                      ]),
+                    })
+                    .strict(),
+                  z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                  z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                  z.object({ kind: z.literal("ERASED_USER") }).strict(),
+                ])
+                .optional(),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict()
+                .optional(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                  repeats: z.union([z.literal("week"), z.literal("rotation")]),
+                  days: z
+                    .array(
+                      z.union([
+                        z.object({ kind: z.literal("off") }).strict(),
+                        z
+                          .object({
+                            kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                            periods: z
+                              .array(
+                                z
+                                  .object({
+                                    start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                    end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                  })
+                                  .strict(),
+                              )
+                              .min(1)
+                              .max(2),
+                          })
+                          .strict(),
+                      ]),
+                    )
+                    .min(1)
+                    .max(56),
+                  worksOnHolidays: z.boolean(),
+                  startsOn: z.string(),
+                })
+                .strict(),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.shift.renamed"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z
+                .union([
+                  z
+                    .object({
+                      kind: z.literal("USER"),
+                      publicId: z.string().uuid(),
+                      name: z.union([z.string(), z.null()]),
+                    })
+                    .strict(),
+                  z
+                    .object({
+                      kind: z.literal("SYSTEM"),
+                      component: z.union([
+                        z.literal("EMAIL_WORKER"),
+                        z.literal("SCHEDULER"),
+                        z.literal("SCRIPT"),
+                      ]),
+                    })
+                    .strict(),
+                  z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                  z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                  z.object({ kind: z.literal("ERASED_USER") }).strict(),
+                ])
+                .optional(),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict()
+                .optional(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  previousName: z.string().min(1).max(120),
+                  name: z.string().min(1).max(120),
+                  previousSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.shift.deleted"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z
+                .union([
+                  z
+                    .object({
+                      kind: z.literal("USER"),
+                      publicId: z.string().uuid(),
+                      name: z.union([z.string(), z.null()]),
+                    })
+                    .strict(),
+                  z
+                    .object({
+                      kind: z.literal("SYSTEM"),
+                      component: z.union([
+                        z.literal("EMAIL_WORKER"),
+                        z.literal("SCHEDULER"),
+                        z.literal("SCRIPT"),
+                      ]),
+                    })
+                    .strict(),
+                  z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                  z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                  z.object({ kind: z.literal("ERASED_USER") }).strict(),
+                ])
+                .optional(),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict()
+                .optional(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  name: z.string().min(1).max(120),
+                  secondName: z.union([z.string().min(1).max(120), z.null()]),
+                })
+                .strict(),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.shift_assignment.assigned"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z
+                .union([
+                  z
+                    .object({
+                      kind: z.literal("USER"),
+                      publicId: z.string().uuid(),
+                      name: z.union([z.string(), z.null()]),
+                    })
+                    .strict(),
+                  z
+                    .object({
+                      kind: z.literal("SYSTEM"),
+                      component: z.union([
+                        z.literal("EMAIL_WORKER"),
+                        z.literal("SCHEDULER"),
+                        z.literal("SCRIPT"),
+                      ]),
+                    })
+                    .strict(),
+                  z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                  z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                  z.object({ kind: z.literal("ERASED_USER") }).strict(),
+                ])
+                .optional(),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict()
+                .optional(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  assignmentPublicId: z.string().uuid(),
+                  previous: z.union([
+                    z
+                      .object({
+                        shiftPublicId: z.string().uuid(),
+                        shiftName: z.string().min(1).max(120),
+                        startsOn: z.string(),
+                        endsOn: z.union([z.string(), z.null()]),
+                        cycleStartsOn: z.union([z.string(), z.null()]),
+                        shiftSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                      })
+                      .strict(),
+                    z.null(),
+                  ]),
+                  new: z
+                    .object({
+                      shiftPublicId: z.string().uuid(),
+                      shiftName: z.string().min(1).max(120),
+                      startsOn: z.string(),
+                      endsOn: z.union([z.string(), z.null()]),
+                      cycleStartsOn: z.union([z.string(), z.null()]),
+                      shiftSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                    })
+                    .strict(),
+                  replaced: z
+                    .array(
+                      z
+                        .object({
+                          shiftPublicId: z.string().uuid(),
+                          shiftName: z.string().min(1).max(120),
+                          startsOn: z.string(),
+                          endsOn: z.union([z.string(), z.null()]),
+                          cycleStartsOn: z.union([z.string(), z.null()]),
+                          shiftSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                        })
+                        .strict(),
+                    )
+                    .max(1),
+                })
+                .strict(),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.shift_assignment.cancelled"),
+              eventVersion: z.literal(2),
+              occurredAt: z.string().datetime({ offset: true }),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z
+                .union([
+                  z
+                    .object({
+                      kind: z.literal("USER"),
+                      publicId: z.string().uuid(),
+                      name: z.union([z.string(), z.null()]),
+                    })
+                    .strict(),
+                  z
+                    .object({
+                      kind: z.literal("SYSTEM"),
+                      component: z.union([
+                        z.literal("EMAIL_WORKER"),
+                        z.literal("SCHEDULER"),
+                        z.literal("SCRIPT"),
+                      ]),
+                    })
+                    .strict(),
+                  z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                  z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                  z.object({ kind: z.literal("ERASED_USER") }).strict(),
+                ])
+                .optional(),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict()
+                .optional(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  assignmentPublicId: z.string().uuid(),
+                  previous: z
+                    .object({
+                      shiftPublicId: z.string().uuid(),
+                      shiftName: z.string().min(1).max(120),
+                      startsOn: z.string(),
+                      endsOn: z.union([z.string(), z.null()]),
+                      cycleStartsOn: z.union([z.string(), z.null()]),
+                      shiftSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                    })
+                    .strict(),
+                  new: z.union([
+                    z
+                      .object({
+                        shiftPublicId: z.string().uuid(),
+                        shiftName: z.string().min(1).max(120),
+                        startsOn: z.string(),
+                        endsOn: z.union([z.string(), z.null()]),
+                        cycleStartsOn: z.union([z.string(), z.null()]),
+                        shiftSecondName: z.union([z.string().min(1).max(120), z.null()]),
+                      })
+                      .strict(),
+                    z.null(),
+                  ]),
+                })
+                .strict(),
+            })
+            .strict(),
+          z
+            .object({
               eventType: z.literal("user.assignment.changed"),
               eventVersion: z.literal(2),
               occurredAt: z.string().datetime({ offset: true }),

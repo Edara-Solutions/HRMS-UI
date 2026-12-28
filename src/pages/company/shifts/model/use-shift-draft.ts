@@ -41,7 +41,6 @@ export function useShiftDraft(initial: () => ShiftDraft = newShiftDraft) {
     rows: draftDays(draft),
     days: draftToDays(draft),
     dirty: JSON.stringify(draft) !== JSON.stringify(filled),
-    setName: (name: string) => change({ name }),
     setUsual: (usual: Period[]) => change({ usual }),
     setWorksOnHolidays: (worksOnHolidays: boolean) => change({ worksOnHolidays }),
     setRepeats: (repeats: Repeats) => change({ repeats }),

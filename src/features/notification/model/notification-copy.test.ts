@@ -267,4 +267,53 @@ describe("resolveNotificationCopy", () => {
       expect(NOTIFICATION_CATALOG.get(typeKey)?.route, typeKey).toBeNull();
     }
   });
+
+  const shiftNotices = [
+    "company.shift-assigned",
+    "company.shift-temporary",
+    "company.shift-hours-changed",
+  ];
+
+  /**
+   * @given A notice naming a Shift that has both names, the first one in either language.
+   * @when It is read in each language.
+   * @then It shows the reader's own name of the Shift.
+   */
+  it.each(shiftNotices)("names the Shift of %s in the reader's language", (typeKey) => {
+    const englishFirst = {
+      ...SAMPLE_PARAMS[typeKey],
+      shiftName: "Night",
+      shiftSecondName: "الليلية",
+      shiftNameLanguage: "en",
+    };
+    const arabicFirst = {
+      ...englishFirst,
+      shiftName: "الليلية",
+      shiftSecondName: "Night",
+      shiftNameLanguage: "ar",
+    };
+
+    for (const params of [englishFirst, arabicFirst]) {
+      expect(copyFor(typeKey, "en", params).body).toContain("Night");
+      expect(copyFor(typeKey, "en", params).body).not.toContain("الليلية");
+      expect(copyFor(typeKey, "ar", params).body).toContain("الليلية");
+      expect(copyFor(typeKey, "ar", params).body).not.toContain("Night");
+    }
+  });
+
+  /**
+   * @given A notice naming a Shift with no second name, or sent before the names were recorded.
+   * @when It is read in each language.
+   * @then It shows the one name it carries.
+   */
+  it.each(shiftNotices)("keeps the one name of %s", (typeKey) => {
+    const older = { ...SAMPLE_PARAMS[typeKey] };
+    const single = { ...older, shiftSecondName: null, shiftNameLanguage: "en" };
+
+    for (const params of [older, single]) {
+      for (const locale of ["en", "ar"] as const) {
+        expect(copyFor(typeKey, locale, params).body).toContain("Night");
+      }
+    }
+  });
 });

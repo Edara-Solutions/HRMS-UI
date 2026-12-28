@@ -8,6 +8,8 @@ import {
   useCompanyAccess,
   useCompanyMutationRecovery,
 } from "@/shared/api";
+import { usePreferencesStore } from "@/shared/config";
+import { entryName } from "@/shared/i18n";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 import { companyShiftQuery, deleteShift, type Shift } from "../api/company-shifts";
@@ -24,6 +26,7 @@ export function DeleteShiftDialog({ shift, onClose, onDeleted }: DeleteShiftDial
   const { t } = useTranslation("organization");
   const access = useCompanyAccess();
   const recover = useCompanyMutationRecovery();
+  const locale = usePreferencesStore((state) => state.locale);
   const queryClient = useQueryClient();
   const identity = access.user?.publicId ?? "";
   const failureRef = useRef<HTMLParagraphElement>(null);
@@ -67,7 +70,7 @@ export function DeleteShiftDialog({ shift, onClose, onDeleted }: DeleteShiftDial
     <ConfirmDialog
       open={shift !== null}
       title={t("shifts.delete")}
-      description={t("shifts.confirmDelete", { name: shift?.name })}
+      description={t("shifts.confirmDelete", { name: shift && entryName(shift, locale) })}
       cancelLabel={t("state.cancel")}
       confirmLabel={t("shifts.delete")}
       tone="destructive"

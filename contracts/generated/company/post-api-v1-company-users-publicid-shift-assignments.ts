@@ -22,6 +22,8 @@ export const responseSchemas = {
       publicId: z.string().uuid(),
       shiftPublicId: z.string().uuid(),
       shiftName: z.string(),
+      shiftNameLanguage: z.union([z.literal("en"), z.literal("ar")]),
+      shiftSecondName: z.union([z.string(), z.null()]),
       startsOn: z.string(),
       endsOn: z.union([z.string(), z.null()]),
       cycleStartsOn: z.union([z.string(), z.null()]),

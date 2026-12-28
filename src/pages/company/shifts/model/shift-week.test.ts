@@ -176,12 +176,15 @@ describe("Shift week rules", () => {
   /**
    * @given Field paths from a refusal.
    * @when They are read.
-   * @then The name, the days and the week as a whole are told apart.
+   * @then The two names, the days and the week as a whole are told apart.
    * @reviewed c1805bd161f871a504af4539
    */
   it("reads the fields a refusal is about", () => {
-    expect(readRefusedFields(["name", "days/2/periods/1", "/days/4/periods", "days"])).toEqual({
+    expect(
+      readRefusedFields(["name", "/secondName", "days/2/periods/1", "/days/4/periods", "days"]),
+    ).toEqual({
       name: true,
+      secondName: true,
       startsOn: false,
       endsOn: false,
       days: [2, 4],

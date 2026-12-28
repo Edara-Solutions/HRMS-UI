@@ -206,6 +206,7 @@
     "field.sessionPublicId",
     "field.shiftName",
     "field.shiftPublicId",
+    "field.shiftSecondName",
     "field.source",
     "field.start",
     "field.startDate",

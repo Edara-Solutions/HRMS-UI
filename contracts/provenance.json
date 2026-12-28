@@ -1,23 +1,23 @@
 {
-  "commit": "72ee0037227c04627f7b296ff8351c666e1cbf9a",
+  "commit": "fcbb25d005d738c3a2f733d39a3930fe1ea2b398",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "ab547a18acaddb239cea8841de478b8f454ff2665b586e36917d566d7924a208"
+      "sha256": "378e3a9259457ef0f8f7cc12b570d853d144a81a97acfc0d6c77bc4a18371111"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "69e9bd2a82d19cb804a61caa6fc71e12df8c8c58dc4b215fd2adb6d9ca30af23"
+      "sha256": "7342783dbcdd049025be365222246af44a526c28cff47dec8c1f461cdab53413"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "7e5c670438c927c2c39e769ff196bf21e2963070fbdbf458951f1b18895a94c7"
+      "sha256": "77c663690e40cb06826e1a2fbd76c273a927d2d7067dc4c8e56129d9d0666c49"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "57ab2e6b9bb5fa29d3fdcec9ef0d654f487d27035656caca24379750f85f7b97"
+      "sha256": "1214206c9338de44740c7f86d943701a91ffaa1a8ef50e8a992385122d3f5ab1"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -223,6 +223,14 @@
         "key": "GET /api/v1/company/setup"
       },
       {
+        "file": "get-api-v1-company-shift-assignments-ending.ts",
+        "key": "GET /api/v1/company/shift-assignments/ending"
+      },
+      {
+        "file": "get-api-v1-company-shift-assignments-unassigned.ts",
+        "key": "GET /api/v1/company/shift-assignments/unassigned"
+      },
+      {
         "file": "get-api-v1-company-shifts.ts",
         "key": "GET /api/v1/company/shifts"
       },
@@ -405,6 +413,14 @@
       {
         "file": "post-api-v1-company-setup-steppublicid-start.ts",
         "key": "POST /api/v1/company/setup/{stepPublicId}/start"
+      },
+      {
+        "file": "post-api-v1-company-shift-assignments-bulk.ts",
+        "key": "POST /api/v1/company/shift-assignments/bulk"
+      },
+      {
+        "file": "post-api-v1-company-shift-assignments-bulk-preview.ts",
+        "key": "POST /api/v1/company/shift-assignments/bulk/preview"
       },
       {
         "file": "post-api-v1-company-shifts.ts",

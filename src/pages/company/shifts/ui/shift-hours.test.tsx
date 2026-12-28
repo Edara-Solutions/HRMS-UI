@@ -42,6 +42,8 @@ const at = "2026-04-01T00:00:00.000Z";
 const office: Shift = {
   publicId: "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
   name: "Office",
+  nameLanguage: "en",
+  secondName: null,
   repeats: "week",
   days: usual.days,
   worksOnHolidays: false,

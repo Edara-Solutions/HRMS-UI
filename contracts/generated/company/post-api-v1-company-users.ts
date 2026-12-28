@@ -47,6 +47,7 @@ export const requestSchema = z
         nationalId: z.string().max(80).optional(),
         photoUrl: z.string().max(500).optional(),
         bankAccount: z.string().max(120).optional(),
+        shiftPublicId: z.string().uuid().optional(),
       })
       .strict(),
   })
