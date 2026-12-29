@@ -375,9 +375,9 @@
   "field.periods": "Work periods",
   "field.startsOn": "Starts on",
   "field.worksOnHolidays": "Works on holidays",
-  "enum.kind.onsite": "Onsite",
+  "enum.kind.onsite": "On site",
   "enum.kind.remote": "Remote",
-  "enum.kind.off": "Off",
+  "enum.kind.off": "Day off",
   "field.repeats": "Repeats",
   "enum.repeats.week": "Weekly",
   "enum.repeats.rotation": "Rotation",
@@ -388,5 +388,14 @@
   "field.replaced": "Replaced",
   "field.shiftName": "Shift name",
   "field.shiftSecondName": "Shift second name",
-  "field.shiftPublicId": "Shift"
+  "field.shiftPublicId": "Shift",
+  "company.day_change.added": "Day change added",
+  "company.day_change.replaced": "Day change replaced",
+  "company.day_change.cancelled": "Planned day change cancelled",
+  "field.date": "Date",
+  "field.day": "Day",
+  "field.dayChangePublicId": "Day change",
+  "enum.source.DAY_CHANGE": "Day change",
+  "enum.source.SHIFT": "Shift",
+  "enum.source.NONE": "No schedule"
 }

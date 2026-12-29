@@ -69,6 +69,30 @@
     "reason": "Assigning an employee's Shift has no page yet."
   },
   {
+    "key": "GET /api/v1/company/users/{publicId}/day-changes",
+    "audience": "company",
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes",
+    "audience": "company",
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes/preview",
+    "audience": "company",
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel",
+    "audience": "company",
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
+  },
+  {
     "key": "GET /api/v1/company/users/{publicId}/shift-assignments",
     "audience": "company",
     "headless": true,

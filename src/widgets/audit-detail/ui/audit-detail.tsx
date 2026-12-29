@@ -2,10 +2,9 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { auditNamespace, humanizeAuditKey } from "@/features/audit-filters";
+import { auditNamespace } from "@/features/audit-filters";
 import type { SupportedLocale } from "@/shared/i18n";
-import { formatCalendarDate } from "@/shared/lib/format-date";
-import { formatFullInstant, formatInstant } from "@/shared/lib/format-instant";
+import { formatFullInstant } from "@/shared/lib/format-instant";
 
 import {
   type AuditTarget,
@@ -13,15 +12,15 @@ import {
   getAuditDetailKind,
   isChangedFieldList,
   isFieldDiff,
-  isInstantKey,
 } from "../model/audit-detail";
 import {
   type AuditPortal,
   type AuditTargetIdentity,
   presentAuditTarget,
 } from "../model/audit-identity";
-import { auditEnumLabel, auditFieldLabel, isAuditEnumField } from "../model/audit-labels";
+import { auditFieldLabel } from "../model/audit-labels";
 import { AuditTargetName } from "./audit-target-name";
+import { DetailValue } from "./detail-value";
 
 interface AuditDetailProps {
   details: Record<string, unknown>;
@@ -41,80 +40,6 @@ interface AuditDetailProps {
   insight?: ReactNode;
   /** Offered only where the trail can filter by trace; absent leaves the id as plain text. */
   onTraceSelect?: (traceId: string) => void;
-}
-
-interface DetailValueProps {
-  field: string;
-  value: unknown;
-  targets: AuditTarget[];
-  locale: SupportedLocale;
-}
-
-// Changed fields that record a catalogue entry or a person as its public id.
-const referenceFields: readonly string[] = [
-  "branch",
-  "department",
-  "level",
-  "job",
-  "manager",
-  "hr",
-];
-// Version 1 of an assignment change recorded a Level as free text, which stays readable.
-// Closed sets the people screens already word.
-const peopleEnumFields: readonly string[] = ["employmentType", "workLocation"];
-const calendarDateShape = /^\d{4}-\d{2}-\d{2}$/;
-const publicIdShape = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-function findTarget(value: unknown, targets: AuditTarget[]): AuditTarget | undefined {
-  if (typeof value !== "string") return undefined;
-  return targets.find((target) => target.publicId === value);
-}
-
-function DetailValue({ field, value, targets, locale }: DetailValueProps) {
-  const { t } = useTranslation(auditNamespace);
-  const { t: tPeople } = useTranslation("people");
-
-  if (value === null || value === undefined || value === "") {
-    return <span className="text-[var(--color-text-faint)]">{t("chrome.none")}</span>;
-  }
-
-  if (typeof value === "boolean") {
-    return <span>{value ? t("chrome.yes") : t("chrome.no")}</span>;
-  }
-
-  if (typeof value === "string" && isInstantKey(field)) {
-    // A day without a time is not an instant: no timezone may move it.
-    const format = calendarDateShape.test(value) ? formatCalendarDate : formatInstant;
-    return <span className="tabular-nums">{format(value, locale)}</span>;
-  }
-
-  const isReference =
-    referenceFields.includes(field) && typeof value === "string" && publicIdShape.test(value);
-  if (field.endsWith("PublicId") || isReference) {
-    const target = findTarget(value, targets);
-    const label = target ? humanizeAuditKey(target.targetType) : auditFieldLabel(t, field);
-    return (
-      <span>
-        {label}{" "}
-        <span className="font-mono text-[12px] text-[var(--color-text-muted)]">
-          {String(value)}
-        </span>
-      </span>
-    );
-  }
-
-  if (typeof value === "string" && peopleEnumFields.includes(field)) {
-    const defaultValue = humanizeAuditKey(value);
-    return <span>{tPeople(`${field}.${value}`, { defaultValue })}</span>;
-  }
-
-  if (typeof value === "string" && isAuditEnumField(field)) {
-    return <span>{auditEnumLabel(t, field, value)}</span>;
-  }
-
-  if (typeof value === "string" || typeof value === "number") return <span>{String(value)}</span>;
-
-  return <span className="text-[var(--color-text-faint)]">{t("chrome.unableToDisplay")}</span>;
 }
 
 /**

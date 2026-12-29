@@ -303,6 +303,22 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     dateParams: ["date"],
     route: null,
   }),
+  catalogEntry("company.day-changed", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ date: z.string() }),
+    dateParams: ["date"],
+    route: null,
+  }),
+  catalogEntry("company.report-day-changed", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ date: z.string() }),
+    dateParams: ["date"],
+    route: null,
+  }),
   catalogEntry("company.report-schedule-changed", {
     importance: "normal",
     tone: "info",

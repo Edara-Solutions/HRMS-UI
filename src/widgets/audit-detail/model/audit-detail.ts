@@ -17,7 +17,7 @@ export interface Transition {
   after: unknown;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -111,6 +111,46 @@ export function collectTransitions(details: Record<string, unknown>): {
   return { transitions, consumedKeys };
 }
 
+/** A field holding an instant or a calendar date, such as `createdAt`, `date` or `startsOn`. */
 export function isInstantKey(key: string): boolean {
-  return /(?:At|Date)$/.test(key) || key === "effectiveFrom" || key === "effectiveUntil";
+  return (
+    /(?:At|Date|On)$/.test(key) ||
+    key === "date" ||
+    key === "effectiveFrom" ||
+    key === "effectiveUntil"
+  );
+}
+
+/** One recorded day of work or rest. */
+export interface RecordedDay {
+  kind: string;
+  periods?: { start: string; end: string }[];
+}
+
+/** A recorded day together with where it came from; `day` is null where there was none. */
+export interface SourcedDay {
+  source: string;
+  day: RecordedDay | null;
+}
+
+function isPeriod(value: unknown): boolean {
+  return isRecord(value) && typeof value.start === "string" && typeof value.end === "string";
+}
+
+export function isRecordedDay(value: unknown): value is RecordedDay {
+  return (
+    isRecord(value) &&
+    typeof value.kind === "string" &&
+    Object.keys(value).every((key) => key === "kind" || key === "periods") &&
+    (value.periods === undefined || (Array.isArray(value.periods) && value.periods.every(isPeriod)))
+  );
+}
+
+export function isSourcedDay(value: unknown): value is SourcedDay {
+  return (
+    isRecord(value) &&
+    Object.keys(value).length === 2 &&
+    typeof value.source === "string" &&
+    (value.day === null || isRecordedDay(value.day))
+  );
 }

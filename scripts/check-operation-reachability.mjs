@@ -195,6 +195,7 @@ export function inspectOperationConsumers() {
 }
 
 const noAssignmentPage = "Assigning an employee's Shift has no page yet.";
+const noDayChangePage = "Changing one day of an employee has no page yet.";
 
 /** Operations this app never sends, each with the reason no product screen needs it. */
 const headlessOperations = new Map([
@@ -209,6 +210,10 @@ const headlessOperations = new Map([
   ["GET /api/v1/company/shift-assignments/unassigned", noAssignmentPage],
   ["POST /api/v1/company/shift-assignments/bulk", noAssignmentPage],
   ["POST /api/v1/company/shift-assignments/bulk/preview", noAssignmentPage],
+  ["GET /api/v1/company/users/{publicId}/day-changes", noDayChangePage],
+  ["POST /api/v1/company/users/{publicId}/day-changes", noDayChangePage],
+  ["POST /api/v1/company/users/{publicId}/day-changes/preview", noDayChangePage],
+  ["POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel", noDayChangePage],
   ["GET /health", "Operational health probe; no product UI"],
   [
     "GET /api/v1/platform/email-types/{key}/variants",
@@ -283,8 +288,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 251 ||
-    counts.company !== 116 ||
+    operations.length !== 255 ||
+    counts.company !== 120 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 3

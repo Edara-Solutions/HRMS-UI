@@ -1,23 +1,23 @@
 {
-  "commit": "fcbb25d005d738c3a2f733d39a3930fe1ea2b398",
+  "commit": "5db062459b07f84216e366909d4cce47637b2469",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "378e3a9259457ef0f8f7cc12b570d853d144a81a97acfc0d6c77bc4a18371111"
+      "sha256": "2c6ecae253518580b4b3c2854be523c0109f15a6e99e559f2b51d84338cf8527"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "7342783dbcdd049025be365222246af44a526c28cff47dec8c1f461cdab53413"
+      "sha256": "ddc784d29173a3ab49a3257f8a8665c3f5be8e34571f7f703fca7ee5e5797645"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "77c663690e40cb06826e1a2fbd76c273a927d2d7067dc4c8e56129d9d0666c49"
+      "sha256": "27d9760f8c7b64a9687504cc0c3b9f56b7c0fb6d384daa1517037221d6624af8"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "1214206c9338de44740c7f86d943701a91ffaa1a8ef50e8a992385122d3f5ab1"
+      "sha256": "83d0adc5dade2b7ab43681c232c83b7c6f7f597c6928fb83b92de95d1aa3c9d0"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -259,6 +259,10 @@
         "key": "GET /api/v1/company/users/{publicId}/assignments"
       },
       {
+        "file": "get-api-v1-company-users-publicid-day-changes.ts",
+        "key": "GET /api/v1/company/users/{publicId}/day-changes"
+      },
+      {
         "file": "get-api-v1-company-users-publicid-employment-periods.ts",
         "key": "GET /api/v1/company/users/{publicId}/employment-periods"
       },
@@ -441,6 +445,18 @@
       {
         "file": "post-api-v1-company-users.ts",
         "key": "POST /api/v1/company/users"
+      },
+      {
+        "file": "post-api-v1-company-users-publicid-day-changes.ts",
+        "key": "POST /api/v1/company/users/{publicId}/day-changes"
+      },
+      {
+        "file": "post-api-v1-company-users-publicid-day-changes-daychangepublicid-cancel.ts",
+        "key": "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel"
+      },
+      {
+        "file": "post-api-v1-company-users-publicid-day-changes-preview.ts",
+        "key": "POST /api/v1/company/users/{publicId}/day-changes/preview"
       },
       {
         "file": "post-api-v1-company-users-publicid-invitation.ts",

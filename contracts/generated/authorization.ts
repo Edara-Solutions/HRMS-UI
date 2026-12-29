@@ -535,6 +535,26 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-shifts:assign",
   },
+  "GET /api/v1/company/users/{publicId}/day-changes": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/day-changes": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/day-changes/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
   "GET /api/v1/company/profile": {
     audience: "company",
     authorization: "C",

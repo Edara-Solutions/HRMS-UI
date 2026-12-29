@@ -18,6 +18,39 @@ describe("audit labels", () => {
     expect(isAuditEnumField("field")).toBe(false);
   });
 
+  /**
+   * @given An audit entry about a Day Change.
+   * @when It is read in each language.
+   * @then Its event, its fields and where the day came from are all named in words.
+   */
+  it.each([
+    [
+      "en",
+      ["Day change added", "Day change replaced", "Planned day change cancelled"],
+      ["Date", "Day", "Day change"],
+      ["Day change", "Shift", "No schedule"],
+    ],
+    [
+      "ar",
+      ["تمت إضافة تغيير ليوم", "تم استبدال تغيير يوم", "تم إلغاء تغيير يوم مخطط"],
+      ["التاريخ", "اليوم", "تغيير اليوم"],
+      ["تغيير لهذا اليوم", "الوردية", "لا يوجد جدول"],
+    ],
+  ])("names a Day Change entry in %s", async (locale, events, fields, sources) => {
+    await i18next.loadLanguages(locale);
+    const read = i18next.getFixedT(locale, auditNamespace);
+
+    expect(
+      ["added", "replaced", "cancelled"].map((end) => read(`company.day_change.${end}`)),
+    ).toEqual(events);
+    expect(
+      ["date", "day", "dayChangePublicId"].map((field) => auditFieldLabel(read, field)),
+    ).toEqual(fields);
+    expect(
+      ["DAY_CHANGE", "SHIFT", "NONE"].map((value) => auditEnumLabel(read, "source", value)),
+    ).toEqual(sources);
+  });
+
   it("derives an enum value from its token", () => {
     expect(auditEnumLabel(t, "status", "IN_PROGRESS")).toBe("In progress");
   });
