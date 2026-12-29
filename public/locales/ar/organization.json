@@ -687,5 +687,10 @@
   "shifts.info.nightHours": "ساعات ليالي العمل. تُحتسب الليلة ليوم بدايتها وإن انتهت في اليوم التالي.",
   "shifts.info.repeats": "كل أسبوع: الأيام نفسها كل أسبوع. التناوب: دورة أيام تتكرر أيًّا كان يوم الأسبوع.",
   "shifts.info.rotation": "أيام عمل ثم ليالٍ ثم أيام راحة تتكرر. عدّل الأيام واحدًا واحدًا أدناه للأنماط الأطول.",
-  "shifts.summary.onAverage": "{{total}} في الأسبوع في المتوسط"
+  "shifts.summary.onAverage": "{{total}} في الأسبوع في المتوسط",
+  "shifts.pick.label": "الوردية",
+  "shifts.pick.none": "لا توجد وردية بعد",
+  "shifts.pick.search": "ابحث في الورديات",
+  "shifts.pick.noMatch": "لا توجد وردية مطابقة.",
+  "shifts.pick.rejected": "اختر وردية أخرى. هذه الوردية لم تعد متاحة."
 }

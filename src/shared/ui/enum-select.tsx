@@ -12,6 +12,7 @@ interface EnumSelectProps<Value extends string> {
   onValueChange: (value: Value) => void;
   placeholder?: string;
   disabled?: boolean;
+  "aria-invalid"?: boolean;
   "aria-describedby"?: string;
 }
 
@@ -23,6 +24,7 @@ export function EnumSelect<Value extends string>({
   onValueChange,
   placeholder,
   disabled,
+  "aria-invalid": invalid,
   "aria-describedby": describedBy,
 }: EnumSelectProps<Value>) {
   return (
@@ -34,7 +36,7 @@ export function EnumSelect<Value extends string>({
         if (option) onValueChange(option.value);
       }}
     >
-      <SelectTrigger id={id} aria-describedby={describedBy}>
+      <SelectTrigger id={id} aria-invalid={invalid} aria-describedby={describedBy}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

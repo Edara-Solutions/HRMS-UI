@@ -10,7 +10,8 @@ import { companyBranchesQuery, CompanyBranchPicker } from "@/features/company-br
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { CompanyLevelPicker, companyLevelsQuery } from "@/features/company-level-picker";
-import { useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
+import { CompanyShiftPicker, companyShiftsQuery } from "@/features/company-shifts";
+import { OperationRefusal, useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
 import { Dialog, DialogDescription, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
@@ -30,6 +31,7 @@ const createSchema = z.object({
   departmentPublicId: z.string().uuid().nullable(),
   levelPublicId: z.string().uuid().nullable(),
   jobPublicId: z.string().uuid().nullable(),
+  shiftPublicId: z.string().uuid().nullable(),
 });
 
 type CreateValues = z.infer<typeof createSchema>;
@@ -55,6 +57,9 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   const queryClient = useQueryClient();
   const userPublicId = access.user?.publicId ?? "";
   const [failure, setFailure] = useState<string | null>(null);
+  const mayAssignShift =
+    access.availability("POST /api/v1/company/users/{publicId}/shift-assignments").state ===
+    "enabled";
   const preview = useQuery({ ...employeeCodePreviewQuery(userPublicId), enabled: open });
   const branches = useQuery({
     ...companyBranchesQuery(userPublicId),
@@ -81,6 +86,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
     departmentPublicId: null,
     levelPublicId: null,
     jobPublicId: null,
+    shiftPublicId: null,
   });
   const form = useForm<CreateValues>({
     resolver: zodResolver(createSchema),
@@ -103,8 +109,17 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
     onClose();
   }
 
+  function refuseShift() {
+    // The list read again may not hold it, and it must not be sent unseen.
+    form.setValue("shiftPublicId", null);
+    form.setError("shiftPublicId", { message: "rejected" });
+    setFailure(t("outcome.invalid"));
+    void queryClient.invalidateQueries({ queryKey: companyShiftsQuery(userPublicId).queryKey });
+  }
+
   async function submit(values: CreateValues) {
     setFailure(null);
+    const shiftPublicId = (mayAssignShift && values.shiftPublicId) || undefined;
     try {
       const created = await create.mutateAsync({
         firstName: values.firstName,
@@ -117,14 +132,21 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
         departmentPublicId: values.departmentPublicId ?? undefined,
         levelPublicId: values.levelPublicId ?? undefined,
         jobPublicId: values.jobPublicId ?? undefined,
+        shiftPublicId,
       });
       close();
       void navigate({ to: "/company/people/$publicId", params: { publicId: created.publicId } });
     } catch (error) {
+      // The only thing adding a person can fail to find is the chosen Shift.
+      if (shiftPublicId && error instanceof OperationRefusal && error.status === 404) {
+        refuseShift();
+        return;
+      }
       const outcome = await recover(error);
       if (outcome.kind === "invalid")
         for (const field of outcome.fields)
-          if (isCreateField(field) || field === "levelPublicId" || field === "jobPublicId")
+          if (field === "shiftPublicId") refuseShift();
+          else if (isCreateField(field) || field === "levelPublicId" || field === "jobPublicId")
             form.setError(field, { message: "rejected" });
       setFailure(t(`outcome.${outcome.kind}`));
     }
@@ -137,6 +159,8 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       dismissible={!create.isPending}
       titleId={titleId}
       descriptionId={descriptionId}
+      // Taller than a phone's screen, so it scrolls inside itself.
+      className="scrollbar-calm max-h-[calc(100dvh-2rem)] overflow-y-auto"
     >
       <DialogTitle id={titleId}>{t("create.title")}</DialogTitle>
       <DialogDescription id={descriptionId}>{t("create.description")}</DialogDescription>
@@ -244,6 +268,30 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
             />
           )}
         />
+        {mayAssignShift && (
+          <Controller
+            name="shiftPublicId"
+            control={form.control}
+            render={({ field }) => (
+              <CompanyShiftPicker
+                id="create-shift"
+                value={field.value}
+                onChange={(next) => {
+                  form.clearErrors("shiftPublicId");
+                  field.onChange(next);
+                }}
+                hint={t("create.shiftHint")}
+                unavailable={t("create.shiftUnavailable")}
+                error={
+                  form.formState.errors.shiftPublicId
+                    ? tOrganization("shifts.pick.rejected")
+                    : undefined
+                }
+                disabled={create.isPending}
+              />
+            )}
+          />
+        )}
         {failure && (
           <p role="alert" className="text-sm sm:col-span-2">
             {failure}

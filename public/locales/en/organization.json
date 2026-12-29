@@ -620,5 +620,10 @@
   "shifts.info.nightHours": "The hours of the nights on. A night belongs to the day it starts, even though it ends the next day.",
   "shifts.info.repeats": "Every week: the same days each week. Rotation: a cycle of days that repeats, whatever the weekday.",
   "shifts.info.rotation": "Days, then nights, then days off, repeating. Edit single days below for longer patterns.",
-  "shifts.summary.onAverage": "{{total}} a week on average"
+  "shifts.summary.onAverage": "{{total}} a week on average",
+  "shifts.pick.label": "Shift",
+  "shifts.pick.none": "No Shift yet",
+  "shifts.pick.search": "Search Shifts",
+  "shifts.pick.noMatch": "No Shift matches.",
+  "shifts.pick.rejected": "Select another Shift. This one is no longer available."
 }
