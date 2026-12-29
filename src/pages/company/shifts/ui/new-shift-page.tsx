@@ -11,7 +11,12 @@ import {
   entryNamesSchema,
   type EntryNameValues,
 } from "@/features/company-entry-names";
-import { companyShiftsQuery } from "@/features/company-shifts";
+import {
+  companyShiftsQuery,
+  draftProblems,
+  readRefusedFields,
+  useSendOnce,
+} from "@/features/company-shifts";
 import {
   classifyMutationFailure,
   useCompanyAccess,
@@ -21,7 +26,6 @@ import { Button } from "@/shared/ui/button";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 
 import { companyShiftQuery, createShift, refusedShiftFields } from "../api/company-shifts";
-import { draftProblems, readRefusedFields } from "../model/shift-week";
 import { useShiftDraft } from "../model/use-shift-draft";
 import { BackToShifts } from "./back-to-shifts";
 import { ClockChoice } from "./clock-choice";
@@ -31,7 +35,6 @@ import { LeaveGuard } from "./leave-guard";
 import { ShiftFields } from "./shift-fields";
 import { useDraftProblems } from "./use-draft-problems";
 import { useNameRefusal } from "./use-name-refusal";
-import { useSendOnce } from "./use-send-once";
 
 const NAME_INPUTS = "#shift-name, #shift-second-name";
 

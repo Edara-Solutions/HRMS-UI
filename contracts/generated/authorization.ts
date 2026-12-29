@@ -510,6 +510,11 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-shifts:assign",
   },
+  "GET /api/v1/company/shift-assignments/people": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
   "GET /api/v1/company/shift-assignments/ending": {
     audience: "company",
     authorization: "C",

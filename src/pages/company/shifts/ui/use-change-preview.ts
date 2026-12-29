@@ -5,7 +5,7 @@ import { useCompanyAccess } from "@/shared/api";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 
 import { hoursPreviewQuery, readShiftHours, shiftHoursQuery } from "../api/shift-hours";
-import type { HoursChange } from "../model/change-dates";
+import type { HoursChange } from "../model/hours-change";
 import type { HoursList } from "../model/hours-over-time";
 
 /** How long after the last edit the server is asked what the change does. */

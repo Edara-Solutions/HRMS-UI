@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePreferencesStore } from "@/shared/config";
@@ -5,7 +6,6 @@ import { Button } from "@/shared/ui/button";
 import { DatePicker } from "@/shared/ui/date-picker";
 
 import type { DateProblem, When } from "../model/change-dates";
-import { About } from "./about";
 import { Problem } from "./problem";
 
 const kinds = ["today", "date", "while"] as const;
@@ -20,11 +20,17 @@ interface WhenFieldsProps {
   /** Missing dates are said only once a save has asked for them. */
   submitted: boolean;
   onChange: (when: When) => void;
+  /** Begins the two date fields' ids. */
+  idPrefix: string;
+  /** What each date picker says it is for, when it is not the new hours. */
+  pick?: Record<"from" | "to", string>;
+  /** Explains the question, beside its title. */
+  about?: ReactNode;
 }
 
 /** "When should this start?": today, on a date, or from a first to a last day. */
 export function WhenFields(props: WhenFieldsProps) {
-  const { when, today, problems, refused, submitted, onChange } = props;
+  const { when, today, problems, refused, submitted, onChange, idPrefix, pick, about } = props;
   const { t } = useTranslation(["organization", "common"]);
   const locale = usePreferencesStore((state) => state.locale);
 
@@ -41,7 +47,7 @@ export function WhenFields(props: WhenFieldsProps) {
       <div className="space-y-1">
         <div className="w-48">
           <DatePicker
-            id={`hours-${end}`}
+            id={`${idPrefix}-${end}`}
             label={t(`shifts.when.${end}`)}
             locale={locale}
             numberingSystem="latn"
@@ -52,7 +58,7 @@ export function WhenFields(props: WhenFieldsProps) {
             value={when[end]}
             onChange={(value) => onChange({ ...when, [end]: value })}
             text={{
-              description: t(`shifts.when.${end}Pick`),
+              description: pick?.[end] ?? t(`shifts.when.${end}Pick`),
               placeholder: t("shifts.when.choose"),
               previousMonth: t("common:datePicker.previousMonth"),
               nextMonth: t("common:datePicker.nextMonth"),
@@ -74,7 +80,7 @@ export function WhenFields(props: WhenFieldsProps) {
       <div className="space-y-2">
         <p className="flex items-center gap-1.5 text-sm font-semibold">
           {t("shifts.when.title")}
-          <About topic="when" name={t("shifts.when.title")} />
+          {about}
         </p>
         <div role="group" aria-label={t("shifts.when.title")} className="flex flex-wrap gap-1">
           {kinds.map((kind) => (

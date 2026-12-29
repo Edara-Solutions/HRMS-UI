@@ -1,13 +1,18 @@
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 
+import {
+  DAY_HOURS,
+  isOnly,
+  NIGHT_HOURS,
+  type Period,
+  Problem,
+  useShiftWords,
+} from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
-import { DAY_HOURS, isOnly, NIGHT_HOURS, type Period } from "../model/shift-week";
 import { About } from "./about";
 import { PeriodFields } from "./period-fields";
-import { Problem } from "./problem";
-import { useShiftWords } from "./use-shift-words";
 
 interface HoursFieldsProps {
   /** "Usual hours", or a Rotation's "Day hours" and "Night hours". */

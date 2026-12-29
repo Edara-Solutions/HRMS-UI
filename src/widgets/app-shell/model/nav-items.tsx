@@ -5,6 +5,7 @@ import {
   BriefcaseBusiness,
   Building2,
   Calendar,
+  CalendarClock,
   CheckCircle,
   ClipboardCheck,
   Clock,
@@ -91,6 +92,7 @@ const groupMap: Record<AudienceName, GroupSpec[]> = {
       title: { en: "Workforce", ar: "القوى العاملة" },
       entries: [
         { path: "people", icon: <Users size={17} /> },
+        { path: "shift-assignments", icon: <CalendarClock size={17} /> },
         { path: "roles", icon: <KeyRound size={17} /> },
         soon("org-chart", <Network size={17} />, { en: "Org Chart", ar: "الهيكل التنظيمي" }),
         soon("time-off", <Calendar size={17} />, { en: "Time Off", ar: "الإجازات" }),

@@ -4,7 +4,7 @@ import { Clock, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { companyShiftsQuery } from "@/features/company-shifts";
+import { companyShiftsQuery, useShiftWords } from "@/features/company-shifts";
 import { isCompanyBlocked, OperationRefusal, useCompanyAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName, sortByEntryName } from "@/shared/i18n";
@@ -19,7 +19,6 @@ import type { Shift } from "../api/company-shifts";
 import { ClockChoice } from "./clock-choice";
 import { DeleteShiftDialog } from "./delete-shift-dialog";
 import { RenameShiftDialog } from "./rename-shift-dialog";
-import { useShiftWords } from "./use-shift-words";
 import { WeekStrip } from "./week-strip";
 
 export function ShiftsPage() {

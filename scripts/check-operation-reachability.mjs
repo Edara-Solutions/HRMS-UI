@@ -288,8 +288,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 255 ||
-    counts.company !== 120 ||
+    operations.length !== 256 ||
+    counts.company !== 121 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 3

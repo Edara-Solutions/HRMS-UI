@@ -1,6 +1,7 @@
+import { nightRunsInto, type Repeats, type ShiftDay } from "@/features/company-shifts";
 import { addDays, daysBetween, weekdayOf } from "@/shared/lib/date-edge";
 
-import type { HoursChange } from "./change-dates";
+import type { HoursChange } from "./hours-change";
 import {
   type HoursList,
   type HoursSet,
@@ -9,7 +10,6 @@ import {
   spanOn,
 } from "./hours-over-time";
 import { MINIMUM_REST_HOURS, restBetween } from "./rest";
-import { nightRunsInto, type Repeats, type ShiftDay } from "./shift-week";
 
 interface Hours {
   days: ShiftDay[];

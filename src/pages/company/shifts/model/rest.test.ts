@@ -1,7 +1,8 @@
 import { describe, expect, it } from "bun:test";
 
+import type { ShiftDay } from "@/features/company-shifts";
+
 import { MINIMUM_REST_HOURS, restBetweenDays, shortRests } from "./rest";
-import type { ShiftDay } from "./shift-week";
 
 const off: ShiftDay = { kind: "off" };
 const work = (...periods: Array<[string, string]>): ShiftDay => ({

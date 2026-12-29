@@ -121,3 +121,9 @@ import enPlatformAccessSession from "../../public/locales/en/platform-access-ses
 
 i18next.addResourceBundle("en", "platform-access-session", enPlatformAccessSession);
 i18next.addResourceBundle("ar", "platform-access-session", arPlatformAccessSession);
+
+import arShiftAssignments from "../../public/locales/ar/shift-assignments.json";
+import enShiftAssignments from "../../public/locales/en/shift-assignments.json";
+
+i18next.addResourceBundle("en", "shift-assignments", enShiftAssignments);
+i18next.addResourceBundle("ar", "shift-assignments", arShiftAssignments);

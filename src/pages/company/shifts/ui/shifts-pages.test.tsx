@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
+import type { ShiftDay } from "@/features/company-shifts";
 import { useCompanySession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { i18next } from "@/shared/i18n";
@@ -19,7 +20,6 @@ import { accessPolicyBody } from "../../../../test/company-organization-fixtures
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import type { Shift } from "../api/company-shifts";
-import type { ShiftDay } from "../model/shift-week";
 import { NewShiftPage } from "./new-shift-page";
 import { ShiftPage } from "./shift-page";
 import { ShiftsPage } from "./shifts-page";

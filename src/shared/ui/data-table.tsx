@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
@@ -18,6 +18,11 @@ interface DataTableProps<TItem> {
   minWidth?: string;
   mobileBreakpoint?: "sm" | "md" | "lg" | "xl";
   renderMobileItem?: (item: TItem) => ReactNode;
+  /**
+   * For a pointer, anywhere on the row. The keyboard goes through a button in the row, whose own
+   * click arrives here too, so that the row adds no second tab stop.
+   */
+  onRowClick?: (item: TItem) => void;
   className?: string;
 }
 
@@ -41,6 +46,11 @@ const mobileDisplayClassName = {
   xl: "xl:hidden",
 };
 
+/** A drag over a name or a code to copy it ends in a click, which is not a choice of the row. */
+const isCopying = ({ target }: MouseEvent) =>
+  window.getSelection()?.type === "Range" &&
+  !(target instanceof Element && target.closest("button"));
+
 export function DataTable<TItem>({
   items,
   columns,
@@ -48,8 +58,15 @@ export function DataTable<TItem>({
   minWidth = "800px",
   mobileBreakpoint = "lg",
   renderMobileItem,
+  onRowClick,
   className,
 }: DataTableProps<TItem>) {
+  const rowClick = (item: TItem) =>
+    onRowClick &&
+    ((event: MouseEvent) => {
+      if (!isCopying(event)) onRowClick(item);
+    });
+
   const table = (
     <div
       className={cn(
@@ -79,7 +96,11 @@ export function DataTable<TItem>({
           {items.map((item) => (
             <tr
               key={getRowKey(item)}
-              className="border-b border-[var(--color-border)] transition-colors last:border-b-0 hover:bg-[var(--color-surface-2)]"
+              onClick={rowClick(item)}
+              className={cn(
+                "border-b border-[var(--color-border)] transition-colors last:border-b-0 hover:bg-[var(--color-surface-2)]",
+                onRowClick && "cursor-pointer",
+              )}
             >
               {columns.map((column) => (
                 <td
@@ -111,7 +132,13 @@ export function DataTable<TItem>({
         )}
       >
         {items.map((item) => (
-          <div key={getRowKey(item)}>{renderMobileItem(item)}</div>
+          <div
+            key={getRowKey(item)}
+            onClick={rowClick(item)}
+            className={cn(onRowClick && "cursor-pointer")}
+          >
+            {renderMobileItem(item)}
+          </div>
         ))}
       </div>
       {table}

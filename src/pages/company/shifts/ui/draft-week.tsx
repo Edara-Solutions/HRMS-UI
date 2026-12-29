@@ -1,12 +1,12 @@
 import { type ReactNode, useState } from "react";
 
-import type { ShiftDay } from "../model/shift-week";
+import type { ShiftDay } from "@/features/company-shifts";
+import { Problem, useShiftWords } from "@/features/company-shifts";
+
 import type { useShiftDraft } from "../model/use-shift-draft";
 import { DraftDays } from "./draft-days";
-import { Problem } from "./problem";
 import { RotationPreview } from "./rotation-preview";
 import type { useDraftProblems } from "./use-draft-problems";
-import { useShiftWords } from "./use-shift-words";
 
 interface DraftWeekProps {
   form: ReturnType<typeof useShiftDraft>;

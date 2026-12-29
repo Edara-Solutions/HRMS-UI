@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Repeats, ShiftDay } from "@/features/company-shifts";
+import { useShiftWords } from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
-import type { HoursChange } from "../model/change-dates";
+import type { HoursChange } from "../model/hours-change";
 import {
   dayChanges,
   daysDiffer,
@@ -12,8 +14,6 @@ import {
   stoppedSets,
 } from "../model/hours-effect";
 import { type HoursList, listedPeriods, type PreviewPeriod } from "../model/hours-over-time";
-import type { Repeats, ShiftDay } from "../model/shift-week";
-import { useShiftWords } from "./use-shift-words";
 
 const SHOWN = 4;
 

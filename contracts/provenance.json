@@ -1,15 +1,15 @@
 {
-  "commit": "5db062459b07f84216e366909d4cce47637b2469",
+  "commit": "ac434f2a67e88d001bd5e5703298af08b7f9bf27",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "2c6ecae253518580b4b3c2854be523c0109f15a6e99e559f2b51d84338cf8527"
+      "sha256": "83f4e251739c4d269fbf92adbfd05945e246d218f0e1d07e241415cc82a8fb8c"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "ddc784d29173a3ab49a3257f8a8665c3f5be8e34571f7f703fca7ee5e5797645"
+      "sha256": "4b633edb72471f6fd3f96ad88b72f097b184eafefa1dc144a87ff2e19c6c8c07"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
@@ -225,6 +225,10 @@
       {
         "file": "get-api-v1-company-shift-assignments-ending.ts",
         "key": "GET /api/v1/company/shift-assignments/ending"
+      },
+      {
+        "file": "get-api-v1-company-shift-assignments-people.ts",
+        "key": "GET /api/v1/company/shift-assignments/people"
       },
       {
         "file": "get-api-v1-company-shift-assignments-unassigned.ts",

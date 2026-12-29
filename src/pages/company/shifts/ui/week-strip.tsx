@@ -1,7 +1,10 @@
+import {
+  LONG_CYCLE_DAYS,
+  type Repeats,
+  type ShiftDay,
+  useShiftWords,
+} from "@/features/company-shifts";
 import { cn } from "@/shared/lib/cn";
-
-import { LONG_CYCLE_DAYS, type Repeats, type ShiftDay } from "../model/shift-week";
-import { useShiftWords } from "./use-shift-words";
 
 const styles = {
   onsite: "border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]",

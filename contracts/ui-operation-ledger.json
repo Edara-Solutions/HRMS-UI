@@ -45,6 +45,11 @@
     "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
+    "key": "GET /api/v1/company/shift-assignments/people",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/people-schedules.ts"]
+  },
+  {
     "key": "GET /api/v1/company/shift-assignments/ending",
     "audience": "company",
     "headless": true,
@@ -101,14 +106,12 @@
   {
     "key": "POST /api/v1/company/users/{publicId}/shift-assignments",
     "audience": "company",
-    "headless": true,
-    "reason": "Assigning an employee's Shift has no page yet."
+    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
   },
   {
     "key": "POST /api/v1/company/users/{publicId}/shift-assignments/preview",
     "audience": "company",
-    "headless": true,
-    "reason": "Assigning an employee's Shift has no page yet."
+    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
   },
   {
     "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",

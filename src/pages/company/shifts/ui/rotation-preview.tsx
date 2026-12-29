@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
 
+import type { ShiftDay } from "@/features/company-shifts";
+import { useShiftWords } from "@/features/company-shifts";
 import { useCompanyAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
@@ -7,9 +9,7 @@ import { todayCalendarDate } from "@/shared/lib/format-date";
 import { dateFormatterFor, DatePicker, parseDateValue } from "@/shared/ui/date-picker";
 
 import { previewDays } from "../model/rotation-preview";
-import type { ShiftDay } from "../model/shift-week";
 import { NightMark } from "./night-mark";
-import { useShiftWords } from "./use-shift-words";
 
 interface RotationPreviewProps {
   days: ShiftDay[];

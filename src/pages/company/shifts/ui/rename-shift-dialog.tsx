@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type entryNameDraft, EntryNameForm } from "@/features/company-entry-names";
-import { companyShiftsQuery } from "@/features/company-shifts";
+import { companyShiftsQuery, useSendOnce } from "@/features/company-shifts";
 import {
   classifyMutationFailure,
   useCompanyAccess,
@@ -13,7 +13,6 @@ import { Dialog, DialogTitle, useDialogIds } from "@/shared/ui/dialog";
 
 import { companyShiftQuery, renameShift, type Shift } from "../api/company-shifts";
 import { useNameRefusal } from "./use-name-refusal";
-import { useSendOnce } from "./use-send-once";
 
 interface RenameShiftDialogProps {
   /** The Shift being renamed; the dialog is closed without one. */

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
+import { useCompanyToday, useShiftWords } from "@/features/company-shifts";
 import { useCompanyAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
@@ -18,8 +19,6 @@ import { HoursOverTime, useHoursChoices } from "./hours-over-time";
 import { RestNotice } from "./rest-notice";
 import { RotationPreview } from "./rotation-preview";
 import { ShiftDays } from "./shift-days";
-import { useCompanyToday } from "./use-company-today";
-import { useShiftWords } from "./use-shift-words";
 
 /** A Shift's hours over time, the week of the chosen period, and the changing of them. */
 export function ShiftHoursPanel({ shift }: { shift: Shift }) {

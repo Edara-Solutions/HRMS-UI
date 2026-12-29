@@ -23,6 +23,7 @@ void i18next
       "notification",
       "organization",
       "people",
+      "shift-assignments",
       "communications",
       "platform-people",
       "platform-companies",

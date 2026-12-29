@@ -42,6 +42,7 @@ import { Route as PlatformAuditIndexRouteImport } from "./app/routes/platform/au
 import { Route as PlatformAnnouncementsIndexRouteImport } from "./app/routes/platform/announcements/index"
 import { Route as PlatformAccessRequestsIndexRouteImport } from "./app/routes/platform/access-requests/index"
 import { Route as CompanyShiftsIndexRouteImport } from "./app/routes/company/shifts/index"
+import { Route as CompanyShiftAssignmentsIndexRouteImport } from "./app/routes/company/shift-assignments/index"
 import { Route as CompanySetupIndexRouteImport } from "./app/routes/company/setup/index"
 import { Route as CompanyRolesIndexRouteImport } from "./app/routes/company/roles/index"
 import { Route as CompanyProfileIndexRouteImport } from "./app/routes/company/profile/index"
@@ -247,6 +248,12 @@ const CompanyShiftsIndexRoute = CompanyShiftsIndexRouteImport.update({
   path: "/shifts/",
   getParentRoute: () => CompanyRouteRoute,
 } as any)
+const CompanyShiftAssignmentsIndexRoute =
+  CompanyShiftAssignmentsIndexRouteImport.update({
+    id: "/shift-assignments/",
+    path: "/shift-assignments/",
+    getParentRoute: () => CompanyRouteRoute,
+  } as any)
 const CompanySetupIndexRoute = CompanySetupIndexRouteImport.update({
   id: "/setup/",
   path: "/setup/",
@@ -450,6 +457,7 @@ export interface FileRoutesByFullPath {
   "/company/profile/": typeof CompanyProfileIndexRoute
   "/company/roles/": typeof CompanyRolesIndexRoute
   "/company/setup/": typeof CompanySetupIndexRoute
+  "/company/shift-assignments/": typeof CompanyShiftAssignmentsIndexRoute
   "/company/shifts/": typeof CompanyShiftsIndexRoute
   "/platform/access-requests/": typeof PlatformAccessRequestsIndexRoute
   "/platform/announcements/": typeof PlatformAnnouncementsIndexRoute
@@ -514,6 +522,7 @@ export interface FileRoutesByTo {
   "/company/profile": typeof CompanyProfileIndexRoute
   "/company/roles": typeof CompanyRolesIndexRoute
   "/company/setup": typeof CompanySetupIndexRoute
+  "/company/shift-assignments": typeof CompanyShiftAssignmentsIndexRoute
   "/company/shifts": typeof CompanyShiftsIndexRoute
   "/platform/access-requests": typeof PlatformAccessRequestsIndexRoute
   "/platform/announcements": typeof PlatformAnnouncementsIndexRoute
@@ -581,6 +590,7 @@ export interface FileRoutesById {
   "/company/profile/": typeof CompanyProfileIndexRoute
   "/company/roles/": typeof CompanyRolesIndexRoute
   "/company/setup/": typeof CompanySetupIndexRoute
+  "/company/shift-assignments/": typeof CompanyShiftAssignmentsIndexRoute
   "/company/shifts/": typeof CompanyShiftsIndexRoute
   "/platform/access-requests/": typeof PlatformAccessRequestsIndexRoute
   "/platform/announcements/": typeof PlatformAnnouncementsIndexRoute
@@ -649,6 +659,7 @@ export interface FileRouteTypes {
     | "/company/profile/"
     | "/company/roles/"
     | "/company/setup/"
+    | "/company/shift-assignments/"
     | "/company/shifts/"
     | "/platform/access-requests/"
     | "/platform/announcements/"
@@ -713,6 +724,7 @@ export interface FileRouteTypes {
     | "/company/profile"
     | "/company/roles"
     | "/company/setup"
+    | "/company/shift-assignments"
     | "/company/shifts"
     | "/platform/access-requests"
     | "/platform/announcements"
@@ -779,6 +791,7 @@ export interface FileRouteTypes {
     | "/company/profile/"
     | "/company/roles/"
     | "/company/setup/"
+    | "/company/shift-assignments/"
     | "/company/shifts/"
     | "/platform/access-requests/"
     | "/platform/announcements/"
@@ -1056,6 +1069,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof CompanyShiftsIndexRouteImport
       parentRoute: typeof CompanyRouteRoute
     }
+    "/company/shift-assignments/": {
+      id: "/company/shift-assignments/"
+      path: "/shift-assignments"
+      fullPath: "/company/shift-assignments/"
+      preLoaderRoute: typeof CompanyShiftAssignmentsIndexRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
     "/company/setup/": {
       id: "/company/setup/"
       path: "/setup"
@@ -1294,6 +1314,7 @@ interface CompanyRouteRouteChildren {
   CompanyProfileIndexRoute: typeof CompanyProfileIndexRoute
   CompanyRolesIndexRoute: typeof CompanyRolesIndexRoute
   CompanySetupIndexRoute: typeof CompanySetupIndexRoute
+  CompanyShiftAssignmentsIndexRoute: typeof CompanyShiftAssignmentsIndexRoute
   CompanyShiftsIndexRoute: typeof CompanyShiftsIndexRoute
   CompanyEmailTemplatesIndexRoute: typeof CompanyEmailTemplatesIndexRoute
   CompanyMeProfileIndexRoute: typeof CompanyMeProfileIndexRoute
@@ -1319,6 +1340,7 @@ const CompanyRouteRouteChildren: CompanyRouteRouteChildren = {
   CompanyProfileIndexRoute: CompanyProfileIndexRoute,
   CompanyRolesIndexRoute: CompanyRolesIndexRoute,
   CompanySetupIndexRoute: CompanySetupIndexRoute,
+  CompanyShiftAssignmentsIndexRoute: CompanyShiftAssignmentsIndexRoute,
   CompanyShiftsIndexRoute: CompanyShiftsIndexRoute,
   CompanyEmailTemplatesIndexRoute: CompanyEmailTemplatesIndexRoute,
   CompanyMeProfileIndexRoute: CompanyMeProfileIndexRoute,
