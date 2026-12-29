@@ -20,6 +20,9 @@
     "company.branch.deleted",
     "company.branch.time_zone_changed",
     "company.branch.updated",
+    "company.day_change.added",
+    "company.day_change.cancelled",
+    "company.day_change.replaced",
     "company.department.created",
     "company.department.deleted",
     "company.department.updated",
@@ -133,6 +136,9 @@
     "field.country",
     "field.current",
     "field.cycleStartsOn",
+    "field.date",
+    "field.day",
+    "field.dayChangePublicId",
     "field.days",
     "field.deliveryPublicId",
     "field.department",
@@ -296,6 +302,11 @@
       "COMPANY",
       "PLATFORM",
       "READ"
+    ],
+    "source": [
+      "DAY_CHANGE",
+      "NONE",
+      "SHIFT"
     ],
     "status": [
       "COMPLETED",

@@ -16,13 +16,20 @@ import { operation as resumeSending } from "@/generated/platform/post-api-v1-pla
 import { operation as testSend } from "@/generated/platform/post-api-v1-platform-emails-test-send";
 import { operation as updateNotificationRouting } from "@/generated/platform/put-api-v1-platform-notification-settings-typekey";
 
+type InferredAuditTrail = typeof auditTrail;
+/** A name for the audit trail's type, which is too long for the compiler to write out. */
+interface AuditTrailOperation extends InferredAuditTrail {
+  readonly key: string;
+}
+const namedAuditTrail: AuditTrailOperation = auditTrail;
+
 /** Generated Platform communications, announcements, email and audit operations. Pages own their workflows. */
 export const platformCommunicationsOperations = {
   announcements,
   createAnnouncement,
   notificationSettings,
   updateNotificationRouting,
-  auditTrail,
+  auditTrail: namedAuditTrail,
   auditActors,
   emailTypes,
   emailType,

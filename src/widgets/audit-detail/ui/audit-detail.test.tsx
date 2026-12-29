@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it } from "bun:test";
 
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 
 import { usePreferencesStore } from "@/shared/config";
-import { i18next } from "@/shared/i18n";
+import { i18next, type SupportedLocale } from "@/shared/i18n";
+import { formatCalendarDate } from "@/shared/lib/format-date";
 
 import { AuditDetail } from "./audit-detail";
 
@@ -15,6 +16,69 @@ const baseProps = {
   eventKey: "user.lifecycle.updated",
   eventVersion: 1,
 };
+
+const morningShift = [{ start: "08:00", end: "16:00" }];
+const onsiteDay = { kind: "onsite", periods: morningShift };
+const hours = (day: object) => ({ days: [day, { kind: "off" }], worksOnHolidays: false });
+const assigned = {
+  shiftPublicId: "0d6c1f0e-1111-4c22-9a33-444455556666",
+  shiftName: "Night",
+  shiftSecondName: null,
+  startsOn: "2027-06-01",
+  endsOn: null,
+  cycleStartsOn: null,
+};
+const dayChange = {
+  dayChangePublicId: "7b0e2a52-7b1d-4a57-9c7b-3f0f3a1c2d4e",
+  date: "2027-06-01",
+  previous: { source: "SHIFT", day: onsiteDay },
+  new: { source: "DAY_CHANGE", day: { kind: "off" } },
+};
+const replacedDayChange = {
+  ...dayChange,
+  previous: { source: "DAY_CHANGE", day: { kind: "off" } },
+  new: { source: "DAY_CHANGE", day: { kind: "remote", periods: morningShift } },
+};
+const hoursChange = {
+  startsOn: "2027-06-01",
+  endsOn: null,
+  previousHours: hours(onsiteDay),
+  newHours: hours({ kind: "remote", periods: morningShift }),
+  replacedHours: [],
+};
+const assignment = {
+  assignmentPublicId: "3c9a7d10-2222-4b11-8c44-555566667777",
+  previous: null,
+  new: assigned,
+  replaced: [],
+};
+
+/** The rows of the payload as read, one string for each label and its value. */
+function readRows(container: HTMLElement) {
+  return [...container.querySelectorAll("[data-audit-renderer] dt")].map(
+    (label) => `${label.textContent}: ${label.nextElementSibling?.textContent}`,
+  );
+}
+
+async function renderIn(
+  locale: SupportedLocale,
+  eventKey: string,
+  details: Record<string, unknown>,
+) {
+  usePreferencesStore.setState({ locale, displayTimeZone: "America/New_York" });
+  await i18next.changeLanguage(locale);
+  const view = render(
+    <AuditDetail
+      {...baseProps}
+      targets={[]}
+      locale={locale}
+      eventKey={eventKey}
+      details={details}
+    />,
+  );
+  await screen.findByText(locale === "en" ? "What changed" : i18next.t("audit:chrome.whatChanged"));
+  return view;
+}
 
 describe("AuditDetail", () => {
   const displayTimeZone = usePreferencesStore.getState().displayTimeZone;
@@ -100,6 +164,200 @@ describe("AuditDetail", () => {
     );
     expect(value).toHaveTextContent(shown);
     expect(container).not.toHaveTextContent("Unable to display value");
+  });
+
+  /**
+   * @given A Day Change, a change of Shift hours or a Shift assignment, as recorded.
+   * @when It is read in either language by someone behind UTC.
+   * @then Nested values read as labelled words, hours and the recorded days, with no code left.
+   */
+  it.each([
+    [
+      "en",
+      "company.day_change.added",
+      dayChange,
+      ["Date: 1 Jun 2027", "Previous: On site · 08:00–16:00 · Shift", "New: Day off · Day change"],
+    ],
+    [
+      "ar",
+      "company.day_change.added",
+      dayChange,
+      [
+        `التاريخ: ${formatCalendarDate("2027-06-01", "ar")}`,
+        "السابق: من المقر · 08:00–16:00 · الوردية",
+        "الجديد: راحة · تغيير لهذا اليوم",
+      ],
+    ],
+    [
+      "en",
+      "company.day_change.replaced",
+      replacedDayChange,
+      ["Previous: Day off · Day change", "New: Remote · 08:00–16:00 · Day change"],
+    ],
+    [
+      "ar",
+      "company.day_change.replaced",
+      replacedDayChange,
+      ["السابق: راحة · تغيير لهذا اليوم", "الجديد: عن بُعد · 08:00–16:00 · تغيير لهذا اليوم"],
+    ],
+    [
+      "en",
+      "company.shift.hours_changed",
+      hoursChange,
+      [
+        "Starts on: 1 Jun 2027",
+        "Last day: None",
+        "Days: On site · 08:00–16:00Day off",
+        "Days: Remote · 08:00–16:00Day off",
+        "Works on holidays: No",
+        "Replaced hours: None",
+      ],
+    ],
+    [
+      "ar",
+      "company.shift.hours_changed",
+      hoursChange,
+      [
+        `تبدأ في: ${formatCalendarDate("2027-06-01", "ar")}`,
+        "الأيام: من المقر · 08:00–16:00راحة",
+        "الأيام: عن بُعد · 08:00–16:00راحة",
+      ],
+    ],
+    [
+      "en",
+      "company.shift_assignment.assigned",
+      assignment,
+      ["Previous: None", "Shift name: Night", "Starts on: 1 Jun 2027", "Replaced: None"],
+    ],
+    [
+      "ar",
+      "company.shift_assignment.assigned",
+      assignment,
+      ["اسم الوردية: Night", `تبدأ في: ${formatCalendarDate("2027-06-01", "ar")}`],
+    ],
+  ] as const)("reads %s %s", async (locale, eventKey, details, rows) => {
+    const { container } = await renderIn(locale, eventKey, details);
+
+    expect(readRows(container)).toEqual(expect.arrayContaining([...rows]));
+    const read = container.querySelector("[data-audit-renderer] dl")?.textContent;
+    expect(read).not.toContain(i18next.t("audit:chrome.unableToDisplay"));
+    expect(read).not.toMatch(/field\.|enum\.|DAY_CHANGE|SHIFT|NONE|\d{4}-\d{2}-\d{2}(?!-)/);
+  });
+
+  /**
+   * @given A day with hours, read in Arabic.
+   * @when Its range is shown.
+   * @then The range keeps its left-to-right order.
+   */
+  it("keeps a range of hours left to right in Arabic", async () => {
+    const { container } = await renderIn("ar", "company.day_change.added", dayChange);
+
+    expect(container.querySelector('bdi[dir="ltr"]')).toHaveTextContent("08:00–16:00");
+  });
+
+  /**
+   * @given A Lead recorded with a source typed as free text.
+   * @when It is read in either language.
+   * @then The source reads exactly as it was recorded.
+   */
+  it.each(["en", "ar"] as const)("shows a free-text source as recorded (%s)", async (locale) => {
+    await renderIn(locale, "lead.lifecycle.created", { source: "CRM", status: "PENDING" });
+
+    expect(screen.getByText("CRM")).toBeInTheDocument();
+  });
+
+  /**
+   * @given An event recording lists of permissions and role IDs.
+   * @when It is read.
+   * @then Every entry is listed.
+   */
+  it("lists recorded lists entry by entry", async () => {
+    const roleId = "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6";
+    const { container } = await renderIn("en", "platform.role.updated", {
+      addedActions: ["plans:read", "plans:manage"],
+      removedActions: [],
+      rolePublicIds: [roleId],
+    });
+
+    expect(readRows(container)).toEqual([
+      "Added permissions: plans:readplans:manage",
+      "Removed permissions: None",
+      `Roles: ${roleId}`,
+    ]);
+  });
+
+  /**
+   * @given A Platform User's profile change, recording the names of the changed profile fields.
+   * @when It is read in either language.
+   * @then Each field is named in words.
+   */
+  it.each([
+    [
+      "en",
+      [
+        "First name",
+        "Last name",
+        "Staff code",
+        "Job title",
+        "Team",
+        "Start date",
+        "Language code",
+        "Time zone",
+        "Photo",
+      ],
+    ],
+    [
+      "ar",
+      [
+        "الاسم الأول",
+        "اسم العائلة",
+        "رمز الموظف",
+        "المسمى الوظيفي",
+        "الفريق",
+        "تاريخ البدء",
+        "رمز اللغة",
+        "المنطقة الزمنية",
+        "الصورة",
+      ],
+    ],
+  ] as const)("names the changed profile fields in %s", async (locale, words) => {
+    const { container } = await renderIn(locale, "platform.user.profile-updated", {
+      fields: [
+        "firstName",
+        "lastName",
+        "staffCode",
+        "jobTitle",
+        "team",
+        "startedAt",
+        "locale",
+        "timezone",
+        "photoUrl",
+      ],
+    });
+
+    await waitFor(() =>
+      expect([...container.querySelectorAll("li")].map((item) => item.textContent)).toEqual([
+        ...words,
+      ]),
+    );
+  });
+
+  /**
+   * @given A day whose hours end on the following day.
+   * @when It is read in either language.
+   * @then The range says it ends the next day.
+   */
+  it.each([
+    ["en", "New: On site · 22:00–06:00, ends the next day · Day change"],
+    ["ar", "الجديد: من المقر · 22:00–06:00، تنتهي في اليوم التالي · تغيير لهذا اليوم"],
+  ] as const)("says an overnight range ends the next day in %s", async (locale, row) => {
+    const night = { kind: "onsite", periods: [{ start: "22:00", end: "06:00" }] };
+    const { container } = await renderIn(locale, "company.day_change.added", {
+      ...dayChange,
+      new: { source: "DAY_CHANGE", day: night },
+    });
+
+    await waitFor(() => expect(readRows(container)).toContain(row));
   });
 
   it("dispatches field diffs by payload shape", () => {

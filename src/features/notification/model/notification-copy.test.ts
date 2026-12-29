@@ -45,6 +45,8 @@ const SAMPLE_PARAMS: Record<string, Record<string, unknown>> = {
   "company.shift-change-cancelled": { date: "2027-06-01" },
   "company.shift-hours-changed": { shiftName: "Night", date: "2027-06-01" },
   "company.report-schedule-changed": { date: "2027-06-01" },
+  "company.day-changed": { date: "2027-06-01" },
+  "company.report-day-changed": { date: "2027-06-01" },
   "company.reports-schedules-changed": { date: "2027-06-01", count: 3 },
 };
 
@@ -134,7 +136,7 @@ describe("resolveNotificationCopy", () => {
   /**
    * @given A schedule notice carrying the params the backend declares for its type.
    * @when It is read in each language.
-   * @then It says what changes, with every date written in the reader's locale.
+   * @then It says what changes or changed, with every date written in the reader's locale.
    */
   it.each([
     [
@@ -194,6 +196,22 @@ describe("resolveNotificationCopy", () => {
         body: `تتغيّر جداول 3 موظفين يتبعونك اعتبارًا من ${arabicStart}.`,
       },
     ],
+    [
+      "company.day-changed",
+      { title: "Your schedule changed", body: "Your schedule for 1 Jun 2027 changed." },
+      { title: "تغيّر جدولك", body: `تغيّر جدولك ليوم ${arabicStart}.` },
+    ],
+    [
+      "company.report-day-changed",
+      {
+        title: "A report's schedule changed",
+        body: "The schedule of someone who reports to you changed for 1 Jun 2027.",
+      },
+      {
+        title: "تغيّر جدول موظف يتبعك",
+        body: `تغيّر جدول موظف يتبعك ليوم ${arabicStart}.`,
+      },
+    ],
   ])("words %s in both languages", (typeKey, english, arabic) => {
     expect(copyFor(typeKey, "en")).toEqual(english);
     expect(copyFor(typeKey, "ar")).toEqual(arabic);
@@ -251,7 +269,7 @@ describe("resolveNotificationCopy", () => {
   /**
    * @given A schedule notice, and no page showing a Schedule.
    * @when Its click-through is looked up.
-   * @then There is none, including the notice about one report.
+   * @then There is none, including for the notices about one report.
    */
   it("gives schedule notices no click-through", () => {
     const scheduleTypes = [
@@ -261,6 +279,8 @@ describe("resolveNotificationCopy", () => {
       "company.shift-hours-changed",
       "company.report-schedule-changed",
       "company.reports-schedules-changed",
+      "company.day-changed",
+      "company.report-day-changed",
     ];
 
     for (const typeKey of scheduleTypes) {

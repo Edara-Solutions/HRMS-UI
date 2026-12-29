@@ -39,6 +39,7 @@
   "field.startedAt": "Start date",
   "field.locale": "Language code",
   "field.timezone": "Time zone",
+  "field.photoUrl": "Photo",
   "field.roleName": "Role name",
   "field.roleDescription": "Description",
   "roster.title": "Platform people",

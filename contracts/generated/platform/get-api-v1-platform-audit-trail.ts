@@ -44,6 +44,9 @@ export const requestSchema = z
               z.literal("company.shift.hours_cancelled"),
               z.literal("company.shift_assignment.assigned"),
               z.literal("company.shift_assignment.cancelled"),
+              z.literal("company.day_change.added"),
+              z.literal("company.day_change.replaced"),
+              z.literal("company.day_change.cancelled"),
               z.literal("company.lifecycle.created"),
               z.literal("company.lifecycle.updated"),
               z.literal("company.lifecycle.deleted"),
@@ -2016,6 +2019,387 @@ export const responseSchemas = {
                       .strict(),
                     z.null(),
                   ]),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.day_change.added"),
+              eventVersion: z.literal(1),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  dayChangePublicId: z.string().uuid(),
+                  date: z.string(),
+                  previous: z
+                    .object({
+                      source: z.union([
+                        z.literal("DAY_CHANGE"),
+                        z.literal("SHIFT"),
+                        z.literal("NONE"),
+                      ]),
+                      day: z.union([
+                        z.union([
+                          z.object({ kind: z.literal("off") }).strict(),
+                          z
+                            .object({
+                              kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                              periods: z
+                                .array(
+                                  z
+                                    .object({
+                                      start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                      end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                    })
+                                    .strict(),
+                                )
+                                .min(1)
+                                .max(2),
+                            })
+                            .strict(),
+                        ]),
+                        z.null(),
+                      ]),
+                    })
+                    .strict(),
+                  new: z
+                    .object({
+                      source: z.union([
+                        z.literal("DAY_CHANGE"),
+                        z.literal("SHIFT"),
+                        z.literal("NONE"),
+                      ]),
+                      day: z.union([
+                        z.union([
+                          z.object({ kind: z.literal("off") }).strict(),
+                          z
+                            .object({
+                              kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                              periods: z
+                                .array(
+                                  z
+                                    .object({
+                                      start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                      end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                    })
+                                    .strict(),
+                                )
+                                .min(1)
+                                .max(2),
+                            })
+                            .strict(),
+                        ]),
+                        z.null(),
+                      ]),
+                    })
+                    .strict(),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.day_change.replaced"),
+              eventVersion: z.literal(1),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  dayChangePublicId: z.string().uuid(),
+                  date: z.string(),
+                  previous: z
+                    .object({
+                      source: z.union([
+                        z.literal("DAY_CHANGE"),
+                        z.literal("SHIFT"),
+                        z.literal("NONE"),
+                      ]),
+                      day: z.union([
+                        z.union([
+                          z.object({ kind: z.literal("off") }).strict(),
+                          z
+                            .object({
+                              kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                              periods: z
+                                .array(
+                                  z
+                                    .object({
+                                      start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                      end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                    })
+                                    .strict(),
+                                )
+                                .min(1)
+                                .max(2),
+                            })
+                            .strict(),
+                        ]),
+                        z.null(),
+                      ]),
+                    })
+                    .strict(),
+                  new: z
+                    .object({
+                      source: z.union([
+                        z.literal("DAY_CHANGE"),
+                        z.literal("SHIFT"),
+                        z.literal("NONE"),
+                      ]),
+                      day: z.union([
+                        z.union([
+                          z.object({ kind: z.literal("off") }).strict(),
+                          z
+                            .object({
+                              kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                              periods: z
+                                .array(
+                                  z
+                                    .object({
+                                      start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                      end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                    })
+                                    .strict(),
+                                )
+                                .min(1)
+                                .max(2),
+                            })
+                            .strict(),
+                        ]),
+                        z.null(),
+                      ]),
+                    })
+                    .strict(),
+                })
+                .strict(),
+              recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),
+              recordedAt: z.string().datetime({ offset: true }),
+            })
+            .strict(),
+          z
+            .object({
+              eventType: z.literal("company.day_change.cancelled"),
+              eventVersion: z.literal(1),
+              occurredAt: z.string().datetime({ offset: true }),
+              scope: z.literal("COMPANY"),
+              companyPublicId: z.string().uuid(),
+              outcome: z.union([z.literal("SUCCESS"), z.literal("FAILURE")]),
+              actor: z.union([
+                z
+                  .object({
+                    kind: z.literal("USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("PLATFORM_USER"),
+                    publicId: z.string().uuid(),
+                    name: z.union([z.string(), z.null()]),
+                  })
+                  .strict(),
+                z
+                  .object({
+                    kind: z.literal("SYSTEM"),
+                    component: z.union([
+                      z.literal("EMAIL_WORKER"),
+                      z.literal("SCHEDULER"),
+                      z.literal("SCRIPT"),
+                    ]),
+                  })
+                  .strict(),
+                z.object({ kind: z.literal("ANONYMOUS") }).strict(),
+                z.object({ kind: z.literal("ATTRIBUTION_FAILED") }).strict(),
+                z.object({ kind: z.literal("ERASED_USER") }).strict(),
+              ]),
+              traceId: z.union([z.string(), z.null()]),
+              origin: z
+                .object({
+                  ip: z.union([z.string(), z.null()]),
+                  userAgent: z.union([z.string(), z.null()]),
+                  country: z.union([z.string(), z.null()]),
+                  city: z.union([z.string(), z.null()]),
+                })
+                .strict(),
+              targets: z.array(
+                z
+                  .object({
+                    targetType: z.string(),
+                    publicId: z.string(),
+                    name: z.union([z.string(), z.null()]).optional(),
+                  })
+                  .strict(),
+              ),
+              details: z
+                .object({
+                  dayChangePublicId: z.string().uuid(),
+                  date: z.string(),
+                  previous: z
+                    .object({
+                      source: z.union([
+                        z.literal("DAY_CHANGE"),
+                        z.literal("SHIFT"),
+                        z.literal("NONE"),
+                      ]),
+                      day: z.union([
+                        z.union([
+                          z.object({ kind: z.literal("off") }).strict(),
+                          z
+                            .object({
+                              kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                              periods: z
+                                .array(
+                                  z
+                                    .object({
+                                      start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                      end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                    })
+                                    .strict(),
+                                )
+                                .min(1)
+                                .max(2),
+                            })
+                            .strict(),
+                        ]),
+                        z.null(),
+                      ]),
+                    })
+                    .strict(),
+                  new: z
+                    .object({
+                      source: z.union([
+                        z.literal("DAY_CHANGE"),
+                        z.literal("SHIFT"),
+                        z.literal("NONE"),
+                      ]),
+                      day: z.union([
+                        z.union([
+                          z.object({ kind: z.literal("off") }).strict(),
+                          z
+                            .object({
+                              kind: z.union([z.literal("onsite"), z.literal("remote")]),
+                              periods: z
+                                .array(
+                                  z
+                                    .object({
+                                      start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                      end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+                                    })
+                                    .strict(),
+                                )
+                                .min(1)
+                                .max(2),
+                            })
+                            .strict(),
+                        ]),
+                        z.null(),
+                      ]),
+                    })
+                    .strict(),
                 })
                 .strict(),
               recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),

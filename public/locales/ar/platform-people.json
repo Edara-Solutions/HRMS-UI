@@ -39,6 +39,7 @@
   "field.startedAt": "تاريخ البدء",
   "field.locale": "رمز اللغة",
   "field.timezone": "المنطقة الزمنية",
+  "field.photoUrl": "الصورة",
   "field.roleName": "اسم الدور",
   "field.roleDescription": "الوصف",
   "roster.title": "فريق المنصة",

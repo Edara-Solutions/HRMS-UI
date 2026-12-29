@@ -3,6 +3,8 @@ import { type AuditTranslate, humanizeAuditKey } from "@/features/audit-filters"
 import { auditEnumFields } from "./audit-enum-fields";
 
 const enumFields = new Set(auditEnumFields);
+// Closed in some events and typed by a person in others, so an unknown value is not reworded.
+const freeTextFields: ReadonlySet<string> = new Set(["source"]);
 
 /**
  * The authored label for a payload field. The key set is generated from the contract and
@@ -20,8 +22,9 @@ export function isAuditEnumField(field: string): boolean {
 /**
  * The words for a closed-enum value. Values derive — `IN_PROGRESS` reads as "In progress"
  * — so a value the contract adds later never renders as a raw token; the namespace carries
- * an override only where the derived form misleads.
+ * an override only where the derived form misleads. A free-text field keeps it as recorded.
  */
 export function auditEnumLabel(t: AuditTranslate, field: string, value: string): string {
-  return t(`enum.${field}.${value}`, { defaultValue: humanizeAuditKey(value) });
+  const defaultValue = freeTextFields.has(field) ? value : humanizeAuditKey(value);
+  return t(`enum.${field}.${value}`, { defaultValue });
 }

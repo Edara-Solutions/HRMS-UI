@@ -400,5 +400,14 @@
   "field.replaced": "المستبدل",
   "field.shiftName": "اسم الوردية",
   "field.shiftSecondName": "الاسم الثاني للوردية",
-  "field.shiftPublicId": "الوردية"
+  "field.shiftPublicId": "الوردية",
+  "company.day_change.added": "تمت إضافة تغيير ليوم",
+  "company.day_change.replaced": "تم استبدال تغيير يوم",
+  "company.day_change.cancelled": "تم إلغاء تغيير يوم مخطط",
+  "field.date": "التاريخ",
+  "field.day": "اليوم",
+  "field.dayChangePublicId": "تغيير اليوم",
+  "enum.source.DAY_CHANGE": "تغيير لهذا اليوم",
+  "enum.source.SHIFT": "الوردية",
+  "enum.source.NONE": "لا يوجد جدول"
 }
