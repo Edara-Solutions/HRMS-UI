@@ -385,7 +385,7 @@
   "enum.repeats.rotation": "Rotation",
   "company.shift_assignment.assigned": "Shift assigned",
   "company.shift_assignment.cancelled": "Planned shift assignment cancelled",
-  "company.shift_assignment.employment_followed": "Shifts followed a change of employment dates",
+  "company.shift_assignment.employment_followed": "Schedule adjusted to new employment dates",
   "field.assignments": "Shift assignments",
   "field.cancelledDayChanges": "Cancelled day changes",
   "field.cycleStartsOn": "Cycle starts on",

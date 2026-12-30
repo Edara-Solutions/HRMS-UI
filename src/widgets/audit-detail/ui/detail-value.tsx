@@ -47,6 +47,9 @@ function findTarget(value: unknown, targets: AuditTarget[]): AuditTarget | undef
 export function DetailValue({ field, value, targets, locale }: DetailValueProps) {
   const { t } = useTranslation(auditNamespace);
 
+  // A last day that is empty says the work goes on.
+  if (field === "endsOn" && value === null) return <span>{t("chrome.noEndDate")}</span>;
+
   if (value === null || value === undefined || value === "") return <NoValue />;
 
   if (typeof value === "boolean") {
@@ -186,7 +189,8 @@ function RecordValue({ value, ...nested }: NestedProps & { value: Record<string,
     <dl className="space-y-1">
       {entries.map(([key, entry]) => {
         const compound = isCompound(entry);
-        const words = emptyWords(value, key, entry);
+        // An assignment recorded with nothing after it was cancelled.
+        const cancelled = key === "new" && entry === null && "assignmentPublicId" in value;
         return (
           <div key={key} className={compound ? "space-y-1" : "flex flex-wrap gap-x-2"}>
             <dt className="text-[12px] font-medium text-[var(--color-text-muted)]">
@@ -197,8 +201,8 @@ function RecordValue({ value, ...nested }: NestedProps & { value: Record<string,
                 compound ? "border-s border-[var(--color-border)] ps-3" : "min-w-0 break-words"
               }
             >
-              {words ? (
-                <span>{t(words)}</span>
+              {cancelled ? (
+                <span>{t("chrome.cancelled")}</span>
               ) : (
                 <DetailValue field={key} value={entry} {...nested} />
               )}
@@ -208,13 +212,6 @@ function RecordValue({ value, ...nested }: NestedProps & { value: Record<string,
       })}
     </dl>
   );
-}
-
-/** What an empty value of a recorded assignment says, where "none" would not tell. */
-function emptyWords(record: Record<string, unknown>, key: string, entry: unknown) {
-  if (entry !== null) return null;
-  if (key === "endsOn") return "chrome.noEndDate";
-  return key === "new" && "assignmentPublicId" in record ? "chrome.cancelled" : null;
 }
 
 /** Whether a value takes lines of its own under its label. */

@@ -224,7 +224,7 @@ describe("AuditDetail", () => {
       hoursChange,
       [
         "Starts on: 1 Jun 2027",
-        "Last day: None",
+        "Last day: No end date",
         "Days: On site · 08:00–16:00Day off",
         "Days: Remote · 08:00–16:00Day off",
         "Works on holidays: No",
@@ -270,14 +270,14 @@ describe("AuditDetail", () => {
   it.each([
     [
       "en",
-      "Shifts followed a change of employment dates",
+      "Schedule adjusted to new employment dates",
       ["Shift assignments", "Cancelled day changes"],
       ["Last day: No end date", "New: Cancelled", "Shift name: Night", "Last day: 31 Mar 2027"],
     ],
     [
       "ar",
-      "عُدّلت الورديات تبعًا لتغيّر تواريخ التوظيف",
-      ["تعيينات الورديات", "تغييرات الأيام الملغاة"],
+      "عُدّل جدول العمل تبعًا لتغيّر تواريخ التوظيف",
+      ["تعيينات الورديات", "تغييرات يومية أُلغيت"],
       [
         "آخر يوم: بلا تاريخ انتهاء",
         "الجديد: أُلغي",
