@@ -71,6 +71,8 @@ export type RefusalReason =
   | "left"
   | "deletedShift"
   | "date"
+  /** It would give them two work periods at once. */
+  | "clash"
   | "notFound"
   | "conflict"
   | "other";
@@ -96,6 +98,8 @@ export function readRefusal(
   if (error.status === 404) return { field: "form", reason: "notFound" };
   if (error.status === 409) return { field: "form", reason: "conflict" };
   const fields = error.invalidParams.map((path) => path.replace(/^\//, ""));
+  if (error.code === "WORK_PERIODS_CLASH")
+    return { field: fields.includes("endsOn") ? "to" : "from", reason: "clash" };
   if (fields.includes("startsOn")) {
     const reason =
       startsOn < today

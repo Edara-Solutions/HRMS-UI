@@ -472,6 +472,31 @@ describe("Assigning one person", () => {
   });
 
   /**
+   * @given A first or a last day that would give them overlapping work.
+   * @when The preview refuses it.
+   * @then That day's field says it would overlap, and nothing can be saved.
+   */
+  it.each(["startsOn", "endsOn"])("says at %s that the work would overlap", async (field) => {
+    const { network } = renderPage();
+    network.on(PREVIEW, () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: [field], code: "WORK_PERIODS_CLASH" }),
+    }));
+    const panel = await choose("Omar Nabil");
+    await chooseShift(panel, /Night/);
+    if (field === "endsOn") {
+      press("Only for a while", panel);
+      await pickDate("From date", 1, /^Sunday,? 3 January 2027$/);
+      await pickDate("To date", 0, /^Saturday,? 9 January 2027$/);
+    }
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(
+      "This would overlap other work they have.",
+    );
+    expect(saveButton()).toBeDisabled();
+  });
+
+  /**
    * @given Someone listed under "No schedule".
    * @when They are assigned a Shift and so leave that list.
    * @then The message saying so takes the focus.

@@ -27,7 +27,7 @@ describe("sidebar group map", () => {
    * @given A Company Owner.
    * @when The sidebar groups are built.
    * @then Every Company workflow sits in its agreed group.
-   * @reviewed 3f7131f9c72ce22a9ec60a32
+   * @reviewed 438acf1739a1b2187cf88db9
    */
   it("places the Owner's Company workflows in the agreed groups with dev labels", () => {
     expect(outline(buildNavGroups(company([], true), "en"))).toEqual([

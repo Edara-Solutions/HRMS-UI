@@ -8643,7 +8643,7 @@ export const responseSchemas = {
                           })
                           .strict(),
                       )
-                      .max(1),
+                      .max(2),
                   })
                   .strict(),
                 recordingBinding: z.union([z.literal("TRANSACTIONAL"), z.literal("STANDALONE")]),

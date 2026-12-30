@@ -78,6 +78,7 @@ export function AssignPanel(props: AssignPanelProps) {
   const refusal = body ? readRefusal(error, { today, hireDate }, body, hasLeft) : null;
   const refusedStart =
     error instanceof OperationRefusal &&
+    error.code !== "WORK_PERIODS_CLASH" &&
     error.invalidParams.some((path) => path.replace(/^\//, "") === "startsOn")
       ? error
       : null;

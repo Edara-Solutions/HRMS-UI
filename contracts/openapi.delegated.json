@@ -48000,7 +48000,7 @@
                           }
                         },
                         "replaced": {
-                          "maxItems": 1,
+                          "maxItems": 2,
                           "type": "array",
                           "items": {
                             "additionalProperties": false,

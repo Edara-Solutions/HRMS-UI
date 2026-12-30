@@ -112,6 +112,12 @@
     "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
   },
   {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview",
+    "audience": "company",
+    "headless": true,
+    "reason": "Assigning an employee's Shift has no page yet."
+  },
+  {
     "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
     "audience": "company",
     "headless": true,
