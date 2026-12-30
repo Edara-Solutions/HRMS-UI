@@ -337,6 +337,29 @@ describe("Before saving for many", () => {
   });
 });
 
+describe("A portal older than the server", () => {
+  /**
+   * @given An answer for many that is outside the contract.
+   * @when The preview is read, in either language.
+   * @then It asks for the page to be refreshed and offers nothing that cannot help.
+   */
+  it("asks for a refresh when the preview for many is outside the contract", async () => {
+    const { network } = renderMany();
+    network.on(PREVIEW_MANY, () => ({ status: 200, body: {} }));
+    await tick("Omar Nabil", "Mona Hassan");
+    const panel = openMany(2);
+    await chooseShift(panel, /Night/);
+
+    await reads("Refresh the page and try again.");
+    expect(within(panel).queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: /^Assign Shift to/ })).toBeDisabled();
+
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    await waitFor(() => expect(panel).toHaveTextContent("حدّث الصفحة ثم حاول مرة أخرى."));
+  });
+});
+
 describe("When nothing would change", () => {
   /**
    * @given Everyone chosen already has the Shift.

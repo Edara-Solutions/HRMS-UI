@@ -55,6 +55,7 @@
   "panel.what": "What will happen",
   "panel.checking": "Checking this change…",
   "panel.checkFailed": "Could not check this change. Try again.",
+  "panel.checkOutdated": "Could not check this change. Refresh the page and try again.",
   "panel.saveFailed": "The Shift was not saved. Try again.",
   "effect.from": "{{name}} works {{shift}} from {{date}}.",
   "effect.span": "{{name}} works {{shift}} from {{from}} to {{to}}.",

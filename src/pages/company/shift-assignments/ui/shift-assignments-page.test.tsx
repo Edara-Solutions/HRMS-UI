@@ -441,6 +441,26 @@ describe("Assigning one person", () => {
   });
 
   /**
+   * @given A portal older than the server, whose answer is outside its contract.
+   * @when The preview is read, in either language.
+   * @then It asks for the page to be refreshed and offers nothing that cannot help.
+   */
+  it("asks for a refresh when the preview is outside the contract", async () => {
+    const { network } = renderPage();
+    network.on(PREVIEW, () => ({ status: 200, body: {} }));
+    const panel = await choose("Omar Nabil");
+    await chooseShift(panel, /Night/);
+
+    await says("Refresh the page and try again.");
+    expect(within(panel).queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    await waitFor(() => expect(panel).toHaveTextContent("حدّث الصفحة ثم حاول مرة أخرى."));
+  });
+
+  /**
    * @given A refusal about the first day or the last day.
    * @when The preview answers it.
    * @then It is said in words at that field, and what was chosen stays.
