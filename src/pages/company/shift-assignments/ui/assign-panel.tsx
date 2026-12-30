@@ -1,10 +1,9 @@
-import { useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { X } from "lucide-react";
-import { type KeyboardEvent, useEffect, useRef } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { companyShiftsQuery, Problem, useShiftWords, WhenFields } from "@/features/company-shifts";
-import { companyAccessPolicyQuery, OperationRefusal, useCompanyAccess } from "@/shared/api";
+import { OperationRefusal, useCompanyAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
@@ -19,28 +18,16 @@ import {
   holdsForGood,
   isHiredLater,
   isOnBefore,
+  isUnconfirmed,
   readDraft,
   readRefusal,
   type ScheduledPerson,
 } from "../model/assignment";
 import { CurrentWork } from "./current-work";
 import { EffectSummary } from "./effect-summary";
+import { PanelShell } from "./panel-shell";
 import { ShiftChoice } from "./shift-choice";
-import { COVERS_PAGE, useCoversPage } from "./use-covers-page";
-
-const TABBABLE = 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/** Keeps Tab inside a panel that covers the page. */
-function keepTabInside(event: KeyboardEvent<HTMLElement>) {
-  if (event.key !== "Tab" || !window.matchMedia?.(COVERS_PAGE).matches) return;
-  const items = event.currentTarget.querySelectorAll<HTMLElement>(TABBABLE);
-  const edge = event.shiftKey ? items[0] : items[items.length - 1];
-  const other = event.shiftKey ? items[items.length - 1] : items[0];
-  if (document.activeElement === edge) {
-    event.preventDefault();
-    other?.focus();
-  }
-}
+import { useAssignGate } from "./use-assign-gate";
 
 export interface SaveAttempt {
   body: AssignmentBody;
@@ -60,19 +47,19 @@ interface AssignPanelProps {
 
 export function AssignPanel(props: AssignPanelProps) {
   const { person, draft, onChange, onSave, onClose, saving, failed } = props;
-  const { t } = useTranslation(["shift-assignments", "organization", "people"]);
+  const { t } = useTranslation(["shift-assignments", "organization"]);
   const words = useShiftWords();
   const locale = usePreferencesStore((state) => state.locale);
   const access = useCompanyAccess();
   const queryClient = useQueryClient();
   const identity = access.user?.publicId ?? "";
   const readsShifts = access.availability("GET /api/v1/company/shifts").state === "enabled";
-  const assigns = access.availability("POST /api/v1/company/users/{publicId}/shift-assignments");
+  const operation = "POST /api/v1/company/users/{publicId}/shift-assignments";
+  const assigns = access.availability(operation);
+  const gate = useAssignGate(operation);
   const shifts = useQuery({ ...companyShiftsQuery(identity), enabled: readsShifts });
   const items = shifts.data?.items ?? [];
   const chosen = items.find((shift) => shift.publicId === draft.shiftPublicId);
-  const readingAccess =
-    useIsFetching({ queryKey: companyAccessPolicyQuery(identity).queryKey }) > 0;
   // Read again after a refused first day: their day may have turned, or they may have left.
   const reread = useMutation({ mutationFn: () => readPerson(person) });
   const read = reread.data?.person;
@@ -110,25 +97,6 @@ export function AssignPanel(props: AssignPanelProps) {
       void queryClient.invalidateQueries({ queryKey: companyShiftsQuery(identity).queryKey });
   }, [missing, identity, queryClient]);
 
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    ref.current?.focus({ preventScroll: true });
-  }, []);
-  // A window narrowed beside the panel makes the list inert, and focus left there would be lost.
-  const coversPage = useCoversPage();
-  useEffect(() => {
-    if (coversPage && !ref.current?.contains(document.activeElement))
-      ref.current?.focus({ preventScroll: true });
-  }, [coversPage]);
-
-  function keys(event: KeyboardEvent<HTMLElement>) {
-    // A date picker is drawn outside the panel and closes itself.
-    const inside = event.target instanceof Node && event.currentTarget.contains(event.target);
-    if (!inside || event.defaultPrevented) return;
-    if (event.key === "Escape") onClose();
-    else keepTabInside(event);
-  }
-
   const said = (field: "from" | "to") =>
     refusal?.field === field && !unsure
       ? t(`refusal.${refusal.reason}`, { date: words.date(hireDate) })
@@ -154,20 +122,7 @@ export function AssignPanel(props: AssignPanelProps) {
       : null;
 
   function form() {
-    if (!readsShifts) return <p className="text-sm">{t("panel.shiftsHidden")}</p>;
-    if (assigns.state === "disabled" && assigns.reason === "access-unverified" && readingAccess)
-      return (
-        <output aria-label={t("panel.loading")} className="block">
-          <Skeleton className="h-36 w-full" />
-        </output>
-      );
-    if (assigns.state !== "enabled") {
-      const why =
-        assigns.state === "disabled" && assigns.reason !== "restricted-mode"
-          ? t(`people:restriction.${assigns.reason}`)
-          : t("panel.readOnly");
-      return <p className="text-sm">{why}</p>;
-    }
+    if (gate) return gate;
     if (shifts.isPending) return <Skeleton className="h-36 w-full" />;
     if (shifts.isError)
       return (
@@ -229,7 +184,11 @@ export function AssignPanel(props: AssignPanelProps) {
           </section>
         )}
         {refusal?.field === "form" && !gone && <Problem>{t(`refusal.${refusal.reason}`)}</Problem>}
-        {sameAsSaved && !refusal && <Problem>{t("panel.saveFailed")}</Problem>}
+        {sameAsSaved && !refusal && (
+          <Problem>
+            {t(isUnconfirmed(failed.error) ? "panel.unconfirmed" : "panel.saveFailed")}
+          </Problem>
+        )}
         <div className="space-y-1.5 border-t border-[var(--color-border)] pt-3">
           <Button
             size="block"
@@ -246,30 +205,12 @@ export function AssignPanel(props: AssignPanelProps) {
   }
 
   return (
-    <aside
-      ref={ref}
-      tabIndex={-1}
-      aria-label={title}
-      onKeyDown={keys}
-      className="space-y-4 bg-[var(--color-surface)] p-4 outline-none transition-[opacity,translate] duration-[var(--motion-base)] ease-[var(--motion-easing)] max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-y-auto max-lg:overscroll-contain motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:rounded-[var(--radius-lg)] lg:border lg:border-[var(--color-border)]"
-    >
-      <div className="flex items-start justify-between gap-2">
-        <h2 className="min-w-0 break-words text-base font-semibold">{title}</h2>
-        <Button
-          intent="toggle"
-          iconOnly
-          aria-label={t("panel.close")}
-          disabled={saving}
-          onClick={onClose}
-        >
-          <X aria-hidden="true" size={16} />
-        </Button>
-      </div>
+    <PanelShell title={title} saving={saving} onClose={onClose}>
       <div className="text-[13px] text-[var(--color-text-muted)]">
         {!isHiredLater(person) && <span>{t("panel.now")}: </span>}
         <CurrentWork person={person} />
       </div>
       {form()}
-    </aside>
+    </PanelShell>
   );
 }

@@ -51,6 +51,10 @@ const isCopying = ({ target }: MouseEvent) =>
   window.getSelection()?.type === "Range" &&
   !(target instanceof Element && target.closest("button"));
 
+/** A field on the row, such as its tick, is its own choice. */
+const onField = ({ target }: MouseEvent) =>
+  target instanceof Element && target.closest("input, label") !== null;
+
 export function DataTable<TItem>({
   items,
   columns,
@@ -64,7 +68,7 @@ export function DataTable<TItem>({
   const rowClick = (item: TItem) =>
     onRowClick &&
     ((event: MouseEvent) => {
-      if (!isCopying(event)) onRowClick(item);
+      if (!isCopying(event) && !onField(event)) onRowClick(item);
     });
 
   const table = (

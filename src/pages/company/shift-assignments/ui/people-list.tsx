@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useShiftWords } from "@/features/company-shifts";
@@ -16,9 +17,16 @@ interface PeopleListProps {
   people: ScheduledPerson[];
   chosen: string | undefined;
   onChoose: (person: ScheduledPerson) => void;
+  /** Those ticked, to be assigned together. */
+  ticked: ReadonlyMap<string, ScheduledPerson>;
+  onTick: (people: ScheduledPerson[], on: boolean) => void;
+  /** No tick can be changed for now. */
+  locked: boolean;
 }
 
-export function PeopleList({ people, chosen, onChoose }: PeopleListProps) {
+export function PeopleList({ people, chosen, onChoose, ticked, onTick, locked }: PeopleListProps) {
+  /** Where a range chosen with Shift starts. */
+  const from = useRef<string | null>(null);
   const { t } = useTranslation(["shift-assignments", "organization"]);
   const { date } = useShiftWords();
   const locale = usePreferencesStore((state) => state.locale);
@@ -28,6 +36,47 @@ export function PeopleList({ people, chosen, onChoose }: PeopleListProps) {
     [person.branch, person.department]
       .flatMap((entry) => (entry ? [entryName(entry, locale)] : []))
       .join(t("organization:shifts.listSeparator"));
+
+  function tick(person: ScheduledPerson, on: boolean, range: boolean) {
+    const at = people.indexOf(person);
+    // Only a start that is on this page can be stretched from.
+    const anchor = range ? people.findIndex((item) => item.publicId === from.current) : -1;
+    const start = anchor < 0 ? at : anchor;
+    from.current = person.publicId;
+    onTick(people.slice(Math.min(start, at), Math.max(start, at) + 1), on);
+  }
+
+  const box = (person: ScheduledPerson) => (
+    <label className="-m-2 inline-flex shrink-0 cursor-pointer p-2">
+      <input
+        type="checkbox"
+        aria-label={t("many.tick", { name: person.name })}
+        checked={ticked.has(person.publicId)}
+        disabled={locked}
+        onChange={({ target, nativeEvent }) =>
+          tick(person, target.checked, nativeEvent instanceof MouseEvent && nativeEvent.shiftKey)
+        }
+        className="size-4 accent-[var(--color-primary)]"
+      />
+    </label>
+  );
+
+  const onPage = people.filter((person) => ticked.has(person.publicId)).length;
+  const all = (
+    <label className="-m-2 inline-flex cursor-pointer items-center gap-2 p-2">
+      <input
+        type="checkbox"
+        aria-label={t("many.tickPage")}
+        checked={onPage === people.length}
+        disabled={locked}
+        ref={(input) => {
+          if (input) input.indeterminate = onPage > 0 && onPage < people.length;
+        }}
+        onChange={({ target }) => onTick(people, target.checked)}
+        className="size-4 accent-[var(--color-primary)]"
+      />
+    </label>
+  );
 
   const who = (person: ScheduledPerson) => (
     <div className="min-w-0">
@@ -82,48 +131,58 @@ export function PeopleList({ people, chosen, onChoose }: PeopleListProps) {
   }
 
   return (
-    <DataTable
-      items={people}
-      getRowKey={(person) => person.publicId}
-      minWidth="560px"
-      mobileBreakpoint="xl"
-      onRowClick={onChoose}
-      columns={[
-        { id: "name", header: t("list.name"), cell: who },
-        {
-          id: "current",
-          header: t("list.current"),
-          cell: (person) => <CurrentWork person={person} />,
-        },
-        { id: "until", header: t("list.until"), cell: until },
-        { id: "next", header: t("list.next"), cell: next },
-        {
-          id: "assign",
-          header: <span className="sr-only">{t("list.assign")}</span>,
-          cell: assign,
-          align: "end",
-        },
-      ]}
-      renderMobileItem={(person) => (
-        <div className="space-y-1 p-4 text-[13px] text-[var(--color-text-muted)]">
-          {who(person)}
-          <div>
-            <CurrentWork person={person} />
-          </div>
-          {person.current?.shiftPublicId && (
-            <div className="flex flex-wrap gap-1">
-              <span>{t("list.until")}:</span>
-              {until(person)}
+    <>
+      <div className="flex items-center gap-3 border-b border-[var(--color-border)] px-4 py-2 text-xs text-[var(--color-text-muted)] xl:hidden">
+        {all}
+        <span aria-hidden="true">{t("many.tickPage")}</span>
+      </div>
+      <DataTable
+        items={people}
+        getRowKey={(person) => person.publicId}
+        minWidth="560px"
+        mobileBreakpoint="xl"
+        onRowClick={onChoose}
+        columns={[
+          { id: "tick", header: all, cell: box, className: "w-10" },
+          { id: "name", header: t("list.name"), cell: who },
+          {
+            id: "current",
+            header: t("list.current"),
+            cell: (person) => <CurrentWork person={person} />,
+          },
+          { id: "until", header: t("list.until"), cell: until },
+          { id: "next", header: t("list.next"), cell: next },
+          {
+            id: "assign",
+            header: <span className="sr-only">{t("list.assign")}</span>,
+            cell: assign,
+            align: "end",
+          },
+        ]}
+        renderMobileItem={(person) => (
+          <div className="space-y-1 p-4 text-[13px] text-[var(--color-text-muted)]">
+            <div className="flex items-start gap-3">
+              {box(person)}
+              {who(person)}
             </div>
-          )}
-          {next(person) && (
-            <p>
-              {t("list.next")}: {next(person)}
-            </p>
-          )}
-          <div className="flex justify-end">{assign(person)}</div>
-        </div>
-      )}
-    />
+            <div>
+              <CurrentWork person={person} />
+            </div>
+            {person.current?.shiftPublicId && (
+              <div className="flex flex-wrap gap-1">
+                <span>{t("list.until")}:</span>
+                {until(person)}
+              </div>
+            )}
+            {next(person) && (
+              <p>
+                {t("list.next")}: {next(person)}
+              </p>
+            )}
+            <div className="flex justify-end">{assign(person)}</div>
+          </div>
+        )}
+      />
+    </>
   );
 }

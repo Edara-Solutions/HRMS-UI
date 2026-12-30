@@ -19,6 +19,8 @@ import { operation as updateUsers } from "@/generated/company/patch-api-v1-compa
 import { operation as updateUser } from "@/generated/company/patch-api-v1-company-users-publicid";
 import { operation as createRole } from "@/generated/company/post-api-v1-company-roles";
 import { operation as transferOwnership } from "@/generated/company/post-api-v1-company-roles-transfer-ownership";
+import { operation as bulkAssignShift } from "@/generated/company/post-api-v1-company-shift-assignments-bulk";
+import { operation as previewBulkShiftAssignment } from "@/generated/company/post-api-v1-company-shift-assignments-bulk-preview";
 import { operation as createUser } from "@/generated/company/post-api-v1-company-users";
 import { operation as createUsers } from "@/generated/company/post-api-v1-company-users-bulk";
 import { operation as reissueInvitation } from "@/generated/company/post-api-v1-company-users-publicid-invitation";
@@ -59,4 +61,6 @@ export const companyPeopleOperations = {
   peopleSchedules,
   previewShiftAssignment,
   assignShift,
+  previewBulkShiftAssignment,
+  bulkAssignShift,
 };
