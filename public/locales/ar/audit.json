@@ -414,5 +414,8 @@
   "field.dayChangePublicId": "تغيير اليوم",
   "enum.source.DAY_CHANGE": "تغيير لهذا اليوم",
   "enum.source.SHIFT": "الوردية",
-  "enum.source.NONE": "لا يوجد جدول"
+  "enum.source.NONE": "لا يوجد جدول",
+  "company.shift_assignment.corrected": "صُححت إسنادات ورديات سابقة",
+  "company.day_change.corrected": "صُحح يوم سابق",
+  "field.replacedPublicId": "السجل المستبدل"
 }

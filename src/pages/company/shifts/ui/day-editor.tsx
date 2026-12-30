@@ -3,11 +3,10 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import type { DayKind, Period } from "@/features/company-shifts";
-import { useShiftWords } from "@/features/company-shifts";
+import { PeriodFields, useShiftWords } from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
 import { About } from "./about";
-import { PeriodFields } from "./period-fields";
 
 const kinds = ["onsite", "remote", "off"] as const;
 

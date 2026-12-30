@@ -126,6 +126,8 @@ export interface CalendarGridProps {
   nextMonthLabel?: string;
   /** The earliest day that can be chosen, as "YYYY-MM-DD". */
   min?: string;
+  /** The latest day that can be chosen, as "YYYY-MM-DD". */
+  max?: string;
   /** The first column of a week. */
   weekStartsOn?: WeekStart;
 }
@@ -141,6 +143,7 @@ export function CalendarGrid({
   previousMonthLabel = "Previous month",
   nextMonthLabel = "Next month",
   min,
+  max,
   weekStartsOn = 1,
 }: CalendarGridProps) {
   const firstWeekday = (month.getDay() - weekStartsOn + 7) % 7;
@@ -197,7 +200,8 @@ export function CalendarGrid({
           const date = new Date(month.getFullYear(), month.getMonth(), day);
           const dateKey = toDateKey(date);
           const selectedDay = dateKey === selectedKey;
-          const tooEarly = min !== undefined && dateKey < min;
+          const outside =
+            (min !== undefined && dateKey < min) || (max !== undefined && dateKey > max);
           return (
             <button
               key={dateKey}
@@ -208,9 +212,9 @@ export function CalendarGrid({
                   ? "bg-[var(--color-primary-fill)] font-semibold text-[var(--color-on-primary)]"
                   : "font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text)]",
                 dateKey === todayKey && !selectedDay && "ring-1 ring-[var(--color-primary)]",
-                tooEarly && "cursor-not-allowed opacity-40 hover:bg-transparent",
+                outside && "cursor-not-allowed opacity-40 hover:bg-transparent",
               )}
-              disabled={tooEarly}
+              disabled={outside}
               onClick={() => onSelectDay(day)}
               aria-pressed={selectedDay}
               aria-current={dateKey === todayKey ? "date" : undefined}
@@ -285,6 +289,8 @@ interface DatePickerProps {
   text?: Partial<DatePickerText>;
   /** The earliest date that can be applied, as "YYYY-MM-DD". */
   min?: string;
+  /** The latest date that can be applied, as "YYYY-MM-DD". */
+  max?: string;
   /** The first column of the calendar. */
   weekStartsOn?: WeekStart;
   /** Keeps a line under a labelled field free, so that a message there moves nothing. */
@@ -306,6 +312,7 @@ export function DatePicker({
   today,
   text,
   min,
+  max,
   weekStartsOn,
   messageSpace = true,
 }: DatePickerProps) {
@@ -395,6 +402,7 @@ export function DatePicker({
             previousMonthLabel={copy.previousMonth}
             nextMonthLabel={copy.nextMonth}
             min={min}
+            max={max}
             weekStartsOn={weekStartsOn}
           />
         </div>
@@ -415,7 +423,11 @@ export function DatePicker({
             </Button>
             <Button
               size="sm"
-              disabled={min !== undefined && draft !== undefined && toDateKey(draft) < min}
+              disabled={
+                draft !== undefined &&
+                ((min !== undefined && toDateKey(draft) < min) ||
+                  (max !== undefined && toDateKey(draft) > max))
+              }
               onClick={() => {
                 const nextValue = draft ? toDateKey(draft) : undefined;
                 if (onEdgeValueChange) {

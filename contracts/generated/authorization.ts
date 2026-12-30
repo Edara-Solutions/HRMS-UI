@@ -535,6 +535,16 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-shifts:assign",
   },
+  "POST /api/v1/company/users/{publicId}/shift-assignments/corrections": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:correct",
+  },
+  "POST /api/v1/company/users/{publicId}/shift-assignments/corrections/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:correct",
+  },
   "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview": {
     audience: "company",
     authorization: "C",
@@ -559,6 +569,16 @@ export const operationAuthorization = {
     audience: "company",
     authorization: "C",
     permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/day-changes/corrections": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:correct",
+  },
+  "POST /api/v1/company/users/{publicId}/day-changes/corrections/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:correct",
   },
   "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel": {
     audience: "company",

@@ -199,22 +199,8 @@ const noDayChangePage = "Changing one day of an employee has no page yet.";
 
 /** Operations this app never sends, each with the reason no product screen needs it. */
 const headlessOperations = new Map([
-  ["GET /api/v1/company/users/{publicId}/shift-assignments", noAssignmentPage],
-  ["POST /api/v1/company/users/{publicId}/shift-assignments", noAssignmentPage],
-  ["POST /api/v1/company/users/{publicId}/shift-assignments/preview", noAssignmentPage],
-  [
-    "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview",
-    noAssignmentPage,
-  ],
-  [
-    "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
-    noAssignmentPage,
-  ],
   ["GET /api/v1/company/shift-assignments/ending", noAssignmentPage],
   ["GET /api/v1/company/shift-assignments/unassigned", noAssignmentPage],
-  ["POST /api/v1/company/shift-assignments/bulk", noAssignmentPage],
-  ["POST /api/v1/company/shift-assignments/bulk/preview", noAssignmentPage],
-  ["GET /api/v1/company/users/{publicId}/day-changes", noDayChangePage],
   ["POST /api/v1/company/users/{publicId}/day-changes", noDayChangePage],
   ["POST /api/v1/company/users/{publicId}/day-changes/preview", noDayChangePage],
   ["POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel", noDayChangePage],
@@ -292,8 +278,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 257 ||
-    counts.company !== 122 ||
+    operations.length !== 261 ||
+    counts.company !== 126 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 3

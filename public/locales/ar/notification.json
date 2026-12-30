@@ -105,5 +105,11 @@
   "notifications.company.reports-schedules-changed.body_two": "يتغيّر جدولا موظفَين يتبعانك اعتبارًا من {{date}}.",
   "notifications.company.reports-schedules-changed.body_few": "تتغيّر جداول {{count}} موظفين يتبعونك اعتبارًا من {{date}}.",
   "notifications.company.reports-schedules-changed.body_many": "تتغيّر جداول {{count}} موظفًا يتبعونك اعتبارًا من {{date}}.",
-  "notifications.company.reports-schedules-changed.body_other": "تتغيّر جداول {{count}} موظف يتبعونك اعتبارًا من {{date}}."
+  "notifications.company.reports-schedules-changed.body_other": "تتغيّر جداول {{count}} موظف يتبعونك اعتبارًا من {{date}}.",
+  "notifications.company.schedule-corrected.title": "صُحح جدولك السابق",
+  "notifications.company.schedule-corrected.body": "صُحح جدولك من {{startsOn}} إلى {{endsOn}}.",
+  "notifications.company.schedule-corrected.body_oneDay": "صُحح جدولك ليوم {{startsOn}}.",
+  "notifications.company.schedule-corrected.body_open": "صُحح جدولك اعتبارًا من {{startsOn}}.",
+  "notifications.company.reports-schedules-corrected.title": "صُححت جداول سابقة لموظفين يتبعونك",
+  "notifications.company.reports-schedules-corrected.body": "صُححت جداول {{count}} من الموظفين الذين يتبعونك اعتبارًا من {{date}}."
 }

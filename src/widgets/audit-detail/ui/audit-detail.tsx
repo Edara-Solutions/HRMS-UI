@@ -144,7 +144,10 @@ function ScalarBag({
 }: Pick<AuditDetailProps, "details" | "targets" | "locale">) {
   const { t } = useTranslation(auditNamespace);
   const { transitions, consumedKeys } = collectTransitions(details);
-  const scalarEntries = Object.entries(details).filter(([key]) => !consumedKeys.has(key));
+  const scalarEntries = Object.entries(details).filter(
+    // A correction's reason is null to whoever may not read it, who is not told there is one.
+    ([key, value]) => !consumedKeys.has(key) && !(key === "reason" && value === null),
+  );
 
   if (transitions.length === 0 && scalarEntries.length === 0) {
     return (

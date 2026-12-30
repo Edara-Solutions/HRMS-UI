@@ -236,6 +236,16 @@ export const auditEventCatalog: readonly AuditEventMetadata[] = [
     audience: "COMPANY",
   },
   {
+    eventType: "company.day_change.corrected",
+    description: "A past day of an employee was corrected.",
+    lifecycle: "ACTIVE",
+    outcomePolicy: "SUCCESS_ONLY",
+    personalData: "erase",
+    actors: ["USER"],
+    scope: "COMPANY",
+    audience: "COMPANY",
+  },
+  {
     eventType: "company.day_change.replaced",
     description: "A Day Change of an employee was replaced by another.",
     lifecycle: "ACTIVE",
@@ -498,6 +508,16 @@ export const auditEventCatalog: readonly AuditEventMetadata[] = [
   {
     eventType: "company.shift_assignment.cancelled",
     description: "A planned Shift Assignment was cancelled.",
+    lifecycle: "ACTIVE",
+    outcomePolicy: "SUCCESS_ONLY",
+    personalData: "erase",
+    actors: ["USER"],
+    scope: "COMPANY",
+    audience: "COMPANY",
+  },
+  {
+    eventType: "company.shift_assignment.corrected",
+    description: "An employee's past Shift Assignments were corrected.",
     lifecycle: "ACTIVE",
     outcomePolicy: "SUCCESS_ONLY",
     personalData: "erase",

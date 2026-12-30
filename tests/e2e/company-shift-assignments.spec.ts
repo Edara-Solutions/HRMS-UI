@@ -559,3 +559,127 @@ test.describe("on a touch screen", () => {
     expect(await page.evaluate(() => (window as never as { clicks: number }).clicks)).toBe(0);
   });
 });
+
+const recordIds = {
+  night: "0e000000-0000-4000-8000-000000000002",
+  office: "0e000000-0000-4000-8000-000000000003",
+};
+const recorded = (publicId: string, startsOn: string, endsOn: string | null) => ({
+  publicId,
+  shiftPublicId: shiftIds.night,
+  shiftName: "Night",
+  shiftNameLanguage: "en",
+  shiftSecondName: "ليلية",
+  startsOn,
+  endsOn,
+  cycleStartsOn: null,
+  state: endsOn ? "ENDED" : "ACTIVE",
+  cancelledAt: null,
+});
+
+/**
+ * @given Someone who may correct the past, and a person with two past Shifts.
+ * @when They open the history, move one's first day and remove the other, in either direction.
+ * @then Each shows what would change before it is saved, and is sent once with its reason.
+ */
+test("corrects and removes a past Shift from the history", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const named = (text: string) => text.replace("{{name}}", "Mona Hassan");
+  await open(page, arabic);
+  const session = companySessionFixture({
+    permissions: [
+      "company-shifts:assign",
+      "company-shifts:correct",
+      "company-shifts:read",
+      "company-access-policies:read",
+    ],
+  });
+  await page.addInitScript((session) => {
+    const stored = JSON.parse(localStorage.getItem("hrms-company-session:v1") ?? "");
+    stored.state.session = session;
+    localStorage.setItem("hrms-company-session:v1", JSON.stringify(stored));
+  }, session);
+  await page.route("**/api/v1/company/me", (route) => route.fulfill({ json: session.user }));
+  const sent: unknown[] = [];
+  const base = `**/api/v1/company/users/${scheduledIds.mona}`;
+  const history = { addedByCorrection: null, corrected: null };
+  await page.route(`${base}/shift-assignments`, (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            ...recorded(recordIds.night, "2026-11-01", "2026-11-30"),
+            chosenEndsOn: "2026-11-30",
+            ...history,
+          },
+          { ...recorded(recordIds.office, "2026-12-01", null), chosenEndsOn: null, ...history },
+        ],
+        periods: [],
+      },
+    }),
+  );
+  await page.route(`${base}/day-changes**`, (route) =>
+    route.fulfill({
+      json: {
+        items: [],
+        meta: { mode: "page", page: 1, pageSize: 100, totalItems: 0, totalPages: 0 },
+      },
+    }),
+  );
+  await page.route(`${base}/shift-assignments/corrections/preview`, (route) =>
+    route.fulfill({
+      json: assignmentPreviewBody({
+        currentPeriods: [period("night", "2026-11-01", "2026-11-30")],
+        periods: [period("night", "2026-11-09", "2026-11-30", null)],
+        replacedPublicIds: [recordIds.night],
+        notified: { employee: true, manager: true },
+      }),
+    }),
+  );
+  await page.route(`${base}/shift-assignments/corrections`, (route) => {
+    sent.push(JSON.parse(route.request().postData() ?? ""));
+    return route.fulfill({ json: recorded(recordIds.night, "2026-11-01", "2026-11-30") });
+  });
+  await page.goto("/company/shift-assignments");
+
+  await page.getByRole("button", { name: named(copy["list.choose"]) }).click();
+  await page.getByRole("button", { name: copy["history.button"] }).click();
+  const panel = page.getByRole("complementary", { name: named(copy["history.title"]) });
+  const list = panel.getByRole("list", { name: copy["history.list"] });
+  await expect(list.getByRole("listitem")).toHaveCount(2);
+  const ended = list.getByRole("listitem").filter({ hasText: copy["history.state.ENDED"] });
+  const effect = panel.getByRole("region", { name: copy["correct.effect"] });
+  const save = panel.getByRole("button", { name: copy["correct.save"] });
+  const saved = panel.getByRole("status").filter({ hasText: copy["history.corrected"] });
+  const fits = () =>
+    page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+
+  await ended.getByRole("button", { name: copy["history.correct"] }).click();
+  await panel.getByRole("radio", { name: arabic ? /ليلية/ : /Night/ }).check();
+  await panel.locator("#correct-from").click();
+  const picker = page.getByRole("dialog").last();
+  await picker.locator('[role="grid"] button').nth(8).click();
+  await picker.getByRole("button").last().click();
+  await expect(effect).toContainText(copy["list.noSchedule"]);
+  await expect(save).toBeDisabled();
+  await panel.getByRole("textbox", { name: copy["correct.reason"] }).fill("Started a week later");
+  expect(await fits()).toBe(true);
+  await save.click();
+  await expect(saved).toBeFocused();
+
+  await ended.getByRole("button", { name: copy["history.remove"] }).click();
+  await expect(effect).toContainText(copy["list.noSchedule"]);
+  await panel.getByRole("textbox", { name: copy["correct.reason"] }).fill("Given by mistake");
+  await save.click();
+  await expect(saved).toBeFocused();
+
+  expect(sent).toEqual([
+    {
+      replacesPublicId: recordIds.night,
+      assignment: { shiftPublicId: shiftIds.night, startsOn: "2026-11-09", endsOn: "2026-11-30" },
+      reason: "Started a week later",
+    },
+    { replacesPublicId: recordIds.night, reason: "Given by mistake" },
+  ]);
+});

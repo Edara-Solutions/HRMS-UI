@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { useCompanySession } from "@/shared/auth";
 
@@ -62,6 +62,56 @@ function queryOf(net: ReturnType<typeof renderPage>, call = 0) {
     ? (input.query as Record<string, unknown>)
     : {};
 }
+
+describe("Reasons of corrections", () => {
+  /**
+   * @given An audit page read with a correction's reason.
+   * @when The right to correct is taken away and the page has not been answered again.
+   * @then The reason is neither cached nor still shown.
+   */
+  it("forgets them once the right to correct is lost", async () => {
+    const session = (permissions: string[]) =>
+      useCompanySession.getState().setSession(companySessionFixture({ permissions }));
+    session(["company-audit:read", "company-shifts:assign", "company-shifts:correct"]);
+    const net = operationNetwork.install();
+    const item = event(undefined, {
+      eventType: "company.day_change.corrected",
+      targets: [{ targetType: "user", publicId: actorId }],
+      details: {
+        reason: "Wrong rota canary",
+        date: "2026-12-15",
+        dayChangePublicId: null,
+        replacedPublicId: null,
+        previous: { source: "SHIFT", day: { kind: "off" } },
+        new: { source: "NONE", day: null },
+      },
+    });
+    net.on(trailKey, () => ({
+      status: 200,
+      body: { items: [item], nextCursor: null, hasMore: false },
+    }));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <CompanyAuditPage />
+      </QueryClientProvider>,
+    );
+    const cached = () =>
+      JSON.stringify(
+        queryClient
+          .getQueryCache()
+          .getAll()
+          .map((query) => query.state.data),
+      );
+    await waitFor(() => expect(cached()).toContain("Wrong rota canary"));
+
+    net.on(trailKey, () => new Promise(() => {}));
+    act(() => session(["company-audit:read", "company-shifts:assign"]));
+
+    await waitFor(() => expect(cached()).not.toContain("Wrong rota canary"));
+    expect(screen.queryByRole("row", { name: /Layla|Day/ })).not.toBeInTheDocument();
+  });
+});
 
 /** Applies the search updater the page passed to `navigate` to the current search state. */
 function readNavigatedSearch() {

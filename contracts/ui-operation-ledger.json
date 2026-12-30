@@ -1,129 +1,5 @@
 [
   {
-    "key": "DELETE /api/v1/company/shifts/{shiftPublicId}",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/shifts",
-    "audience": "company",
-    "consumers": ["src/features/company-shifts/api/company-shifts.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/shifts/{shiftPublicId}",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
-  },
-  {
-    "key": "PATCH /api/v1/company/shifts/{shiftPublicId}",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/shifts",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/shifts/{shiftPublicId}/hours",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel",
-    "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/shift-assignments/people",
-    "audience": "company",
-    "consumers": ["src/pages/company/shift-assignments/api/people-schedules.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/shift-assignments/ending",
-    "audience": "company",
-    "headless": true,
-    "reason": "Assigning an employee's Shift has no page yet."
-  },
-  {
-    "key": "GET /api/v1/company/shift-assignments/unassigned",
-    "audience": "company",
-    "headless": true,
-    "reason": "Assigning an employee's Shift has no page yet."
-  },
-  {
-    "key": "POST /api/v1/company/shift-assignments/bulk",
-    "audience": "company",
-    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/shift-assignments/bulk/preview",
-    "audience": "company",
-    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/users/{publicId}/day-changes",
-    "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/day-changes",
-    "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/day-changes/preview",
-    "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel",
-    "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
-  },
-  {
-    "key": "GET /api/v1/company/users/{publicId}/shift-assignments",
-    "audience": "company",
-    "headless": true,
-    "reason": "Assigning an employee's Shift has no page yet."
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/shift-assignments",
-    "audience": "company",
-    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/preview",
-    "audience": "company",
-    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview",
-    "audience": "company",
-    "headless": true,
-    "reason": "Assigning an employee's Shift has no page yet."
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
-    "audience": "company",
-    "headless": true,
-    "reason": "Assigning an employee's Shift has no page yet."
-  },
-  {
     "key": "DELETE /api/v1/company/branches/{branchPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]
@@ -134,9 +10,9 @@
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
   },
   {
-    "key": "DELETE /api/v1/company/levels/{levelPublicId}",
+    "key": "DELETE /api/v1/company/email-template-assignments/{emailTypeKey}",
     "audience": "company",
-    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
+    "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
   },
   {
     "key": "DELETE /api/v1/company/jobs/{jobPublicId}",
@@ -144,9 +20,9 @@
     "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
   },
   {
-    "key": "DELETE /api/v1/company/email-template-assignments/{emailTypeKey}",
+    "key": "DELETE /api/v1/company/levels/{levelPublicId}",
     "audience": "company",
-    "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
   },
   {
     "key": "DELETE /api/v1/company/me/sessions/{sessionId}",
@@ -157,6 +33,11 @@
     "key": "DELETE /api/v1/company/roles/{publicId}",
     "audience": "company",
     "consumers": ["src/pages/company/role/api/role.ts"]
+  },
+  {
+    "key": "DELETE /api/v1/company/shifts/{shiftPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
   },
   {
     "key": "DELETE /api/v1/company/users/{publicId}",
@@ -277,29 +158,9 @@
     "consumers": ["src/features/company-department-picker/api/company-departments.ts"]
   },
   {
-    "key": "GET /api/v1/company/levels",
-    "audience": "company",
-    "consumers": ["src/features/company-level-picker/api/company-levels.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/jobs",
-    "audience": "company",
-    "consumers": ["src/features/company-job-picker/api/company-jobs.ts"]
-  },
-  {
     "key": "GET /api/v1/company/departments/{departmentPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/levels/{levelPublicId}",
-    "audience": "company",
-    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
-  },
-  {
-    "key": "GET /api/v1/company/jobs/{jobPublicId}",
-    "audience": "company",
-    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
   },
   {
     "key": "GET /api/v1/company/email-readiness",
@@ -342,17 +203,37 @@
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
   },
   {
+    "key": "GET /api/v1/company/jobs",
+    "audience": "company",
+    "consumers": ["src/features/company-job-picker/api/company-jobs.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/jobs/{jobPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/levels",
+    "audience": "company",
+    "consumers": ["src/features/company-level-picker/api/company-levels.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/levels/{levelPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
+  },
+  {
     "key": "GET /api/v1/company/me",
     "audience": "company",
     "consumers": ["src/shared/api/transport/company-api.ts", "src/shared/company-auth/index.ts"]
   },
   {
-    "key": "GET /api/v1/company/me/employment-periods",
+    "key": "GET /api/v1/company/me/assignments",
     "audience": "company",
     "consumers": ["src/shared/company-self/index.ts"]
   },
   {
-    "key": "GET /api/v1/company/me/assignments",
+    "key": "GET /api/v1/company/me/employment-periods",
     "audience": "company",
     "consumers": ["src/shared/company-self/index.ts"]
   },
@@ -444,6 +325,38 @@
     ]
   },
   {
+    "key": "GET /api/v1/company/shift-assignments/ending",
+    "audience": "company",
+    "headless": true,
+    "reason": "Assigning an employee's Shift has no page yet."
+  },
+  {
+    "key": "GET /api/v1/company/shift-assignments/people",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/people-schedules.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/shift-assignments/unassigned",
+    "audience": "company",
+    "headless": true,
+    "reason": "Assigning an employee's Shift has no page yet."
+  },
+  {
+    "key": "GET /api/v1/company/shifts",
+    "audience": "company",
+    "consumers": ["src/features/company-shifts/api/company-shifts.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/shifts/{shiftPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/shifts/{shiftPublicId}/hours",
+    "audience": "company",
+    "consumers": ["src/features/company-shifts/api/company-shifts.ts"]
+  },
+  {
     "key": "GET /api/v1/company/subscription",
     "audience": "company",
     "consumers": ["src/pages/company/dashboard/api/company-dashboard.ts"]
@@ -463,12 +376,17 @@
     "consumers": ["src/pages/company/person/api/person.ts"]
   },
   {
-    "key": "GET /api/v1/company/users/{publicId}/employment-periods",
+    "key": "GET /api/v1/company/users/{publicId}/assignments",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
   },
   {
-    "key": "GET /api/v1/company/users/{publicId}/assignments",
+    "key": "GET /api/v1/company/users/{publicId}/day-changes",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/users/{publicId}/employment-periods",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
   },
@@ -481,6 +399,11 @@
     "key": "GET /api/v1/company/users/{publicId}/sessions",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/users/{publicId}/shift-assignments",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
   },
   {
     "key": "GET /api/v1/company/users/generate-code",
@@ -806,29 +729,19 @@
     "consumers": ["src/pages/company/branches/api/company-branches.ts"]
   },
   {
-    "key": "PUT /api/v1/company/levels/{levelPublicId}/position",
-    "audience": "company",
-    "consumers": ["src/pages/company/levels/api/use-level-order.ts"]
-  },
-  {
-    "key": "PUT /api/v1/company/branches/time-zone",
-    "audience": "company",
-    "consumers": ["src/pages/company/branches/api/company-branches.ts"]
-  },
-  {
     "key": "PATCH /api/v1/company/departments/{departmentPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
   },
   {
-    "key": "PATCH /api/v1/company/levels/{levelPublicId}",
-    "audience": "company",
-    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
-  },
-  {
     "key": "PATCH /api/v1/company/jobs/{jobPublicId}",
     "audience": "company",
     "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
+  },
+  {
+    "key": "PATCH /api/v1/company/levels/{levelPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
   },
   {
     "key": "PATCH /api/v1/company/me/profile",
@@ -844,6 +757,11 @@
     "key": "PATCH /api/v1/company/roles/{publicId}",
     "audience": "company",
     "consumers": ["src/pages/company/role/api/role.ts"]
+  },
+  {
+    "key": "PATCH /api/v1/company/shifts/{shiftPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
   },
   {
     "key": "PATCH /api/v1/company/users/{publicId}",
@@ -959,16 +877,6 @@
     "consumers": ["src/pages/company/departments/api/company-departments.ts"]
   },
   {
-    "key": "POST /api/v1/company/levels",
-    "audience": "company",
-    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/jobs",
-    "audience": "company",
-    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
-  },
-  {
     "key": "POST /api/v1/company/email-template-assignments",
     "audience": "company",
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
@@ -977,6 +885,16 @@
     "key": "POST /api/v1/company/emails/test-send",
     "audience": "company",
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/jobs",
+    "audience": "company",
+    "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/levels",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/company-levels.ts"]
   },
   {
     "key": "POST /api/v1/company/me/email",
@@ -1034,9 +952,67 @@
     "consumers": ["src/pages/company/setup/api/company-setup.ts"]
   },
   {
+    "key": "POST /api/v1/company/shift-assignments/bulk",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/shift-assignments/bulk/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/shifts",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
+  },
+  {
     "key": "POST /api/v1/company/users",
     "audience": "company",
     "consumers": ["src/pages/company/people/api/people.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes",
+    "audience": "company",
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel",
+    "audience": "company",
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes/corrections",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes/corrections/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/day-changes/preview",
+    "audience": "company",
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
   },
   {
     "key": "POST /api/v1/company/users/{publicId}/invitation",
@@ -1052,6 +1028,36 @@
     "key": "POST /api/v1/company/users/{publicId}/role",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/corrections",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/corrections/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
   },
   {
     "key": "POST /api/v1/company/users/bulk",
@@ -1358,9 +1364,19 @@
     "reason": "Demo request intake for the landing site; no product UI"
   },
   {
+    "key": "PUT /api/v1/company/branches/time-zone",
+    "audience": "company",
+    "consumers": ["src/pages/company/branches/api/company-branches.ts"]
+  },
+  {
     "key": "PUT /api/v1/company/email-settings",
     "audience": "company",
     "consumers": ["src/pages/company/email-settings/api/email-settings.ts"]
+  },
+  {
+    "key": "PUT /api/v1/company/levels/{levelPublicId}/position",
+    "audience": "company",
+    "consumers": ["src/pages/company/levels/api/use-level-order.ts"]
   },
   {
     "key": "PUT /api/v1/company/notification-settings/{typeKey}",

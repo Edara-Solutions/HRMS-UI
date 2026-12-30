@@ -25,8 +25,29 @@ export const responseSchemas = {
               z.literal("ACTIVE"),
               z.literal("ENDED"),
               z.literal("CANCELLED"),
+              z.literal("CORRECTED"),
             ]),
             cancelledAt: z.union([z.string().datetime({ offset: true }), z.null()]),
+            chosenEndsOn: z.union([z.string(), z.null()]),
+            addedByCorrection: z.union([
+              z
+                .object({
+                  at: z.string().datetime({ offset: true }),
+                  reason: z.union([z.string(), z.null()]).optional(),
+                })
+                .strict(),
+              z.null(),
+            ]),
+            corrected: z.union([
+              z
+                .object({
+                  at: z.string().datetime({ offset: true }),
+                  reason: z.union([z.string(), z.null()]).optional(),
+                  replacedByPublicId: z.union([z.string().uuid(), z.null()]),
+                })
+                .strict(),
+              z.null(),
+            ]),
           })
           .strict(),
       ),

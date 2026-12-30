@@ -402,5 +402,8 @@
   "field.dayChangePublicId": "Day change",
   "enum.source.DAY_CHANGE": "Day change",
   "enum.source.SHIFT": "Shift",
-  "enum.source.NONE": "No schedule"
+  "enum.source.NONE": "No schedule",
+  "company.shift_assignment.corrected": "Past shift assignments corrected",
+  "company.day_change.corrected": "Past day corrected",
+  "field.replacedPublicId": "Replaced record"
 }
