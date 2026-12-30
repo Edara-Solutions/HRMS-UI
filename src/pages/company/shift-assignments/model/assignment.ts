@@ -11,6 +11,7 @@ import {
   OperationRefusal,
   type OperationResult,
 } from "@/shared/api";
+import { addDays, daysBetween } from "@/shared/lib/date-edge";
 
 export type ScheduledPerson = OperationResult<typeof operations.peopleSchedules>["items"][number];
 export type SchedulePeriod = ScheduledPerson["periods"][number];
@@ -21,6 +22,16 @@ export type AssignmentBody = OperationInput<typeof operations.assignShift>["body
 export interface AssignDraft {
   shiftPublicId: string | null;
   when: When;
+  /** The board filled it, so closing it puts the board back. */
+  placed?: boolean;
+  /** Set for a form the board filled from an assignment. */
+  board?: {
+    shiftPublicId: string;
+    /** Its first day before it was moved. */
+    startsOn: string;
+    cycleStartsOn: string | null;
+    replacesPublicId?: string;
+  };
 }
 
 export const emptyDraft: AssignDraft = { shiftPublicId: null, when: { kind: "today" } };
@@ -34,13 +45,18 @@ export const draftFor = (person: ScheduledPerson): AssignDraft =>
     ? { shiftPublicId: null, when: { kind: "date", from: person.hireDate } }
     : emptyDraft;
 
-export function isChanged({ shiftPublicId, when }: AssignDraft, person: ScheduledPerson | null) {
-  const opened = person ? draftFor(person).when : emptyDraft.when;
+export function isChanged(
+  { shiftPublicId, when, board, placed }: AssignDraft,
+  person: ScheduledPerson | null,
+) {
+  // Days the board filled in are nothing the reader typed: only a Shift they pick is.
+  const opened = placed ? when : person ? draftFor(person).when : emptyDraft.when;
   return (
+    board !== undefined ||
     shiftPublicId !== null ||
     when.kind !== opened.kind ||
     when.from !== opened.from ||
-    Boolean(when.to)
+    when.to !== opened.to
   );
 }
 
@@ -54,11 +70,26 @@ interface ReadDraft {
   problems: { from?: DateProblem; to?: DateProblem };
 }
 
+/** What a moved assignment adds: what it replaces, and its cycle carried along with it. */
+function moving(board: AssignDraft["board"], shiftPublicId: string, startsOn: string) {
+  if (!board) return {};
+  const { replacesPublicId, cycleStartsOn } = board;
+  // Another Shift starts a cycle of its own.
+  const cycle = shiftPublicId === board.shiftPublicId ? cycleStartsOn : null;
+  return {
+    ...(replacesPublicId && { replacesPublicId }),
+    ...(cycle && { cycleStartsOn: addDays(cycle, daysBetween(board.startsOn, startsOn)) }),
+  };
+}
+
 /** The request the form makes, once it is whole. `today` is the person's own. */
-export function readDraft({ shiftPublicId, when }: AssignDraft, today: string): ReadDraft {
+export function readDraft({ shiftPublicId, when, board }: AssignDraft, today: string): ReadDraft {
   const { dates, from, to } = changeDates(when, today);
   return {
-    body: shiftPublicId && dates ? { shiftPublicId, ...dates } : null,
+    body:
+      shiftPublicId && dates
+        ? { shiftPublicId, ...dates, ...moving(board, shiftPublicId, dates.startsOn) }
+        : null,
     dates,
     problems: { from, to },
   };
@@ -179,7 +210,8 @@ export const isOnBefore = (
 export function effectOf(preview: AssignmentPreview, body: AssignmentBody, held: boolean): Effect {
   if (held) return { kind: "same" };
   const { periods } = preview;
-  const replaces = preview.replacedPublicIds.length > 0;
+  // The one being moved is not another Shift that gets replaced.
+  const replaces = preview.replacedPublicIds.some((id) => id !== body.replacesPublicId);
   const added = periods.findIndex(
     (period) => period.assignmentPublicId === null && period.shiftPublicId === body.shiftPublicId,
   );

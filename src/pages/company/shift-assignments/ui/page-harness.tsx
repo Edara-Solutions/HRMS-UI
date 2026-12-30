@@ -46,6 +46,18 @@ export const all = [
   "company-departments:read",
 ];
 
+/** A Shift Planner: may assign, and may not read the access policy. */
+export const planner = [
+  "users:read",
+  "companies:read",
+  "company-branches:read",
+  "company-departments:read",
+  "company-jobs:read",
+  "company-levels:read",
+  "company-shifts:read",
+  "company-shifts:assign",
+];
+
 const at = "2026-04-01T00:00:00.000Z";
 const normal = { kind: "onsite", periods: [{ start: "09:00", end: "17:00" }] };
 const off = { kind: "off" };
