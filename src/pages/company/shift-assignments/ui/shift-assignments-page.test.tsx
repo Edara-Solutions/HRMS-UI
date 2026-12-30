@@ -603,6 +603,7 @@ describe("Assigning one person", () => {
    * @given A Shift Planner, who may assign and may not read the access policy.
    * @when They assign a Shift, and then the server refuses to preview the next as read-only.
    * @then The first is saved; after the refusal the notice says why and nothing more is sent.
+   * @reviewed 153e5a4d3b93873fe51bdcc2
    */
   it("lets a Shift Planner assign, the server deciding", async () => {
     const { network } = renderPage({ permissions: planner });
