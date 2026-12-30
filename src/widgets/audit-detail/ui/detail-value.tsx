@@ -12,6 +12,7 @@ import {
   isRecordedDay,
   isSourcedDay,
   type RecordedDay,
+  type SourcedDay,
 } from "../model/audit-detail";
 import { auditEnumLabel, auditFieldLabel, isAuditEnumField } from "../model/audit-labels";
 
@@ -45,10 +46,8 @@ function findTarget(value: unknown, targets: AuditTarget[]): AuditTarget | undef
 /** One recorded value, read through the name of its field. Lists and objects nest. */
 export function DetailValue({ field, value, targets, locale }: DetailValueProps) {
   const { t } = useTranslation(auditNamespace);
-  const { t: tPeople } = useTranslation("people");
-  const none = <span className="text-[var(--color-text-faint)]">{t("chrome.none")}</span>;
 
-  if (value === null || value === undefined || value === "") return none;
+  if (value === null || value === undefined || value === "") return <NoValue />;
 
   if (typeof value === "boolean") {
     return <span>{value ? t("chrome.yes") : t("chrome.no")}</span>;
@@ -60,32 +59,66 @@ export function DetailValue({ field, value, targets, locale }: DetailValueProps)
     return <span className="tabular-nums">{format(value, locale)}</span>;
   }
 
-  const isReference =
-    referenceFields.includes(field) && typeof value === "string" && publicIdShape.test(value);
-  if (field.endsWith("PublicId") || isReference) {
-    const target = findTarget(value, targets);
-    const label = target ? humanizeAuditKey(target.targetType) : auditFieldLabel(t, field);
-    return (
-      <span>
-        {label}{" "}
-        <span className="font-mono text-[12px] text-[var(--color-text-muted)]">
-          {String(value)}
-        </span>
-      </span>
-    );
+  if (field.endsWith("PublicId") || isReference(field, value)) {
+    return <ReferenceValue field={field} value={value} targets={targets} />;
   }
 
-  if (typeof value === "string" && peopleEnumFields.includes(field)) {
+  if (typeof value === "string") return <TextValue field={field} value={value} />;
+
+  if (typeof value === "number") return <span>{String(value)}</span>;
+
+  if (isSourcedDay(value)) return <SourcedDayValue value={value} />;
+
+  if (isRecordedDay(value)) return <DaySummary day={value} />;
+
+  if (Array.isArray(value)) {
+    return <ListValue field={field} items={value} targets={targets} locale={locale} />;
+  }
+
+  if (isRecord(value)) return <RecordValue value={value} targets={targets} locale={locale} />;
+
+  return <span className="text-[var(--color-text-faint)]">{t("chrome.unableToDisplay")}</span>;
+}
+
+function NoValue() {
+  const { t } = useTranslation(auditNamespace);
+  return <span className="text-[var(--color-text-faint)]">{t("chrome.none")}</span>;
+}
+
+function isReference(field: string, value: unknown): boolean {
+  return referenceFields.includes(field) && typeof value === "string" && publicIdShape.test(value);
+}
+
+/** A public id after what it points at. */
+function ReferenceValue({
+  field,
+  value,
+  targets,
+}: Pick<DetailValueProps, "field" | "value" | "targets">) {
+  const { t } = useTranslation(auditNamespace);
+  const target = findTarget(value, targets);
+  const label = target ? humanizeAuditKey(target.targetType) : auditFieldLabel(t, field);
+  return (
+    <span>
+      {label}{" "}
+      <span className="font-mono text-[12px] text-[var(--color-text-muted)]">{String(value)}</span>
+    </span>
+  );
+}
+
+function TextValue({ field, value }: { field: string; value: string }) {
+  const { t } = useTranslation(auditNamespace);
+  const { t: tPeople } = useTranslation("people");
+
+  if (peopleEnumFields.includes(field)) {
     const defaultValue = humanizeAuditKey(value);
     return <span>{tPeople(`${field}.${value}`, { defaultValue })}</span>;
   }
 
-  if (typeof value === "string" && isAuditEnumField(field)) {
-    return <span>{auditEnumLabel(t, field, value)}</span>;
-  }
+  if (isAuditEnumField(field)) return <span>{auditEnumLabel(t, field, value)}</span>;
 
   // Permission names and IDs are recorded codes, which read left to right in either language.
-  if (typeof value === "string" && /(?:actions|Actions|PublicIds)$/.test(field)) {
+  if (/(?:actions|Actions|PublicIds)$/.test(field)) {
     return (
       <bdi dir="ltr" className="break-all font-mono text-[12px]">
         {value}
@@ -94,69 +127,82 @@ export function DetailValue({ field, value, targets, locale }: DetailValueProps)
   }
 
   // The list a profile change records holds the names of the profile fields.
-  if (typeof value === "string" && field === "fields") return <ProfileFieldName field={value} />;
+  if (field === "fields") return <ProfileFieldName field={value} />;
 
-  if (typeof value === "string" || typeof value === "number") return <span>{String(value)}</span>;
+  return <span>{value}</span>;
+}
 
-  if (isSourcedDay(value)) {
-    const source = auditEnumLabel(t, "source", value.source);
-    // With no day and no source, the source alone already says there was none.
-    if (value.day === null && value.source === "NONE") return <span>{source}</span>;
-    return (
-      <span>
-        {value.day === null ? none : <DaySummary day={value.day} />}
-        {" · "}
-        {source}
-      </span>
-    );
-  }
+function SourcedDayValue({ value }: { value: SourcedDay }) {
+  const { t } = useTranslation(auditNamespace);
+  const source = auditEnumLabel(t, "source", value.source);
+  // With no day and no source, the source alone already says there was none.
+  if (value.day === null && value.source === "NONE") return <span>{source}</span>;
+  return (
+    <span>
+      {value.day === null ? <NoValue /> : <DaySummary day={value.day} />}
+      {" · "}
+      {source}
+    </span>
+  );
+}
 
-  if (isRecordedDay(value)) return <DaySummary day={value} />;
+type NestedProps = Pick<DetailValueProps, "targets" | "locale">;
 
-  const nested = { targets, locale };
+/** Each item's key: what it records, and which of its equals it is. */
+function keyedItems(items: readonly unknown[]): { key: string; item: unknown }[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const text = JSON.stringify(item);
+    const occurrence = (seen.get(text) ?? 0) + 1;
+    seen.set(text, occurrence);
+    return { key: `${occurrence}-${text}`, item };
+  });
+}
 
-  if (Array.isArray(value)) {
-    if (value.length === 0) return none;
-    // Numbered when the entries are compound, so each one can be told apart.
-    const List = value.every(isRecord) ? "ol" : "ul";
-    return (
-      <List className={List === "ol" ? "list-decimal space-y-1 ps-5" : "space-y-1"}>
-        {value.map((item, index) => (
-          <li key={`${index}-${JSON.stringify(item)}`}>
-            <DetailValue field={field} value={item} {...nested} />
-          </li>
-        ))}
-      </List>
-    );
-  }
+function ListValue({
+  field,
+  items,
+  ...nested
+}: NestedProps & { field: string; items: readonly unknown[] }) {
+  if (items.length === 0) return <NoValue />;
+  // Numbered when the entries are compound, so each one can be told apart.
+  const List = items.every(isRecord) ? "ol" : "ul";
+  return (
+    <List className={List === "ol" ? "list-decimal space-y-1 ps-5" : "space-y-1"}>
+      {keyedItems(items).map(({ key, item }) => (
+        <li key={key}>
+          <DetailValue field={field} value={item} {...nested} />
+        </li>
+      ))}
+    </List>
+  );
+}
 
-  if (isRecord(value)) {
-    const entries = Object.entries(value);
-    if (entries.length === 0) return none;
-    return (
-      <dl className="space-y-1">
-        {entries.map(([key, entry]) => {
-          const compound = isCompound(entry);
-          return (
-            <div key={key} className={compound ? "space-y-1" : "flex flex-wrap gap-x-2"}>
-              <dt className="text-[12px] font-medium text-[var(--color-text-muted)]">
-                {auditFieldLabel(t, key)}
-              </dt>
-              <dd
-                className={
-                  compound ? "border-s border-[var(--color-border)] ps-3" : "min-w-0 break-words"
-                }
-              >
-                <DetailValue field={key} value={entry} {...nested} />
-              </dd>
-            </div>
-          );
-        })}
-      </dl>
-    );
-  }
-
-  return <span className="text-[var(--color-text-faint)]">{t("chrome.unableToDisplay")}</span>;
+function RecordValue({ value, ...nested }: NestedProps & { value: Record<string, unknown> }) {
+  const { t } = useTranslation(auditNamespace);
+  const entries = Object.entries(value);
+  if (entries.length === 0) return <NoValue />;
+  return (
+    <dl className="space-y-1">
+      {entries.map(([key, entry]) => {
+        const compound = isCompound(entry);
+        return (
+          <div key={key} className={compound ? "space-y-1" : "flex flex-wrap gap-x-2"}>
+            <dt className="text-[12px] font-medium text-[var(--color-text-muted)]">
+              {auditFieldLabel(t, key)}
+            </dt>
+            <dd
+              className={
+                compound ? "border-s border-[var(--color-border)] ps-3" : "min-w-0 break-words"
+              }
+            >
+              <DetailValue field={key} value={entry} {...nested} />
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
 }
 
 /** Whether a value takes lines of its own under its label. */

@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Search, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
@@ -48,6 +48,8 @@ export function SearchableSelect({
 }: SearchableSelectProps) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const selectedOption = options.find((option) => option.value === value);
@@ -70,6 +72,9 @@ export function SearchableSelect({
   useEffect(() => {
     if (!open) return;
 
+    // Inside a scrolling dialog the list can open below what is visible.
+    listRef.current?.scrollIntoView?.({ block: "nearest" });
+
     function handlePointerDown(event: MouseEvent) {
       const target = event.target;
       if (!(target instanceof Node)) return;
@@ -81,21 +86,34 @@ export function SearchableSelect({
     return () => document.removeEventListener("mousedown", handlePointerDown);
   }, [open]);
 
-  function selectOption(nextValue: string) {
-    onValueChange(nextValue);
+  /** Closes from inside the list, where the focused element is about to go away. */
+  function close() {
     changeQuery("");
     setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  /** Only the list closes: a dialog around it stays open. */
+  function closeOnEscape(event: KeyboardEvent) {
+    if (!open || event.key !== "Escape") return;
+    event.preventDefault();
+    close();
+  }
+
+  function selectOption(nextValue: string) {
+    onValueChange(nextValue);
+    close();
   }
 
   function clearValue() {
     onValueChange(undefined);
-    changeQuery("");
-    setOpen(false);
+    close();
   }
 
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={triggerRef}
         id={id}
         type="button"
         role="combobox"
@@ -105,6 +123,7 @@ export function SearchableSelect({
         aria-describedby={describedBy}
         disabled={disabled}
         onClick={() => setOpen((previous) => !previous)}
+        onKeyDown={closeOnEscape}
         className={cn(
           "flex h-[34px] w-full items-center justify-between gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] ps-3 pe-2.5 text-[13px] text-[var(--color-text)] outline-none transition-colors focus-visible:outline-none focus-visible:border-[color-mix(in_srgb,var(--color-primary)_50%,var(--color-border))] focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--color-primary)_20%,transparent)] disabled:cursor-not-allowed disabled:opacity-60",
           open && "border-[var(--color-primary)]",
@@ -130,9 +149,12 @@ export function SearchableSelect({
 
       {open && (
         <div
+          ref={listRef}
           id={listboxId}
           role="listbox"
+          tabIndex={-1}
           aria-labelledby={id}
+          onKeyDown={closeOnEscape}
           className="absolute z-[70] mt-1 w-full rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2 shadow-[var(--shadow-md)]"
         >
           <div className="relative">
@@ -147,6 +169,10 @@ export function SearchableSelect({
               autoFocus
               className="ps-7"
               onChange={(event) => changeQuery(event.target.value)}
+              // Enter must not submit a form around the picker.
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.preventDefault();
+              }}
             />
           </div>
 

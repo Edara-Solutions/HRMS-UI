@@ -105,6 +105,8 @@
   "create.codeHint": "Leave empty to use the suggested code. The final code is confirmed when the person is saved.",
   "create.codeUnavailable": "Leave empty to let the system assign a code.",
   "create.submit": "Add person",
+  "create.shiftHint": "Starts on the hire date, or today if that is later.",
+  "create.shiftUnavailable": "Shifts could not be loaded, so none is offered. You can still add the person without one.",
   "bulkAdd.open": "Add several",
   "bulkAdd.title": "Add several people",
   "bulkAdd.description": "Enter one person per line as: First name, Last name, Email. Up to 100 at a time.",
