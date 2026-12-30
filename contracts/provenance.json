@@ -1,23 +1,23 @@
 {
-  "commit": "aae1b460c2531a852b9b56e53182967f7bd10ca7",
+  "commit": "b9ed1066ef0ef30ab018d8cd2d277e51d90fd4b3",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "3b95390b81c007c0bb525ac99b61e409bfdbedc565a369333961cb523393206e"
+      "sha256": "6653275ba5fb6c23056d2545a63c05156768a17f1732941ba09b416fdd79f698"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "3019f68771c224c5e7726069cef7e7a9ca268b76fd8c46297a9a32d4c540fb1e"
+      "sha256": "20298067df72b8ab9df7c5212ad9b302dc1fa2fb2a21d193fcd2d06e28624b53"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "90b8208865130471c8122a96f8ee6cf40e14c5f951fab9cd8bff4a752c6aa3ed"
+      "sha256": "9873299cf70c2e105190fd0e3d1034e7c5b2a10b5b90dc157d920d86f19eabf8"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "31059d4b7a4bc0af7dd99ab807b97748ddd4d5319d5f1fd37bb26045123667ea"
+      "sha256": "7e9866f43b45be4264a935e9e7e1a0749946093ed9f8e174f5af987c5166e846"
     },
     "public": {
       "file": "contracts/openapi.public.json",

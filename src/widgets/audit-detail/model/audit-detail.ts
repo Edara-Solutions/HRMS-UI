@@ -116,6 +116,7 @@ export function isInstantKey(key: string): boolean {
   return (
     /(?:At|Date|On)$/.test(key) ||
     key === "date" ||
+    key === "cancelledDayChanges" ||
     key === "effectiveFrom" ||
     key === "effectiveUntil"
   );

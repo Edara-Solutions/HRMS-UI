@@ -506,6 +506,16 @@ export const auditEventCatalog: readonly AuditEventMetadata[] = [
     audience: "COMPANY",
   },
   {
+    eventType: "company.shift_assignment.employment_followed",
+    description: "An employee's schedule was kept inside their employment after its dates changed.",
+    lifecycle: "ACTIVE",
+    outcomePolicy: "SUCCESS_ONLY",
+    personalData: "erase",
+    actors: ["USER"],
+    scope: "COMPANY",
+    audience: "COMPANY",
+  },
+  {
     eventType: "company.shift.created",
     description: "A Company shift was created with its first hours.",
     lifecycle: "ACTIVE",

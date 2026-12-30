@@ -53,6 +53,24 @@ const assignment = {
   replaced: [],
 };
 
+const night = { ...assigned, shiftSecondName: "ليلية", startsOn: "2027-01-01" };
+/** As the server records it: one shortened, one cancelled and one day change cancelled. */
+const followed = {
+  assignments: [
+    {
+      assignmentPublicId: "3c9a7d10-2222-4b11-8c44-555566667777",
+      previous: night,
+      new: { ...night, endsOn: "2027-03-31" },
+    },
+    {
+      assignmentPublicId: "8d1b6e42-3333-4c55-9d66-777788889999",
+      previous: { ...night, startsOn: "2027-05-01", endsOn: "2027-05-31" },
+      new: null,
+    },
+  ],
+  cancelledDayChanges: ["2027-04-15"],
+};
+
 /** The rows of the payload as read, one string for each label and its value. */
 function readRows(container: HTMLElement) {
   return [...container.querySelectorAll("[data-audit-renderer] dt")].map(
@@ -242,6 +260,40 @@ describe("AuditDetail", () => {
     const read = container.querySelector("[data-audit-renderer] dl")?.textContent;
     expect(read).not.toContain(i18next.t("audit:chrome.unableToDisplay"));
     expect(read).not.toMatch(/field\.|enum\.|DAY_CHANGE|SHIFT|NONE|\d{4}-\d{2}-\d{2}(?!-)/);
+  });
+
+  /**
+   * @given Shifts changed to stay inside new employment dates.
+   * @when The event is read in either language.
+   * @then Each assignment reads before and after, the cancelled one says so, and dates are words.
+   */
+  it.each([
+    [
+      "en",
+      "Shifts followed a change of employment dates",
+      ["Shift assignments", "Cancelled day changes"],
+      ["Last day: No end date", "New: Cancelled", "Shift name: Night", "Last day: 31 Mar 2027"],
+    ],
+    [
+      "ar",
+      "عُدّلت الورديات تبعًا لتغيّر تواريخ التوظيف",
+      ["تعيينات الورديات", "تغييرات الأيام الملغاة"],
+      [
+        "آخر يوم: بلا تاريخ انتهاء",
+        "الجديد: أُلغي",
+        `آخر يوم: ${formatCalendarDate("2027-03-31", "ar")}`,
+      ],
+    ],
+  ] as const)("reads Shifts that followed employment (%s)", async (locale, title, labels, rows) => {
+    const key = "company.shift_assignment.employment_followed";
+    const { container } = await renderIn(locale, key, followed);
+
+    expect(i18next.t(`audit:${key}`)).toBe(title);
+    expect(readRows(container)).toEqual(expect.arrayContaining([...rows]));
+    const read = container.querySelector("[data-audit-renderer] dl")?.textContent;
+    for (const label of labels) expect(read).toContain(label);
+    expect(read).toContain(formatCalendarDate("2027-04-15", locale));
+    expect(read).not.toMatch(/field\.|enum\.|\d{4}-\d{2}-\d{2}(?!-)/);
   });
 
   /**
