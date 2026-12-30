@@ -7,13 +7,13 @@ describe("Audit Event catalog metadata", () => {
   /**
    * @given The contract with its audit event annotations.
    * @when The catalog metadata is collected.
-   * @then There is one complete entry for each of the 112 catalog events.
+   * @then There is one complete entry for each of the 113 catalog events.
    * @reviewed 9b2cbdb0421d18aedb20d0a6
    */
   it("reads one entry per catalog event out of the contract's annotations", () => {
     const collected = collectAuditCatalogMetadata();
 
-    expect(collected).toHaveLength(112);
+    expect(collected).toHaveLength(113);
     expect(collected.map((event) => event.eventType)).toEqual(
       expect.arrayContaining([
         "company.branch.created",
