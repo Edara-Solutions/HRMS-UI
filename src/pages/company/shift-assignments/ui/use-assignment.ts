@@ -81,8 +81,11 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
     setOpened(next);
   }
 
+  /** A save on the way keeps its form, which says how it went. */
+  const busy = () => saves.sending() || saves.saving;
+
   function ask(next: Opened, given?: AssignDraft) {
-    if (saves.sending() || saves.saving) return;
+    if (busy()) return;
     if (!given && next && next !== "many" && person?.publicId === next.publicId) return;
     if (dirty) setAsked({ next, given });
     else show(next, given);
@@ -109,7 +112,9 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
       ask(someone, given && { ...given, placed: true });
     },
     /** Closes a form the board filled, asking nothing. */
-    putBack: () => show(null),
+    putBack() {
+      if (!busy()) show(null);
+    },
     /** One ticked person has the fuller form of one person; several have the form for many. */
     openTicked() {
       const [only] = ticked;

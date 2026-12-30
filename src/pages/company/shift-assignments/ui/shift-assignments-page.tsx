@@ -8,7 +8,7 @@ import { cn } from "@/shared/lib/cn";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 
 import { peopleSchedulesQuery } from "../api/people-schedules";
-import type { ShiftAssignmentsSearch } from "../model/page-search";
+import { peopleQuery, type ShiftAssignmentsSearch } from "../model/page-search";
 import { AssignmentPanels } from "./assignment-panels";
 import { Board } from "./board";
 import { ChooseEveryone, useChooseEveryone } from "./choose-everyone";
@@ -38,6 +38,10 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
     ...peopleSchedulesQuery(identity, shown, today),
     enabled: Boolean(identity),
   });
+  // While other dates are being read, the people still shown say nothing about them.
+  const { from, to } = peopleQuery(shown, today);
+  const read =
+    !list.isPlaceholderData || Boolean(list.data && list.data.from <= from && list.data.to >= to);
   const readsShifts = access.availability("GET /api/v1/company/shifts").state === "enabled";
   const shifts = useQuery({ ...companyShiftsQuery(identity), enabled: readsShifts });
 
@@ -125,6 +129,7 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
               ? (people) => (
                   <Board
                     people={people}
+                    read={read}
                     shifts={shifts.data?.items ?? []}
                     search={shown}
                     today={today}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 
 import { period, scheduledPerson, shiftIds } from "../../../../test/shift-assignment-fixtures";
-import { boardDays, daysFrom, noScheduleSpans, rowBars, weekStart } from "./board-layout";
+import { boardDays, noScheduleSpans, rowBars, weekStart } from "./board-layout";
 
 const week = (hours: { start: string; end: string }) => {
   const worked = { kind: "onsite" as const, periods: [hours] };
@@ -31,11 +31,21 @@ describe("The days of the board", () => {
     expect(weekStart(start)).toBe(start);
     expect(boardDays(start, 2)).toHaveLength(14);
     expect(boardDays(start, 2).at(-1)).toBe("2027-01-09");
-    expect(daysFrom(start, "2027-01-01")).toBe(5);
   });
 });
 
 describe("The bars of a person", () => {
+  /**
+   * @given A period of a Shift that is deleted or cannot be read.
+   * @when The row is laid out.
+   * @then It is not taken for a day Shift.
+   */
+  it("does not guess the pattern of an unknown Shift", () => {
+    const person = scheduledPerson({ periods: [period("office", start)] });
+
+    expect(rowBars(person, start, 14, [])[0]?.pattern).toBe("unknown");
+  });
+
   /**
    * @given Office until Tuesday, a night Shift from Thursday, nothing between.
    * @when The row is laid out.

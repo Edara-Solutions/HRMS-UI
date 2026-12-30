@@ -15,19 +15,12 @@ import { OperationRefusal, useCompanyAccess } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
-import { addDays } from "@/shared/lib/date-edge";
+import { addDays, daysBetween } from "@/shared/lib/date-edge";
 import { Button } from "@/shared/ui/button";
 
 import { assignmentPreviewQuery } from "../api/assign-shift";
 import { readDraft, type ScheduledPerson } from "../model/assignment";
-import {
-  type Bar,
-  boardDays,
-  daysFrom,
-  type DrawnShift,
-  rowBars,
-  weekStart,
-} from "../model/board-layout";
+import { type Bar, boardDays, type DrawnShift, rowBars, weekStart } from "../model/board-layout";
 import {
   arrowStep,
   earliestFor,
@@ -39,11 +32,13 @@ import {
 } from "../model/board-move";
 import { boardWeeks, type ShiftAssignmentsSearch } from "../model/page-search";
 import { createBoardDrag, type Scene, type Why } from "./board-drag";
-import { BoardRow, type Plan } from "./board-row";
+import { BoardRow, patterns, type Plan } from "./board-row";
 import type { useAssignment } from "./use-assignment";
 
 interface BoardProps {
   people: ScheduledPerson[];
+  /** Whether they were read for the days shown. */
+  read: boolean;
   shifts: readonly (DrawnShift & {
     name: string;
     nameLanguage: "en" | "ar";
@@ -66,6 +61,8 @@ interface Cursor {
   /** The other end of days chosen with Shift. */
   anchor?: number;
   held?: { bar: Bar; stretch: Stretch };
+  /** A form was opened from here. */
+  opened?: boolean;
 }
 
 /** The draft of the open form as it shows on its row, with whether its preview found an overlap. */
@@ -100,7 +97,7 @@ function useDrawnPlan({
 }
 
 export function Board(props: BoardProps) {
-  const { people, shifts, search, today, phone, assignment } = props;
+  const { people, read, shifts, search, today, phone, assignment } = props;
   const { t } = useTranslation("shift-assignments");
   const { date, initialDayName } = useShiftWords();
   const locale = usePreferencesStore((state) => state.locale);
@@ -116,7 +113,9 @@ export function Board(props: BoardProps) {
   const scroller = useRef<HTMLDivElement>(null);
   const drawn = useDrawnPlan(props);
 
-  const barsOf = (person: ScheduledPerson) => rowBars(person, start, days.length, shifts);
+  const barsOf = (person: ScheduledPerson) =>
+    read ? rowBars(person, start, days.length, shifts) : [];
+  const dayAt = (date: string) => Math.max(0, Math.min(days.length - 1, daysBetween(start, date)));
   const short = (day: string) => date(day, true);
   const range = ({ from, to }: Stretch) =>
     to && to !== from
@@ -126,10 +125,17 @@ export function Board(props: BoardProps) {
         : t("board.from", { from: short(from) });
   const barName = (bar: Bar | undefined) => (bar ? entryName(bar.name, locale) : "");
 
-  const select = (person: ScheduledPerson, from: string, to: string) =>
+  /** Keeps the day a form was opened from, to return to. */
+  const cameFrom = (person: ScheduledPerson, day: number) =>
+    setCursor({ person: person.publicId, day, opened: true });
+  const select = (person: ScheduledPerson, from: string, to: string, day = dayAt(from)) => {
+    cameFrom(person, day);
     assignment.open(person, selectedDraft(from, to));
-  const move = (person: ScheduledPerson, bar: Bar, stretch: Stretch) => {
-    if (bar.assignment) assignment.open(person, movedDraft(bar.assignment, stretch));
+  };
+  const move = (person: ScheduledPerson, bar: Bar, stretch: Stretch, day = bar.offset) => {
+    if (!bar.assignment) return;
+    cameFrom(person, day);
+    assignment.open(person, movedDraft(bar.assignment, stretch));
   };
 
   const scene: Scene = {
@@ -138,13 +144,15 @@ export function Board(props: BoardProps) {
     days,
     today,
     readOnly,
-    noDrag: phone || readOnly,
-    label: (stretch, bar, why) =>
-      why
-        ? t(`board.why.${why}`)
-        : bar
-          ? t("board.moving", { shift: barName(bar), dates: range(stretch) })
-          : range(stretch),
+    noDrag: phone || readOnly || !read,
+    label: (stretch, bar, why) => {
+      // Days over a running Shift can still be chosen, so they are said with the reason.
+      if (why === "started") return `${range(stretch)} · ${t("board.why.started")}`;
+      if (why) return t(`board.why.${why}`);
+      return bar
+        ? t("board.moving", { shift: barName(bar), dates: range(stretch) })
+        : range(stretch);
+    },
     say: (why: Why) => setSaid(t(`board.why.${why}`)),
     onSelect: select,
     onMove: move,
@@ -166,7 +174,11 @@ export function Board(props: BoardProps) {
   useLayoutEffect(() => {
     open.current = assignment.open;
   });
-  const openPerson = useCallback((person: ScheduledPerson) => open.current(person), []);
+  const openPerson = useCallback((person: ScheduledPerson) => {
+    // Chosen by name: closing goes back to the name.
+    setCursor((last) => last && { ...last, opened: false });
+    open.current(person);
+  }, []);
   const tick = useRef(props.onTick);
   useLayoutEffect(() => {
     tick.current = props.onTick;
@@ -182,12 +194,12 @@ export function Board(props: BoardProps) {
         : { person: person.publicId, day: index },
     );
   }, []);
-  const chooseDay = useCallback(
-    (person: ScheduledPerson, value: string) => open.current(person, selectedDraft(value, value)),
-    [],
-  );
+  const chooseDay = useCallback((person: ScheduledPerson, value: string) => {
+    setCursor((last) => last && { ...last, opened: true });
+    open.current(person, selectedDraft(value, value));
+  }, []);
 
-  const todayAt = Math.max(0, Math.min(days.length - 1, daysFrom(start, today)));
+  const todayAt = dayAt(today);
   const row = Math.max(
     0,
     people.findIndex((person) => person.publicId === cursor?.person),
@@ -212,13 +224,25 @@ export function Board(props: BoardProps) {
     const held = cursor?.held;
     const place: Cursor = { ...cursor, person: active.publicId, day };
     const picks = event.code === "KeyM";
-    if (!step && !picks && !["Enter", " ", "Escape"].includes(event.key)) return;
+    const ticks = event.code === "KeyX";
+    if (!step && !picks && !ticks && !["Enter", " ", "Escape"].includes(event.key)) return;
     event.preventDefault();
     follow.current = true;
 
+    if (ticks) {
+      if (assignment.locked) return;
+      const on = !props.ticked.has(active.publicId);
+      props.onTick([active], on);
+      setSaid(t(on ? "board.ticked" : "board.unticked", { name: active.name }));
+      return;
+    }
+
     if (held) {
+      const lifts = held.bar.assignment && liftable(held.bar.assignment, active.today);
       if (step) {
-        const grip = event.shiftKey ? "end" : "move";
+        // One begun today cannot move, so the arrows are for its last day.
+        const grip = event.shiftKey || !lifts?.move ? "end" : "move";
+        if (grip === "end" && !(lifts?.end && held.bar.ends)) return;
         const { from, to } = held.stretch;
         const next = shifted({ from, to }, grip, step.days, earliestFor(active), held.bar.to);
         setCursor({ ...place, held: { ...held, stretch: next } });
@@ -229,7 +253,7 @@ export function Board(props: BoardProps) {
       } else if (!picks) {
         follow.current = false;
         setCursor({ ...place, held: undefined });
-        move(active, held.bar, held.stretch);
+        move(active, held.bar, held.stretch, day);
       }
       return;
     }
@@ -256,18 +280,21 @@ export function Board(props: BoardProps) {
       const bar = barsOf(active).find(
         (item) => day >= item.offset && day < item.offset + item.length,
       );
-      if (!bar?.assignment || !liftable(bar.assignment, today).move)
+      if (!read) return;
+      const lifts = bar?.assignment && liftable(bar.assignment, active.today);
+      if (!bar?.assignment || !(lifts?.move || (lifts?.end && bar.ends)))
         return setSaid(t("board.why.started"));
       const { startsOn, endsOn } = bar.assignment;
       setCursor({ ...place, held: { bar, stretch: { from: startsOn, to: endsOn } } });
-      setSaid(t("board.held", { shift: barName(bar) }));
+      setSaid(t(lifts.move ? "board.held" : "board.heldEnd", { shift: barName(bar) }));
       return;
     }
     const chosen = selectedSpan(cursor?.anchor ?? day, day);
     const earliest = earliestFor(active);
     if ((chosen.to ?? chosen.from) < earliest) return setSaid(t("board.why.past"));
     follow.current = false;
-    select(active, chosen.from < earliest ? earliest : chosen.from, chosen.to ?? chosen.from);
+    const from = chosen.from < earliest ? earliest : chosen.from;
+    select(active, from, chosen.to ?? chosen.from, day);
   }
 
   function selectedSpan(one: number, other: number) {
@@ -344,6 +371,20 @@ export function Board(props: BoardProps) {
       <p className="text-xs text-[var(--color-text-muted)]">
         {t(readOnly ? "board.hintRead" : phone ? "board.hintPhone" : "board.hint")}
       </p>
+      <ul
+        aria-label={t("board.legend")}
+        className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)]"
+      >
+        {(["day", "night", "rotation"] as const).map((pattern) => (
+          <li key={pattern} className="flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className={cn("h-3 w-5 rounded-[var(--radius-sm)]", patterns[pattern])}
+            />
+            {t(`board.pattern.${pattern}`)}
+          </li>
+        ))}
+      </ul>
       <output aria-label={t("board.status")} className="sr-only">
         {said}
       </output>
@@ -364,7 +405,8 @@ export function Board(props: BoardProps) {
             "--names": phone ? "5rem" : "11rem",
           } as React.CSSProperties
         }
-        className="@container max-h-[calc(100dvh-15rem)] min-h-40 overflow-auto overscroll-x-contain rounded-[var(--radius-md)] border border-[var(--color-border)] select-none"
+        // What is focused comes to rest clear of the names and the dates, which stay in place.
+        className="@container scroll-pt-11 [scroll-padding-inline-start:var(--names)] max-h-[calc(100dvh-15rem)] min-h-40 overflow-auto overscroll-x-contain rounded-[var(--radius-md)] border border-[var(--color-border)] select-none"
       >
         <div className="w-max">
           <div role="row" className="sticky top-0 z-40 flex bg-[var(--color-surface-2)]">
@@ -401,14 +443,15 @@ export function Board(props: BoardProps) {
               index={index}
               start={start}
               count={days.length}
-              today={today}
               shifts={shifts}
+              read={read}
               plan={stablePlan(person)}
               ticked={props.ticked.has(person.publicId)}
               onTick={tickPerson}
               onOpen={openPerson}
               locked={assignment.locked}
               cursorDay={index === row ? day : null}
+              cameFrom={index === row && Boolean(cursor?.opened)}
               readOnly={readOnly}
               onDay={placeCursor}
               onChoose={chooseDay}

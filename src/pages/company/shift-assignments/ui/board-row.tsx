@@ -6,16 +6,11 @@ import { useShiftWords } from "@/features/company-shifts";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
-import { addDays } from "@/shared/lib/date-edge";
+import { addDays, daysBetween } from "@/shared/lib/date-edge";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 import type { ScheduledPerson } from "../model/assignment";
-import {
-  type Bar,
-  daysFrom,
-  type DrawnShift,
-  noScheduleSpans,
-  rowBars,
-} from "../model/board-layout";
+import { type Bar, type DrawnShift, noScheduleSpans, rowBars } from "../model/board-layout";
 import { earliestFor, liftable } from "../model/board-move";
 
 /** What is chosen or moved and not saved. */
@@ -33,22 +28,22 @@ const at = (offset: number, length: number) => ({
   width: `calc(var(--day) * ${length})`,
 });
 
-const patterns = {
+export const patterns = {
   day: "border border-[color-mix(in_srgb,var(--color-primary)_40%,transparent)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]",
   night:
     "border border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-on-primary)]",
   rotation:
     "border border-dashed border-[var(--color-primary)] bg-[repeating-linear-gradient(135deg,var(--color-primary-soft)_0_6px,var(--color-surface)_6px_10px)] text-[var(--color-primary)]",
+  unknown:
+    "border border-[var(--color-border)] bg-[var(--color-surface-2)] text-[var(--color-text)]",
 };
 
 function ShiftBar({ bar, today, faded }: { bar: Bar; today: string; faded: boolean }) {
-  const { t } = useTranslation("shift-assignments");
   const locale = usePreferencesStore((state) => state.locale);
   const lifts = bar.assignment ? liftable(bar.assignment, today) : null;
   return (
     <div
       data-bar={bar.assignment?.publicId}
-      title={t(`board.pattern.${bar.pattern}`)}
       style={at(bar.offset, bar.length)}
       className={cn(
         "pointer-events-none absolute top-2 flex h-7 items-center overflow-hidden rounded-[var(--radius-sm)] px-1.5 text-[11px] font-semibold whitespace-nowrap",
@@ -65,7 +60,7 @@ function ShiftBar({ bar, today, faded }: { bar: Bar; today: string; faded: boole
         />
       ))}
       <bdi className="relative truncate">{entryName(bar.name, locale)}</bdi>
-      {lifts?.end && (
+      {lifts?.end && bar.ends && (
         <span className="absolute inset-y-1 end-0.5 w-1 rounded-full bg-current opacity-50" />
       )}
     </div>
@@ -77,8 +72,9 @@ interface BoardRowProps {
   index: number;
   start: string;
   count: number;
-  today: string;
   shifts: readonly DrawnShift[];
+  /** Whether the person as given was read for these days. */
+  read: boolean;
   plan: Plan | null;
   ticked: boolean;
   onTick: (people: ScheduledPerson[], on: boolean) => void;
@@ -86,6 +82,8 @@ interface BoardRowProps {
   locked: boolean;
   /** The keyboard's day, on the one row it is on. */
   cursorDay: number | null;
+  /** The open form came from that day, and closing it goes back there. */
+  cameFrom: boolean;
   readOnly: boolean;
   onDay: (person: ScheduledPerson, day: number) => void;
   onChoose: (person: ScheduledPerson, date: string) => void;
@@ -104,12 +102,14 @@ function DayCells({ bars, ...props }: BoardRowProps & { cursorDay: number; bars:
         const value = addDays(start, index);
         const bar = bars.find((item) => index >= item.offset && index < item.offset + item.length);
         const off = bar?.free.includes(index - bar.offset);
-        const shift = bar ? entryName(bar.name, locale) : t("board.noSchedule");
+        const none = t(props.read ? "board.noSchedule" : "list.loading");
+        const shift = bar ? entryName(bar.name, locale) : none;
         return (
           <button
             key={value}
             type="button"
             role="gridcell"
+            data-return={props.cameFrom && index === props.cursorDay ? person.publicId : undefined}
             tabIndex={index === props.cursorDay ? 0 : -1}
             aria-label={`${t("board.cell", { name: person.name, date: date(value, true), shift })}${off ? `, ${t("board.dayOff")}` : ""}`}
             onFocus={() => props.onDay(person, index)}
@@ -128,13 +128,13 @@ function DayCells({ bars, ...props }: BoardRowProps & { cursorDay: number; bars:
 }
 
 export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
-  const { person, start, count, today, shifts, plan } = props;
+  const { person, start, count, shifts, plan, read } = props;
   const { t } = useTranslation("shift-assignments");
   const locale = usePreferencesStore((state) => state.locale);
-  const bars = rowBars(person, start, count, shifts);
+  const bars = read ? rowBars(person, start, count, shifts) : [];
   const planned = plan && {
-    offset: Math.max(0, daysFrom(start, plan.from)),
-    end: plan.to ? Math.min(count, daysFrom(start, plan.to) + 1) : count,
+    offset: Math.max(0, daysBetween(start, plan.from)),
+    end: plan.to ? Math.min(count, daysBetween(start, plan.to) + 1) : count,
   };
 
   return (
@@ -151,6 +151,8 @@ export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
         <input
           type="checkbox"
           aria-label={t("many.tick", { name: person.name })}
+          // The board is one tab stop: its days, from which X ticks.
+          tabIndex={-1}
           checked={props.ticked}
           disabled={props.locked}
           onChange={({ target }) => props.onTick([person], target.checked)}
@@ -159,6 +161,7 @@ export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
         <button
           type="button"
           data-person={person.publicId}
+          tabIndex={-1}
           aria-label={t("list.choose", { name: person.name })}
           onClick={() => props.onOpen(person)}
           className="line-clamp-2 min-w-0 flex-1 cursor-pointer text-start text-[13px] leading-tight font-semibold break-words underline-offset-4 hover:underline"
@@ -172,7 +175,16 @@ export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
         data-row={props.index}
         className="relative w-[calc(var(--day)*var(--days))] shrink-0 bg-[repeating-linear-gradient(to_right,var(--color-border)_0_1px,transparent_1px_var(--day))] rtl:bg-[repeating-linear-gradient(to_left,var(--color-border)_0_1px,transparent_1px_var(--day))] data-[hover=end]:cursor-ew-resize data-[hover=move]:cursor-grab data-[hover=refused]:cursor-not-allowed data-[hover=select]:cursor-cell"
       >
-        {noScheduleSpans(person, bars, start, count).map((span) => (
+        {!read && (
+          <div
+            role="img"
+            aria-label={t("list.loading")}
+            className="pointer-events-none absolute inset-x-1 top-2"
+          >
+            <Skeleton className="h-7 w-full" />
+          </div>
+        )}
+        {(read ? noScheduleSpans(person, bars, start, count) : []).map((span) => (
           <div
             key={span.offset}
             style={at(span.offset, span.length)}
@@ -185,12 +197,12 @@ export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
           <ShiftBar
             key={bar.offset}
             bar={bar}
-            today={today}
+            today={person.today}
             faded={plan?.replaces !== undefined && plan.replaces === bar.assignment?.publicId}
           />
         ))}
         {person.dayChanges.map(({ publicId, date, state }) => {
-          const offset = daysFrom(start, date);
+          const offset = daysBetween(start, date);
           return state === "CANCELLED" || offset < 0 || offset >= count ? null : (
             <span
               key={publicId}

@@ -11,6 +11,8 @@ import { type AssignmentBody, dayAfter } from "../model/assignment";
 interface StartInsteadProps {
   publicId: string;
   body: AssignmentBody;
+  /** What would be sent from another first day, everything that follows from it included. */
+  startingOn: (from: string) => AssignmentBody | null;
   onChoose: (from: string) => void;
 }
 
@@ -18,12 +20,12 @@ interface StartInsteadProps {
  * The day after a refused first day, offered only once the server's preview of it has passed. One
  * request; a last day before it leaves nothing to ask.
  */
-export function StartInstead({ publicId, body, onChoose }: StartInsteadProps) {
+export function StartInstead({ publicId, body, startingOn, onChoose }: StartInsteadProps) {
   const { t } = useTranslation("organization");
   const { day } = useClashWords();
   const identity = useCompanyAccess().user?.publicId ?? "";
   const next = dayAfter(body.startsOn);
-  const asked = !body.endsOn || next <= body.endsOn ? { ...body, startsOn: next } : null;
+  const asked = !body.endsOn || next <= body.endsOn ? startingOn(next) : null;
   const preview = useQuery({
     ...assignmentPreviewQuery(identity, publicId, asked),
     enabled: asked !== null,

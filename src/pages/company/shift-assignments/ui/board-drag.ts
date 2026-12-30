@@ -1,5 +1,7 @@
+import { daysBetween } from "@/shared/lib/date-edge";
+
 import type { ScheduledPerson } from "../model/assignment";
-import { type Bar, daysFrom } from "../model/board-layout";
+import type { Bar } from "../model/board-layout";
 import {
   dayAtPoint,
   earliestFor,
@@ -48,15 +50,14 @@ const HOLD_MS = 350;
 const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const isRtl = () => document.documentElement.dir === "rtl";
 
-function dayOf(track: HTMLElement, x: number, count: number) {
-  const box = track.getBoundingClientRect();
+function dayOf(box: DOMRect, x: number, count: number) {
   return dayAtPoint(x, box, box.width / count, count, isRtl());
 }
 
 /** What a press on this day of a row would pick up. */
 function grip(scene: Scene, person: ScheduledPerson, track: HTMLElement, x: number) {
-  const day = dayOf(track, x, scene.days.length);
   const box = track.getBoundingClientRect();
+  const day = dayOf(box, x, scene.days.length);
   const width = box.width / scene.days.length;
   const from = isRtl() ? box.right - x : x - box.left;
   const bar = scene
@@ -65,15 +66,14 @@ function grip(scene: Scene, person: ScheduledPerson, track: HTMLElement, x: numb
   const date = scene.days[day] as string;
   if (scene.readOnly) return { day, bar, mode: "select" as const, why: "read" as const };
   if (bar?.assignment) {
-    const lifts = liftable(bar.assignment, scene.today);
-    const last = !bar.assignment.endsOn || bar.to === bar.assignment.endsOn;
-    if (lifts.end && last && Math.abs((bar.offset + bar.length) * width - from) <= EDGE)
+    const lifts = liftable(bar.assignment, person.today);
+    if (lifts.end && bar.ends && Math.abs((bar.offset + bar.length) * width - from) <= EDGE)
       return { day, bar, mode: "end" as const, why: null };
     if (lifts.move) return { day, bar, mode: "move" as const, why: null };
   }
   const why: Why | null =
     date < earliestFor(person)
-      ? date < scene.today
+      ? date < person.today
         ? "past"
         : "hire"
       : bar?.assignment?.state === "ACTIVE"
@@ -108,6 +108,24 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
   let hand: HTMLElement | undefined;
   let frame = 0;
   let hold = 0;
+  /** A touch let go where it began, to be chosen by the click that follows it. */
+  let tapped: Press | undefined;
+  /** Read before anything is written, and again only after a scroll or a resize. */
+  let boxes: { track: DOMRect; scroller: DOMRect; names: number; width: number; height: number };
+  let stale = false;
+  let ticked = 0;
+  const sizes = new Map<string, { width: number; height: number }>();
+
+  function measure(on: Press) {
+    stale = false;
+    boxes = {
+      track: on.track.getBoundingClientRect(),
+      scroller: scroller.getBoundingClientRect(),
+      names: scroller.querySelector<HTMLElement>('[role="columnheader"]')?.offsetWidth ?? 0,
+      width: window.innerWidth,
+      height: window.innerHeight,
+    };
+  }
 
   function hide() {
     shape?.root.remove();
@@ -134,12 +152,12 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
 
   /** What the drag means with the pointer on this day. */
   function meaning(on: Press) {
-    const { days, today } = scene();
+    const { days } = scene();
     if (on.mode === "select") {
       const earliest = earliestFor(on.person);
       const [a, b] = [days[on.day] as string, days[on.at] as string].sort() as [string, string];
       const from = a < earliest ? earliest : a;
-      return { from, to: b < from ? from : b, blocked: a < earliest, today };
+      return { from, to: b < from ? from : b, blocked: a < earliest };
     }
     const bar = on.bar as Bar;
     const origin = bar.assignment as NonNullable<Bar["assignment"]>;
@@ -156,10 +174,10 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     if (!shape) return;
     const { days } = scene();
     const stretch = meaning(on);
-    const width = on.track.getBoundingClientRect().width / days.length;
-    const first = Math.max(0, daysFrom(days[0] as string, stretch.from));
+    const width = boxes.track.width / days.length;
+    const first = Math.max(0, daysBetween(days[0] as string, stretch.from));
     const end = stretch.to
-      ? Math.min(days.length, daysFrom(days[0] as string, stretch.to) + 1)
+      ? Math.min(days.length, daysBetween(days[0] as string, stretch.to) + 1)
       : days.length;
     const length = Math.max(end - first, 1) * width;
     const sign = isRtl() ? -1 : 1;
@@ -171,31 +189,39 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
 
   function follow(on: Press) {
     if (!shape) return;
-    const { offsetWidth, offsetHeight } = shape.label;
-    let x = isRtl() ? on.x - offsetWidth - 16 : on.x + 16;
-    if (x + offsetWidth > window.innerWidth - 8) x = on.x - offsetWidth - 16;
+    const words = shape.label.textContent ?? "";
+    let size = sizes.get(words);
+    if (!size) {
+      size = { width: shape.label.offsetWidth, height: shape.label.offsetHeight };
+      sizes.set(words, size);
+    }
+    let x = isRtl() ? on.x - size.width - 16 : on.x + 16;
+    if (x + size.width > boxes.width - 8) x = on.x - size.width - 16;
     if (x < 8) x = on.x + 16;
-    const y = Math.min(on.y + 20, window.innerHeight - offsetHeight - 8);
+    const y = Math.min(on.y + 20, boxes.height - size.height - 8);
     shape.label.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
   }
 
-  /** Scrolls while the pointer is near a side, faster the nearer. */
-  function autoScroll(on: Press) {
-    const box = scroller.getBoundingClientRect();
-    const names = scroller.querySelector<HTMLElement>('[role="columnheader"]')?.offsetWidth ?? 0;
+  /** Scrolls while the pointer is near a side, faster the nearer, at one pace on any screen. */
+  function autoScroll(on: Press, elapsed: number) {
+    const { scroller: box, names } = boxes;
     const zone = 48;
     const left = box.left + (isRtl() ? 0 : names);
     const right = box.right - (isRtl() ? names : 0);
     const pull = (distance: number) => Math.min(1, Math.max(0, (zone - distance) / zone));
     const speed = pull(right - on.x) - pull(on.x - left);
-    if (speed) scroller.scrollLeft += speed * 16;
+    // Sixteen pixels in a sixtieth of a second.
+    if (speed) scroller.scrollLeft += speed * elapsed * 0.96;
   }
 
-  function tick() {
+  function tick(now: number) {
     const on = press;
     if (!on?.active) return;
-    autoScroll(on);
-    const at = dayOf(on.track, on.x, scene().days.length);
+    if (stale) measure(on);
+    const at = dayOf(boxes.track, on.x, scene().days.length);
+    // A long frame does not throw the board sideways.
+    autoScroll(on, ticked ? Math.min(now - ticked, 50) : 16);
+    ticked = now;
     if (at !== on.at) {
       on.at = at;
       draw(on);
@@ -215,6 +241,9 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
       `absolute start-0 top-0 size-px ${held[on.why && on.why !== "started" ? "refused" : on.mode]}`,
     );
     hand.setPointerCapture?.(on.pointer);
+    measure(on);
+    ticked = 0;
+    sizes.clear();
     show(on);
     if (scene().barsOf(on.person).length && on.mode !== "select")
       scroller
@@ -242,12 +271,14 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
       const from = root.style.transform;
       done.at = done.day;
       draw(done);
+      const gliding = shape;
       const glide = root.animate([{ transform: from }, { transform: root.style.transform }], {
         duration: 160,
         easing: "cubic-bezier(0.23, 1, 0.32, 1)",
       });
       glide.onfinish = () => {
-        if (!press) hide();
+        // Not the shape of a drag begun since.
+        if (shape === gliding) hide();
       };
     } else hide();
   }
@@ -272,9 +303,17 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     if (!unchanged) onMove(on.person, bar, stretch);
   }
 
+  /** A press let go where it began is a choice of that day. */
+  function choose(on: Press) {
+    const date = scene().days[on.day] as string;
+    if (on.why && on.why !== "started") scene().say(on.why);
+    else scene().onSelect(on.person, date, date);
+  }
+
   const listeners = {
     pointerdown(event: PointerEvent) {
       if (press || event.button !== 0) return;
+      tapped = undefined;
       const track =
         event.target instanceof Element ? event.target.closest<HTMLElement>("[data-row]") : null;
       if (!track) return;
@@ -311,6 +350,11 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
         return;
       }
       if (event.pointerId !== press.pointer) return;
+      // Let go outside the board, where nothing told it so.
+      if (event.pointerType !== "touch" && event.buttons === 0) {
+        finish();
+        return;
+      }
       press.x = event.clientX;
       press.y = event.clientY;
       if (press.active) return;
@@ -325,16 +369,20 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
       const on = press;
       if (!on || event.pointerId !== on.pointer) return;
       if (on.active) {
-        on.at = dayOf(on.track, event.clientX, scene().days.length);
+        on.at = dayOf(on.track.getBoundingClientRect(), event.clientX, scene().days.length);
         drop(on);
         return;
       }
       finish();
-      // A press let go where it began is a choice of that day.
       if (Math.abs(event.clientX - on.startX) > 8) return;
-      const date = scene().days[on.day] as string;
-      if (on.why && on.why !== "started") scene().say(on.why);
-      else scene().onSelect(on.person, date, date);
+      // A form opened now would be what the finger's click lands on.
+      if (event.pointerType === "touch") tapped = on;
+      else choose(on);
+    },
+    click() {
+      const on = tapped;
+      tapped = undefined;
+      if (on) choose(on);
     },
     pointercancel: () => finish(),
   };
@@ -355,6 +403,9 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     finish(true);
   }
   const blur = () => finish();
+  const moved = () => {
+    stale = true;
+  };
   const holdStill = (event: TouchEvent) => {
     if (press?.active) event.preventDefault();
   };
@@ -364,6 +415,8 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
   scroller.addEventListener("touchmove", holdStill, { passive: false });
   window.addEventListener("keydown", escape, true);
   window.addEventListener("blur", blur);
+  window.addEventListener("scroll", moved, true);
+  window.addEventListener("resize", moved);
 
   return {
     /** The people or the days changed under the drag. */
@@ -376,6 +429,8 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
       scroller.removeEventListener("touchmove", holdStill);
       window.removeEventListener("keydown", escape, true);
       window.removeEventListener("blur", blur);
+      window.removeEventListener("scroll", moved, true);
+      window.removeEventListener("resize", moved);
     },
   };
 }

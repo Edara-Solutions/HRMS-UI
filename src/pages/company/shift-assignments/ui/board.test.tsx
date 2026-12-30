@@ -19,14 +19,17 @@ import * as layout from "../model/board-layout";
 import {
   all,
   askedPeople,
+  ASSIGN,
   chooseShift,
   happens,
   later,
+  PEOPLE,
   press,
   PREVIEW,
   renderPage,
   says,
   sent,
+  shift,
 } from "./page-harness";
 
 const planned = period("night", "2027-01-03", "2027-01-09");
@@ -101,7 +104,7 @@ const x = (at: number) => at * DAY + DAY / 2;
 function drag(name: string, from: number, to: number) {
   const row = track(name);
   fireEvent.pointerDown(row, { clientX: from, clientY: 20, button: 0 });
-  fireEvent.pointerMove(row, { clientX: to, clientY: 20 });
+  fireEvent.pointerMove(row, { clientX: to, clientY: 20, buttons: 1 });
   return {
     drop: () => fireEvent.pointerUp(row, { clientX: to, clientY: 20 }),
   };
@@ -182,7 +185,10 @@ describe("Reading the board", () => {
     drag("Omar Nabil", x(8), x(10)).drop();
 
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
-    expect(screen.getByText(/only look/)).toBeInTheDocument();
+    fireEvent.pointerDown(track("Omar Nabil"), { clientX: x(8), clientY: 20, button: 0 });
+    fireEvent.pointerUp(track("Omar Nabil"), { clientX: x(8), clientY: 20 });
+
+    expect(announced()).toHaveTextContent("You can only look at the board.");
   });
 });
 
@@ -329,6 +335,207 @@ describe("Dragging on the board", () => {
   });
 
   /**
+   * @given Someone whose own day is already the day after the Company's.
+   * @when A day between the two is dragged from.
+   * @then It is said to be past, by their day.
+   */
+  it("judges what is past by the person's own day", async () => {
+    await board({ people: [{ ...omar(), today: "2026-12-30" }, unscheduledPerson()] });
+
+    drag("Omar Nabil", x(2), x(4)).drop();
+
+    expect(announced()).toHaveTextContent("Past days cannot be changed.");
+  });
+
+  /**
+   * @given A press let go outside the board before it became a drag.
+   * @when The pointer comes back with no button held.
+   * @then Nothing is picked up.
+   */
+  it("forgets a press let go elsewhere", async () => {
+    await board();
+    const row = track("Omar Nabil");
+
+    fireEvent.pointerDown(row, { clientX: x(8), clientY: 20, button: 0, buttons: 1 });
+    fireEvent.pointerMove(row, { clientX: x(10), clientY: 20, buttons: 0 });
+    fireEvent.pointerUp(row, { clientX: x(10), clientY: 20 });
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(document.querySelector("[data-ghost]")).toBeNull();
+  });
+
+  /**
+   * @given A drag escaped, whose shape is still gliding back.
+   * @when The board is pressed again before it lands.
+   * @then No shape is left on the board.
+   */
+  it("leaves no shape behind a press during the glide", async () => {
+    const animate = Element.prototype.animate;
+    const glides: { onfinish?: () => void }[] = [];
+    Element.prototype.animate = (() => {
+      const glide: { onfinish?: () => void } = {};
+      glides.push(glide);
+      return glide;
+    }) as unknown as typeof Element.prototype.animate;
+    await board();
+
+    const held = drag("Omar Nabil", x(8), x(10));
+    fireEvent.keyDown(window, { key: "Escape" });
+    held.drop();
+    fireEvent.pointerDown(track("Omar Nabil"), { clientX: x(8), clientY: 20, button: 0 });
+    for (const glide of glides) glide.onfinish?.();
+    Element.prototype.animate = animate;
+
+    expect(glides).toHaveLength(1);
+    expect(document.querySelector("[data-ghost]")).toBeNull();
+  });
+
+  /**
+   * @given A move dropped into the form, and a save not yet answered.
+   * @when Escape is pressed on the form.
+   * @then The form stays, to say how the save went.
+   */
+  it("keeps the form while it saves", async () => {
+    const { network } = await board();
+    network.on(ASSIGN, () => new Promise(() => {}));
+    drag("Omar Nabil", x(8), x(10)).drop();
+    const save = screen.getByRole("button", { name: "Assign Shift" });
+    await waitFor(() => expect(save).toBeEnabled(), later);
+    fireEvent.click(save);
+    await waitFor(() => expect(network.count(ASSIGN)).toBe(1));
+
+    fireEvent.keyDown(panel("Omar Nabil"), { key: "Escape" });
+
+    expect(panel("Omar Nabil")).toBeInTheDocument();
+  });
+
+  /**
+   * @given Days dragged across into the form, with no Shift picked.
+   * @when Someone else is chosen.
+   * @then Nothing is asked: nothing was typed.
+   */
+  it("does not ask before leaving days only dragged across", async () => {
+    await board();
+    drag("Mona Hassan", x(7), x(9)).drop();
+
+    press("Assign Shift to Omar Nabil");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(panel("Omar Nabil")).toBeInTheDocument();
+  });
+
+  /**
+   * @given A Shift already running.
+   * @when Days are dragged across it.
+   * @then The dates are shown beside the pointer, with why it is not moved.
+   */
+  it("shows the dates while choosing over a running Shift", async () => {
+    await board({
+      people: [
+        scheduledPerson({
+          periods: [period("night", "2026-12-27", "2027-01-23")],
+          assignments: [assignment("ACTIVE", "2026-12-01", null)],
+        }),
+      ],
+    });
+
+    drag("Omar Nabil", x(3), x(5));
+    const label = document.querySelector("[data-drag-label]");
+
+    expect(label).toHaveTextContent("30 Dec");
+    expect(label).toHaveTextContent("Already started");
+    fireEvent.keyDown(window, { key: "Escape" });
+  });
+
+  /**
+   * @given A night Shift with no last day, split by a temporary early week.
+   * @when Its first piece is dragged by the far edge.
+   * @then It is moved, not given a last day; only its last piece has an end to take.
+   */
+  it("takes a last day from the last piece only", async () => {
+    const early = period("early", "2027-01-05", "2027-01-06");
+    const { network } = await board({
+      people: [
+        scheduledPerson({
+          periods: [
+            period("office", "2026-12-27", "2027-01-02"),
+            period("night", "2027-01-03", "2027-01-04"),
+            early,
+            period("night", "2027-01-07"),
+          ],
+          assignments: [
+            assignment("SCHEDULED", "2027-01-03", null),
+            {
+              ...assignment("SCHEDULED", "2027-01-05", "2027-01-06"),
+              publicId: early.assignmentPublicId ?? "",
+              shiftPublicId: shiftIds.early,
+              shiftName: "Early",
+            },
+          ],
+        }),
+      ],
+    });
+
+    drag("Omar Nabil", 9 * DAY - 2, x(10)).drop();
+    await waitFor(() =>
+      expect(sent(network, PREVIEW)).toMatchObject({ body: { startsOn: "2027-01-05" } }),
+    );
+    expect(sent(network, PREVIEW)).not.toHaveProperty("body.endsOn");
+
+    press("Put it back", screen.getByRole("complementary"));
+    drag("Omar Nabil", 28 * DAY - 2, x(25)).drop();
+    await waitFor(() =>
+      expect(sent(network, PREVIEW)).toMatchObject({
+        body: { startsOn: "2027-01-03", endsOn: "2027-01-21" },
+      }),
+    );
+  });
+
+  /**
+   * @given A planned Rotation moved onto a day that overlaps other work.
+   * @when The day after is taken and saved.
+   * @then The cycle date saved is the one that was previewed for that day.
+   */
+  it("saves the cycle date it previewed for the day after", async () => {
+    const rotation = {
+      ...shift(shiftIds.night, "Night", "ليلية"),
+      repeats: "rotation",
+    };
+    const person = omar();
+    const { network } = await board({
+      shifts: [rotation],
+      people: [
+        {
+          ...person,
+          assignments: [
+            { ...assignment("SCHEDULED", "2027-01-03", "2027-01-09"), cycleStartsOn: "2027-01-03" },
+          ],
+        },
+      ],
+    });
+    const asked: { startsOn: string; cycleStartsOn: string }[] = [];
+    network.on(PREVIEW, (input) => {
+      const { body } = input as { body: (typeof asked)[number] };
+      asked.push(body);
+      return body.startsOn === "2027-01-05"
+        ? { status: 422, body: problemBody(422, clashProblem(["startsOn"])) }
+        : { status: 200, body: assignmentPreviewBody() };
+    });
+    network.on(ASSIGN, () => new Promise(() => {}));
+
+    drag("Omar Nabil", x(8), x(10)).drop();
+    fireEvent.click(await screen.findByRole("button", { name: /^Start on/ }, later));
+    const save = screen.getByRole("button", { name: "Assign Shift" });
+    await waitFor(() => expect(save).toBeEnabled(), later);
+    fireEvent.click(save);
+    await waitFor(() => expect(network.count(ASSIGN)).toBe(1));
+
+    const previewed = asked.filter(({ startsOn }) => startsOn === "2027-01-06");
+    expect(new Set(previewed.map(({ cycleStartsOn }) => cycleStartsOn)).size).toBe(1);
+    expect(sent(network, ASSIGN)).toMatchObject({ body: previewed[0] as object });
+  });
+
+  /**
    * @given A drop whose preview is refused for overlapping work.
    * @when The answer comes.
    * @then The form explains it and the bar on the board is marked.
@@ -436,6 +643,71 @@ describe("The board by keyboard", () => {
     expect(document.activeElement).toBe(screen.getAllByRole("gridcell")[3] as HTMLElement);
     document.documentElement.dir = "ltr";
   });
+
+  /**
+   * @given A night Shift begun today, with a last day.
+   * @when M picks it up and an arrow is pressed.
+   * @then The last day moves, and the form holds it.
+   */
+  it("changes the last day of a Shift begun today", async () => {
+    const { network } = await board({
+      people: [
+        scheduledPerson({
+          periods: [period("night", "2026-12-29", "2027-01-04")],
+          assignments: [assignment("ACTIVE", "2026-12-29", "2027-01-04")],
+        }),
+      ],
+    });
+    cell(/^Omar Nabil, Tuesday 29 Dec/).focus();
+
+    key("m", { code: "KeyM" });
+    expect(announced()).toHaveTextContent("Picked up Night");
+    key("ArrowRight");
+    key("Enter");
+
+    await waitFor(() =>
+      expect(sent(network, PREVIEW)).toMatchObject({
+        body: { startsOn: "2026-12-29", endsOn: "2027-01-05" },
+      }),
+    );
+  });
+
+  /**
+   * @given A board of two people.
+   * @when Its tab stops are counted, and X is pressed on a day.
+   * @then There is one, and the person of that row is ticked, as the hint says.
+   */
+  it("has one tab stop, and ticks by a key", async () => {
+    const { grid } = await board();
+
+    const stops = [...grid.querySelectorAll<HTMLElement>("button, input")].filter(
+      (element) => element.tabIndex >= 0,
+    );
+    expect(stops).toEqual([cell(/^Omar Nabil, Tuesday 29 Dec/)]);
+
+    cell(/^Omar Nabil, Tuesday 29 Dec/).focus();
+    key("x", { code: "KeyX" });
+
+    expect(screen.getByRole("checkbox", { name: "Choose Omar Nabil" })).toBeChecked();
+    expect(announced()).toHaveTextContent("Omar Nabil ticked");
+    expect(screen.getByText(/X to tick/)).toBeInTheDocument();
+  });
+
+  /**
+   * @given A form opened from a day of the board.
+   * @when It is closed.
+   * @then The focus is back on that day.
+   */
+  it("returns to the day it came from", async () => {
+    await board();
+    cell(/^Omar Nabil, Tuesday 29 Dec/).focus();
+    key("ArrowRight");
+    key("Enter");
+
+    fireEvent.keyDown(panel("Omar Nabil"), { key: "Escape" });
+
+    await waitFor(() => expect(cell(/^Omar Nabil, Wednesday 30 Dec/)).toHaveFocus());
+  });
 });
 
 describe("The board on a phone", () => {
@@ -468,6 +740,9 @@ describe("The board on a phone", () => {
     const row = track("Mona Hassan");
     fireEvent.pointerDown(row, { clientX: x(4), clientY: 20, button: 0, pointerType: "touch" });
     fireEvent.pointerUp(row, { clientX: x(4), clientY: 20, pointerType: "touch" });
+    // The form waits for the click, so that the same tap cannot land on it.
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    fireEvent.click(row);
 
     expect(panel("Mona Hassan")).toBeInTheDocument();
   });
@@ -475,19 +750,59 @@ describe("The board on a phone", () => {
 
 describe("Drawing the board", () => {
   /**
-   * @given A board of two people.
+   * @given A board of three people, the keyboard's place on the first.
    * @when The second one's planned week is moved and dropped, opening the form.
-   * @then The first one's row is not drawn again.
+   * @then That row is drawn again, and the third, which nothing touched, is not.
    */
   it("draws again only the row that changed", async () => {
-    await board({ people: [unscheduledPerson(), omar()] });
+    const third = {
+      ...unscheduledPerson(),
+      publicId: "0c000000-0000-4000-8000-000000000003",
+      name: "Sara Adel",
+    };
+    await board({ people: [unscheduledPerson(), omar(), third] });
     const drawn = spyOn(layout, "rowBars");
 
     drag("Omar Nabil", x(8), x(10)).drop();
     await says("Night");
 
-    const others = drawn.mock.calls.filter(([person]) => person.name !== "Omar Nabil");
+    const names = drawn.mock.calls.map(([person]) => person.name);
     drawn.mockRestore();
-    expect(others).toHaveLength(0);
+    expect(names).toContain("Omar Nabil");
+    expect(names).not.toContain("Sara Adel");
+  });
+
+  /**
+   * @given The board drawn for these weeks.
+   * @when Later is pressed and the answer has not come.
+   * @then The names stay, and no one is said to have no schedule for days not yet read.
+   */
+  it("says nothing of days not yet read", async () => {
+    const { network, grid } = await board({ people: [omar()] });
+    network.on(PEOPLE, () => new Promise(() => {}));
+
+    press("Later");
+
+    const row = () => within(grid).getByRole("row", { name: "Omar Nabil" });
+    await waitFor(() =>
+      expect(within(row()).getByRole("img", { name: "Loading people" })).toBeInTheDocument(),
+    );
+    expect(row()).not.toHaveTextContent("No schedule");
+    expect(screen.queryByRole("gridcell", { name: /No schedule/ })).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given Bars of different patterns.
+   * @when The board is read.
+   * @then A legend names them, since a bar cannot be pointed at.
+   */
+  it("explains the patterns", async () => {
+    await board();
+
+    const legend = screen.getByRole("list", { name: "Patterns" });
+
+    expect(legend).toHaveTextContent("Day Shift");
+    expect(legend).toHaveTextContent("Night Shift");
+    expect(legend).toHaveTextContent("Rotation");
   });
 });

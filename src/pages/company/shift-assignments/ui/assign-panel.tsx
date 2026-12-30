@@ -11,6 +11,7 @@ import {
   type AssignmentBody,
   isHiredLater,
   isUnconfirmed,
+  readDraft,
   type ScheduledPerson,
 } from "../model/assignment";
 import { AssignPreview } from "./assign-preview";
@@ -57,6 +58,10 @@ export function AssignPanel(props: AssignPanelProps) {
 
   /** A start chosen for them is a date, or the first day of a span that was asked for. */
   const kindAfter = draft.when.kind === "while" ? "while" : "date";
+  const startingOn = (from: string): AssignDraft => ({
+    ...draft,
+    when: { ...draft.when, kind: kindAfter, from },
+  });
 
   // The button that chose a start goes with the refusal, so the date it chose takes the focus.
   const startChosen = useRef(false);
@@ -101,9 +106,10 @@ export function AssignPanel(props: AssignPanelProps) {
                 <StartInstead
                   publicId={person.publicId}
                   body={body}
+                  startingOn={(from) => readDraft(startingOn(from), today).body}
                   onChoose={(from) => {
                     startChosen.current = true;
-                    onChange({ ...draft, when: { ...draft.when, kind: kindAfter, from } });
+                    onChange(startingOn(from));
                   }}
                 />
               )

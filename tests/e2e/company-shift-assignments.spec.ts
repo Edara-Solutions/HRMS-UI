@@ -432,3 +432,95 @@ test("moves a planned Shift on the board", async ({ page }, info) => {
   await expect(panel).toBeHidden();
   expect(sent).toEqual([]);
 });
+
+/** The first board row and twenty more, enough to scroll both ways. */
+const crowd = () => [
+  planning(),
+  unscheduledPerson(),
+  ...Array.from({ length: 20 }, (_, at) => ({
+    ...unscheduledPerson(),
+    publicId: `0c000000-0000-4000-8000-${String(at).padStart(12, "0")}`,
+    name: `Person ${at + 1}`,
+  })),
+];
+
+async function crowdedBoard(page: Page, arabic: boolean) {
+  await open(page, arabic);
+  await page.route("**/api/v1/company/shift-assignments/people**", (route) =>
+    route.fulfill({ json: peopleSchedulesBody(crowd()) }),
+  );
+}
+
+/**
+ * @given A board too big for its window, in either reading direction.
+ * @when The keyboard walks to the far edges and back to the first day.
+ * @then The day it stands on is never under the names or the dates.
+ */
+test("keeps the focused day clear of the names and dates", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  await crowdedBoard(page, arabic);
+  await page.setViewportSize({ width: 800, height: 600 });
+  await page.goto("/company/shift-assignments?view=board");
+  const grid = page.getByRole("grid", { name: copy["board.label"] });
+  await grid.locator('[role="gridcell"][tabindex="0"]').focus();
+  const later = arabic ? "ArrowLeft" : "ArrowRight";
+  const earlier = arabic ? "ArrowRight" : "ArrowLeft";
+  const press = async (key: string, times: number) => {
+    for (let step = 0; step < times; step += 1) await page.keyboard.press(key);
+  };
+
+  /** How far the focused day reaches under the names and under the dates. */
+  const hidden = () =>
+    grid.evaluate((element, rtl) => {
+      const cell = document.activeElement?.getBoundingClientRect();
+      const corner = element.querySelector('[role="columnheader"]')?.getBoundingClientRect();
+      if (!cell || !corner) return null;
+      const names = rtl ? cell.right - corner.left : corner.right - cell.left;
+      return [Math.max(0, Math.round(names)), Math.max(0, Math.round(corner.bottom - cell.top))];
+    }, arabic);
+
+  await press(later, 27);
+  await press("ArrowDown", 20);
+  await press("ArrowUp", 12);
+  await press(earlier, 27);
+  await expect.poll(hidden).toEqual([0, 0]);
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  /**
+   * @given A phone, where the form covers the page.
+   * @when A day of the board is tapped.
+   * @then The form opens and the same tap picks nothing on it.
+   */
+  test("opens the form from a tap without pressing into it", async ({ page }, info) => {
+    const arabic = info.project.name === "chromium-rtl";
+    const copy = arabic ? ar : en;
+    await crowdedBoard(page, arabic);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/company/shift-assignments?view=board");
+    const grid = page.getByRole("grid", { name: copy["board.label"] });
+    const track = grid.getByRole("row", { name: "Mona Hassan" }).locator("[data-track]");
+    const panel = page.getByRole("complementary", { name: /Mona Hassan/ });
+    await page.evaluate(() => {
+      const seen = window as never as { landed: string[] };
+      seen.landed = [];
+      // What each tap's click lands on.
+      const note = ({ target }: Event) =>
+        seen.landed.push((target as Element).closest("[data-track]") ? "board" : "elsewhere");
+      document.addEventListener("click", note, true);
+    });
+    const box = await track.boundingBox();
+    if (!box) throw new Error("The row is not drawn");
+
+    await page.touchscreen.tap(box.x + box.width * 0.6, box.y + box.height / 2);
+
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as never as { landed: string[] }).landed)).toEqual([
+      "board",
+    ]);
+  });
+});

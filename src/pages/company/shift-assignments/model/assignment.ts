@@ -56,7 +56,7 @@ export function isChanged(
     shiftPublicId !== null ||
     when.kind !== opened.kind ||
     when.from !== opened.from ||
-    Boolean(when.to)
+    when.to !== opened.to
   );
 }
 
