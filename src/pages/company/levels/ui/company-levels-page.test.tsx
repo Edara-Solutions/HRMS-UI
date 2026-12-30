@@ -931,3 +931,42 @@ describe("Company Levels", () => {
       expect((await table()).getByText(text)).toBeInTheDocument();
   });
 });
+
+describe("A Level form whose save is refused as read-only", () => {
+  /**
+   * @given A form with something typed.
+   * @when The save is refused because the Company no longer takes changes.
+   * @then The form stays with what was typed, saving closed and the reason said.
+   */
+  it("keeps what was typed", async () => {
+    const { network } = renderLevels();
+    await table();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add level" })).toBeEnabled());
+    fireEvent.click(await screen.findByRole("button", { name: "Add level" }));
+    const dialog = screen.getByRole("dialog");
+    await waitFor(() =>
+      expect(within(dialog).getByRole("textbox", { name: /name/i })).toBeEnabled(),
+    );
+    fireEvent.change(within(dialog).getByLabelText("Level name"), { target: { value: "Lead" } });
+    network.on("GET /api/v1/company/access-policy", () => ({
+      status: 200,
+      body: accessPolicyBody("READ_ONLY"),
+    }));
+    network.on("POST /api/v1/company/levels", () => ({
+      status: 403,
+      body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
+    }));
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save level" }));
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Save level" })).toBeDisabled(),
+    );
+    await waitFor(() => expect(network.count("GET /api/v1/company/access-policy")).toBe(2));
+    expect(within(dialog).getByLabelText("Level name")).toHaveValue("Lead");
+    expect(within(dialog).getByLabelText("Level name")).toBeEnabled();
+    expect(
+      within(dialog).getAllByText("Changes are paused for your company workspace.").length,
+    ).toBeGreaterThan(0);
+  });
+});

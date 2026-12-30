@@ -51,6 +51,8 @@ export interface AccessFacts {
   root?: boolean;
   owner?: boolean;
   companyMode?: CompanyAccessPolicy["mode"];
+  /** The identity may not read the mode, so one not known is left for the server to decide. */
+  companyModeUnreadable?: boolean;
   accessSession?: "live" | "inactive" | "foreign" | "missing";
   delegatedScopeMatches?: boolean;
   delegatedGrant?: boolean;
@@ -461,10 +463,10 @@ export function projectActionAvailability(
     if (facts.companyMode === "BLOCKED" && !facts.supportDelegate)
       return { state: "disabled", reason: "company-blocked" };
     const write = !operation.startsWith("GET ") && !operation.startsWith("HEAD ");
-    // An unknown mode fails closed, but says so instead of claiming the workspace is restricted.
-    if (write && facts.companyMode === undefined)
-      return { state: "disabled", reason: "access-unverified" };
-    if (write && facts.companyMode !== "NORMAL")
+    if (write && facts.companyMode === undefined) {
+      // An unknown mode fails closed, but says so instead of claiming the workspace is restricted.
+      if (!facts.companyModeUnreadable) return { state: "disabled", reason: "access-unverified" };
+    } else if (write && facts.companyMode !== "NORMAL")
       return { state: "disabled", reason: "restricted-mode" };
   }
   if (facts.mustChangePassword && policy.authorization !== "SELF")

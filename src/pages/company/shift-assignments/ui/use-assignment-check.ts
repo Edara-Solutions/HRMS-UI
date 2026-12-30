@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
-import { OperationRefusal, useCompanyAccess } from "@/shared/api";
+import { OperationRefusal, useCompanyAccess, useRecordRefusal } from "@/shared/api";
 
 import { assignmentPreviewQuery } from "../api/assign-shift";
 import { readPerson } from "../api/people-schedules";
@@ -43,6 +43,7 @@ export function useAssignmentCheck({ person, draft, chosen, failed }: Check) {
     ...assignmentPreviewQuery(identity, person.publicId, body),
     enabled: body !== null && chosen !== undefined,
   });
+  useRecordRefusal(preview.error);
 
   // The save's answer counts while the form still asks for the same.
   const sameAsSaved = failed !== null && JSON.stringify(failed.body) === JSON.stringify(body);

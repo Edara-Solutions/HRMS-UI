@@ -19,6 +19,7 @@ import {
   unscheduledPerson,
 } from "../../../../test/shift-assignment-fixtures";
 import {
+  all,
   chooseShift,
   later,
   PEOPLE,
@@ -113,6 +114,32 @@ afterEach(async () => {
   useCompanySession.getState().clearSession();
   usePreferencesStore.setState({ locale: "en", clock: "24h" });
   await i18next.changeLanguage("en");
+});
+
+describe("Assigning many while changes are refused", () => {
+  /**
+   * @given Someone who may not read the access policy, and two people ticked.
+   * @when The preview is refused as read-only.
+   * @then The reason is shown in place of a failed check.
+   */
+  it("says why the preview was refused", async () => {
+    const { network } = renderMany({
+      permissions: all.filter((item) => item !== "company-access-policies:read"),
+    });
+    network.on(PREVIEW_MANY, () => ({
+      status: 403,
+      body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
+    }));
+    await tick("Omar Nabil");
+    await tick("Mona Hassan");
+    const panel = openMany(2);
+    await chooseShift(panel, /Night/);
+
+    expect(
+      await screen.findByText("Your company workspace is read-only", undefined, later),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Could not check this change. Try again.")).not.toBeInTheDocument();
+  });
 });
 
 describe("Choosing many people", () => {

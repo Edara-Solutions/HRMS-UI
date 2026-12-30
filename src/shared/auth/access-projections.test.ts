@@ -41,6 +41,29 @@ describe("shared access projections", () => {
     ).toEqual({ state: "hidden" });
   });
   /**
+   * @given Someone who may not read the access mode.
+   * @when A write is projected with no mode, and with one learned from a refusal.
+   * @then It may be tried until a mode says otherwise.
+   */
+  it("leaves the server to decide for who may not read the mode", () => {
+    const unread = {
+      ...company,
+      companyMode: undefined,
+      companyModeUnreadable: true,
+      permissions: ["users:delete"],
+    };
+
+    expect(projectActionAvailability(write, unread)).toEqual({ state: "enabled" });
+    expect(projectActionAvailability(write, { ...unread, companyMode: "READ_ONLY" })).toEqual({
+      state: "disabled",
+      reason: "restricted-mode",
+    });
+    expect(projectActionAvailability(write, { ...unread, companyMode: "BLOCKED" })).toEqual({
+      state: "disabled",
+      reason: "company-blocked",
+    });
+  });
+  /**
    * @given A target restriction applies to an action.
    * @when The projection evaluates callers with and without the permission.
    * @then The authorized caller sees the restriction reason and the other cannot see the action.

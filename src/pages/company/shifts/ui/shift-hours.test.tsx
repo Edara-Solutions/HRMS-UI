@@ -1751,3 +1751,26 @@ describe("Hours that would give people overlapping work", () => {
     expect(within(dialog).getByRole("button", { name: "Keep it" })).toBeEnabled();
   });
 });
+
+describe("A change of hours the server will not preview", () => {
+  /**
+   * @given Someone who may not read the access policy, changing hours.
+   * @when The preview is refused as read-only.
+   * @then The page says the workspace is read-only.
+   */
+  it("says why", async () => {
+    const { network } = await openForm({
+      permissions: ["company-shifts:read", "company-shifts:update"],
+    });
+    network.on(PREVIEW, () => ({
+      status: 403,
+      body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
+    }));
+
+    typeTime("Usual hours: end", "15:00");
+
+    expect(
+      await screen.findByText("Your company workspace is read-only", undefined, later),
+    ).toBeInTheDocument();
+  });
+});

@@ -47,11 +47,13 @@ function renderSetup({
   steps = [setupStep("SET_COMPANY_PROFILE", "IN_PROGRESS"), setupStep("SET_ROLES", "PENDING")],
   mode = "NORMAL",
   profileStatus = "COMPLETE",
+  policyFails = false,
 }: {
   permissions?: string[];
   steps?: ReturnType<typeof setupStep>[];
   mode?: string;
   profileStatus?: string;
+  policyFails?: boolean;
 } = {}) {
   operationNetwork.install();
   const current = operationNetwork.current;
@@ -61,10 +63,11 @@ function renderSetup({
     body: profileBody({ status: profileStatus }),
   }));
   current.on("GET /api/v1/company/activation", () => ({ status: 200, body: activationBody() }));
-  current.on("GET /api/v1/company/access-policy", () => ({
-    status: 200,
-    body: accessPolicyBody(mode),
-  }));
+  current.on("GET /api/v1/company/access-policy", () =>
+    policyFails
+      ? { status: 500, body: problemBody(500) }
+      : { status: 200, body: accessPolicyBody(mode) },
+  );
   current.on("GET /api/v1/company/registry", () => ({ status: 200, body: {} }));
   current.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [] } }));
   current.on("GET /api/v1/company/departments", () => ({ status: 200, body: { items: [] } }));
@@ -276,16 +279,21 @@ describe("Company setup checklist", () => {
     expect(net.count(startKey)).toBe(1);
   });
 
+  /**
+   * @given A reader of the access policy whose read of it fails.
+   * @when The checklist is shown.
+   * @then Starting a step is closed, and says access could not be confirmed.
+   */
   it("fails closed with an honest reason when the access mode cannot be read", async () => {
-    const net = renderSetup({ permissions: ["company-setup:read", "company-setup:update"] });
+    const net = renderSetup({ policyFails: true });
     const start = await screen.findByRole("button", { name: "Start Roles" });
+    await waitFor(() => expect(net.count("GET /api/v1/company/access-policy")).toBe(1));
     expect(start).toBeDisabled();
     expect(
       screen.getAllByText(
         "Changes are unavailable because your workspace access could not be confirmed.",
       ).length,
     ).toBeGreaterThan(0);
-    expect(net.count("GET /api/v1/company/access-policy")).toBe(0);
   });
 
   it("hides transitions without the update permission and hides unpermitted reads", async () => {

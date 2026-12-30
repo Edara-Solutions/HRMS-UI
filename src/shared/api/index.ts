@@ -4,6 +4,7 @@ export {
   isCompanyBlocked,
   useCompanyAccess,
   useCompanyMutationRecovery,
+  useRecordRefusal,
 } from "./access/company-access";
 export {
   delegationOpenPermission,

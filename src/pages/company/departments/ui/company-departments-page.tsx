@@ -8,9 +8,11 @@ import {
   editButtonProps,
   EntryNameForm,
   EntryNameStack,
+  SaveClosed,
   useDuplicateName,
   useEditFocus,
   useEntryNameColumns,
+  useStaysEditable,
 } from "@/features/company-entry-names";
 import {
   isCompanyBlocked,
@@ -60,6 +62,8 @@ export function CompanyDepartmentsPage() {
   const create = access.availability("POST /api/v1/company/departments");
   const update = access.availability("PATCH /api/v1/company/departments/{departmentPublicId}");
   const remove = access.availability("DELETE /api/v1/company/departments/{departmentPublicId}");
+  const saving = dialog?.kind === "add" ? create : update;
+  const editing = useStaysEditable(dialog, saving.state === "enabled");
 
   function clearFeedback() {
     setSuccess(null);
@@ -150,7 +154,6 @@ export function CompanyDepartmentsPage() {
   }
 
   const items = sortByEntryName(list.data?.items ?? [], locale);
-  const canEdit = (dialog?.kind === "add" ? create : update).state === "enabled";
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -221,16 +224,16 @@ export function CompanyDepartmentsPage() {
             : dialog && entryName(dialog.department, locale)}
         </DialogTitle>
         <DialogDescription id={descriptionId}>
-          {t(canEdit ? "departments.formDescription" : "departments.description")}
+          {t(editing ? "departments.formDescription" : "departments.description")}
         </DialogDescription>
         {dialog?.kind === "view" && detail.isPending && <Skeleton className="mt-4 h-40 w-full" />}
         {dialog?.kind === "view" && detail.isError && <p role="alert">{t("state.loadFailed")}</p>}
-        {dialog?.kind === "view" && detail.data && !canEdit && (
+        {dialog?.kind === "view" && detail.data && !editing && (
           <div className="mt-4">
             <EntryNameStack entry={detail.data} />
           </div>
         )}
-        {canEdit && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
+        {editing && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
           <EntryNameForm
             idPrefix="department"
             label={t("departments.field.name")}
@@ -239,6 +242,7 @@ export function CompanyDepartmentsPage() {
             key={departmentId}
             initial={departmentId ? detail.data : undefined}
             busy={mutation.isPending}
+            saveDisabled={saving.state !== "enabled"}
             refusal={duplicate.refusal}
             focusSecondName={dialog.kind === "view" && dialog.focusSecondName}
             onCancel={() => setDialog(null)}
@@ -252,6 +256,7 @@ export function CompanyDepartmentsPage() {
             }}
           />
         )}
+        {editing && <SaveClosed availability={saving} />}
         {dialog && failure && (
           <p role="alert" className="mt-2 text-sm">
             {failure}
