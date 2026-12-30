@@ -1533,6 +1533,22 @@ describe("Overlapping work", () => {
   });
 
   /**
+   * @given The day after already chosen as a date, and then "Today" again.
+   * @when The offered button is pressed.
+   * @then The date field takes the focus, though the date it holds is the same.
+   */
+  it("focuses the date it was already holding", async () => {
+    const { panel } = await refused(takesTomorrow);
+    press("On a date", panel);
+    await pickDate("From date", 0, /^Wednesday,? 30 December 2026$/);
+    press("Today", panel);
+
+    fireEvent.click(await within(panel).findByRole("button", { name: /instead$/ }, later));
+
+    expect(within(panel).getByRole("button", { name: "From date" })).toHaveFocus();
+  });
+
+  /**
    * @given A first day refused for overlapping, and the day after refused too.
    * @when The refusal is said.
    * @then No button is offered, after one extra request and no more.
@@ -1545,6 +1561,47 @@ describe("Overlapping work", () => {
     await act(() => new Promise((done) => setTimeout(done, 50)));
     expect(network.count(PREVIEW)).toBe(2);
     expect(within(panel).queryByRole("button", { name: /instead/ })).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given A reader in Arabic, and an overlap of this year with each side changed, or both.
+   * @when The preview refuses it.
+   * @then The whole sentence is the Arabic one.
+   */
+  it.each([
+    [
+      "later" as const,
+      "لا يمكن أن يبدأ عمل Omar Nabil الساعة 05:00 يوم الثلاثاء، 29 ديسمبر. " +
+        "عمل يوم الاثنين ينتهي الساعة 06:00 من اليوم نفسه.",
+    ],
+    [
+      "earlier" as const,
+      "لا يمكن أن يستمر عمل Omar Nabil حتى الساعة 06:00 يوم الثلاثاء، 29 ديسمبر. " +
+        "العمل التالي يبدأ الساعة 05:00 من اليوم نفسه.",
+    ],
+    [
+      "both" as const,
+      "سيتداخل لدى Omar Nabil عمل يوم الاثنين، 28 ديسمبر، " +
+        "من 22:00 إلى 06:00 في اليوم التالي، " +
+        "وعمل يوم الثلاثاء، 29 ديسمبر، من 05:00 إلى 13:00.",
+    ],
+  ])("says in Arabic that the %s work changed", async (changed, said) => {
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    const rendered = renderPage();
+    rendered.network.on(PREVIEW, () => ({
+      status: 422,
+      body: problemBody(422, {
+        ...clashProblem(["startsOn"]),
+        clashes: [overlapping(changed)],
+      }),
+    }));
+    const [button] = await screen.findAllByRole("button", { name: /Omar Nabil/ });
+    fireEvent.click(button as HTMLElement);
+    const panel = screen.getByRole("complementary");
+    await chooseShift(panel, /ليلية/);
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(said);
   });
 
   /**

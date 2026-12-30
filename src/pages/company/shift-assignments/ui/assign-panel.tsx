@@ -63,7 +63,7 @@ export function AssignPanel(props: AssignPanelProps) {
     if (!startChosen.current) return;
     startChosen.current = false;
     document.getElementById("assign-from")?.focus();
-  }, [draft.when.from]);
+  }, [draft.when]);
 
   function form() {
     if (unavailable) return unavailable;
