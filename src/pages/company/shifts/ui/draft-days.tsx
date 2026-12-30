@@ -2,20 +2,20 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import { Button } from "@/shared/ui/button";
-
 import {
   changedByHand,
   hasOwnHours,
   LONG_CYCLE_DAYS,
   periodsFor,
   type ShiftDay,
-} from "../model/shift-week";
+  useShiftWords,
+} from "@/features/company-shifts";
+import { Button } from "@/shared/ui/button";
+
 import type { useShiftDraft } from "../model/use-shift-draft";
 import { DayEditor } from "./day-editor";
 import { RestNotice } from "./rest-notice";
 import { dayProblemId, ShiftDays } from "./shift-days";
-import { useShiftWords } from "./use-shift-words";
 
 interface DraftDaysProps {
   form: ReturnType<typeof useShiftDraft>;

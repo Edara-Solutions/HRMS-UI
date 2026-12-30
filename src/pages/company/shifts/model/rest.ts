@@ -1,5 +1,5 @@
-import type { ShiftDay } from "./shift-week";
-import { minuteOfDay, MINUTES_PER_DAY, span } from "./time";
+import type { ShiftDay } from "@/features/company-shifts";
+import { minuteOfDay, MINUTES_PER_DAY, span } from "@/features/company-shifts";
 
 /** Less rest than this between two working days is worth saying. Advice, not a rule. */
 export const MINIMUM_REST_HOURS = 11;

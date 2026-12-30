@@ -1,5 +1,3 @@
-import type { ShiftDay } from "./shift-week";
-
 /** The answer to "When should this start?". */
 export interface When {
   kind: "today" | "date" | "while";
@@ -15,12 +13,6 @@ export interface DateProblem {
 export interface ChangeDates {
   startsOn: string;
   endsOn?: string;
-}
-
-/** A change of hours as it is sent. */
-export interface HoursChange extends ChangeDates {
-  days: ShiftDay[];
-  worksOnHolidays: boolean;
 }
 
 interface ReadDates {

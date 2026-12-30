@@ -1,9 +1,10 @@
 import { useTranslation } from "react-i18next";
 
+import type { Repeats, ShiftDay } from "@/features/company-shifts";
+import { useShiftWords } from "@/features/company-shifts";
+
 import { MINIMUM_REST_HOURS, type Rest, restBetweenDays, shortRests } from "../model/rest";
-import type { Repeats, ShiftDay } from "../model/shift-week";
 import { About } from "./about";
-import { useShiftWords } from "./use-shift-words";
 
 /** The second pair goes on the first's sentence; "and" waits for the last thing named. */
 function secondKey(minutes: number, more: boolean) {

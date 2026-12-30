@@ -4,6 +4,19 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import {
+  changeDates,
+  draftProblems,
+  draftToDays,
+  Problem,
+  readRefusedFields,
+  type Repeats,
+  type ShiftDraft,
+  useSendOnce,
+  useShiftWords,
+  type When,
+  WhenFields,
+} from "@/features/company-shifts";
+import {
   classifyMutationFailure,
   useCompanyAccess,
   useCompanyMutationRecovery,
@@ -13,30 +26,19 @@ import { Button } from "@/shared/ui/button";
 
 import { refusedShiftFields, type Shift } from "../api/company-shifts";
 import { changeShiftHours, isHoursConflict, refreshShiftHours } from "../api/shift-hours";
-import { changeDates, type When } from "../model/change-dates";
 import { firstClash, newShortRests, previewLine, startingInside } from "../model/hours-effect";
 import { type HoursList, listedOn, listedPeriods } from "../model/hours-over-time";
 import { draftFromSaved } from "../model/saved-draft";
-import {
-  draftProblems,
-  draftToDays,
-  readRefusedFields,
-  type Repeats,
-  type ShiftDraft,
-} from "../model/shift-week";
 import { useShiftDraft } from "../model/use-shift-draft";
+import { About } from "./about";
 import { DraftWeek } from "./draft-week";
 import { keepEnter } from "./keep-enter";
 import { LeaveGuard } from "./leave-guard";
-import { Problem } from "./problem";
 import { ShiftFields } from "./shift-fields";
 import { useChangePreview } from "./use-change-preview";
 import { useDraftProblems } from "./use-draft-problems";
 import { useMeetingWords } from "./use-meeting-words";
-import { useSendOnce } from "./use-send-once";
-import { useShiftWords } from "./use-shift-words";
 import { type Effect, WhatWillHappen } from "./what-will-happen";
-import { WhenFields } from "./when-fields";
 
 interface ChangeHoursFormProps {
   shift: Shift;
@@ -277,6 +279,8 @@ export function ChangeHoursForm(props: ChangeHoursFormProps) {
         <div className="grid items-start gap-6 xl:grid-cols-[19rem_minmax(0,1fr)]">
           <div className="space-y-5">
             <WhenFields
+              idPrefix="hours"
+              about={<About topic="when" name={t("shifts.when.title")} />}
               when={when}
               today={today}
               problems={read}

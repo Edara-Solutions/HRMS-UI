@@ -27,7 +27,7 @@ describe("sidebar group map", () => {
    * @given A Company Owner.
    * @when The sidebar groups are built.
    * @then Every Company workflow sits in its agreed group.
-   * @reviewed 3f7131f9c72ce22a9ec60a32
+   * @reviewed 438acf1739a1b2187cf88db9
    */
   it("places the Owner's Company workflows in the agreed groups with dev labels", () => {
     expect(outline(buildNavGroups(company([], true), "en"))).toEqual([
@@ -44,9 +44,23 @@ describe("sidebar group map", () => {
           "Shifts",
         ],
       ],
-      ["Workforce", ["People", "Roles"]],
+      ["Workforce", ["People", "Shift assignments", "Roles"]],
       ["Operations", ["Email settings", "Notification routing", "Audit Log"]],
     ]);
+  });
+
+  /**
+   * @given Someone who may assign Shifts, and someone who may only read them.
+   * @when The sidebar groups are built.
+   * @then Only the first is offered Shift assignments.
+   */
+  it("offers Shift assignments only to who may assign", () => {
+    expect(outline(buildNavGroups(company(["company-shifts:assign"]), "ar"))).toContainEqual([
+      "القوى العاملة",
+      ["توزيع الورديات"],
+    ]);
+    const reading = outline(buildNavGroups(company(["company-shifts:read"]), "en"));
+    expect(reading.flatMap(([, labels]) => labels)).not.toContain("Shift assignments");
   });
 
   it("keeps permission filtering per entry", () => {

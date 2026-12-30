@@ -14,7 +14,7 @@ import {
   type Repeats,
   type RotationPreset,
   type ShiftDraft,
-} from "./shift-week";
+} from "@/features/company-shifts";
 
 /** The days being typed: of a new Shift, or new hours of a saved one. */
 export function useShiftDraft(initial: () => ShiftDraft = newShiftDraft) {

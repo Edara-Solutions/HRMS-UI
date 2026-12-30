@@ -3,18 +3,17 @@ import { type ReactNode, useRef } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
-import { usePreferencesStore } from "@/shared/config";
-import { Button } from "@/shared/ui/button";
-import { TimePicker } from "@/shared/ui/time-picker";
-
 import {
   dayMinutes,
   endsAtMidnight,
   endsNextDay,
   type Period,
   SECOND_PERIOD,
-} from "../model/shift-week";
-import { useShiftWords } from "./use-shift-words";
+  useShiftWords,
+} from "@/features/company-shifts";
+import { usePreferencesStore } from "@/shared/config";
+import { Button } from "@/shared/ui/button";
+import { TimePicker } from "@/shared/ui/time-picker";
 
 interface PeriodFieldsProps {
   periods: Period[];

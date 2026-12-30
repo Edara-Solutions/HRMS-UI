@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Repeats } from "@/features/company-shifts";
+import { useSendOnce, useShiftWords } from "@/features/company-shifts";
 import {
   classifyMutationFailure,
   useCompanyAccess,
@@ -17,9 +19,6 @@ import {
 } from "../api/shift-hours";
 import { daysDiffer, differences, lineOfSets } from "../model/hours-effect";
 import { type HoursList, type HoursSet, listedPeriods } from "../model/hours-over-time";
-import type { Repeats } from "../model/shift-week";
-import { useSendOnce } from "./use-send-once";
-import { useShiftWords } from "./use-shift-words";
 
 interface CancelHoursDialogProps {
   shiftPublicId: string;

@@ -510,6 +510,11 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-shifts:assign",
   },
+  "GET /api/v1/company/shift-assignments/people": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
   "GET /api/v1/company/shift-assignments/ending": {
     audience: "company",
     authorization: "C",
@@ -526,6 +531,11 @@ export const operationAuthorization = {
     permission: "company-shifts:assign",
   },
   "POST /api/v1/company/users/{publicId}/shift-assignments/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-shifts:assign",
+  },
+  "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview": {
     audience: "company",
     authorization: "C",
     permission: "company-shifts:assign",
@@ -1290,6 +1300,7 @@ export const generatedRefusalCodes = [
   "DIAGNOSTIC_REQUEST_CONFLICT",
   "EMAIL_DIAGNOSTIC_NOT_READY",
   "PERMISSION_DENIED",
+  "WORK_PERIODS_CLASH",
 ] as const;
 export type RefusalCode = (typeof generatedRefusalCodes)[number];
 export const generatedRefusalModes = [

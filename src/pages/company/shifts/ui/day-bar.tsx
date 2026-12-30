@@ -1,6 +1,5 @@
+import { dayBars, type ShiftDay } from "@/features/company-shifts";
 import { cn } from "@/shared/lib/cn";
-
-import { dayBars, type ShiftDay } from "../model/shift-week";
 
 interface DayBarProps {
   days: ShiftDay[];

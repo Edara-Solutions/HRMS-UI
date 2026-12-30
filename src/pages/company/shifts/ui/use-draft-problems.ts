@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 
-import type { DayProblem, draftProblems } from "../model/shift-week";
+import type { DayProblem, draftProblems } from "@/features/company-shifts";
+import { useShiftWords } from "@/features/company-shifts";
+
 import type { useShiftDraft } from "../model/use-shift-draft";
-import { useShiftWords } from "./use-shift-words";
 
 interface Refused {
   days: number[];

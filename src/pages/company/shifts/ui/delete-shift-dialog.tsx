@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { companyShiftsQuery } from "@/features/company-shifts";
+import { companyShiftsQuery, useSendOnce } from "@/features/company-shifts";
 import {
   classifyMutationFailure,
   useCompanyAccess,
@@ -13,7 +13,6 @@ import { entryName } from "@/shared/i18n";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 import { companyShiftQuery, deleteShift, type Shift } from "../api/company-shifts";
-import { useSendOnce } from "./use-send-once";
 
 interface DeleteShiftDialogProps {
   /** The Shift being deleted; the dialog is closed without one. */

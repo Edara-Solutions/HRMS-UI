@@ -1,10 +1,10 @@
 import { useTranslation } from "react-i18next";
 
 import { type NameRefusal, useDuplicateName } from "@/features/company-entry-names";
+import { readRefusedFields } from "@/features/company-shifts";
 import type { EntryNames } from "@/shared/i18n";
 
 import { refusedShiftFields } from "../api/company-shifts";
-import { readRefusedFields } from "../model/shift-week";
 
 /** A save refused for one of a Shift's two names: taken by another Shift, or not accepted. */
 export function useNameRefusal(

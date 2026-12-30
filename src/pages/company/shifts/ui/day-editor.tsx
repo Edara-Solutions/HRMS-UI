@@ -2,12 +2,12 @@ import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
+import type { DayKind, Period } from "@/features/company-shifts";
+import { useShiftWords } from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
-import type { DayKind, Period } from "../model/shift-week";
 import { About } from "./about";
 import { PeriodFields } from "./period-fields";
-import { useShiftWords } from "./use-shift-words";
 
 const kinds = ["onsite", "remote", "off"] as const;
 

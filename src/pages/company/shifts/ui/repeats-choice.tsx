@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 
+import type { Repeats } from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
-import type { Repeats } from "../model/shift-week";
 import { About } from "./about";
 
 interface RepeatsChoiceProps {

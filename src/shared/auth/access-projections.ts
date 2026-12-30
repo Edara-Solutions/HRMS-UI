@@ -196,6 +196,13 @@ const companyWorkRoutes: RouteDeclaration[] = [
     operation: "GET /api/v1/company/users/{publicId}",
   },
   {
+    path: "/company/shift-assignments",
+    audience: "company",
+    category: "work",
+    operation: "GET /api/v1/company/shift-assignments/people",
+    label: { en: "Shift assignments", ar: "توزيع الورديات" },
+  },
+  {
     path: "/company/roles",
     audience: "company",
     category: "work",

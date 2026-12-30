@@ -1,0 +1,177 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+import ar from "../../public/locales/ar/shift-assignments.json" with { type: "json" };
+import en from "../../public/locales/en/shift-assignments.json" with { type: "json" };
+import { companySessionFixture } from "../../src/test/audience-fixtures";
+import {
+  assignedShiftBody,
+  assignmentPreviewBody,
+  peopleSchedulesBody,
+  scheduledIds,
+  type ScheduledPerson,
+  scheduledPerson,
+  shiftIds,
+  unscheduledPerson,
+} from "../../src/test/shift-assignment-fixtures";
+
+const at = "2026-04-01T00:00:00.000Z";
+const normal = { kind: "onsite", periods: [{ start: "09:00", end: "17:00" }] };
+const off = { kind: "off" };
+const night = {
+  publicId: shiftIds.night,
+  name: "Night",
+  nameLanguage: "en",
+  secondName: "ليلية",
+  repeats: "week",
+  days: [normal, normal, normal, normal, normal, off, off],
+  worksOnHolidays: false,
+  startsOn: "2026-04-01",
+  nextChangeOn: null,
+  createdAt: at,
+  updatedAt: at,
+};
+
+async function open(page: Page, arabic: boolean, others: ScheduledPerson[] = []) {
+  const session = companySessionFixture({
+    permissions: ["company-shifts:assign", "company-shifts:read", "company-access-policies:read"],
+  });
+  await page.clock.setFixedTime(new Date("2026-12-29T09:00:00Z"));
+  await page.setViewportSize(arabic ? { width: 390, height: 844 } : { width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(
+    ({ session, arabic }) => {
+      localStorage.setItem(
+        "hrms-company-session:v1",
+        JSON.stringify({
+          version: 1,
+          state: {
+            audience: "company",
+            generation: "company-generation",
+            eventKind: "replacement",
+            session,
+          },
+        }),
+      );
+      localStorage.setItem(
+        "hrms-preferences:v2",
+        JSON.stringify({
+          version: 2,
+          state: { locale: arabic ? "ar" : "en", theme: arabic ? "dark" : "light", scopes: {} },
+        }),
+      );
+    },
+    { session, arabic },
+  );
+  const sent: unknown[] = [];
+  await page.route("**/api/v1/**", async (route) => {
+    const request = route.request();
+    const key = `${request.method()} ${new URL(request.url()).pathname}`;
+    const person = `/api/v1/company/users/${scheduledIds.mona}/shift-assignments`;
+    if (key === "GET /api/v1/company/me") return route.fulfill({ json: session.user });
+    if (key === "GET /api/v1/company/notifications/unread-count")
+      return route.fulfill({ json: { unreadCount: 0 } });
+    if (key === "GET /api/v1/company/notifications")
+      return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (key === "GET /api/v1/company/access-policy")
+      return route.fulfill({ json: { mode: "NORMAL", reason: null, effectiveUntil: null } });
+    if (key === "GET /api/v1/company/shifts") return route.fulfill({ json: { items: [night] } });
+    if (key === "GET /api/v1/company/shift-assignments/people")
+      return route.fulfill({
+        json: peopleSchedulesBody([scheduledPerson(), unscheduledPerson(), ...others]),
+      });
+    if (key.endsWith("/shift-assignments/preview"))
+      return route.fulfill({ json: assignmentPreviewBody() });
+    if (key === `POST ${person}`) {
+      sent.push(JSON.parse(request.postData() ?? ""));
+      return route.fulfill({ status: 201, json: assignedShiftBody() });
+    }
+    throw new Error(`Unexpected operation ${key}`);
+  });
+  return sent;
+}
+
+/**
+ * @given Someone who may assign Shifts, and a person with no schedule.
+ * @when They choose the person, pick a Shift and save, in either reading direction.
+ * @then The preview is shown first, one request is sent, and focus returns to the person.
+ */
+test("assigns a Shift to one person and returns to the list", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const named = (text: string) => text.replace("{{name}}", "Mona Hassan");
+  const sent = await open(page, arabic);
+  await page.goto("/company/shift-assignments");
+  await expect(page.getByRole("heading", { level: 1, name: copy.title })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("dir", arabic ? "rtl" : "ltr");
+
+  const person = page.getByRole("button", { name: named(copy["list.choose"]) });
+  await person.click();
+  const panel = page.getByRole("complementary", { name: named(copy["panel.title"]) });
+  await panel.getByRole("button", { name: copy["panel.close"] }).click();
+  await expect(person).toBeFocused();
+  await person.click();
+  const save = panel.getByRole("button", { name: copy["panel.save"] });
+  await expect(save).toBeDisabled();
+  await panel.getByRole("radio", { name: arabic ? /ليلية/ : /Night/ }).check();
+  await expect(panel.getByRole("region", { name: copy["panel.what"] })).toContainText(
+    arabic ? "ليلية" : "Mona Hassan works Night",
+  );
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true);
+  await save.click();
+
+  await expect(panel).toBeHidden();
+  await expect(person).toBeFocused();
+  expect(sent).toEqual([{ shiftPublicId: shiftIds.night, startsOn: "2026-12-29" }]);
+});
+
+/**
+ * @given A list longer than a desktop screen, shown from its top or scrolled to its end.
+ * @when The second or the last person is chosen with the pointer, and a Shift picked.
+ * @then The page stays where it was, with the focus moved into the panel.
+ */
+test("choosing a person on a desktop does not move the page", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const others = Array.from({ length: 20 }, (_, at) =>
+    scheduledPerson({
+      publicId: `0b3${String(at).padStart(5, "0")}-1111-4111-8111-111111111111`,
+      name: `Person ${at}`,
+    }),
+  );
+  await open(page, arabic, others);
+  await page.setViewportSize({ width: 1366, height: 860 });
+  const scrolled = () => page.getByRole("main").evaluate((main) => main.scrollTop);
+  const clickAt = async (target: Locator) => {
+    const box = await target.boundingBox();
+    if (!box) throw new Error("Not on screen");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+
+  for (const [name, toEnd] of [
+    ["Mona Hassan", false],
+    ["Person 19", true],
+  ] as const) {
+    await page.goto("/company/shift-assignments");
+    const person = page.getByRole("button", {
+      name: copy["list.choose"].replace("{{name}}", name),
+    });
+    await expect(person).toBeVisible();
+    if (toEnd) await person.scrollIntoViewIfNeeded();
+    const before = await scrolled();
+    expect(before > 0).toBe(toEnd);
+    await clickAt(person);
+    const panel = page.getByRole("complementary", {
+      name: copy["panel.title"].replace("{{name}}", name),
+    });
+    await expect(panel).toBeFocused();
+    expect(await scrolled()).toBe(before);
+    const night = panel.getByRole("radio", { name: arabic ? /ليلية/ : /Night/ });
+    await clickAt(night);
+    await expect(panel.getByRole("region", { name: copy["panel.what"] })).toContainText(
+      arabic ? "ليلية" : "works Night",
+    );
+    expect(await scrolled()).toBe(before);
+  }
+});

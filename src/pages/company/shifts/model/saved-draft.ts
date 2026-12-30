@@ -5,7 +5,7 @@ import {
   type Repeats,
   type ShiftDay,
   type ShiftDraft,
-} from "./shift-week";
+} from "@/features/company-shifts";
 
 interface SavedHours {
   days: ShiftDay[];

@@ -1,14 +1,15 @@
 import { describe, expect, it } from "bun:test";
 
-import { off, officeWeek, work } from "../../../../test/shift-hours-fixtures";
-import { draftFromSaved } from "./saved-draft";
 import {
   changedByHand,
   draftProblems,
   draftToDays,
   type ShiftDay,
   worksNights,
-} from "./shift-week";
+} from "@/features/company-shifts";
+
+import { off, officeWeek, work } from "../../../../test/shift-hours-fixtures";
+import { draftFromSaved } from "./saved-draft";
 
 const saved = (days: ShiftDay[], repeats: "week" | "rotation") =>
   draftFromSaved({ days, repeats, worksOnHolidays: true });

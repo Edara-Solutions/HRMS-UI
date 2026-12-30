@@ -1,6 +1,6 @@
 import { Moon } from "lucide-react";
 
-import { isNight, type ShiftDay } from "../model/shift-week";
+import { isNight, type ShiftDay } from "@/features/company-shifts";
 
 /** A moon beside a night's hours. The words beside it already say so. */
 export function NightMark({ day }: { day: ShiftDay }) {

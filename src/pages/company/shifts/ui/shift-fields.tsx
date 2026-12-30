@@ -1,15 +1,14 @@
 import { useTranslation } from "react-i18next";
 
 import { EntryNameFields, type NameRefusal } from "@/features/company-entry-names";
+import { useShiftWords, WEEK_DAYS, worksNights } from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
-import { WEEK_DAYS, worksNights } from "../model/shift-week";
 import type { useShiftDraft } from "../model/use-shift-draft";
 import { About } from "./about";
 import { HoursFields } from "./hours-fields";
 import { RepeatsChoice } from "./repeats-choice";
 import { RotationFields } from "./rotation-fields";
-import { useShiftWords } from "./use-shift-words";
 
 interface ShiftFieldsProps {
   form: ReturnType<typeof useShiftDraft>;

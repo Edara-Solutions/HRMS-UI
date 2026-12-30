@@ -1,8 +1,9 @@
 import { useTranslation } from "react-i18next";
 
+import { useShiftWords } from "@/features/company-shifts";
+
 import type { firstClash, newShortRests } from "../model/hours-effect";
 import { MINIMUM_REST_HOURS } from "../model/rest";
-import { useShiftWords } from "./use-shift-words";
 
 /** What can be advised, by which of the two days is being typed. */
 const advice = { start: "clash", night: "clashAfter", neither: "clashElsewhere" } as const;

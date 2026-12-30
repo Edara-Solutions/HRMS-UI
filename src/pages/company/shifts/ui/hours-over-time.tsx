@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import type { Repeats } from "@/features/company-shifts";
+import { useShiftWords } from "@/features/company-shifts";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 
@@ -12,8 +14,6 @@ import {
   periodsFrom,
   periodShares,
 } from "../model/hours-over-time";
-import type { Repeats } from "../model/shift-week";
-import { useShiftWords } from "./use-shift-words";
 
 /** A period, or past hours, chosen to be looked at. */
 interface Choice {

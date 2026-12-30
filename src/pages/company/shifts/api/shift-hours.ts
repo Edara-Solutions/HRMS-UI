@@ -10,7 +10,7 @@ import {
   requestCompanyOperation,
 } from "@/shared/api";
 
-import type { HoursChange } from "../model/change-dates";
+import type { HoursChange } from "../model/hours-change";
 import { companyShiftQuery } from "./company-shifts";
 
 type ChangeHoursBody = OperationInput<typeof operations.changeShiftHours>["body"];

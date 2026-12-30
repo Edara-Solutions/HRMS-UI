@@ -1,18 +1,18 @@
 import { useTranslation } from "react-i18next";
 
+import {
+  parseCount,
+  type Pattern,
+  Problem,
+  ROTATION_DAY_LIMIT,
+  ROTATION_PRESETS,
+  type RotationPreset,
+} from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 
-import {
-  parseCount,
-  type Pattern,
-  ROTATION_DAY_LIMIT,
-  ROTATION_PRESETS,
-  type RotationPreset,
-} from "../model/shift-week";
 import { About } from "./about";
-import { Problem } from "./problem";
 
 const sides = ["on", "nights", "off"] as const;
 const labels = {

@@ -2,14 +2,19 @@ import { Hourglass } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import {
+  dayMinutes,
+  LONG_CYCLE_DAYS,
+  Problem,
+  type Repeats,
+  type ShiftDay,
+  useShiftWords,
+} from "@/features/company-shifts";
 import { cn } from "@/shared/lib/cn";
 
 import { shortRests } from "../model/rest";
-import { dayMinutes, LONG_CYCLE_DAYS, type Repeats, type ShiftDay } from "../model/shift-week";
 import { DayBar } from "./day-bar";
 import { NightMark } from "./night-mark";
-import { Problem } from "./problem";
-import { useShiftWords } from "./use-shift-words";
 
 interface ShiftDaysProps {
   days: ShiftDay[];

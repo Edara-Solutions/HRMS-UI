@@ -210,18 +210,71 @@ export const responseSchemas = {
     }),
     traceId: z.string().regex(/^[0-9a-f]{32}$/),
     invalidParams: z.array(z.string().min(1)).optional(),
-    code: z.literal("COMPANY_ACCESS_DENIED").optional(),
-    mode: z
-      .union([
-        z.literal("NORMAL"),
-        z.literal("READ_ONLY"),
-        z.literal("FROZEN"),
-        z.literal("BLOCKED"),
-        z.literal("MAINTENANCE"),
-      ])
+    code: z.literal("WORK_PERIODS_CLASH").optional(),
+    clashes: z
+      .array(
+        z
+          .object({
+            earlier: z
+              .object({
+                start: z.object({ date: z.string(), time: z.string() }).strict(),
+                end: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+            later: z
+              .object({
+                start: z.object({ date: z.string(), time: z.string() }).strict(),
+                end: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+            changed: z.union([z.literal("earlier"), z.literal("later"), z.literal("both")]),
+            overlap: z
+              .object({
+                start: z.object({ date: z.string(), time: z.string() }).strict(),
+                end: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+            earliestStart: z.object({ date: z.string(), time: z.string() }).strict(),
+          })
+          .strict(),
+      )
       .optional(),
-    reason: z.union([z.string().max(255), z.null()]).optional(),
-    effectiveUntil: z.union([z.string().datetime({ offset: true }), z.null()]).optional(),
+    clashesTotal: z.number().int().optional(),
+    people: z
+      .array(
+        z
+          .object({
+            publicId: z.string().uuid(),
+            name: z.string(),
+            clash: z
+              .object({
+                earlier: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                later: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                changed: z.union([z.literal("earlier"), z.literal("later"), z.literal("both")]),
+                overlap: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                earliestStart: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+          })
+          .strict(),
+      )
+      .optional(),
+    peopleTotal: z.number().int().optional(),
   }),
   "422": z.object({
     type: z.string().refine((value) => {
@@ -245,18 +298,71 @@ export const responseSchemas = {
     }),
     traceId: z.string().regex(/^[0-9a-f]{32}$/),
     invalidParams: z.array(z.string().min(1)).optional(),
-    code: z.literal("COMPANY_ACCESS_DENIED").optional(),
-    mode: z
-      .union([
-        z.literal("NORMAL"),
-        z.literal("READ_ONLY"),
-        z.literal("FROZEN"),
-        z.literal("BLOCKED"),
-        z.literal("MAINTENANCE"),
-      ])
+    code: z.literal("WORK_PERIODS_CLASH").optional(),
+    clashes: z
+      .array(
+        z
+          .object({
+            earlier: z
+              .object({
+                start: z.object({ date: z.string(), time: z.string() }).strict(),
+                end: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+            later: z
+              .object({
+                start: z.object({ date: z.string(), time: z.string() }).strict(),
+                end: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+            changed: z.union([z.literal("earlier"), z.literal("later"), z.literal("both")]),
+            overlap: z
+              .object({
+                start: z.object({ date: z.string(), time: z.string() }).strict(),
+                end: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+            earliestStart: z.object({ date: z.string(), time: z.string() }).strict(),
+          })
+          .strict(),
+      )
       .optional(),
-    reason: z.union([z.string().max(255), z.null()]).optional(),
-    effectiveUntil: z.union([z.string().datetime({ offset: true }), z.null()]).optional(),
+    clashesTotal: z.number().int().optional(),
+    people: z
+      .array(
+        z
+          .object({
+            publicId: z.string().uuid(),
+            name: z.string(),
+            clash: z
+              .object({
+                earlier: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                later: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                changed: z.union([z.literal("earlier"), z.literal("later"), z.literal("both")]),
+                overlap: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                earliestStart: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict(),
+          })
+          .strict(),
+      )
+      .optional(),
+    peopleTotal: z.number().int().optional(),
   }),
 } as const;
 

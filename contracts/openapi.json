@@ -126,6 +126,473 @@
           }
         }
       },
+      "ScheduleClashError": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "instance",
+          "traceId"
+        ],
+        "properties": {
+          "type": {
+            "format": "uri-reference",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "minimum": 400,
+            "maximum": 599,
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "format": "uri-reference",
+            "type": "string"
+          },
+          "traceId": {
+            "pattern": "^[0-9a-f]{32}$",
+            "type": "string"
+          },
+          "invalidParams": {
+            "type": "array",
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "WORK_PERIODS_CLASH"
+            ]
+          },
+          "clashes": {
+            "description": "One employee's clashes by date, the first 20.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "earlier",
+                "later",
+                "changed",
+                "overlap",
+                "earliestStart"
+              ],
+              "properties": {
+                "earlier": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "time"
+                      ],
+                      "properties": {
+                        "date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "time": {
+                          "description": "`HH:MM`, on that date.",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "end": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "time"
+                      ],
+                      "properties": {
+                        "date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "time": {
+                          "description": "`HH:MM`, on that date.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "later": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "time"
+                      ],
+                      "properties": {
+                        "date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "time": {
+                          "description": "`HH:MM`, on that date.",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "end": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "time"
+                      ],
+                      "properties": {
+                        "date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "time": {
+                          "description": "`HH:MM`, on that date.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "changed": {
+                  "description": "Which of the two periods the change alters.",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "earlier"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "later"
+                      ]
+                    },
+                    {
+                      "type": "string",
+                      "enum": [
+                        "both"
+                      ]
+                    }
+                  ]
+                },
+                "overlap": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "start",
+                    "end"
+                  ],
+                  "properties": {
+                    "start": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "time"
+                      ],
+                      "properties": {
+                        "date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "time": {
+                          "description": "`HH:MM`, on that date.",
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "end": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "time"
+                      ],
+                      "properties": {
+                        "date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "time": {
+                          "description": "`HH:MM`, on that date.",
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "earliestStart": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "date",
+                    "time"
+                  ],
+                  "properties": {
+                    "date": {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    "time": {
+                      "description": "`HH:MM`, on that date.",
+                      "type": "string"
+                    }
+                  },
+                  "description": "The end of the earlier period: when the later one could start."
+                }
+              }
+            }
+          },
+          "clashesTotal": {
+            "type": "integer"
+          },
+          "people": {
+            "description": "Who a change of hours would affect, by the date of their first clash and then by name, the first 100.",
+            "type": "array",
+            "items": {
+              "additionalProperties": false,
+              "type": "object",
+              "required": [
+                "publicId",
+                "name",
+                "clash"
+              ],
+              "properties": {
+                "publicId": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "clash": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "earlier",
+                    "later",
+                    "changed",
+                    "overlap",
+                    "earliestStart"
+                  ],
+                  "properties": {
+                    "earlier": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "properties": {
+                        "start": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "properties": {
+                            "date": {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            "time": {
+                              "description": "`HH:MM`, on that date.",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "end": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "properties": {
+                            "date": {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            "time": {
+                              "description": "`HH:MM`, on that date.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "later": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "properties": {
+                        "start": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "properties": {
+                            "date": {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            "time": {
+                              "description": "`HH:MM`, on that date.",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "end": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "properties": {
+                            "date": {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            "time": {
+                              "description": "`HH:MM`, on that date.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "changed": {
+                      "description": "Which of the two periods the change alters.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "earlier"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "later"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "both"
+                          ]
+                        }
+                      ]
+                    },
+                    "overlap": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "properties": {
+                        "start": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "properties": {
+                            "date": {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            "time": {
+                              "description": "`HH:MM`, on that date.",
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "end": {
+                          "additionalProperties": false,
+                          "type": "object",
+                          "required": [
+                            "date",
+                            "time"
+                          ],
+                          "properties": {
+                            "date": {
+                              "format": "date",
+                              "type": "string"
+                            },
+                            "time": {
+                              "description": "`HH:MM`, on that date.",
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "earliestStart": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "date",
+                        "time"
+                      ],
+                      "properties": {
+                        "date": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "time": {
+                          "description": "`HH:MM`, on that date.",
+                          "type": "string"
+                        }
+                      },
+                      "description": "The end of the earlier period: when the later one could start."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "peopleTotal": {
+            "type": "integer"
+          }
+        }
+      },
       "PageMeta": {
         "type": "object",
         "required": [
@@ -49883,7 +50350,7 @@
                           }
                         },
                         "replaced": {
-                          "maxItems": 1,
+                          "maxItems": 2,
                           "type": "array",
                           "items": {
                             "additionalProperties": false,
@@ -76040,7 +76507,7 @@
                           }
                         },
                         "replaced": {
-                          "maxItems": 1,
+                          "maxItems": 2,
                           "type": "array",
                           "items": {
                             "additionalProperties": false,
@@ -174456,109 +174923,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -174568,109 +174933,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -216951,109 +217214,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -217063,109 +217224,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -217288,7 +217347,8 @@
                   "type": "object",
                   "required": [
                     "periods",
-                    "employeesAffected"
+                    "employeesAffected",
+                    "notified"
                   ],
                   "properties": {
                     "periods": {
@@ -217336,6 +217396,23 @@
                       "minimum": 0,
                       "description": "The current employees whose days the change alters.",
                       "type": "integer"
+                    },
+                    "notified": {
+                      "additionalProperties": false,
+                      "description": "How many would be told, the caller never being one.",
+                      "type": "object",
+                      "required": [
+                        "employees",
+                        "managers"
+                      ],
+                      "properties": {
+                        "employees": {
+                          "type": "integer"
+                        },
+                        "managers": {
+                          "type": "integer"
+                        }
+                      }
                     }
                   }
                 }
@@ -217795,109 +217872,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -217907,109 +217882,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -218667,109 +218540,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -218779,109 +218550,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -219083,11 +218752,211 @@
                                 "enum": [
                                   "CYCLE_AFTER_START"
                                 ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "WORK_PERIODS_CLASH"
+                                ]
                               }
                             ]
                           },
                           "message": {
                             "type": "string"
+                          },
+                          "clash": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "earlier",
+                              "later",
+                              "changed",
+                              "overlap",
+                              "earliestStart"
+                            ],
+                            "properties": {
+                              "earlier": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "start",
+                                  "end"
+                                ],
+                                "properties": {
+                                  "start": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "end": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "later": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "start",
+                                  "end"
+                                ],
+                                "properties": {
+                                  "start": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "end": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "changed": {
+                                "description": "Which of the two periods the change alters.",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "earlier"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "later"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "both"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "overlap": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "start",
+                                  "end"
+                                ],
+                                "properties": {
+                                  "start": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "end": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "earliestStart": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "date",
+                                  "time"
+                                ],
+                                "properties": {
+                                  "date": {
+                                    "format": "date",
+                                    "type": "string"
+                                  },
+                                  "time": {
+                                    "description": "`HH:MM`, on that date.",
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The end of the earlier period: when the later one could start."
+                              }
+                            },
+                            "description": "With `WORK_PERIODS_CLASH`: the first two periods that would overlap."
                           }
                         }
                       }
@@ -219967,11 +219836,211 @@
                                 "enum": [
                                   "CYCLE_AFTER_START"
                                 ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "WORK_PERIODS_CLASH"
+                                ]
                               }
                             ]
                           },
                           "message": {
                             "type": "string"
+                          },
+                          "clash": {
+                            "additionalProperties": false,
+                            "type": "object",
+                            "required": [
+                              "earlier",
+                              "later",
+                              "changed",
+                              "overlap",
+                              "earliestStart"
+                            ],
+                            "properties": {
+                              "earlier": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "start",
+                                  "end"
+                                ],
+                                "properties": {
+                                  "start": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "end": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "later": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "start",
+                                  "end"
+                                ],
+                                "properties": {
+                                  "start": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "end": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "changed": {
+                                "description": "Which of the two periods the change alters.",
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "earlier"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "later"
+                                    ]
+                                  },
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "both"
+                                    ]
+                                  }
+                                ]
+                              },
+                              "overlap": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "start",
+                                  "end"
+                                ],
+                                "properties": {
+                                  "start": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  },
+                                  "end": {
+                                    "additionalProperties": false,
+                                    "type": "object",
+                                    "required": [
+                                      "date",
+                                      "time"
+                                    ],
+                                    "properties": {
+                                      "date": {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      "time": {
+                                        "description": "`HH:MM`, on that date.",
+                                        "type": "string"
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "earliestStart": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "date",
+                                  "time"
+                                ],
+                                "properties": {
+                                  "date": {
+                                    "format": "date",
+                                    "type": "string"
+                                  },
+                                  "time": {
+                                    "description": "`HH:MM`, on that date.",
+                                    "type": "string"
+                                  }
+                                },
+                                "description": "The end of the earlier period: when the later one could start."
+                              }
+                            },
+                            "description": "With `WORK_PERIODS_CLASH`: the first two periods that would overlap."
                           }
                         }
                       }
@@ -220754,6 +220823,1621 @@
                           },
                           "name": {
                             "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "meta": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "mode",
+                        "page",
+                        "pageSize",
+                        "totalItems",
+                        "totalPages"
+                      ],
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "page"
+                          ]
+                        },
+                        "page": {
+                          "type": "integer"
+                        },
+                        "pageSize": {
+                          "type": "integer"
+                        },
+                        "totalItems": {
+                          "type": "integer"
+                        },
+                        "totalPages": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company/shift-assignments/people": {
+      "get": {
+        "summary": "List people with what each one works over a range of dates",
+        "tags": [
+          "Company Shift Assignments"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "format": "date",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "from",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "date",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "description": "The last day, at most 35 days counted from `from`."
+          },
+          {
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\u0000]*$",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "description": "Part of a name or employee code."
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "branchPublicId",
+            "required": false
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "departmentPublicId",
+            "required": false
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "query",
+            "name": "shiftPublicId",
+            "required": false,
+            "description": "The Shift they are on today."
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "no-schedule"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "ends-soon"
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "only",
+            "required": false
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "name"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "branch"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "department"
+                  ]
+                }
+              ]
+            },
+            "in": "query",
+            "name": "sort",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "page",
+            "required": false
+          },
+          {
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "type": "integer"
+            },
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "description": "25 when left out."
+          }
+        ],
+        "x-edara-audience": "COMPANY",
+        "x-edara-authorization": "C",
+        "x-edara-permission": "company-shifts:assign",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "from",
+                    "to",
+                    "counts",
+                    "items",
+                    "meta"
+                  ],
+                  "properties": {
+                    "from": {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    "to": {
+                      "format": "date",
+                      "type": "string"
+                    },
+                    "counts": {
+                      "additionalProperties": false,
+                      "description": "How many the other filters keep, whatever `only` says.",
+                      "type": "object",
+                      "required": [
+                        "noSchedule",
+                        "endsSoon"
+                      ],
+                      "properties": {
+                        "noSchedule": {
+                          "type": "integer"
+                        },
+                        "endsSoon": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "publicId",
+                          "name",
+                          "employeeCode",
+                          "hireDate",
+                          "today",
+                          "branch",
+                          "department",
+                          "noSchedule",
+                          "endsSoon",
+                          "current",
+                          "next",
+                          "periods",
+                          "assignments",
+                          "dayChanges"
+                        ],
+                        "properties": {
+                          "publicId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "employeeCode": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hireDate": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "today": {
+                            "format": "date",
+                            "description": "On the person's own calendar.",
+                            "type": "string"
+                          },
+                          "branch": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "nameLanguage",
+                                  "secondName",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "nameLanguage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "en"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "ar"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "secondName": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "department": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "publicId",
+                                  "name",
+                                  "nameLanguage",
+                                  "secondName",
+                                  "deleted"
+                                ],
+                                "properties": {
+                                  "publicId": {
+                                    "format": "uuid",
+                                    "type": "string"
+                                  },
+                                  "name": {
+                                    "type": "string"
+                                  },
+                                  "nameLanguage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "en"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "ar"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "secondName": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "deleted": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "noSchedule": {
+                            "description": "No schedule today.",
+                            "type": "boolean"
+                          },
+                          "endsSoon": {
+                            "description": "Their last Shift ends within 14 days with nothing after it.",
+                            "type": "boolean"
+                          },
+                          "current": {
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "startsOn",
+                                  "endsOn",
+                                  "assignmentPublicId",
+                                  "shiftPublicId",
+                                  "shiftName",
+                                  "shiftNameLanguage",
+                                  "shiftSecondName"
+                                ],
+                                "properties": {
+                                  "startsOn": {
+                                    "format": "date",
+                                    "type": "string"
+                                  },
+                                  "endsOn": {
+                                    "anyOf": [
+                                      {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "assignmentPublicId": {
+                                    "description": "Null where there is no schedule, and in a preview for the assignment it would add.",
+                                    "anyOf": [
+                                      {
+                                        "format": "uuid",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftPublicId": {
+                                    "description": "Null where there is no schedule.",
+                                    "anyOf": [
+                                      {
+                                        "format": "uuid",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftName": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftNameLanguage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "en"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "ar"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftSecondName": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "next": {
+                            "description": "What follows after today; with a null Shift, no schedule. Null when nothing changes.",
+                            "anyOf": [
+                              {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                  "startsOn",
+                                  "endsOn",
+                                  "assignmentPublicId",
+                                  "shiftPublicId",
+                                  "shiftName",
+                                  "shiftNameLanguage",
+                                  "shiftSecondName"
+                                ],
+                                "properties": {
+                                  "startsOn": {
+                                    "format": "date",
+                                    "type": "string"
+                                  },
+                                  "endsOn": {
+                                    "anyOf": [
+                                      {
+                                        "format": "date",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "assignmentPublicId": {
+                                    "description": "Null where there is no schedule, and in a preview for the assignment it would add.",
+                                    "anyOf": [
+                                      {
+                                        "format": "uuid",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftPublicId": {
+                                    "description": "Null where there is no schedule.",
+                                    "anyOf": [
+                                      {
+                                        "format": "uuid",
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftName": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftNameLanguage": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "en"
+                                        ]
+                                      },
+                                      {
+                                        "type": "string",
+                                        "enum": [
+                                          "ar"
+                                        ]
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  },
+                                  "shiftSecondName": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string"
+                                      },
+                                      {
+                                        "type": "null"
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "periods": {
+                            "description": "What applies from `from`, or the hire date when later, to `to`. A Day Change wins on its date.",
+                            "type": "array",
+                            "items": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "startsOn",
+                                "endsOn",
+                                "assignmentPublicId",
+                                "shiftPublicId",
+                                "shiftName",
+                                "shiftNameLanguage",
+                                "shiftSecondName"
+                              ],
+                              "properties": {
+                                "startsOn": {
+                                  "format": "date",
+                                  "type": "string"
+                                },
+                                "endsOn": {
+                                  "anyOf": [
+                                    {
+                                      "format": "date",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "assignmentPublicId": {
+                                  "description": "Null where there is no schedule, and in a preview for the assignment it would add.",
+                                  "anyOf": [
+                                    {
+                                      "format": "uuid",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "shiftPublicId": {
+                                  "description": "Null where there is no schedule.",
+                                  "anyOf": [
+                                    {
+                                      "format": "uuid",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "shiftName": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "shiftNameLanguage": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "en"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ar"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "shiftSecondName": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "assignments": {
+                            "description": "Those in force in the range or behind `current` and `next`, with their real dates.",
+                            "type": "array",
+                            "items": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "publicId",
+                                "shiftPublicId",
+                                "shiftName",
+                                "shiftNameLanguage",
+                                "shiftSecondName",
+                                "startsOn",
+                                "endsOn",
+                                "cycleStartsOn",
+                                "state",
+                                "cancelledAt"
+                              ],
+                              "properties": {
+                                "publicId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "shiftPublicId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "shiftName": {
+                                  "type": "string"
+                                },
+                                "shiftNameLanguage": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "en"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ar"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "shiftSecondName": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "startsOn": {
+                                  "format": "date",
+                                  "type": "string"
+                                },
+                                "endsOn": {
+                                  "anyOf": [
+                                    {
+                                      "format": "date",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "cycleStartsOn": {
+                                  "anyOf": [
+                                    {
+                                      "format": "date",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "state": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "SCHEDULED"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ACTIVE"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ENDED"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "CANCELLED"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "cancelledAt": {
+                                  "anyOf": [
+                                    {
+                                      "format": "date-time",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          },
+                          "dayChanges": {
+                            "description": "Those in force in the range.",
+                            "type": "array",
+                            "items": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "publicId",
+                                "date",
+                                "day",
+                                "state",
+                                "cancelledAt"
+                              ],
+                              "properties": {
+                                "publicId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "date": {
+                                  "format": "date",
+                                  "type": "string"
+                                },
+                                "day": {
+                                  "anyOf": [
+                                    {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": [
+                                        "kind"
+                                      ],
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "enum": [
+                                            "off"
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "additionalProperties": false,
+                                      "type": "object",
+                                      "required": [
+                                        "kind",
+                                        "periods"
+                                      ],
+                                      "properties": {
+                                        "kind": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "enum": [
+                                                "onsite"
+                                              ]
+                                            },
+                                            {
+                                              "type": "string",
+                                              "enum": [
+                                                "remote"
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        "periods": {
+                                          "minItems": 1,
+                                          "maxItems": 2,
+                                          "type": "array",
+                                          "items": {
+                                            "additionalProperties": false,
+                                            "type": "object",
+                                            "required": [
+                                              "start",
+                                              "end"
+                                            ],
+                                            "properties": {
+                                              "start": {
+                                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                                                "type": "string"
+                                              },
+                                              "end": {
+                                                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                                                "type": "string"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "state": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "SCHEDULED"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ACTIVE"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ENDED"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "CANCELLED"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "cancelledAt": {
+                                  "anyOf": [
+                                    {
+                                      "format": "date-time",
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              }
+                            }
                           }
                         }
                       }
@@ -223252,6 +224936,11 @@
                     "format": "date",
                     "description": "A Rotation only: the first day of this person's cycle, never after `startsOn`, which it defaults to.",
                     "type": "string"
+                  },
+                  "replacesPublicId": {
+                    "format": "uuid",
+                    "description": "A Scheduled assignment of this employee that the new one moves: it is cancelled in the same step.",
+                    "type": "string"
                   }
                 }
               }
@@ -223853,6 +225542,328 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "$ref": "#/components/schemas/ScheduleClashError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleClashError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company/users/{publicId}/shift-assignments/preview": {
+      "post": {
+        "summary": "Preview assigning a Shift to an employee, writing nothing",
+        "tags": [
+          "Company Shift Assignments"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "shiftPublicId",
+                  "startsOn"
+                ],
+                "properties": {
+                  "shiftPublicId": {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "startsOn": {
+                    "format": "date",
+                    "type": "string"
+                  },
+                  "endsOn": {
+                    "format": "date",
+                    "description": "The last day of a temporary assignment, after which the earlier Shift returns.",
+                    "type": "string"
+                  },
+                  "cycleStartsOn": {
+                    "format": "date",
+                    "description": "A Rotation only: the first day of this person's cycle, never after `startsOn`, which it defaults to.",
+                    "type": "string"
+                  },
+                  "replacesPublicId": {
+                    "format": "uuid",
+                    "description": "A Scheduled assignment of this employee that the new one moves: it is cancelled in the same step.",
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "publicId",
+            "required": true
+          }
+        ],
+        "x-edara-audience": "COMPANY",
+        "x-edara-authorization": "C",
+        "x-edara-permission": "company-shifts:assign",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "currentPeriods",
+                    "periods",
+                    "notified",
+                    "replacedPublicIds"
+                  ],
+                  "properties": {
+                    "currentPeriods": {
+                      "description": "What applies when now.",
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "startsOn",
+                          "endsOn",
+                          "assignmentPublicId",
+                          "shiftPublicId",
+                          "shiftName",
+                          "shiftNameLanguage",
+                          "shiftSecondName"
+                        ],
+                        "properties": {
+                          "startsOn": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "endsOn": {
+                            "anyOf": [
+                              {
+                                "format": "date",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "assignmentPublicId": {
+                            "description": "Null where there is no schedule, and in a preview for the assignment it would add.",
+                            "anyOf": [
+                              {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftPublicId": {
+                            "description": "Null where there is no schedule.",
+                            "anyOf": [
+                              {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftNameLanguage": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "en"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ar"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftSecondName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "periods": {
+                      "description": "What would apply when, in order and without overlaps.",
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "startsOn",
+                          "endsOn",
+                          "assignmentPublicId",
+                          "shiftPublicId",
+                          "shiftName",
+                          "shiftNameLanguage",
+                          "shiftSecondName"
+                        ],
+                        "properties": {
+                          "startsOn": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "endsOn": {
+                            "anyOf": [
+                              {
+                                "format": "date",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "assignmentPublicId": {
+                            "description": "Null where there is no schedule, and in a preview for the assignment it would add.",
+                            "anyOf": [
+                              {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftPublicId": {
+                            "description": "Null where there is no schedule.",
+                            "anyOf": [
+                              {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftNameLanguage": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "en"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ar"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftSecondName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "notified": {
+                      "additionalProperties": false,
+                      "description": "Who would be told, the caller never being one.",
+                      "type": "object",
+                      "required": [
+                        "employee",
+                        "manager"
+                      ],
+                      "properties": {
+                        "employee": {
+                          "type": "boolean"
+                        },
+                        "manager": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "replacedPublicIds": {
+                      "description": "The assignments which would be cancelled: the one moved, and any with the same first day.",
+                      "type": "array",
+                      "items": {
+                        "format": "uuid",
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
                   "type": "object",
                   "required": [
                     "type",
@@ -223960,7 +225971,7 @@
               }
             }
           },
-          "422": {
+          "401": {
             "description": "Default Response",
             "content": {
               "application/json": {
@@ -224071,51 +226082,260 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "/api/v1/company/users/{publicId}/shift-assignments/preview": {
-      "post": {
-        "summary": "Preview assigning a Shift to an employee, writing nothing",
-        "tags": [
-          "Company Shift Assignments"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": false,
-                "type": "object",
-                "required": [
-                  "shiftPublicId",
-                  "startsOn"
-                ],
-                "properties": {
-                  "shiftPublicId": {
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "startsOn": {
-                    "format": "date",
-                    "type": "string"
-                  },
-                  "endsOn": {
-                    "format": "date",
-                    "description": "The last day of a temporary assignment, after which the earlier Shift returns.",
-                    "type": "string"
-                  },
-                  "cycleStartsOn": {
-                    "format": "date",
-                    "description": "A Rotation only: the first day of this person's cycle, never after `startsOn`, which it defaults to.",
-                    "type": "string"
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
                   }
                 }
               }
             }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleClashError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleClashError"
+                }
+              }
+            }
           }
-        },
+        }
+      }
+    },
+    "/api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview": {
+      "post": {
+        "summary": "Preview cancelling a Scheduled Shift Assignment, writing nothing",
+        "tags": [
+          "Company Shift Assignments"
+        ],
         "parameters": [
           {
             "schema": {
@@ -224124,6 +226344,15 @@
             },
             "in": "path",
             "name": "publicId",
+            "required": true
+          },
+          {
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "in": "path",
+            "name": "assignmentPublicId",
             "required": true
           }
         ],
@@ -224139,13 +226368,13 @@
                   "additionalProperties": false,
                   "type": "object",
                   "required": [
+                    "currentPeriods",
                     "periods",
-                    "replacedPublicIds",
                     "notified"
                   ],
                   "properties": {
-                    "periods": {
-                      "description": "What applies when, in order and without overlaps.",
+                    "currentPeriods": {
+                      "description": "What applies when now.",
                       "type": "array",
                       "items": {
                         "additionalProperties": false,
@@ -224241,12 +226470,101 @@
                         }
                       }
                     },
-                    "replacedPublicIds": {
-                      "description": "The assignments with the same first day, which would be cancelled.",
+                    "periods": {
+                      "description": "What would apply when, in order and without overlaps.",
                       "type": "array",
                       "items": {
-                        "format": "uuid",
-                        "type": "string"
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "startsOn",
+                          "endsOn",
+                          "assignmentPublicId",
+                          "shiftPublicId",
+                          "shiftName",
+                          "shiftNameLanguage",
+                          "shiftSecondName"
+                        ],
+                        "properties": {
+                          "startsOn": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "endsOn": {
+                            "anyOf": [
+                              {
+                                "format": "date",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "assignmentPublicId": {
+                            "description": "Null where there is no schedule, and in a preview for the assignment it would add.",
+                            "anyOf": [
+                              {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftPublicId": {
+                            "description": "Null where there is no schedule.",
+                            "anyOf": [
+                              {
+                                "format": "uuid",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftNameLanguage": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "en"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ar"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "shiftSecondName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
                       }
                     },
                     "notified": {
@@ -224724,109 +227042,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -224836,109 +227052,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -225556,109 +227670,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -225668,109 +227680,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -227573,109 +229483,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -227685,109 +229493,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -228599,109 +230305,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -228711,109 +230315,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -229666,109 +231168,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -229778,109 +231178,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "instance",
-                    "traceId"
-                  ],
-                  "properties": {
-                    "type": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "minimum": 400,
-                      "maximum": 599,
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "type": "string"
-                    },
-                    "instance": {
-                      "format": "uri-reference",
-                      "type": "string"
-                    },
-                    "traceId": {
-                      "pattern": "^[0-9a-f]{32}$",
-                      "type": "string"
-                    },
-                    "invalidParams": {
-                      "type": "array",
-                      "items": {
-                        "minLength": 1,
-                        "type": "string"
-                      }
-                    },
-                    "code": {
-                      "type": "string",
-                      "enum": [
-                        "COMPANY_ACCESS_DENIED"
-                      ]
-                    },
-                    "mode": {
-                      "anyOf": [
-                        {
-                          "type": "string",
-                          "enum": [
-                            "NORMAL"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "READ_ONLY"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "FROZEN"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "BLOCKED"
-                          ]
-                        },
-                        {
-                          "type": "string",
-                          "enum": [
-                            "MAINTENANCE"
-                          ]
-                        }
-                      ]
-                    },
-                    "reason": {
-                      "anyOf": [
-                        {
-                          "maxLength": 255,
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    },
-                    "effectiveUntil": {
-                      "anyOf": [
-                        {
-                          "format": "date-time",
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  }
+                  "$ref": "#/components/schemas/ScheduleClashError"
                 }
               }
             }
@@ -258779,7 +260077,7 @@
                                     }
                                   },
                                   "replaced": {
-                                    "maxItems": 1,
+                                    "maxItems": 2,
                                     "type": "array",
                                     "items": {
                                       "additionalProperties": false,
@@ -307114,7 +308412,7 @@
                                     }
                                   },
                                   "replaced": {
-                                    "maxItems": 1,
+                                    "maxItems": 2,
                                     "type": "array",
                                     "items": {
                                       "additionalProperties": false,
