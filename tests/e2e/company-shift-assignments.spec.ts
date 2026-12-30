@@ -175,3 +175,63 @@ test("choosing a person on a desktop does not move the page", async ({ page }, i
     expect(await scrolled()).toBe(before);
   }
 });
+
+/**
+ * @given Two people, one of whom cannot be assigned from today.
+ * @when Both are ticked and saved, then "Fix these" is used and saved again, in either direction.
+ * @then The result names who was not assigned, and only they are sent the second time.
+ */
+test("assigns a Shift to many people and fixes a refusal", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  await open(page, arabic);
+  const omar = { publicId: scheduledIds.omar, name: "Omar Nabil" };
+  const mona = { publicId: scheduledIds.mona, name: "Mona Hassan" };
+  const sent: unknown[] = [];
+  const refusedOnce = {
+    assigned: [omar],
+    unchanged: [],
+    notAssigned: [{ ...mona, code: "BEFORE_HIRE_DATE", message: "Hired later" }],
+  };
+  await page.route("**/api/v1/company/shift-assignments/bulk**", async (route) => {
+    const fixing = sent.length > 0;
+    const answer = fixing ? { assigned: [mona], unchanged: [], notAssigned: [] } : refusedOnce;
+    if (route.request().url().endsWith("/preview"))
+      return route.fulfill({ json: { ...answer, notified: { employees: 1, managers: 1 } } });
+    sent.push(JSON.parse(route.request().postData() ?? ""));
+    return route.fulfill({ json: answer });
+  });
+  await page.goto("/company/shift-assignments");
+
+  for (const { name } of [omar, mona])
+    await page.getByRole("checkbox", { name: copy["many.tick"].replace("{{name}}", name) }).check();
+  const bar = page.getByRole("region", { name: copy["many.chosenLabel"] });
+  await bar.getByRole("button", { name: copy["many.assign"].replace("{{count}}", "2") }).click();
+  const panel = page
+    .getByRole("complementary")
+    .filter({ has: page.getByRole("button", { name: copy["panel.close"] }) });
+  await panel.getByRole("radio", { name: arabic ? /ليلية/ : /Night/ }).check();
+  const save = panel.getByRole("button", { name: arabic ? /^تعيين الوردية/ : /^Assign Shift to/ });
+  await expect(save).toBeEnabled();
+  await save.click();
+
+  const result = panel.getByRole("region", { name: copy["result.label"] });
+  await expect(result).toContainText(copy["reason.BEFORE_HIRE_DATE"]);
+  await expect(result).toContainText("Mona Hassan");
+  await expect(result).toBeFocused();
+  await result.getByRole("button", { name: copy["result.fix"] }).click();
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(result).not.toContainText("Mona Hassan");
+  await result.getByRole("button", { name: copy["result.done"] }).click();
+  await expect(panel).toBeHidden();
+
+  expect(sent).toEqual([
+    {
+      shiftPublicId: shiftIds.night,
+      startsOn: "2026-12-29",
+      userPublicIds: [omar.publicId, mona.publicId],
+    },
+    { shiftPublicId: shiftIds.night, startsOn: "2026-12-29", userPublicIds: [mona.publicId] },
+  ]);
+});

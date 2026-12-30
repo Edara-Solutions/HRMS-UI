@@ -37,3 +37,15 @@ export async function readPerson({ publicId, employeeCode, name, today }: Schedu
   const person = items.find((item) => item.publicId === publicId);
   return { person, hasLeft: !person && meta.totalPages <= 1 };
 }
+
+/** Everyone the filters match, not only the page. */
+export async function readEveryone(search: ShiftAssignmentsSearch, today: string) {
+  const query = { ...peopleQuery(search, today), pageSize: 200 };
+  const read = (page: number) =>
+    requestCompanyOperation(operations.peopleSchedules, { query: { ...query, page } });
+  const first = await read(1);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(first.meta.totalPages - 1, 0) }, (_, at) => read(at + 2)),
+  );
+  return [first, ...rest].flatMap(({ items }) => items);
+}

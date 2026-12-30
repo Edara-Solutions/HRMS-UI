@@ -25,8 +25,13 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { assignmentPreviewRoot, assignShift } from "../api/assign-shift";
-import { peopleSchedulesQuery, peopleSchedulesRoot } from "../api/people-schedules";
+import {
+  assignmentPreviewRoot,
+  assignShift,
+  assignShiftToMany,
+  bulkPreviewRoot,
+} from "../api/assign-shift";
+import { peopleSchedulesQuery, peopleSchedulesRoot, readEveryone } from "../api/people-schedules";
 import {
   type AssignDraft,
   type AssignmentBody,
@@ -35,11 +40,16 @@ import {
   isChanged,
   type ScheduledPerson,
 } from "../model/assignment";
+import { bulkLimit, type RefusedPerson } from "../model/bulk";
 import { isFiltered, type ShiftAssignmentsSearch } from "../model/page-search";
+import { choosing, noSelection, type Selection } from "../model/selection";
+import { AssignManyPanel, type BulkSave } from "./assign-many-panel";
 import { AssignPanel } from "./assign-panel";
 import { LeavePageGuard } from "./assignment-guards";
+import { type BulkResult, BulkResultPanel } from "./bulk-result-panel";
 import { PeopleFilters } from "./people-filters";
 import { PeopleList } from "./people-list";
+import { SelectionBar } from "./selection-bar";
 import { useCoversPage } from "./use-covers-page";
 
 interface SaveVariables {
@@ -70,6 +80,14 @@ function SavedMessage({ saved, ref }: { saved: SaveVariables; ref: Ref<HTMLParag
   );
 }
 
+/** One person, those ticked, or nobody. */
+type Opened = ScheduledPerson | "many" | null;
+
+type ReturnTo = "bar" | { person: string };
+
+const filtersOf = ({ q, branch, department, shift, only }: ShiftAssignmentsSearch) =>
+  JSON.stringify([q, branch, department, shift, only]);
+
 /** Focuses the person's button that is on screen; the list is drawn once for each width. */
 function focusPerson(publicId: string) {
   for (const button of document.querySelectorAll<HTMLElement>(`[data-person="${publicId}"]`)) {
@@ -94,13 +112,19 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
   const readsShifts = access.availability("GET /api/v1/company/shifts").state === "enabled";
   const shifts = useQuery({ ...companyShiftsQuery(identity), enabled: readsShifts });
 
-  const [chosen, setChosen] = useState<ScheduledPerson | null>(null);
+  const [chosen, setChosen] = useState<Opened>(null);
+  const [selection, setSelection] = useState<Selection>(noSelection);
+  const [result, setResult] = useState<BulkResult | null>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const [draft, setDraft] = useState<AssignDraft>(emptyDraft);
   /** What was asked for while a changed form was open: another person, or closing it. */
-  const [asked, setAsked] = useState<{ person: ScheduledPerson | null } | null>(null);
+  const [asked, setAsked] = useState<{ next: Opened } | null>(null);
   const [saved, setSaved] = useState<SaveVariables | null>(null);
   const coversPage = useCoversPage();
-  const [returnTo, setReturnTo] = useState<string | null>(null);
+  const [returnTo, setReturnTo] = useState<ReturnTo | null>(null);
+  const barRef = useRef<HTMLButtonElement>(null);
+  /** Whether the open form was asked for from the bar of those ticked. */
+  const fromBar = useRef(false);
   const savedRef = useRef<HTMLParagraphElement>(null);
 
   const save = useMutation({
@@ -110,9 +134,10 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
       // The panel stays until the list shows the new state.
       await queryClient.invalidateQueries({ queryKey: peopleSchedulesRoot(identity) });
       setSaved(variables);
+      setSelection((before) => choosing(before, [{ publicId: variables.publicId }], false));
       setChosen(null);
       setDraft(emptyDraft);
-      setReturnTo(variables.publicId);
+      setReturnTo({ person: variables.publicId });
     },
     onError: async (error) => {
       await recover(error);
@@ -128,14 +153,67 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
   });
   const once = useSendOnce(save.mutateAsync);
 
+  const saveMany = useMutation({
+    retry: false,
+    mutationFn: ({ body }: BulkSave) => assignShiftToMany(body),
+    onSuccess: async (answer, { shift, people }) => {
+      await queryClient.invalidateQueries({ queryKey: peopleSchedulesRoot(identity) });
+      // The server names nobody it does not have, who was still chosen by name.
+      const notAssigned = answer.notAssigned.map((refused) => ({
+        ...refused,
+        name: refused.name ?? people.find((p) => p.publicId === refused.publicId)?.name ?? null,
+      }));
+      setResult({
+        ...answer,
+        notAssigned,
+        shift,
+        people: new Map(people.map((person) => [person.publicId, person])),
+      });
+      // Those it is done with are no longer ticked; those not assigned stay.
+      setSelection((before) => choosing(before, [...answer.assigned, ...answer.unchanged], false));
+    },
+    onError: async (error) => {
+      await recover(error);
+      await Promise.all(
+        [
+          peopleSchedulesRoot(identity),
+          companyShiftsQuery(identity).queryKey,
+          bulkPreviewRoot(identity),
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      );
+    },
+  });
+  const onceMany = useSendOnce(saveMany.mutateAsync);
+  // As the page is filtered now, for an answer that was asked for earlier.
+  const filtered = useRef("");
+  useEffect(() => {
+    filtered.current = filtersOf(search);
+  });
+  const everyone = useMutation({
+    mutationFn: (asked: ShiftAssignmentsSearch) => readEveryone(asked, today),
+    onSuccess: (people, asked) => {
+      if (filtersOf(asked) !== filtered.current) return;
+      setSelection((before) => choosing(before, people, true));
+    },
+  });
+  const [overLimit, setOverLimit] = useState(false);
+
   useEffect(() => {
     if (returnTo === null) return;
-    // Someone who has left the filtered list leaves the focus to the message.
-    if (!focusPerson(returnTo)) savedRef.current?.focus();
     setReturnTo(null);
+    if (returnTo === "bar") {
+      if (barRef.current) barRef.current.focus();
+      else titleRef.current?.focus({ preventScroll: true });
+    } else if (!focusPerson(returnTo.person)) {
+      // Someone who has left the filtered list leaves the focus to the message.
+      if (savedRef.current) savedRef.current.focus();
+      else titleRef.current?.focus({ preventScroll: true });
+    }
   }, [returnTo]);
 
   function change(patch: Partial<ShiftAssignmentsSearch>, replace = false) {
+    setOverLimit(false);
+    everyone.reset();
     void navigate({
       to: "/company/shift-assignments",
       search: { ...search, page: undefined, ...patch },
@@ -162,26 +240,59 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
 
   const people = list.data?.items ?? [];
   // As read again when the list has them, so that the form follows their own day.
-  const person = chosen && (people.find((item) => item.publicId === chosen.publicId) ?? chosen);
-  const dirty = chosen !== null && isChanged(draft, chosen);
-  const saving = save.isPending;
+  const listed = (someone: ScheduledPerson) =>
+    people.find((item) => item.publicId === someone.publicId) ?? someone;
+  const person = chosen && chosen !== "many" ? listed(chosen) : null;
+  const many = chosen === "many";
+  const ticked = [...selection.values()].map(listed);
+  const open = chosen !== null;
+  const dirty =
+    result === null &&
+    (many ? isChanged(draft, null) : person !== null && isChanged(draft, person));
+  const saving = save.isPending || saveMany.isPending;
+  // "Fix these" replaces the ticks, so none is taken while there is a result or one on the way.
+  const locked = saveMany.isPending || result !== null;
   const page = search.page ?? 1;
+  const total = list.data?.meta.totalItems ?? 0;
   const canAddShift = access.availability("POST /api/v1/company/shifts").state === "enabled";
   const readsPeople = access.availability("GET /api/v1/company/users").state === "enabled";
 
-  function open(next: ScheduledPerson | null) {
+  function show(next: Opened) {
     save.reset();
+    saveMany.reset();
     setSaved(null);
-    setDraft(next ? draftFor(next) : emptyDraft);
+    setDraft(next && next !== "many" ? draftFor(next) : emptyDraft);
     setAsked(null);
-    if (!next && chosen) setReturnTo(chosen.publicId);
+    // Closing a result ends its choice: a tick on someone gone from the list cannot be undone.
+    if (result) {
+      const covered = [...result.people.keys()].map((publicId) => ({ publicId }));
+      setSelection((before) => choosing(before, covered, false));
+    }
+    setResult(null);
+    if (!next && chosen)
+      setReturnTo(chosen === "many" || fromBar.current ? "bar" : { person: chosen.publicId });
     setChosen(next);
   }
 
-  function ask(next: ScheduledPerson | null) {
-    if (once.sending() || saving || (next && next.publicId === chosen?.publicId)) return;
-    if (dirty) setAsked({ person: next });
-    else open(next);
+  function ask(next: Opened) {
+    if (once.sending() || onceMany.sending() || saving) return;
+    if (next && next !== "many" && person?.publicId === next.publicId) return;
+    if (dirty) setAsked({ next });
+    else show(next);
+  }
+
+  /** One ticked person has the fuller form of one person; several have the form for many. */
+  function assignTicked() {
+    const [only] = ticked;
+    fromBar.current = true;
+    ask(ticked.length === 1 && only ? only : "many");
+  }
+
+  function fix(refused: RefusedPerson[]) {
+    const again = refused.flatMap(({ publicId }) => result?.people.get(publicId) ?? []);
+    saveMany.reset();
+    setResult(null);
+    setSelection(choosing(noSelection, again, true));
   }
 
   function listArea() {
@@ -228,7 +339,17 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
       );
     return (
       <div className={list.isPlaceholderData ? "opacity-60" : undefined}>
-        <PeopleList people={people} chosen={chosen?.publicId} onChoose={ask} />
+        <PeopleList
+          people={people}
+          chosen={person?.publicId}
+          onChoose={(chosenPerson) => {
+            fromBar.current = false;
+            ask(chosenPerson);
+          }}
+          ticked={selection}
+          locked={locked}
+          onTick={(changed, on) => setSelection((before) => choosing(before, changed, on))}
+        />
       </div>
     );
   }
@@ -237,14 +358,16 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
     <div
       className={cn(
         "mx-auto max-w-7xl",
-        person && "lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6",
+        open && "lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6",
       )}
     >
       {/* Under a panel that covers the page, nothing can be reached. */}
       {/* Not `invisible`, which a transition on each element delays past the return of focus. */}
-      <div className="min-w-0 space-y-5" inert={person !== null && coversPage}>
+      <div className="min-w-0 space-y-5" inert={open && coversPage}>
         <header className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+          <h1 ref={titleRef} tabIndex={-1} className="text-2xl font-semibold tracking-tight">
+            {t("title")}
+          </h1>
           <p className="max-w-2xl text-sm text-[var(--color-text-muted)]">{t("intro")}</p>
         </header>
 
@@ -275,6 +398,29 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
           total={list.data?.meta.totalItems}
           onChange={change}
         />
+
+        {(search.branch || search.department) && total > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              intent="action"
+              size="sm"
+              isLoading={everyone.isPending}
+              // Until the new filters have answered, the total is of the old ones.
+              disabled={list.isPlaceholderData || locked}
+              onClick={() => {
+                if (total > bulkLimit) setOverLimit(true);
+                else everyone.mutate(search);
+              }}
+            >
+              {t("many.chooseAll", { total: total.toLocaleString("en-US") })}
+            </Button>
+            {(overLimit || everyone.isError) && (
+              <p role="alert" className="text-xs">
+                {t(overLimit ? "many.limit" : "list.failed")}
+              </p>
+            )}
+          </div>
+        )}
 
         <Card
           as="section"
@@ -312,6 +458,18 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
         )}
 
         {saved && <SavedMessage saved={saved} ref={savedRef} />}
+
+        {ticked.length > 0 && !many && (
+          <SelectionBar
+            count={ticked.length}
+            onClear={() => {
+              setSelection(noSelection);
+              titleRef.current?.focus({ preventScroll: true });
+            }}
+            onAssign={assignTicked}
+            assignRef={barRef}
+          />
+        )}
       </div>
 
       {person && (
@@ -333,15 +491,34 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
         />
       )}
 
+      {many && !result && (
+        <AssignManyPanel
+          people={ticked}
+          companyToday={today}
+          draft={draft}
+          onChange={setDraft}
+          onLeaveOut={(out) => setSelection((before) => choosing(before, [out], false))}
+          onSave={onceMany.send}
+          onClose={() => ask(null)}
+          saving={saving}
+          failed={
+            saveMany.isError ? { body: saveMany.variables.body, error: saveMany.error } : null
+          }
+        />
+      )}
+      {many && result && <BulkResultPanel result={result} onFix={fix} onClose={() => ask(null)} />}
+
       <ConfirmDialog
         open={asked !== null}
         tone="consequential"
         title={t("discard.title")}
-        description={t("discard.description", { name: chosen?.name ?? "" })}
+        description={
+          many ? t("discard.many") : t("discard.description", { name: person?.name ?? "" })
+        }
         confirmLabel={t("discard.confirm")}
         cancelLabel={t("discard.stay")}
         onClose={() => setAsked(null)}
-        onConfirm={() => open(asked?.person ?? null)}
+        onConfirm={() => show(asked?.next ?? null)}
       />
       <LeavePageGuard unsaved={dirty || saving} saving={saving} />
     </div>

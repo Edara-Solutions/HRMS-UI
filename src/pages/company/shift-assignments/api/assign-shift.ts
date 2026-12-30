@@ -7,6 +7,7 @@ import {
 } from "@/shared/api";
 
 import type { AssignmentBody } from "../model/assignment";
+import type { BulkBody } from "../model/bulk";
 
 /** What the request would do. Keyed by the whole request, so an answer is never of another one. */
 export function assignmentPreviewQuery(
@@ -39,3 +40,21 @@ export const assignShift = ({ publicId, body }: { publicId: string; body: Assign
 /** Every preview of this identity, to ask again once a save has failed. */
 export const assignmentPreviewRoot = (userPublicId: string) =>
   companyQueryKey(userPublicId, operations.previewShiftAssignment);
+
+export const bulkPreviewRoot = (userPublicId: string) =>
+  companyQueryKey(userPublicId, operations.previewBulkShiftAssignment);
+
+/** What assigning many would do, writing nothing. Keyed by the whole request. */
+export const bulkPreviewQuery = (userPublicId: string, body: BulkBody | null) =>
+  queryOptions({
+    queryKey: [...bulkPreviewRoot(userPublicId), body],
+    queryFn: ({ signal }) => {
+      if (!body) throw new Error("Nothing to preview");
+      return requestCompanyOperation(operations.previewBulkShiftAssignment, { body }, signal);
+    },
+    gcTime: 0,
+    retry: false,
+  });
+
+export const assignShiftToMany = (body: BulkBody) =>
+  requestCompanyOperation(operations.bulkAssignShift, { body });

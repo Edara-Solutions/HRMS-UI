@@ -5,6 +5,7 @@ import {
   type When,
 } from "@/features/company-shifts";
 import {
+  classifyMutationFailure,
   type companyPeopleOperations as operations,
   type OperationInput,
   OperationRefusal,
@@ -33,8 +34,8 @@ export const draftFor = (person: ScheduledPerson): AssignDraft =>
     ? { shiftPublicId: null, when: { kind: "date", from: person.hireDate } }
     : emptyDraft;
 
-export function isChanged({ shiftPublicId, when }: AssignDraft, person: ScheduledPerson) {
-  const opened = draftFor(person).when;
+export function isChanged({ shiftPublicId, when }: AssignDraft, person: ScheduledPerson | null) {
+  const opened = person ? draftFor(person).when : emptyDraft.when;
   return (
     shiftPublicId !== null ||
     when.kind !== opened.kind ||
@@ -115,6 +116,10 @@ const shiftDay = (date: string, by: number) => {
   moved.setUTCDate(moved.getUTCDate() + by);
   return moved.toISOString().slice(0, 10);
 };
+/** A save that may have gone through: no answer, a failing server, or one that cannot be read. */
+export const isUnconfirmed = (error: unknown) =>
+  ["uncertain", "contract"].includes(classifyMutationFailure(error).kind);
+
 export const dayAfter = (date: string) => shiftDay(date, 1);
 
 const covering = (periods: SchedulePeriod[], date: string) =>
