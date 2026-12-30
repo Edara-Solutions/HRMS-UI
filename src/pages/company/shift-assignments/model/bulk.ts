@@ -1,4 +1,4 @@
-import { OperationRefusal } from "@/shared/api";
+import { type companyPeopleOperations, OperationRefusal, type OperationResult } from "@/shared/api";
 
 import type { AssignmentBody, ScheduledPerson } from "./assignment";
 
@@ -13,7 +13,7 @@ export interface Listed {
 }
 
 export interface RefusedPerson extends Listed {
-  code: string;
+  code: Reason;
 }
 
 export interface BulkOutcome {
@@ -25,26 +25,15 @@ export interface BulkOutcome {
 export const latestToday = (people: readonly ScheduledPerson[], fallback: string) =>
   people.reduce((latest, { today }) => (today > latest ? today : latest), fallback);
 
-const reasons = [
-  "EMPLOYEE_NOT_FOUND",
-  "EMPLOYEE_LEFT",
-  "BEFORE_TODAY",
-  "BEFORE_HIRE_DATE",
-  "DELETED_SHIFT_WOULD_RETURN",
-  "END_BEFORE_START",
-  "CYCLE_ON_WEEKLY_SHIFT",
-  "CYCLE_AFTER_START",
-  "WORK_PERIODS_CLASH",
-] as const;
-export type Reason = (typeof reasons)[number] | "other";
+export type Reason = OperationResult<
+  typeof companyPeopleOperations.bulkAssignShift
+>["notAssigned"][number]["code"];
 
-/** The refused, together by reason. A code this build does not know is only "other". */
+/** The refused, together by reason. */
 export function byReason(refused: readonly RefusedPerson[]) {
   const groups = new Map<Reason, RefusedPerson[]>();
-  for (const person of refused) {
-    const reason = reasons.find((known) => known === person.code) ?? "other";
-    groups.set(reason, [...(groups.get(reason) ?? []), person]);
-  }
+  for (const person of refused)
+    groups.set(person.code, [...(groups.get(person.code) ?? []), person]);
   return [...groups];
 }
 

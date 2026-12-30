@@ -337,6 +337,28 @@ describe("Before saving for many", () => {
   });
 });
 
+describe("When nothing would change", () => {
+  /**
+   * @given Everyone chosen already has the Shift.
+   * @when The preview is read.
+   * @then It says that nobody would be assigned and why, and nothing can be saved.
+   */
+  it("cannot save when everyone already has it", async () => {
+    const { network } = renderMany();
+    network.on(PREVIEW_MANY, () => previewed({ unchanged: [omar, mona, adel] }));
+    await tick("Omar Nabil", "Mona Hassan", "Laila Adel");
+    const panel = openMany(3);
+    await chooseShift(panel, /Night/);
+
+    await reads("Nobody would be assigned.");
+    expect(effect()).toHaveTextContent("3 people already have it.");
+    expect(effect()).toHaveTextContent("Nobody will be notified.");
+    expect(effect()).not.toHaveTextContent("cannot be assigned");
+    expect(within(panel).getByRole("button", { name: /^Assign Shift to/ })).toBeDisabled();
+    expect(network.count(ASSIGN_MANY)).toBe(0);
+  });
+});
+
 describe("After saving for many", () => {
   /**
    * @given One of three refused.
@@ -411,30 +433,21 @@ describe("After saving for many", () => {
   });
 
   /**
-   * @given A reason this build does not know, with a field it does not know.
-   * @when The result is read.
-   * @then A general sentence is shown, never the code or the server's words.
+   * @given An answer with a reason the contract does not have.
+   * @when The preview is read.
+   * @then The check is said to have failed, and nothing can be saved.
    */
-  it("says an unknown reason in general words", async () => {
+  it("does not take an answer with a reason outside the contract", async () => {
     const { network } = renderMany();
-    network.on(ASSIGN_MANY, () => ({
-      status: 200,
-      body: outcome({
-        notAssigned: [
-          { ...refused(adel, "SOMETHING_NEW"), explanation: "Overlaps" } as ReturnType<
-            typeof refused
-          >,
-        ],
-      }),
-    }));
-    await ready();
-    fireEvent.click(save());
+    network.on(PREVIEW_MANY, () =>
+      previewed({ assigned: [omar], notAssigned: [refused(adel, "SOMETHING_NEW")] }),
+    );
+    await tick("Omar Nabil", "Laila Adel");
+    await chooseShift(openMany(2), /Night/);
 
-    const report = await result();
-    expect(report).toHaveTextContent("Could not be assigned: Laila Adel");
-    expect(report).not.toHaveTextContent("SOMETHING_NEW");
-    expect(report).not.toHaveTextContent("Overlaps");
-    expect(report).not.toHaveTextContent("Server English");
+    await reads("Could not check this change.");
+    expect(effect()).not.toHaveTextContent("SOMETHING_NEW");
+    expect(screen.getByRole("button", { name: /^Assign Shift to 2/ })).toBeDisabled();
   });
 
   /**

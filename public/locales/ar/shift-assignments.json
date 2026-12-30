@@ -202,7 +202,6 @@
   "reason.END_BEFORE_START": "آخر يوم قبل أول يوم",
   "reason.CYCLE_ON_WEEKLY_SHIFT": "هذه الوردية ليس لها دورة تبدأ",
   "reason.CYCLE_AFTER_START": "الدورة تبدأ بعد أول يوم",
-  "reason.other": "تعذّر التعيين",
   "reason.WORK_PERIODS_CLASH": "سيتداخل مع عمل آخر لديه",
   "many.starting": "{{name}} (يبدأ العمل {{date}})",
   "result.refused_zero": "لا أحد",
