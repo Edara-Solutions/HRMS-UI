@@ -36,6 +36,23 @@ export function historyEntries(
 const inForce = ({ state }: { state: PastAssignment["state"] }) =>
   state !== "CANCELLED" && state !== "CORRECTED";
 
+/**
+ * Whether a Rotation added like this is already there: the same first and last day, its cycle
+ * beginning on the first. Any other difference starts the cycle again, which changes days.
+ */
+export const holdsRotation = (
+  records: readonly PastAssignment[],
+  { shiftPublicId, startsOn, endsOn }: NonNullable<AssignmentCorrection["assignment"]>,
+) =>
+  records.some(
+    (record) =>
+      inForce(record) &&
+      record.shiftPublicId === shiftPublicId &&
+      record.startsOn === startsOn &&
+      record.cycleStartsOn === startsOn &&
+      (record.chosenEndsOn ?? undefined) === endsOn,
+  );
+
 /** Only what began before today is corrected; anything later is assigned or cancelled. */
 export const isCorrectable = (entry: HistoryEntry, today: string) =>
   inForce(entry.record) && entry.date < today;

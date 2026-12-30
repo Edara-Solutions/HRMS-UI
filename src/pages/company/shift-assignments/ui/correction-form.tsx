@@ -29,7 +29,9 @@ import {
   type CorrectionTask,
   cycleDay1,
   dayCorrection,
+  holdsRotation,
   keptCycle,
+  type PastAssignment,
   rotationSpan,
 } from "../model/history";
 import { DayEffect, PeriodsEffect } from "./correction-effect";
@@ -50,6 +52,8 @@ export interface FailedChange {
 interface CorrectionFormProps {
   person: ScheduledPerson;
   task: CorrectionTask;
+  /** Their Shifts as the history lists them. */
+  records: readonly PastAssignment[];
   onChange: (task: CorrectionTask) => void;
   onSave: (change: HistoryChange) => void;
   onClose: () => void;
@@ -64,7 +68,7 @@ export const isConflict = (error: unknown) =>
 
 /** One correction: what it becomes, why, and what it would do. */
 export function CorrectionForm(props: CorrectionFormProps) {
-  const { person, task, onChange, onSave, onClose, saving, failed, closed } = props;
+  const { person, task, records, onChange, onSave, onClose, saving, failed, closed } = props;
   const { t } = useTranslation(["shift-assignments", "organization"]);
   const identity = useCompanyAccess().user?.publicId ?? "";
   const words = useRecordWords();
@@ -120,11 +124,12 @@ export function CorrectionForm(props: CorrectionFormProps) {
     checked &&
     shiftBody !== null &&
     shiftBody.replacesPublicId === undefined &&
-    // The same Rotation added inside its own days starts its cycle again there.
-    !isRotation &&
     added !== undefined &&
     added.replacedPublicIds.length === 0 &&
-    changedDays(added.currentPeriods, added.periods).length === 0;
+    // A Rotation added inside its own days starts its cycle again, though no Shift differs.
+    (isRotation
+      ? shiftBody.assignment !== undefined && holdsRotation(records, shiftBody.assignment)
+      : changedDays(added.currentPeriods, added.periods).length === 0);
   const ready = checked && !refusal && !nothing && task.reason.trim() !== "";
 
   function save() {
@@ -136,7 +141,8 @@ export function CorrectionForm(props: CorrectionFormProps) {
   const refusedField = refusedFields.find((name) =>
     refusal?.invalidParams.some((path) => path.split("/").at(-1) === name),
   );
-  const atLastDay = task.kind === "shift" && refusedField === "endsOn";
+  // An overlap on the days after the last one is named there too, and is explained as any other.
+  const atLastDay = task.kind === "shift" && refusedField === "endsOn" && !refusal?.clashes;
 
   function refused() {
     // A last day that was not taken is said beside it.

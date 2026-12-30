@@ -97,6 +97,7 @@ export function HistoryPanel(props: HistoryPanelProps) {
       <CorrectionForm
         {...common}
         task={current}
+        records={assignments.data?.items ?? []}
         onChange={onTask}
         onSave={onSave}
         closed={!rights.corrects}

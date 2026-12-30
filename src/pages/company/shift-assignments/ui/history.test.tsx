@@ -975,6 +975,60 @@ describe("Correcting the past", () => {
   });
 
   /**
+   * @given A last day after which the work would overlap other work.
+   * @when It is previewed.
+   * @then The overlap is explained, and the last day is not blamed.
+   */
+  it("explains an overlap named at the last day", async () => {
+    const { network } = page();
+    network.on(PREVIEW, () => ({
+      status: 409,
+      body: problemBody(409, clashProblem(["assignment/endsOn"])),
+    }));
+    await openHistory();
+    press("Correct", entry(/Night.*Ended/));
+    await screen.findByRole("radio", { name: /Office/ });
+
+    await chooseShift(sidePanel(), /Office/);
+
+    expect(await screen.findByRole("alert", undefined, later)).toHaveTextContent("Omar Nabil");
+    expect(sidePanel()).not.toHaveTextContent("This last day was not accepted.");
+  });
+
+  /**
+   * @given A Rotation that already starts on a day, for good, its cycle beginning there or earlier.
+   * @when The same Rotation is added from that day, for good or to a last day.
+   * @then Only an identical one has nothing to save.
+   */
+  it.each([
+    ["the same", "2026-12-07", undefined, false],
+    ["another cycle", "2026-12-06", undefined, true],
+    ["another last day", "2026-12-07", /^Thursday,? 10 December 2026$/, true],
+  ] as const)("adds a Rotation already there: %s", async (_case, cycleStartsOn, to, allowed) => {
+    const items = [{ ...record(6, "early", "2026-12-07", null, "ACTIVE"), cycleStartsOn }];
+    const { network } = page(hr, "", { items, shifts: [...twoShifts, rota] });
+    const same = [period("early", "2026-12-07")];
+    network.on(PREVIEW, () => ({
+      status: 200,
+      body: { currentPeriods: same, periods: same, replacedPublicIds: [], notified: told },
+    }));
+    await openHistory();
+    press("Add a forgotten Shift");
+    await chooseShift(sidePanel(), /Early/);
+    await pickDate("From date", 0, /^Monday,? 7 December 2026$/);
+    if (to) await pickDate("To date", 0, to);
+    giveReason();
+
+    await waitFor(() => expect(effect()).not.toHaveTextContent(/Checking|Change something/), later);
+    await waitFor(() => expect(network.count(PREVIEW)).toBeGreaterThan(0), later);
+    if (allowed) await waitFor(() => expect(save()).toBeEnabled(), later);
+    else {
+      await waitFor(() => expect(effect()).toHaveTextContent("there is nothing to save"), later);
+      expect(save()).toBeDisabled();
+    }
+  });
+
+  /**
    * @given A Rotation whose cycle has been 4 days and 6 days long.
    * @when Its first day is moved before Day 1.
    * @then The cycle goes back by a length both divide.
