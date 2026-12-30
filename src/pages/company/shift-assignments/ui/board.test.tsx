@@ -749,6 +749,78 @@ describe("The board by keyboard", () => {
 
     await waitFor(() => expect(cell(/^Omar Nabil, Wednesday 30 Dec/)).toHaveFocus());
   });
+
+  /**
+   * @given Someone with no schedule.
+   * @when M is pressed on one of their days.
+   * @then The board says there is no schedule there, not that something began.
+   */
+  it("says there is nothing to pick up on an empty day", async () => {
+    await board();
+    cell(/^Omar Nabil, Tuesday 29 Dec/).focus();
+    key("ArrowDown");
+
+    key("m", { code: "KeyM" });
+
+    expect(announced()).toHaveTextContent("No schedule");
+  });
+
+  /**
+   * @given A planned Shift whose last day is beyond another one that splits it.
+   * @when M picks up its first piece.
+   * @then The message offers moving and not changing the last day.
+   */
+  it("does not offer a last day that is on another piece", async () => {
+    const early = period("early", "2027-01-05", "2027-01-06");
+    await board({
+      people: [
+        scheduledPerson({
+          periods: [
+            period("night", "2027-01-03", "2027-01-04"),
+            early,
+            period("night", "2027-01-07"),
+          ],
+          assignments: [assignment("SCHEDULED", "2027-01-03", null)],
+        }),
+      ],
+    });
+    cell(/^Omar Nabil, Tuesday 29 Dec/).focus();
+    for (let step = 0; step < 5; step += 1) key("ArrowRight");
+
+    key("m", { code: "KeyM" });
+
+    expect(announced()).toHaveTextContent("Picked up Night");
+    expect(announced()).not.toHaveTextContent("last day");
+  });
+
+  /**
+   * @given Someone who is hired next week.
+   * @when Enter is pressed on a day between today and their hire date.
+   * @then The board says they are not hired yet.
+   */
+  it("says a day before the hire date is not yet theirs", async () => {
+    await board({ people: [scheduledPerson({ hireDate: "2027-01-05", periods: [] })] });
+    cell(/^Omar Nabil, Tuesday 29 Dec/).focus();
+
+    key("Enter");
+
+    expect(announced()).toHaveTextContent("Not hired yet on that day.");
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given A day chosen by a screen reader, whose press does not move the focus first.
+   * @when The form is closed.
+   * @then The focus is on that day.
+   */
+  it("returns to a day chosen without the focus", async () => {
+    await board();
+    fireEvent.click(cell(/^Omar Nabil, Thursday 31 Dec/), { detail: 0 });
+
+    fireEvent.keyDown(panel("Omar Nabil"), { key: "Escape" });
+
+    await waitFor(() => expect(cell(/^Omar Nabil, Thursday 31 Dec/)).toHaveFocus());
+  });
 });
 
 describe("The board on a phone", () => {

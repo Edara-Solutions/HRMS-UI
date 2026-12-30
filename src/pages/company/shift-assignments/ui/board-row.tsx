@@ -86,7 +86,7 @@ interface BoardRowProps {
   cameFrom: boolean;
   readOnly: boolean;
   onDay: (person: ScheduledPerson, day: number) => void;
-  onChoose: (person: ScheduledPerson, date: string) => void;
+  onChoose: (person: ScheduledPerson, date: string, day: number) => void;
 }
 
 /** The days of the row the keyboard is on, each a cell it can stand in. */
@@ -116,7 +116,7 @@ function DayCells({ bars, ...props }: BoardRowProps & { cursorDay: number; bars:
             // A press by a screen reader arrives as a click with no pointer.
             onClick={(event) => {
               if (event.detail === 0 && !props.readOnly && value >= earliest)
-                props.onChoose(person, value);
+                props.onChoose(person, value, index);
             }}
             style={at(index, 1)}
             className="absolute inset-y-0 cursor-[inherit] rounded-[var(--radius-sm)] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"

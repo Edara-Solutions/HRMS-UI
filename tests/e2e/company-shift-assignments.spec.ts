@@ -523,4 +523,39 @@ test.describe("on a touch screen", () => {
       "board",
     ]);
   });
+
+  /**
+   * @given A tablet, where the form covers the page.
+   * @when A day of the board is held long enough to pick up and then let go.
+   * @then The form opens and no click follows to press into it.
+   */
+  test("opens the form from a slow tap without pressing into it", async ({ page }, info) => {
+    const arabic = info.project.name === "chromium-rtl";
+    const copy = arabic ? ar : en;
+    await crowdedBoard(page, arabic);
+    await page.setViewportSize({ width: 800, height: 900 });
+    await page.goto("/company/shift-assignments?view=board");
+    const grid = page.getByRole("grid", { name: copy["board.label"] });
+    const track = grid.getByRole("row", { name: "Mona Hassan" }).locator("[data-track]");
+    const panel = page.getByRole("complementary", { name: /Mona Hassan/ });
+    await page.evaluate(() => {
+      const seen = window as never as { clicks: number };
+      seen.clicks = 0;
+      document.addEventListener("click", () => (seen.clicks += 1), true);
+    });
+    const box = await track.boundingBox();
+    if (!box) throw new Error("The row is not drawn");
+    const touch = await page.context().newCDPSession(page);
+    // The track runs past the window, so near its start.
+    const point = { x: arabic ? box.x + box.width - 100 : box.x + 100, y: box.y + box.height / 2 };
+
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+    // Past the hold that picks a day up, and short of the browser's own long press.
+    await page.waitForTimeout(400);
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+
+    await expect(panel).toBeVisible();
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => (window as never as { clicks: number }).clicks)).toBe(0);
+  });
 });

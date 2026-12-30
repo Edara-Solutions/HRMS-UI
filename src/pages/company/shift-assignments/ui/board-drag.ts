@@ -17,7 +17,6 @@ export interface Scene {
   people: readonly ScheduledPerson[];
   barsOf: (person: ScheduledPerson) => Bar[];
   days: readonly string[];
-  today: string;
   readOnly: boolean;
   /** A phone only reads and taps. */
   noDrag: boolean;
@@ -110,6 +109,8 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
   let hold = 0;
   /** A touch let go where it began, to be chosen by the click that follows it. */
   let tapped: Press | undefined;
+  /** A touch dropped a drag, so the click its lifting finger brings is not wanted. */
+  let dropped = false;
   /** Read before anything is written, and again only after a scroll or a resize. */
   let boxes: { track: DOMRect; scroller: DOMRect; names: number; width: number; height: number };
   let stale = false;
@@ -314,6 +315,7 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     pointerdown(event: PointerEvent) {
       if (press || event.button !== 0) return;
       tapped = undefined;
+      dropped = false;
       const track =
         event.target instanceof Element ? event.target.closest<HTMLElement>("[data-row]") : null;
       if (!track) return;
@@ -370,6 +372,7 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
       if (!on || event.pointerId !== on.pointer) return;
       if (on.active) {
         on.at = dayOf(on.track.getBoundingClientRect(), event.clientX, scene().days.length);
+        dropped = event.pointerType === "touch";
         drop(on);
         return;
       }
@@ -410,9 +413,16 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     if (press?.active) event.preventDefault();
   };
 
+  const lifted = (event: TouchEvent) => {
+    // The form just opened may cover the page, where that click would land on it.
+    if (dropped) event.preventDefault();
+    dropped = false;
+  };
+
   for (const [type, listener] of Object.entries(listeners))
     scroller.addEventListener(type, listener as EventListener);
   scroller.addEventListener("touchmove", holdStill, { passive: false });
+  scroller.addEventListener("touchend", lifted, { passive: false });
   window.addEventListener("keydown", escape, true);
   window.addEventListener("blur", blur);
   window.addEventListener("scroll", moved, true);
@@ -427,6 +437,7 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
       for (const [type, listener] of Object.entries(listeners))
         scroller.removeEventListener(type, listener as EventListener);
       scroller.removeEventListener("touchmove", holdStill);
+      scroller.removeEventListener("touchend", lifted);
       window.removeEventListener("keydown", escape, true);
       window.removeEventListener("blur", blur);
       window.removeEventListener("scroll", moved, true);

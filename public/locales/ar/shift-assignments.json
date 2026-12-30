@@ -250,6 +250,7 @@
   "board.from": "اعتبارًا من {{from}}",
   "board.chosen": "اختيرت لـ{{name}}: {{dates}}",
   "board.held": "التُقطت وردية «{{shift}}». الأسهم تنقلها، وShift مع الأسهم يغيّر آخر يوم، وEnter يضعها، وEsc يرجعها.",
+  "board.heldMove": "التُقطت وردية «{{shift}}». الأسهم تنقلها، وEnter يضعها، وEsc يرجعها.",
   "board.moving": "«{{shift}}»: {{dates}}",
   "board.cell": "{{name}}، {{date}}: {{shift}}"
 }

@@ -198,6 +198,7 @@
   "board.from": "From {{from}}",
   "board.chosen": "{{dates}} chosen for {{name}}",
   "board.held": "Picked up {{shift}}. Arrows move it, Shift and arrows change the last day, Enter drops it, Esc puts it back.",
+  "board.heldMove": "Picked up {{shift}}. Arrows move it, Enter drops it, Esc puts it back.",
   "board.moving": "{{shift}}: {{dates}}",
   "board.cell": "{{name}}, {{date}}: {{shift}}"
 }

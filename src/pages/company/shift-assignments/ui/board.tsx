@@ -142,7 +142,6 @@ export function Board(props: BoardProps) {
     people,
     barsOf,
     days,
-    today,
     readOnly,
     noDrag: phone || readOnly || !read,
     label: (stretch, bar, why) => {
@@ -194,8 +193,8 @@ export function Board(props: BoardProps) {
         : { person: person.publicId, day: index },
     );
   }, []);
-  const chooseDay = useCallback((person: ScheduledPerson, value: string) => {
-    setCursor((last) => last && { ...last, opened: true });
+  const chooseDay = useCallback((person: ScheduledPerson, value: string, index: number) => {
+    setCursor({ person: person.publicId, day: index, opened: true });
     open.current(person, selectedDraft(value, value));
   }, []);
 
@@ -282,16 +281,20 @@ export function Board(props: BoardProps) {
       );
       if (!read) return;
       const lifts = bar?.assignment && liftable(bar.assignment, active.today);
-      if (!bar?.assignment || !(lifts?.move || (lifts?.end && bar.ends)))
-        return setSaid(t("board.why.started"));
+      if (!bar) return setSaid(t("board.noSchedule"));
+      const ends = lifts?.end && bar.ends;
+      if (!bar.assignment || !(lifts?.move || ends)) return setSaid(t("board.why.started"));
       const { startsOn, endsOn } = bar.assignment;
       setCursor({ ...place, held: { bar, stretch: { from: startsOn, to: endsOn } } });
-      setSaid(t(lifts.move ? "board.held" : "board.heldEnd", { shift: barName(bar) }));
+      const words = !lifts.move ? "board.heldEnd" : ends ? "board.held" : "board.heldMove";
+      setSaid(t(words, { shift: barName(bar) }));
       return;
     }
     const chosen = selectedSpan(cursor?.anchor ?? day, day);
     const earliest = earliestFor(active);
-    if ((chosen.to ?? chosen.from) < earliest) return setSaid(t("board.why.past"));
+    const last = chosen.to ?? chosen.from;
+    if (last < earliest)
+      return setSaid(t(last < active.today ? "board.why.past" : "board.why.hire"));
     follow.current = false;
     const from = chosen.from < earliest ? earliest : chosen.from;
     select(active, from, chosen.to ?? chosen.from, day);
