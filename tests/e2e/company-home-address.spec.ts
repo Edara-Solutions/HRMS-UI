@@ -1,0 +1,134 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import arAccount from "../../public/locales/ar/people.json" with { type: "json" };
+import enAccount from "../../public/locales/en/people.json" with { type: "json" };
+import { companySessionFixture } from "../../src/test/audience-fixtures";
+
+const profile = {
+  employeeCode: "EMP-1",
+  phone: null,
+  level: null,
+  hireDate: "2026-04-01",
+  locale: "en",
+  timezone: null,
+  photoUrl: null,
+};
+const countries = [
+  { id: 65, name: "Egypt" },
+  { id: 194, name: "Saudi Arabia" },
+];
+
+async function open(page: Page, arabic: boolean) {
+  const session = companySessionFixture({ permissions: ["company-access-policies:read"] });
+  await page.setViewportSize(arabic ? { width: 390, height: 844 } : { width: 1280, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(
+    ({ session, arabic }) => {
+      localStorage.setItem(
+        "hrms-company-session:v1",
+        JSON.stringify({
+          version: 1,
+          state: {
+            audience: "company",
+            generation: "company-generation",
+            eventKind: "replacement",
+            session,
+          },
+        }),
+      );
+      localStorage.setItem(
+        "hrms-preferences:v2",
+        JSON.stringify({
+          version: 2,
+          state: { locale: arabic ? "ar" : "en", theme: arabic ? "dark" : "light", scopes: {} },
+        }),
+      );
+    },
+    { session, arabic },
+  );
+  const sent: unknown[] = [];
+  let held: unknown = null;
+  await page.route("**/countriesminified.json", (route) => route.fulfill({ json: countries }));
+  await page.route("**/api/v1/**", async (route) => {
+    const request = route.request();
+    const key = `${request.method()} ${new URL(request.url()).pathname}`;
+    if (key === "GET /api/v1/company/me") return route.fulfill({ json: session.user });
+    if (key === "GET /api/v1/company/notifications/unread-count")
+      return route.fulfill({ json: { unreadCount: 0 } });
+    if (key === "GET /api/v1/company/notifications")
+      return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (key === "GET /api/v1/company/me/profile") return route.fulfill({ json: profile });
+    if (key === "GET /api/v1/company/access-policy")
+      return route.fulfill({ json: { mode: "NORMAL", reason: null, effectiveUntil: null } });
+    if (key.endsWith("/me/assignments") || key.endsWith("/me/employment-periods"))
+      return route.fulfill({ json: { items: [] } });
+    if (key === "GET /api/v1/company/me/address") return route.fulfill({ json: { address: held } });
+    if (key === "PUT /api/v1/company/me/address") {
+      const body = JSON.parse(request.postData() ?? "");
+      sent.push(body);
+      held = body.address;
+      return route.fulfill({ json: { address: held } });
+    }
+    if (key === "DELETE /api/v1/company/me/address") {
+      sent.push("removed");
+      held = null;
+      return route.fulfill({ status: 204 });
+    }
+    throw new Error(`Unexpected operation ${key}`);
+  });
+  return sent;
+}
+
+/**
+ * @given An employee with no home address, in either reading direction and on a phone.
+ * @when They add one by keyboard, change its city and remove it.
+ * @then Each is sent once, focus stays in the section and the page does not scroll sideways.
+ */
+test("adds, changes and removes one's own home address", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? arAccount : enAccount;
+  const sent = await open(page, arabic);
+  await page.goto("/company/me/profile");
+  const section = page.getByRole("region", { name: copy["address.title"] });
+  const named = (name: string) => section.getByRole("button", { name, exact: true });
+  const line = section.getByRole("textbox", { name: copy["address.field.addressLine"] });
+  const city = section.getByRole("textbox", { name: copy["address.field.city"] });
+
+  await named(copy["address.add"]).press("Enter");
+  await expect(line).toBeFocused();
+  await line.fill("12 Example Street, Building 3");
+  await city.fill("Cairo");
+  const country = section.getByRole("combobox");
+  await expect(country).toBeEnabled();
+  await section.getByRole("textbox", { name: copy["address.field.postalCode"] }).focus();
+  await page.keyboard.press("Tab");
+  await expect(country).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.getByRole("option", { name: "Egypt" }).click();
+  await city.press("Enter");
+
+  await expect(section.getByRole("status")).toHaveText(copy["address.saved"]);
+  const edit = named(copy["address.editLabel"]);
+  await expect(edit).toBeFocused();
+  await edit.press("Enter");
+  await city.fill("Giza");
+  await city.press("Enter");
+  await expect(section).toContainText("Giza");
+
+  await edit.press("Enter");
+  await named(copy["address.remove"]).press("Enter");
+  await expect(named(copy["address.keep"])).toBeFocused();
+  await named(copy["address.remove"]).press("Enter");
+
+  await expect(named(copy["address.add"])).toBeFocused();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true);
+  const address = {
+    addressLine: "12 Example Street, Building 3",
+    city: "Cairo",
+    country: "Egypt",
+    postalCode: null,
+  };
+  expect(sent).toEqual([{ address }, { address: { ...address, city: "Giza" } }, "removed"]);
+});

@@ -274,6 +274,20 @@ select {
   user-select: none !important;
 }
 
+/* ─── Home address ─────────────────────────────────────────────────────────
+   The form and the answers that take its place arrive from just above.
+─────────────────────────────────────────────────────────────────────────── */
+.address-enter {
+  animation: address-enter var(--motion-base) var(--motion-easing);
+}
+
+@keyframes address-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

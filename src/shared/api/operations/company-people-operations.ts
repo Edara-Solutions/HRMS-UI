@@ -3,6 +3,7 @@ import { operation as deleteUsers } from "@/generated/company/delete-api-v1-comp
 import { operation as deleteUser } from "@/generated/company/delete-api-v1-company-users-publicid";
 import { operation as revokeUserRole } from "@/generated/company/delete-api-v1-company-users-publicid-role";
 import { operation as revokeUserSession } from "@/generated/company/delete-api-v1-company-users-publicid-sessions-sessionpublicid";
+import { operation as clearUserAddress } from "@/generated/company/delete-api-v1-company-users-userpublicid-address";
 import { operation as permissionCatalogue } from "@/generated/company/get-api-v1-company-permissions";
 import { operation as roles } from "@/generated/company/get-api-v1-company-roles";
 import { operation as role } from "@/generated/company/get-api-v1-company-roles-publicid";
@@ -16,6 +17,7 @@ import { operation as userEmploymentPeriods } from "@/generated/company/get-api-
 import { operation as userRole } from "@/generated/company/get-api-v1-company-users-publicid-role";
 import { operation as userSessions } from "@/generated/company/get-api-v1-company-users-publicid-sessions";
 import { operation as listShiftAssignments } from "@/generated/company/get-api-v1-company-users-publicid-shift-assignments";
+import { operation as userAddress } from "@/generated/company/get-api-v1-company-users-userpublicid-address";
 import { operation as updateRole } from "@/generated/company/patch-api-v1-company-roles-publicid";
 import { operation as updateUsers } from "@/generated/company/patch-api-v1-company-users-bulk";
 import { operation as updateUser } from "@/generated/company/patch-api-v1-company-users-publicid";
@@ -37,6 +39,7 @@ import { operation as correctAssignments } from "@/generated/company/post-api-v1
 import { operation as previewCorrection } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments-corrections-preview";
 import { operation as previewShiftAssignment } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments-preview";
 import { operation as replaceRolePermissions } from "@/generated/company/put-api-v1-company-roles-publicid-permissions";
+import { operation as setUserAddress } from "@/generated/company/put-api-v1-company-users-userpublicid-address";
 
 /** Generated Company people and access-control operations. Pages own the workflows built on them. */
 export const companyPeopleOperations = {
@@ -68,6 +71,9 @@ export const companyPeopleOperations = {
   transferOwnership,
   peopleSchedules,
   previewShiftAssignment,
+  userAddress,
+  setUserAddress,
+  clearUserAddress,
   assignShift,
   previewBulkShiftAssignment,
   bulkAssignShift,

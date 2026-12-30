@@ -417,5 +417,8 @@
   "enum.source.NONE": "لا يوجد جدول",
   "company.shift_assignment.corrected": "صُححت إسنادات ورديات سابقة",
   "company.day_change.corrected": "صُحح يوم سابق",
-  "field.replacedPublicId": "السجل المستبدل"
+  "field.replacedPublicId": "السجل المستبدل",
+  "user.address.set": "إضافة عنوان المنزل",
+  "user.address.changed": "تغيير عنوان المنزل",
+  "user.address.cleared": "حذف عنوان المنزل"
 }

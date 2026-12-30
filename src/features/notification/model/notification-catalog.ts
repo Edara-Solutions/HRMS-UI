@@ -7,6 +7,7 @@ import {
   CalendarX,
   ClipboardCheck,
   CreditCard,
+  Home,
   KeyRound,
   type LucideIcon,
   Megaphone,
@@ -194,6 +195,13 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CreditCard,
     paramsSchema: z.object({ planName: z.string(), status: z.string() }),
     route: () => ({ to: "/company/dashboard" }),
+  }),
+  catalogEntry("company.home-address-changed", {
+    importance: "normal",
+    tone: "info",
+    icon: Home,
+    // The address itself is never part of a notice.
+    route: () => ({ to: "/company/me/profile" }),
   }),
   catalogEntry("company.role-assigned", {
     importance: "high",

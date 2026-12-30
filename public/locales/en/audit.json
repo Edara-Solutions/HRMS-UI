@@ -405,5 +405,8 @@
   "enum.source.NONE": "No schedule",
   "company.shift_assignment.corrected": "Past shift assignments corrected",
   "company.day_change.corrected": "Past day corrected",
-  "field.replacedPublicId": "Replaced record"
+  "field.replacedPublicId": "Replaced record",
+  "user.address.set": "Home address added",
+  "user.address.changed": "Home address changed",
+  "user.address.cleared": "Home address removed"
 }

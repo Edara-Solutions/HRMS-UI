@@ -40,6 +40,7 @@ const SAMPLE_PARAMS: Record<string, Record<string, unknown>> = {
   "company.subscription-changed": { planName: "Growth", status: "active" },
   "company.role-assigned": { roleName: "Payroll Manager" },
   "company.user-joined": {},
+  "company.home-address-changed": {},
   "company.shift-assigned": { shiftName: "Night", date: "2027-06-01" },
   "company.shift-temporary": { shiftName: "Night", startsOn: "2027-06-01", endsOn: "2027-06-14" },
   "company.shift-change-cancelled": { date: "2027-06-01" },
@@ -307,6 +308,21 @@ describe("resolveNotificationCopy", () => {
     for (const typeKey of scheduleTypes) {
       expect(NOTIFICATION_CATALOG.get(typeKey)?.route, typeKey).toBeNull();
     }
+  });
+
+  /**
+   * @given The notice that one's home address was changed.
+   * @when Its row is resolved.
+   * @then It says so without any address and opens My profile.
+   */
+  it("opens My profile for an address change and says nothing of the address", () => {
+    const route = NOTIFICATION_CATALOG.get("company.home-address-changed")?.route;
+
+    expect(route?.(null)).toEqual({ to: "/company/me/profile" });
+    expect(copyFor("company.home-address-changed", "en", {})).toMatchObject({
+      title: "Your home address was changed",
+      body: "Open My profile to see it.",
+    });
   });
 
   const shiftNotices = [

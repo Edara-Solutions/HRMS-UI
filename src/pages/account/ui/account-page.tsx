@@ -9,6 +9,7 @@ import { Button } from "@/shared/ui/button";
 import { loadSelfService } from "../api/self-service";
 import { OwnAssignmentHistory } from "./own-assignment-history";
 import { OwnEmploymentHistory } from "./own-employment-history";
+import { OwnHomeAddress } from "./own-home-address";
 import { ProfileEditor } from "./profile-editor";
 import { SecurityPanel } from "./security-panel";
 import { SessionList } from "./session-list";
@@ -77,6 +78,7 @@ export function AccountPage({ audience, section }: AccountPageProps) {
           {section === "profile" ? (
             <div className="space-y-6">
               <ProfileEditor identity={identity} service={service.data} />
+              <OwnHomeAddress identity={identity} service={service.data} />
               <OwnAssignmentHistory identity={identity} service={service.data} />
               <OwnEmploymentHistory identity={identity} service={service.data} />
             </div>

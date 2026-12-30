@@ -111,5 +111,7 @@
   "notifications.company.schedule-corrected.body_oneDay": "صُحح جدولك ليوم {{startsOn}}.",
   "notifications.company.schedule-corrected.body_open": "صُحح جدولك اعتبارًا من {{startsOn}}.",
   "notifications.company.reports-schedules-corrected.title": "صُححت جداول سابقة لموظفين يتبعونك",
-  "notifications.company.reports-schedules-corrected.body": "صُححت جداول {{count}} من الموظفين الذين يتبعونك اعتبارًا من {{date}}."
+  "notifications.company.reports-schedules-corrected.body": "صُححت جداول {{count}} من الموظفين الذين يتبعونك اعتبارًا من {{date}}.",
+  "notifications.company.home-address-changed.title": "تم تغيير عنوان منزلك",
+  "notifications.company.home-address-changed.body": "افتح ملفي الشخصي للاطلاع عليه."
 }
