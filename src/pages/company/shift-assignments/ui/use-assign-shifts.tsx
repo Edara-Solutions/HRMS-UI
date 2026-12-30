@@ -46,7 +46,8 @@ export function useAssignShifts(operation: Assigning, shiftPublicId: string | nu
   const identity = useCompanyAccess().user?.publicId ?? "";
   const gate = useAssignGate(operation);
   const shifts = useQuery({ ...companyShiftsQuery(identity), enabled: !gate });
-  const items = shifts.data?.items ?? [];
+  // Shifts already read are not offered behind a closed gate, so that nothing is previewed.
+  const items = gate ? [] : (shifts.data?.items ?? []);
   const chosen = items.find((shift) => shift.publicId === shiftPublicId);
 
   function unavailable() {

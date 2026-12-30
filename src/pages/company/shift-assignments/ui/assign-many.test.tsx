@@ -17,7 +17,16 @@ import {
   shiftIds,
   unscheduledPerson,
 } from "../../../../test/shift-assignment-fixtures";
-import { chooseShift, later, PEOPLE, pickDate, press, renderPage, sent } from "./page-harness";
+import {
+  chooseShift,
+  later,
+  PEOPLE,
+  pickDate,
+  press,
+  renderPage,
+  sent,
+  turnChangesOff,
+} from "./page-harness";
 
 const PREVIEW_MANY = "POST /api/v1/company/shift-assignments/bulk/preview";
 const ASSIGN_MANY = "POST /api/v1/company/shift-assignments/bulk";
@@ -357,6 +366,26 @@ describe("A portal older than the server", () => {
     usePreferencesStore.setState({ locale: "ar" });
     await i18next.changeLanguage("ar");
     await waitFor(() => expect(panel).toHaveTextContent("حدّث الصفحة ثم حاول مرة أخرى."));
+  });
+});
+
+describe("When access changes under the form for many", () => {
+  /**
+   * @given A Shift chosen for many, and changes then turned off.
+   * @when The answers on screen are read again.
+   * @then The panel says why and no preview is sent.
+   */
+  it("sends no preview for many once changes are turned off", async () => {
+    const rendered = renderMany();
+    const { network, queries } = rendered;
+    const panel = await ready();
+
+    await turnChangesOff(rendered);
+    await waitFor(() => expect(panel).toHaveTextContent("Changes are turned off right now"));
+    const previews = network.count(PREVIEW_MANY);
+    await act(() => queries.invalidateQueries());
+
+    expect(network.count(PREVIEW_MANY)).toBe(previews);
   });
 });
 
