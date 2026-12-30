@@ -9,6 +9,7 @@ import {
   assignedShiftBody,
   assignmentPreviewBody,
   peopleSchedulesBody,
+  period,
   scheduledIds,
   type ScheduledPerson,
   scheduledPerson,
@@ -314,4 +315,104 @@ test("explains overlapping work and starts the day after", async ({ page }, info
   await save.click();
   await expect(panel).toBeHidden();
   expect(sent).toEqual([{ shiftPublicId: shiftIds.night, startsOn: "2026-12-30" }]);
+});
+
+const plannedNight = period("night", "2027-01-03", "2027-01-09");
+/** Office until the night week planned from 3 January. */
+const planning = () =>
+  scheduledPerson({
+    periods: [period("office", "2026-12-27", "2027-01-02"), plannedNight],
+    assignments: [
+      {
+        publicId: plannedNight.assignmentPublicId ?? "",
+        shiftPublicId: shiftIds.night,
+        shiftName: "Night",
+        shiftNameLanguage: "en",
+        shiftSecondName: "ليلية",
+        startsOn: "2027-01-03",
+        endsOn: "2027-01-09",
+        cycleStartsOn: null,
+        state: "SCHEDULED",
+        cancelledAt: null,
+      },
+    ],
+  });
+
+/**
+ * @given A night week planned, on the board in either reading direction.
+ * @when It is dragged and escaped, dropped and put back, then moved by keyboard.
+ * @then Nothing is saved, the plan is drawn where it was let go, and each way back restores it.
+ */
+test("moves a planned Shift on the board", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const sent = await open(page, arabic);
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await page.route("**/api/v1/company/shift-assignments/people**", (route) =>
+    route.fulfill({ json: peopleSchedulesBody([planning(), unscheduledPerson()]) }),
+  );
+  const previewed: unknown[] = [];
+  await page.route("**/shift-assignments/preview", (route) => {
+    previewed.push(JSON.parse(route.request().postData() ?? ""));
+    return route.fallback();
+  });
+  await page.goto("/company/shift-assignments?view=board");
+  const grid = page.getByRole("grid", { name: copy["board.label"] });
+  const row = grid.getByRole("row", { name: "Omar Nabil" });
+  const bar = row.locator(`[data-bar="${plannedNight.assignmentPublicId}"]`);
+  const panel = page.getByRole("complementary", {
+    name: copy["panel.title"].replace("{{name}}", "Omar Nabil"),
+  });
+  const before = await bar.boundingBox();
+  if (!before) throw new Error("The planned Shift is not drawn");
+  const day = before.width / 7;
+  const forward = arabic ? -1 : 1;
+  const y = before.y + before.height / 2;
+  const from = before.x + before.width / 2;
+  // The cursor follows what a press here would do.
+  await page.mouse.move(from, y);
+  await expect(row.locator("[data-track]")).toHaveCSS("cursor", "grab");
+  await page.mouse.move(before.x + before.width - 3 * forward, y);
+  const drag = async () => {
+    await page.mouse.move(from, y);
+    await page.mouse.down();
+    await page.mouse.move(from + forward * day * 2, y, { steps: 8 });
+    await expect(page.locator("[data-drag-label]")).toBeVisible();
+  };
+
+  await drag();
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+  await expect(panel).toBeHidden();
+  await expect(page.locator("[data-ghost]")).toHaveCount(0);
+
+  await drag();
+  await page.mouse.up();
+  await expect(panel).toBeVisible();
+  await expect(row.locator("[data-plan]")).toBeVisible();
+  const planned = await row.locator("[data-plan]").boundingBox();
+  // Two days later, to the reading side.
+  expect(Math.round(((planned?.x ?? 0) - before.x) / day)).toBe(forward * 2);
+  await expect
+    .poll(() => previewed.at(-1))
+    .toMatchObject({
+      startsOn: "2027-01-05",
+      endsOn: "2027-01-11",
+      replacesPublicId: plannedNight.assignmentPublicId,
+    });
+  await panel.getByRole("button", { name: copy["board.putBack"] }).click();
+  await expect(panel).toBeHidden();
+  await expect(row.locator("[data-plan]")).toHaveCount(0);
+
+  await grid.locator('[role="gridcell"][tabindex="0"]').focus();
+  const later = arabic ? "ArrowLeft" : "ArrowRight";
+  for (let step = 0; step < 5; step += 1) await page.keyboard.press(later);
+  await page.keyboard.press("m");
+  await page.keyboard.press(later);
+  await page.keyboard.press("Enter");
+  await expect.poll(() => previewed.at(-1)).toMatchObject({ startsOn: "2027-01-04" });
+  await expect(panel).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  expect(sent).toEqual([]);
 });

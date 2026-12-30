@@ -35,7 +35,7 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
   const [opened, setOpened] = useState<Opened>(null);
   const [draft, setDraft] = useState<AssignDraft>(emptyDraft);
   /** What was asked for while a changed form was open: another person, or closing it. */
-  const [asked, setAsked] = useState<{ next: Opened } | null>(null);
+  const [asked, setAsked] = useState<{ next: Opened; given?: AssignDraft } | null>(null);
   const [saved, setSaved] = useState<SaveVariables | null>(null);
   const [result, setResult] = useState<BulkResult | null>(null);
   /** Whether the open form was asked for from the bar of those ticked. */
@@ -65,10 +65,10 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
     result === null &&
     (many ? isChanged(draft, null) : person !== null && isChanged(draft, person));
 
-  function show(next: Opened) {
+  function show(next: Opened, given?: AssignDraft) {
     saves.reset();
     setSaved(null);
-    setDraft(next && next !== "many" ? draftFor(next) : emptyDraft);
+    setDraft(given ?? (next && next !== "many" ? draftFor(next) : emptyDraft));
     setAsked(null);
     // Closing a result ends its choice: a tick on someone gone from the list cannot be undone.
     if (result) {
@@ -81,11 +81,11 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
     setOpened(next);
   }
 
-  function ask(next: Opened) {
+  function ask(next: Opened, given?: AssignDraft) {
     if (saves.sending() || saves.saving) return;
-    if (next && next !== "many" && person?.publicId === next.publicId) return;
-    if (dirty) setAsked({ next });
-    else show(next);
+    if (!given && next && next !== "many" && person?.publicId === next.publicId) return;
+    if (dirty) setAsked({ next, given });
+    else show(next, given);
   }
 
   return {
@@ -103,10 +103,13 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
     // "Fix these" replaces the ticks, so none is taken while there is a result or one on the way.
     locked: saves.many.isPending || result !== null,
     leaveOut: (out: ScheduledPerson) => selection.tick([out], false),
-    open(someone: ScheduledPerson) {
+    /** `given` is what the form opens with, when the board has filled it. */
+    open(someone: ScheduledPerson, given?: AssignDraft) {
       fromBar.current = false;
-      ask(someone);
+      ask(someone, given && { ...given, placed: true });
     },
+    /** Closes a form the board filled, asking nothing. */
+    putBack: () => show(null),
     /** One ticked person has the fuller form of one person; several have the form for many. */
     openTicked() {
       const [only] = ticked;
@@ -122,6 +125,6 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
     },
     asking: asked !== null,
     stay: () => setAsked(null),
-    discard: () => show(asked?.next ?? null),
+    discard: () => show(asked?.next ?? null, asked?.given),
   };
 }

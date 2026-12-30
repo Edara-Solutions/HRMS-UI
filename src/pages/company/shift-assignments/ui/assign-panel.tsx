@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ClashExplanation, Problem, useShiftWords, WhenFields } from "@/features/company-shifts";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
+import { Button } from "@/shared/ui/button";
 
 import {
   type AssignDraft,
@@ -123,6 +124,11 @@ export function AssignPanel(props: AssignPanelProps) {
           <Problem>
             {t(isUnconfirmed(failedSave.error) ? "panel.unconfirmed" : "panel.saveFailed")}
           </Problem>
+        )}
+        {draft.placed && (
+          <Button intent="dismissive" size="sm" disabled={saving} onClick={onClose}>
+            {t("board.putBack")}
+          </Button>
         )}
         <SaveBar
           label={t("panel.save")}

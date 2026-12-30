@@ -50,7 +50,11 @@ export function AssignPreview({ person, shift, body, preview, held }: AssignPrev
   }
 
   return (
-    <section aria-label={t("panel.what")} aria-live="polite" className="space-y-1.5 text-[13px]">
+    <section
+      aria-label={t("panel.what")}
+      aria-live="polite"
+      className="min-h-16 space-y-1.5 text-[13px]"
+    >
       {said()}
     </section>
   );

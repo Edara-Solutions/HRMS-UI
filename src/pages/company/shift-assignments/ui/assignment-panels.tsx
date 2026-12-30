@@ -31,7 +31,7 @@ export function AssignmentPanels({ assignment }: { assignment: ReturnType<typeof
           onSave={(body, shift) =>
             saves.send({ publicId: person.publicId, name: person.name, shift, body })
           }
-          onClose={close}
+          onClose={draft.placed ? assignment.putBack : close}
         />
       )}
 
