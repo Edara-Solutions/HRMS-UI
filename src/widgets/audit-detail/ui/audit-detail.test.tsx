@@ -188,6 +188,7 @@ describe("AuditDetail", () => {
    * @given A Day Change, a change of Shift hours or a Shift assignment, as recorded.
    * @when It is read in either language by someone behind UTC.
    * @then Nested values read as labelled words, hours and the recorded days, with no code left.
+   * @reviewed 4bc27202ab3bbf5b726b9ac8
    */
   it.each([
     [
