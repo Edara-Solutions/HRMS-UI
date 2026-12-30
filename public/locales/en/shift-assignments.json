@@ -73,6 +73,7 @@
   "refusal.beforeHire": "They are hired on {{date}}. Choose that day or a later one.",
   "refusal.deletedShift": "They would return to a deleted Shift. Remove the last day.",
   "refusal.date": "This date was not accepted.",
+  "refusal.clash": "This would overlap other work they have.",
   "refusal.notFound": "This person or Shift is no longer in the Company's records.",
   "refusal.conflict": "Their Shifts changed meanwhile. Check what will happen, then save again.",
   "refusal.other": "This change was not accepted.",

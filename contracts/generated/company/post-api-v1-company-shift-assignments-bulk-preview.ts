@@ -37,8 +37,34 @@ export const responseSchemas = {
               z.literal("END_BEFORE_START"),
               z.literal("CYCLE_ON_WEEKLY_SHIFT"),
               z.literal("CYCLE_AFTER_START"),
+              z.literal("WORK_PERIODS_CLASH"),
             ]),
             message: z.string(),
+            clash: z
+              .object({
+                earlier: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                later: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                changed: z.union([z.literal("earlier"), z.literal("later"), z.literal("both")]),
+                overlap: z
+                  .object({
+                    start: z.object({ date: z.string(), time: z.string() }).strict(),
+                    end: z.object({ date: z.string(), time: z.string() }).strict(),
+                  })
+                  .strict(),
+                earliestStart: z.object({ date: z.string(), time: z.string() }).strict(),
+              })
+              .strict()
+              .optional(),
           })
           .strict(),
       ),

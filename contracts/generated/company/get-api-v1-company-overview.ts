@@ -4914,7 +4914,7 @@ export const responseSchemas = {
                           })
                           .strict(),
                       )
-                      .max(1),
+                      .max(2),
                   })
                   .strict(),
               })

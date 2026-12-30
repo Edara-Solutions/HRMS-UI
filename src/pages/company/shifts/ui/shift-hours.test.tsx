@@ -60,6 +60,7 @@ const periodsBody = (rows: Row[]) => ({
   body: {
     periods: rows.map(([startsOn, endsOn, hoursPublicId]) => ({ startsOn, endsOn, hoursPublicId })),
     employeesAffected: 0,
+    notified: { employees: 0, managers: 0 },
   },
 });
 /** Lasting hours from today, the planned temporary change staying. */

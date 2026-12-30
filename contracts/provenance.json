@@ -1,23 +1,23 @@
 {
-  "commit": "ac434f2a67e88d001bd5e5703298af08b7f9bf27",
+  "commit": "aae1b460c2531a852b9b56e53182967f7bd10ca7",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "83f4e251739c4d269fbf92adbfd05945e246d218f0e1d07e241415cc82a8fb8c"
+      "sha256": "3b95390b81c007c0bb525ac99b61e409bfdbedc565a369333961cb523393206e"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "4b633edb72471f6fd3f96ad88b72f097b184eafefa1dc144a87ff2e19c6c8c07"
+      "sha256": "3019f68771c224c5e7726069cef7e7a9ca268b76fd8c46297a9a32d4c540fb1e"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "27d9760f8c7b64a9687504cc0c3b9f56b7c0fb6d384daa1517037221d6624af8"
+      "sha256": "90b8208865130471c8122a96f8ee6cf40e14c5f951fab9cd8bff4a752c6aa3ed"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "83d0adc5dade2b7ab43681c232c83b7c6f7f597c6928fb83b92de95d1aa3c9d0"
+      "sha256": "31059d4b7a4bc0af7dd99ab807b97748ddd4d5319d5f1fd37bb26045123667ea"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -481,6 +481,10 @@
       {
         "file": "post-api-v1-company-users-publicid-shift-assignments-assignmentpublicid-cancel.ts",
         "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel"
+      },
+      {
+        "file": "post-api-v1-company-users-publicid-shift-assignments-assignmentpublicid-cancel-preview.ts",
+        "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview"
       },
       {
         "file": "post-api-v1-company-users-publicid-shift-assignments-preview.ts",

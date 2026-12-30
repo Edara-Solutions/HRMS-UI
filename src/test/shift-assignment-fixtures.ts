@@ -112,6 +112,7 @@ export function peopleSchedulesBody(
 export function assignmentPreviewBody(patch: Partial<Preview> = {}): Preview {
   return {
     periods: [period("night", "2026-12-29", null, null)],
+    currentPeriods: [],
     replacedPublicIds: [],
     notified: { employee: true, manager: true },
     ...patch,
