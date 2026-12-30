@@ -120,16 +120,6 @@ export function WhatWillHappen({ list, effect, repeats, today, onRetry }: WhatWi
             <li key={line}>{line}</li>
           ))}
         </ul>
-        <p className="font-semibold">
-          {employeesAffected
-            ? t("shifts.will.affected", {
-                people: t("shift-assignments:many.people", { count: employeesAffected }),
-              })
-            : t("shifts.will.nobody")}
-        </p>
-        {(employeesAffected > 0 || notified.employees > 0 || notified.managers > 0) && (
-          <p className="text-[var(--color-text-muted)]">{told(notified)}</p>
-        )}
         {more > 0 && (
           <Button
             intent="action"
@@ -141,6 +131,16 @@ export function WhatWillHappen({ list, effect, repeats, today, onRetry }: WhatWi
           >
             {t("shifts.will.more", { count: more })}
           </Button>
+        )}
+        <p className="font-semibold">
+          {employeesAffected
+            ? t("shifts.will.affected", {
+                people: t("shift-assignments:many.people", { count: employeesAffected }),
+              })
+            : t("shifts.will.nobody")}
+        </p>
+        {(employeesAffected > 0 || notified.employees > 0 || notified.managers > 0) && (
+          <p className="text-[var(--color-text-muted)]">{told(notified)}</p>
         )}
       </div>
     );

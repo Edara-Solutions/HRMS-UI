@@ -1831,6 +1831,18 @@ describe("Who a change of hours reaches", () => {
   });
 
   /**
+   * @given A change that only a Manager would be told of.
+   * @when It is previewed.
+   * @then Only the Manager is said to be notified.
+   */
+  it("says when only Managers would be told", async () => {
+    await previewed(counted(1, 0, 1));
+
+    await says("1 manager will be notified in the portal.");
+    expect(happens()).not.toHaveTextContent("person will be notified");
+  });
+
+  /**
    * @given A count shown for one draft.
    * @when The draft is edited and the new answer is still to come.
    * @then The old count is gone, and the new one shows when it arrives.
