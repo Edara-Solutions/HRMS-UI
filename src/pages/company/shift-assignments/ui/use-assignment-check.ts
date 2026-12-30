@@ -70,6 +70,7 @@ export function useAssignmentCheck({ person, draft, chosen, failed }: Check) {
     problems,
     preview,
     refusal,
+    clashes: error instanceof OperationRefusal ? error.clashes : undefined,
     // What is wrong with a first day is said once their day has been read again.
     unsure: refusedStart !== null && !reread.isSuccess && !reread.isError,
     /** The save that failed for what the form still asks. */

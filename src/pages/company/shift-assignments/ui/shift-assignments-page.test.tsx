@@ -15,6 +15,7 @@ import { useCompanySession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { i18next } from "@/shared/i18n";
 
+import { clash, clashProblem } from "../../../../test/clash-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import {
   assignmentPreviewBody,
@@ -1371,6 +1372,200 @@ describe("When access changes under an open form", () => {
     await act(() => queries.invalidateQueries());
 
     expect(network.count(PREVIEW)).toBe(previews);
+  });
+});
+
+describe("Overlapping work", () => {
+  const sentence =
+    "Omar Nabil can't start at 05:00 on Tuesday 5 Jan 2027. " +
+    "Their work from Monday ends at 06:00 that day.";
+  /** A period of this year, from a day and time to a day and time of December. */
+  const december = (from: number, start: string, to: number, end: string) => ({
+    start: { date: `2026-12-${from}`, time: start },
+    end: { date: `2026-12-${to}`, time: end },
+  });
+  const night = december(28, "22:00", 29, "06:00");
+  const early = december(29, "05:00", 29, "13:00");
+  const overlapping = (changed: "earlier" | "later" | "both", later = early) => ({
+    ...clash(changed),
+    earlier: night,
+    later,
+  });
+  const refusing =
+    (field: string, total = 1) =>
+    () => ({
+      status: 422 as const,
+      body: problemBody(422, clashProblem([field], total)),
+    });
+  /** Refuses a start today and takes any later one. */
+  const takesTomorrow = (input: unknown) =>
+    (input as { body: { startsOn: string } }).body.startsOn === "2026-12-29"
+      ? refusing("startsOn")()
+      : { status: 200 as const, body: assignmentPreviewBody() };
+
+  async function refused(preview: Parameters<ReturnType<typeof renderPage>["network"]["on"]>[1]) {
+    const rendered = renderPage();
+    rendered.network.on(PREVIEW, preview);
+    const panel = await choose("Omar Nabil");
+    await chooseShift(panel, /Night/);
+    return { ...rendered, panel };
+  }
+
+  /**
+   * @given A Shift whose first day would start while other work is still going on.
+   * @when The preview refuses it, with three more days like it.
+   * @then One sentence names the person and both periods, says when work could start, and counts
+   *   the rest; nothing can be saved.
+   */
+  it("explains the overlap in words", async () => {
+    const { panel } = await refused(refusing("startsOn", 4));
+
+    const alert = await within(panel).findByRole("alert");
+    expect(alert).toHaveTextContent(sentence);
+    expect(alert).toHaveTextContent("It also overlaps on 3 more days.");
+    expect(alert).toHaveTextContent(
+      "Choose another Shift or another day, or close without saving.",
+    );
+    expect(document.body).not.toHaveTextContent("internal-detail-canary");
+    expect(document.body).not.toHaveTextContent("WORK_PERIODS");
+    expect(saveButton()).toBeDisabled();
+  });
+
+  /**
+   * @given A first day refused for overlapping, while the server takes the day after.
+   * @when The offered button is pressed.
+   * @then The first day is that one, and the Shift can be saved.
+   */
+  it("offers to start the day after when its preview says that works", async () => {
+    const { panel, network } = await refused(takesTomorrow);
+
+    fireEvent.click(
+      await within(panel).findByRole("button", { name: "Start on Wednesday 30 Dec instead" }),
+    );
+
+    expect(within(panel).getByRole("button", { name: "From date" })).toHaveFocus();
+    await waitFor(() => expect(saveButton()).toBeEnabled(), later);
+    expect(within(panel).queryByRole("alert")).not.toBeInTheDocument();
+    expect(sent(network, PREVIEW)).toMatchObject({ body: { startsOn: "2026-12-30" } });
+  });
+
+  /**
+   * @given Overlaps of this year: each side changed, both, and one period inside the other.
+   * @when The preview refuses them.
+   * @then Each is said in short sentences without the year.
+   */
+  it.each([
+    [
+      "the earlier period cannot run so long",
+      overlapping("earlier"),
+      "Omar Nabil can't work until 06:00 on Tuesday 29 Dec. Their next work starts at 05:00 that day.",
+    ],
+    [
+      "both periods changed",
+      overlapping("both"),
+      "These two would overlap for Omar Nabil: Monday 28 Dec, 22:00 to 06:00 the next day, " +
+        "and Tuesday 29 Dec, 05:00 to 13:00.",
+    ],
+    [
+      "the later work lies inside the earlier",
+      overlapping("later", december(29, "01:00", 29, "03:00")),
+      "Omar Nabil can't start at 01:00 on Tuesday 29 Dec. Their work from Monday ends at 06:00 that day.",
+    ],
+  ])("says that %s", async (_, found, said) => {
+    const { panel } = await refused(() => ({
+      status: 422,
+      body: problemBody(422, { ...clashProblem(["startsOn"]), clashes: [found] }),
+    }));
+
+    expect(await within(panel).findByRole("alert")).toHaveTextContent(said);
+  });
+
+  /** Refuses a span that starts on 3 January and takes any later start. */
+  const takesMonday = (input: unknown) =>
+    (input as { body: { startsOn: string } }).body.startsOn === "2027-01-03"
+      ? refusing("startsOn")()
+      : { status: 200 as const, body: assignmentPreviewBody() };
+
+  async function spanRefused(to: RegExp) {
+    const rendered = await refused(takesMonday);
+    press("Only for a while", rendered.panel);
+    await pickDate("From date", 1, /^Sunday,? 3 January 2027$/);
+    await pickDate("To date", 0, to);
+    await within(rendered.panel).findByRole("alert", undefined, later);
+    return rendered;
+  }
+
+  /**
+   * @given A span refused on its first day, while the server takes the day after.
+   * @when The offered day is taken.
+   * @then The last day stays as chosen.
+   */
+  it("keeps the last day of a span", async () => {
+    const { panel, network } = await spanRefused(/^Saturday,? 9 January 2027$/);
+
+    fireEvent.click(
+      await within(panel).findByRole(
+        "button",
+        { name: "Start on Monday 4 Jan 2027 instead" },
+        later,
+      ),
+    );
+
+    await waitFor(() => expect(saveButton()).toBeEnabled(), later);
+    expect(sent(network, PREVIEW)).toMatchObject({
+      body: { startsOn: "2027-01-04", endsOn: "2027-01-09" },
+    });
+  });
+
+  /**
+   * @given A span of one day, refused.
+   * @when The refusal is said.
+   * @then No later start is offered or asked about.
+   */
+  it("offers no start after the last day", async () => {
+    const { panel, network } = await spanRefused(/^Sunday,? 3 January 2027$/);
+    const asked = network.count(PREVIEW);
+
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+
+    expect(network.count(PREVIEW)).toBe(asked);
+    expect(within(panel).queryByRole("button", { name: /instead/ })).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given A first day refused for overlapping, and the day after refused too.
+   * @when The refusal is said.
+   * @then No button is offered, after one extra request and no more.
+   */
+  it("offers no day that the server would refuse", async () => {
+    const { panel, network } = await refused(refusing("startsOn"));
+
+    await within(panel).findByRole("alert");
+    await waitFor(() => expect(network.count(PREVIEW)).toBe(2), later);
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+    expect(network.count(PREVIEW)).toBe(2);
+    expect(within(panel).queryByRole("button", { name: /instead/ })).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given A reader in Arabic.
+   * @when A start is refused for overlapping.
+   * @then The explanation is in Arabic.
+   */
+  it("explains the overlap in Arabic", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    const rendered = renderPage();
+    rendered.network.on(PREVIEW, refusing("startsOn", 3));
+    const [button] = await screen.findAllByRole("button", { name: /Omar Nabil/ });
+    fireEvent.click(button as HTMLElement);
+    const panel = screen.getByRole("complementary");
+    await chooseShift(panel, /ليلية/);
+
+    const alert = await within(panel).findByRole("alert");
+    expect(alert).toHaveTextContent("لا يمكن أن يبدأ عمل Omar Nabil الساعة 05:00");
+    expect(alert).toHaveTextContent("ويحدث تداخل أيضًا في 2 من الأيام الأخرى.");
+    expect(alert).not.toHaveTextContent("can't work");
   });
 });
 

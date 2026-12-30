@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
@@ -10,7 +10,11 @@ import { companyBranchesQuery, CompanyBranchPicker } from "@/features/company-br
 import { CompanyDepartmentPicker } from "@/features/company-department-picker";
 import { CompanyJobPicker } from "@/features/company-job-picker";
 import { CompanyLevelPicker, companyLevelsQuery } from "@/features/company-level-picker";
-import { CompanyShiftPicker, companyShiftsQuery } from "@/features/company-shifts";
+import {
+  ClashExplanation,
+  CompanyShiftPicker,
+  companyShiftsQuery,
+} from "@/features/company-shifts";
 import { OperationRefusal, useCompanyAccess, useCompanyMutationRecovery } from "@/shared/api";
 import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
@@ -57,6 +61,12 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   const queryClient = useQueryClient();
   const userPublicId = access.user?.publicId ?? "";
   const [failure, setFailure] = useState<string | null>(null);
+  /** The work the new person would have twice over, and what was sent when that was said. */
+  const [overlap, setOverlap] = useState<{
+    name: string;
+    clashes: NonNullable<OperationRefusal["clashes"]>;
+    sent: Pick<CreateValues, "shiftPublicId" | "hireDate">;
+  } | null>(null);
   const mayAssignShift =
     access.availability("POST /api/v1/company/users/{publicId}/shift-assignments").state ===
     "enabled";
@@ -92,6 +102,12 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
     resolver: zodResolver(createSchema),
     defaultValues: emptyValues(),
   });
+  const [shiftNow, hireDateNow] = useWatch({
+    control: form.control,
+    name: ["shiftPublicId", "hireDate"],
+  });
+  const overlapStands =
+    overlap?.sent.shiftPublicId === shiftNow && overlap?.sent.hireDate === hireDateNow;
   const create = useMutation({
     retry: false,
     mutationFn: createPerson,
@@ -106,6 +122,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
   function close() {
     form.reset(emptyValues());
     setFailure(null);
+    setOverlap(null);
     onClose();
   }
 
@@ -119,6 +136,7 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
 
   async function submit(values: CreateValues) {
     setFailure(null);
+    setOverlap(null);
     const shiftPublicId = (mayAssignShift && values.shiftPublicId) || undefined;
     try {
       const created = await create.mutateAsync({
@@ -137,6 +155,11 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
       close();
       void navigate({ to: "/company/people/$publicId", params: { publicId: created.publicId } });
     } catch (error) {
+      if (error instanceof OperationRefusal && error.clashes) {
+        const name = `${values.firstName} ${values.lastName}`;
+        setOverlap({ name, clashes: error.clashes, sent: values });
+        return;
+      }
       // The only thing adding a person can fail to find is the chosen Shift.
       if (shiftPublicId && error instanceof OperationRefusal && error.status === 404) {
         refuseShift();
@@ -291,6 +314,15 @@ export function CreatePersonDialog({ open, onClose }: CreatePersonDialogProps) {
               />
             )}
           />
+        )}
+        {overlap && overlapStands && (
+          <div className="sm:col-span-2">
+            <ClashExplanation
+              name={overlap.name}
+              clashes={overlap.clashes}
+              wayOn={tOrganization("shifts.clash.wayOn.add")}
+            />
+          </div>
         )}
         {failure && (
           <p role="alert" className="text-sm sm:col-span-2">

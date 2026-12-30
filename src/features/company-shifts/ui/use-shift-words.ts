@@ -64,12 +64,12 @@ export function useShiftWords() {
   const hours = (day: ShiftDay) => hoursSaid(day, range);
 
   /** "Monday 8 Feb 2027", or without the weekday "8 Feb 2027"; digits as the times beside it. */
-  const date = (value: string, weekday = false) =>
-    dateFormatterFor(locale, weekday ? "shift-day-date" : "shift-date", {
+  const date = (value: string, weekday = false, year = true) =>
+    dateFormatterFor(locale, `shift-${weekday ? "day-" : ""}date${year ? "" : "-short"}`, {
       weekday: weekday ? "long" : undefined,
       day: "numeric",
       month: "short",
-      year: "numeric",
+      year: year ? "numeric" : undefined,
       numberingSystem: "latn",
     })
       .format(new Date(`${value}T00:00:00`))
@@ -181,6 +181,8 @@ export function useShiftWords() {
     date,
     dates,
     dayName,
+    /** The weekday a date falls on. */
+    weekdayOf: (value: string) => weekday(new Date(`${value}T00:00:00`).getDay(), "long"),
     dayNames,
     shortDayName: (day: number) => weekday(day, "short"),
     initialDayName: (day: number) => weekday(day, "narrow"),

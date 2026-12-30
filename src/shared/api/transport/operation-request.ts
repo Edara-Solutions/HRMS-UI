@@ -23,6 +23,19 @@ interface OperationRequestOptions {
   skipRefresh?: boolean;
 }
 
+const moment = z.object({ date: z.string(), time: z.string() });
+const work = z.object({ start: moment, end: moment });
+const workClash = z.object({
+  earlier: work,
+  later: work,
+  changed: z.enum(["earlier", "later", "both"]),
+  overlap: work,
+  earliestStart: moment,
+});
+
+/** Two work periods of neighbouring days that would overlap. */
+export type WorkClash = z.infer<typeof workClash>;
+
 export class OperationRefusal extends Error {
   readonly status: number;
   readonly audience: ResponseContract["audience"];
@@ -33,6 +46,13 @@ export class OperationRefusal extends Error {
   readonly retryAfterSeconds?: number;
   /** Field names the validated problem declared invalid; never the backend's message text. */
   readonly invalidParams: readonly string[];
+  /** One person's overlapping work, the first clash first; `total` counts those not listed too. */
+  readonly clashes?: { listed: WorkClash[]; total: number };
+  /** Who a change would give overlapping work, as many as are listed, and how many in all. */
+  readonly clashingPeople?: {
+    listed: { publicId: string; name: string; clash: WorkClash }[];
+    total: number;
+  };
 
   constructor(operation: ResponseContract, status: number, validatedProblem: unknown) {
     super("The request could not be completed.");
@@ -46,6 +66,13 @@ export class OperationRefusal extends Error {
         mode: z.enum(generatedRefusalModes).optional(),
         invalidParams: z.array(z.string()).optional(),
         retryAfterSeconds: z.number().int().min(1).max(600).optional(),
+        clashes: z.array(workClash).min(1).optional(),
+        clashesTotal: z.number().int().optional(),
+        people: z
+          .array(z.object({ publicId: z.string(), name: z.string(), clash: workClash }))
+          .min(1)
+          .optional(),
+        peopleTotal: z.number().int().optional(),
       })
       .safeParse(validatedProblem);
     this.invalidParams = metadata.success ? (metadata.data.invalidParams ?? []) : [];
@@ -53,6 +80,9 @@ export class OperationRefusal extends Error {
       this.code = metadata.data.code;
       this.mode = metadata.data.mode;
       this.retryAfterSeconds = metadata.data.retryAfterSeconds;
+      const { clashes, clashesTotal, people, peopleTotal } = metadata.data;
+      if (clashes) this.clashes = { listed: clashes, total: clashesTotal ?? clashes.length };
+      if (people) this.clashingPeople = { listed: people, total: peopleTotal ?? people.length };
     }
   }
 }

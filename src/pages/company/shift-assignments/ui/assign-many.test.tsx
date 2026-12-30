@@ -6,6 +6,7 @@ import { useCompanySession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { i18next } from "@/shared/i18n";
 
+import { clash } from "../../../../test/clash-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import {
   branchId,
@@ -389,6 +390,32 @@ describe("When access changes under the form for many", () => {
   });
 });
 
+describe("Many whose work would overlap", () => {
+  /**
+   * @given Seven people who would have overlapping work.
+   * @when The preview is read.
+   * @then They are grouped, each with a short reason, and the rest are folded away.
+   */
+  it("lists who would overlap and why", async () => {
+    const { network } = renderMany();
+    const others = Array.from({ length: 7 }, (_, at) => ({
+      ...refused(
+        listed(`0c4${at}0000-3333-4333-8333-333333333333`, `Person ${at}`),
+        "WORK_PERIODS_CLASH",
+      ),
+      clash: clash(),
+    }));
+    network.on(PREVIEW_MANY, () => previewed({ assigned: [omar], notAssigned: others }));
+    await ready();
+
+    await reads("Would overlap other work");
+    expect(effect()).toHaveTextContent("Person 0: overlap on Tuesday 5 Jan 2027, 05:00 to 06:00");
+    const more = within(effect()).getByText("Show 2 more");
+    expect(more.closest("details")).not.toHaveAttribute("open");
+    expect(effect()).not.toHaveTextContent("Server English");
+  });
+});
+
 describe("When nothing would change", () => {
   /**
    * @given Everyone chosen already has the Shift.
@@ -513,7 +540,7 @@ describe("After saving for many", () => {
     ["BEFORE_TODAY", "The first day has passed for them", "مضى أول يوم بالنسبة إليه"],
     ["BEFORE_HIRE_DATE", "Hired after the first day", "تاريخ تعيينه بعد أول يوم"],
     ["DELETED_SHIFT_WOULD_RETURN", "Would return to a deleted Shift", "سيعود إلى وردية محذوفة"],
-    ["WORK_PERIODS_CLASH", "Would overlap other work they have", "سيتداخل مع عمل آخر لديه"],
+    ["WORK_PERIODS_CLASH", "Would overlap other work", "سيتداخل مع عمل آخر"],
   ])("says %s", async (code, english, arabic) => {
     const { network } = renderMany();
     network.on(PREVIEW_MANY, () =>

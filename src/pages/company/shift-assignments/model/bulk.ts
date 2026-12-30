@@ -1,4 +1,9 @@
-import { type companyPeopleOperations, OperationRefusal, type OperationResult } from "@/shared/api";
+import {
+  type companyPeopleOperations,
+  OperationRefusal,
+  type OperationResult,
+  type WorkClash,
+} from "@/shared/api";
 
 import type { AssignmentBody, ScheduledPerson } from "./assignment";
 
@@ -14,6 +19,7 @@ export interface Listed {
 
 export interface RefusedPerson extends Listed {
   code: Reason;
+  clash?: WorkClash;
 }
 
 export interface BulkOutcome {

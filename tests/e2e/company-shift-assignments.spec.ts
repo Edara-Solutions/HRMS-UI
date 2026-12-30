@@ -1,6 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import arShared from "../../public/locales/ar/organization.json" with { type: "json" };
 import ar from "../../public/locales/ar/shift-assignments.json" with { type: "json" };
+import enShared from "../../public/locales/en/organization.json" with { type: "json" };
 import en from "../../public/locales/en/shift-assignments.json" with { type: "json" };
 import { companySessionFixture } from "../../src/test/audience-fixtures";
 import {
@@ -234,4 +236,82 @@ test("assigns a Shift to many people and fixes a refusal", async ({ page }, info
     },
     { shiftPublicId: shiftIds.night, startsOn: "2026-12-29", userPublicIds: [mona.publicId] },
   ]);
+});
+
+/** Monday's night shift still running at 05:00 on Tuesday, the day someone would start. */
+const lastNight = {
+  earlier: {
+    start: { date: "2026-12-28", time: "22:00" },
+    end: { date: "2026-12-29", time: "06:00" },
+  },
+  later: {
+    start: { date: "2026-12-29", time: "05:00" },
+    end: { date: "2026-12-29", time: "13:00" },
+  },
+  changed: "later",
+  overlap: {
+    start: { date: "2026-12-29", time: "05:00" },
+    end: { date: "2026-12-29", time: "06:00" },
+  },
+  earliestStart: { date: "2026-12-29", time: "06:00" },
+};
+
+/**
+ * @given A person whose night work is still running on the day a Shift would start.
+ * @when The Shift is picked, and the day after is taken instead, in either reading direction.
+ * @then The overlap is said in words, and the offered day leaves nothing in the way of saving.
+ */
+test("explains overlapping work and starts the day after", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? ar : en;
+  const shared = arabic ? arShared : enShared;
+  const sent = await open(page, arabic);
+  await page.route("**/shift-assignments/preview", async (route) => {
+    const { startsOn } = JSON.parse(route.request().postData() ?? "");
+    if (startsOn !== "2026-12-29") return route.fallback();
+    return route.fulfill({
+      status: 422,
+      contentType: "application/problem+json",
+      json: {
+        type: "about:blank",
+        title: "Unprocessable",
+        status: 422,
+        detail: "Server English",
+        instance: "/e2e",
+        traceId: "a".repeat(32),
+        invalidParams: ["startsOn"],
+        code: "WORK_PERIODS_CLASH",
+        clashes: [lastNight],
+        clashesTotal: 4,
+      },
+    });
+  });
+  await page.goto("/company/shift-assignments");
+  await page
+    .getByRole("button", { name: copy["list.choose"].replace("{{name}}", "Mona Hassan") })
+    .click();
+  const panel = page.getByRole("complementary", {
+    name: copy["panel.title"].replace("{{name}}", "Mona Hassan"),
+  });
+  await panel.getByRole("radio", { name: arabic ? /ليلية/ : /Night/ }).check();
+
+  const alert = panel.getByRole("alert");
+  await expect(alert).toContainText("Mona Hassan");
+  await expect(alert).toContainText(shared["shifts.clash.wayOn.assign"]);
+  await expect(alert).not.toContainText("Server English");
+  const save = panel.getByRole("button", { name: copy["panel.save"] });
+  await expect(save).toBeDisabled();
+  const instead = alert.getByRole("button", {
+    name: new RegExp(shared["shifts.clash.startInstead"].split("{{day}}")[0] ?? ""),
+  });
+  await instead.focus();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+  ).toBe(true);
+  await instead.press("Enter");
+
+  await expect(alert).toBeHidden();
+  await save.click();
+  await expect(panel).toBeHidden();
+  expect(sent).toEqual([{ shiftPublicId: shiftIds.night, startsOn: "2026-12-30" }]);
 });

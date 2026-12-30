@@ -155,7 +155,7 @@
   "reason.END_BEFORE_START": "The last day is before the first day",
   "reason.CYCLE_ON_WEEKLY_SHIFT": "This Shift has no cycle to start",
   "reason.CYCLE_AFTER_START": "The cycle starts after the first day",
-  "reason.WORK_PERIODS_CLASH": "Would overlap other work they have",
+  "reason.WORK_PERIODS_CLASH": "Would overlap other work",
   "many.starting": "{{name}} (starts work {{date}})",
   "result.refused_one": "{{count}} person was not assigned",
   "result.refused_other": "{{count}} people were not assigned",
