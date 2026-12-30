@@ -45,4 +45,5 @@ export { useClashWords } from "./ui/use-clash-words";
 export { useCompanyToday } from "./ui/use-company-today";
 export { useSendOnce } from "./ui/use-send-once";
 export { useShiftWords } from "./ui/use-shift-words";
+export { useToldWords } from "./ui/use-told-words";
 export { WhenFields } from "./ui/when-fields";

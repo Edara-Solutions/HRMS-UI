@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Repeats, ShiftDay } from "@/features/company-shifts";
-import { useShiftWords } from "@/features/company-shifts";
+import { useShiftWords, useToldWords } from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
 import type { HoursChange } from "../model/hours-change";
@@ -26,6 +26,9 @@ export type Effect =
       kind: "known";
       preview: PreviewPeriod[];
       added: HoursChange;
+      /** Current employees whose days the change alters, and who would be told. */
+      employeesAffected: number;
+      notified: { employees: number; managers: number };
     };
 
 interface WhatWillHappenProps {
@@ -38,8 +41,9 @@ interface WhatWillHappenProps {
 
 /** The change in plain words, before it is saved: the server's answers compared. */
 export function WhatWillHappen({ list, effect, repeats, today, onRetry }: WhatWillHappenProps) {
-  const { t } = useTranslation("organization");
+  const { t } = useTranslation(["organization", "shift-assignments"]);
   const words = useShiftWords();
+  const told = useToldWords();
   const hours = (day: ShiftDay) => words.placed(words.comparedHours(day), day.kind === "remote");
   const [all, setAll] = useState(false);
   const listRef = useRef<HTMLUListElement>(null);
@@ -108,6 +112,7 @@ export function WhatWillHappen({ list, effect, repeats, today, onRetry }: WhatWi
           t("shifts.will.never", { date: words.date(set.startsOn) }),
         )
       : [];
+    const { employeesAffected, notified } = effect;
     return (
       <div className="space-y-2">
         <ul ref={listRef} tabIndex={-1} className="space-y-1">
@@ -115,6 +120,16 @@ export function WhatWillHappen({ list, effect, repeats, today, onRetry }: WhatWi
             <li key={line}>{line}</li>
           ))}
         </ul>
+        <p className="font-semibold">
+          {employeesAffected
+            ? t("shifts.will.affected", {
+                people: t("shift-assignments:many.people", { count: employeesAffected }),
+              })
+            : t("shifts.will.nobody")}
+        </p>
+        {(employeesAffected > 0 || notified.employees > 0 || notified.managers > 0) && (
+          <p className="text-[var(--color-text-muted)]">{told(notified)}</p>
+        )}
         {more > 0 && (
           <Button
             intent="action"

@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Problem, useShiftWords, WhenFields } from "@/features/company-shifts";
+import { Problem, useShiftWords, useToldWords, WhenFields } from "@/features/company-shifts";
 import { useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
@@ -52,6 +52,7 @@ export function AssignManyPanel(props: AssignManyPanelProps) {
   const { people, draft, onChange, onSave, onClose, saving, failed } = props;
   const { t } = useTranslation(["shift-assignments", "organization"]);
   const words = useShiftWords();
+  const told = useToldWords();
   const locale = usePreferencesStore((state) => state.locale);
   const identity = useCompanyAccess().user?.publicId ?? "";
   const { items, chosen, gone, unavailable } = useAssignShifts(
@@ -97,16 +98,6 @@ export function AssignManyPanel(props: AssignManyPanelProps) {
   }, [people.length]);
 
   const title = t("many.title", { count: people.length });
-  function told({ employees, managers }: { employees: number; managers: number }) {
-    const values = {
-      people: t("many.people", { count: employees }),
-      managers: t("many.managers", { count: managers }),
-    };
-    if (employees && managers) return t("many.told.both", values);
-    if (employees) return t("many.told.employees", values);
-    return managers ? t("many.told.managers", values) : t("told.none");
-  }
-
   function effect() {
     if (!chosen || !dates) return null;
     if (!checked)
