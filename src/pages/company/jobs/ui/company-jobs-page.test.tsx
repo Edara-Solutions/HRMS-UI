@@ -405,3 +405,41 @@ describe("Company Jobs in two languages", () => {
     expect(await within(dialog).findByText("محاسب")).toBeInTheDocument();
   });
 });
+
+describe("A Job form whose save is refused as read-only", () => {
+  /**
+   * @given A form with something typed.
+   * @when The save is refused because the Company no longer takes changes.
+   * @then The form stays with what was typed, saving closed and the reason said.
+   */
+  it("keeps what was typed", async () => {
+    const network = renderJobs([]);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add job" })).toBeEnabled());
+    fireEvent.click(await screen.findByRole("button", { name: "Add job" }));
+    const dialog = screen.getByRole("dialog");
+    await waitFor(() =>
+      expect(within(dialog).getByRole("textbox", { name: /name/i })).toBeEnabled(),
+    );
+    fireEvent.change(within(dialog).getByLabelText("Job name"), { target: { value: "Auditor" } });
+    network.on("GET /api/v1/company/access-policy", () => ({
+      status: 200,
+      body: accessPolicyBody("READ_ONLY"),
+    }));
+    network.on("POST /api/v1/company/jobs", () => ({
+      status: 403,
+      body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
+    }));
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save job" }));
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Save job" })).toBeDisabled(),
+    );
+    await waitFor(() => expect(network.count("GET /api/v1/company/access-policy")).toBe(2));
+    expect(within(dialog).getByLabelText("Job name")).toHaveValue("Auditor");
+    expect(within(dialog).getByLabelText("Job name")).toBeEnabled();
+    expect(
+      within(dialog).getAllByText("Changes are paused for your company workspace.").length,
+    ).toBeGreaterThan(0);
+  });
+});

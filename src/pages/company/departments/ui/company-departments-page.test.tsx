@@ -162,3 +162,43 @@ describe("Company Departments in two languages", () => {
     );
   });
 });
+
+describe("A Department form whose save is refused as read-only", () => {
+  /**
+   * @given A form with something typed.
+   * @when The save is refused because the Company no longer takes changes.
+   * @then The form stays with what was typed, saving closed and the reason said.
+   */
+  it("keeps what was typed", async () => {
+    const network = renderDepartments([]);
+    await screen.findByText("No departments yet");
+    fireEvent.click(await screen.findByRole("button", { name: "Add department" }));
+    const dialog = screen.getByRole("dialog");
+    await waitFor(() =>
+      expect(within(dialog).getByRole("textbox", { name: /name/i })).toBeEnabled(),
+    );
+    fireEvent.change(within(dialog).getByLabelText("Department name"), {
+      target: { value: "Legal" },
+    });
+    network.on("GET /api/v1/company/access-policy", () => ({
+      status: 200,
+      body: accessPolicyBody("READ_ONLY"),
+    }));
+    network.on("POST /api/v1/company/departments", () => ({
+      status: 403,
+      body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
+    }));
+
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save department" }));
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole("button", { name: "Save department" })).toBeDisabled(),
+    );
+    await waitFor(() => expect(network.count("GET /api/v1/company/access-policy")).toBe(2));
+    expect(within(dialog).getByLabelText("Department name")).toHaveValue("Legal");
+    expect(within(dialog).getByLabelText("Department name")).toBeEnabled();
+    expect(
+      within(dialog).getAllByText("Changes are paused for your company workspace.").length,
+    ).toBeGreaterThan(0);
+  });
+});

@@ -47,7 +47,8 @@ interface BranchFormProps {
   /** A server refusal that belongs on a name field. */
   refusal?: NameRefusal | null;
   focusSecondName?: boolean;
-  editable: boolean;
+  /** The entry may not be saved just now. */
+  saveDisabled?: boolean;
   /** Support access can read the timezone but not change it. */
   zoneLocked?: boolean;
   onCancel: () => void;
@@ -57,7 +58,7 @@ interface BranchFormProps {
 export function BranchForm({
   initial,
   busy,
-  editable,
+  saveDisabled = false,
   zoneLocked = false,
   refusal,
   focusSecondName,
@@ -82,11 +83,11 @@ export function BranchForm({
   const { dirtyFields, isDirty } = form.formState;
   const country = useWatch({ control: form.control, name: "country" });
   const street = useWatch({ control: form.control, name: "streetAddress" });
-  const disabled = !editable || busy;
+  const disabled = busy;
   const streetError = form.formState.errors.streetAddress;
 
   function submit(values: BranchFormValues) {
-    if (!editable || busy || (initial && !isDirty)) return;
+    if (saveDisabled || busy || (initial && !isDirty)) return;
     const { city, country, timeZone, streetAddress } = values;
     const patch: BranchPatch = entryNamePatch(values, dirtyFields);
     for (const field of fields) {
@@ -247,7 +248,7 @@ export function BranchForm({
             type="submit"
             intent="cta"
             isLoading={busy}
-            disabled={!editable || busy || (initial !== undefined && !isDirty)}
+            disabled={saveDisabled || busy || (initial !== undefined && !isDirty)}
           >
             {t("branches.save")}
           </Button>

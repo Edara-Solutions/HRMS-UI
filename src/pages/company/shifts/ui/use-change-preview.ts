@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { useCompanyAccess } from "@/shared/api";
+import { useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 
 import { hoursPreviewQuery, readShiftHours, shiftHoursQuery } from "../api/shift-hours";
@@ -50,6 +50,8 @@ export function useChangePreview(
   const preview = useQuery(
     hoursPreviewQuery(identity, shiftPublicId, listReadAt, ready ? settled : null, keepRead),
   );
+
+  useRecordRefusal(preview.error);
 
   /** Reads the hours before a save: whether they are still those the preview was about. */
   async function readChange() {

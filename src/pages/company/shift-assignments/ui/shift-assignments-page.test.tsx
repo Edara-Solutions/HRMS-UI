@@ -599,6 +599,48 @@ describe("Assigning one person", () => {
   });
 
   /**
+   * @given A Shift Planner, who may assign and may not read the access policy.
+   * @when They assign a Shift, and then the server refuses to preview the next as read-only.
+   * @then The first is saved; after the refusal the notice says why and nothing more is sent.
+   */
+  it("lets a Shift Planner assign, the server deciding", async () => {
+    const { network } = renderPage({
+      permissions: [
+        "users:read",
+        "companies:read",
+        "company-branches:read",
+        "company-departments:read",
+        "company-jobs:read",
+        "company-levels:read",
+        "company-shifts:read",
+        "company-shifts:assign",
+      ],
+    });
+    const panel = await choose("Omar Nabil");
+    await chooseShift(panel, /Night/);
+    await waitFor(() => expect(saveButton()).toBeEnabled(), later);
+    fireEvent.click(saveButton());
+    await waitFor(() => expect(screen.queryByRole("complementary")).not.toBeInTheDocument());
+    expect(network.count(ASSIGN)).toBe(1);
+
+    // The preview has the save's guard, so it is what gets refused first.
+    network.on(PREVIEW, () => ({
+      status: 403,
+      body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
+    }));
+    const previews = network.count(PREVIEW);
+    const next = await choose("Mona Hassan");
+    await chooseShift(next, /Night/);
+
+    expect(await screen.findByText("Your company workspace is read-only")).toBeInTheDocument();
+    await act(() => new Promise((done) => setTimeout(done, 300)));
+    expect(network.count(PREVIEW)).toBe(previews + 1);
+    expect(screen.queryByRole("button", { name: "Assign Shift" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Could not check this change. Try again.")).not.toBeInTheDocument();
+    expect(network.count("GET /api/v1/company/access-policy")).toBe(0);
+  });
+
+  /**
    * @given A save that a failing server leaves unconfirmed.
    * @when It is pressed again.
    * @then It says it could not be confirmed, the choice was kept and it is sent again.
@@ -1295,15 +1337,21 @@ describe("Keeping the page as it is", () => {
 
 describe("What the reader may do", () => {
   /**
-   * @given A reader whose Company's access mode cannot be read.
+   * @given A reader of the access policy whose read of it fails.
    * @when Someone is chosen.
    * @then It says access could not be confirmed, not that changes are turned off.
    */
   it("says when access cannot be confirmed", async () => {
-    renderPage({ permissions: all.filter((item) => item !== "company-access-policies:read") });
+    const { network } = renderPage();
+    network.on("GET /api/v1/company/access-policy", () => ({
+      status: 500,
+      body: problemBody(500),
+    }));
     const panel = await choose("Omar Nabil");
 
-    expect(panel).toHaveTextContent("your workspace access could not be confirmed");
+    await waitFor(() =>
+      expect(panel).toHaveTextContent("your workspace access could not be confirmed"),
+    );
     expect(panel).not.toHaveTextContent("turned off");
   });
 

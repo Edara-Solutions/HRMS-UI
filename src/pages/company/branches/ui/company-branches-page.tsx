@@ -7,9 +7,11 @@ import { companyBranchesQuery } from "@/features/company-branch-picker";
 import {
   editButtonProps,
   EntryNameStack,
+  SaveClosed,
   useDuplicateName,
   useEditFocus,
   useEntryNameColumns,
+  useStaysEditable,
 } from "@/features/company-entry-names";
 import {
   isCompanyBlocked,
@@ -60,6 +62,8 @@ export function CompanyBranchesPage() {
   const create = access.availability("POST /api/v1/company/branches");
   const update = access.availability("PATCH /api/v1/company/branches/{branchPublicId}");
   const remove = access.availability("DELETE /api/v1/company/branches/{branchPublicId}");
+  const saving = dialog?.kind === "add" ? create : update;
+  const editing = useStaysEditable(dialog, saving.state === "enabled");
 
   function clearFeedback() {
     setSuccess(null);
@@ -150,7 +154,6 @@ export function CompanyBranchesPage() {
   }
 
   const items = sortByEntryName(list.data?.items ?? [], locale);
-  const canEdit = (dialog?.kind === "add" ? create : update).state === "enabled";
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
@@ -263,11 +266,11 @@ export function CompanyBranchesPage() {
           {dialog?.kind === "add" ? t("branches.add") : dialog && entryName(dialog.branch, locale)}
         </DialogTitle>
         <DialogDescription id={descriptionId}>
-          {t(canEdit ? "branches.formDescription" : "branches.description")}
+          {t(editing ? "branches.formDescription" : "branches.description")}
         </DialogDescription>
         {dialog?.kind === "view" && detail.isPending && <Skeleton className="mt-4 h-40 w-full" />}
         {dialog?.kind === "view" && detail.isError && <p role="alert">{t("state.loadFailed")}</p>}
-        {dialog?.kind === "view" && detail.data && !canEdit && (
+        {dialog?.kind === "view" && detail.data && !editing && (
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2">
               <dt className="sr-only">{t("branches.field.name")}</dt>
@@ -299,14 +302,14 @@ export function CompanyBranchesPage() {
             </div>
           </dl>
         )}
-        {canEdit && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
+        {editing && (dialog?.kind === "add" || (dialog?.kind === "view" && detail.data)) && (
           <BranchForm
             key={branchId}
             initial={branchId ? detail.data : undefined}
             busy={mutation.isPending}
             refusal={duplicate.refusal}
             focusSecondName={dialog.kind === "view" && dialog.focusSecondName}
-            editable={canEdit}
+            saveDisabled={saving.state !== "enabled"}
             zoneLocked={delegated}
             onCancel={() => setDialog(null)}
             onSubmit={(draft, patch) => {
@@ -319,6 +322,7 @@ export function CompanyBranchesPage() {
             }}
           />
         )}
+        {editing && <SaveClosed availability={saving} />}
         {dialog && failure && (
           <p role="alert" className="mt-2 text-sm">
             {failure}

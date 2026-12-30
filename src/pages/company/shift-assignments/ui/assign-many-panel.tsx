@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Problem, useShiftWords, WhenFields } from "@/features/company-shifts";
-import { useCompanyAccess } from "@/shared/api";
+import { useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
@@ -70,6 +70,7 @@ export function AssignManyPanel(props: AssignManyPanelProps) {
     ...bulkPreviewQuery(identity, body),
     enabled: body !== null,
   });
+  useRecordRefusal(preview.error);
 
   // The save's answer counts while the form still asks for the same.
   const sameAsSaved = failed !== null && JSON.stringify(failed.body) === JSON.stringify(body);
