@@ -24,6 +24,7 @@ import {
   happens,
   later,
   PEOPLE,
+  planner,
   press,
   PREVIEW,
   renderPage,
@@ -189,6 +190,46 @@ describe("Reading the board", () => {
     fireEvent.pointerUp(track("Omar Nabil"), { clientX: x(8), clientY: 20 });
 
     expect(announced()).toHaveTextContent("You can only look at the board.");
+  });
+});
+
+describe("Who may plan on the board", () => {
+  /**
+   * @given A Shift Planner, who may assign and may not read the access policy.
+   * @when They move a planned Shift on the board and save it.
+   * @then The form opens as a move and the change is sent once, the policy never asked for.
+   */
+  it("lets a Shift Planner move a Shift", async () => {
+    const { network } = await board({ permissions: planner });
+
+    drag("Omar Nabil", x(8), x(10)).drop();
+
+    expect(panel("Omar Nabil")).toHaveAccessibleName("Move Night for Omar Nabil");
+    const save = screen.getByRole("button", { name: "Assign Shift" });
+    await waitFor(() => expect(save).toBeEnabled(), later);
+    fireEvent.click(save);
+    await waitFor(() => expect(network.count(ASSIGN)).toBe(1));
+    expect(network.count("GET /api/v1/company/access-policy")).toBe(0);
+  });
+
+  /**
+   * @given Someone who may read Shifts and may not assign them.
+   * @when They drag a planned Shift, and click an empty day.
+   * @then No form opens, the board says it is only for reading and nothing is asked.
+   */
+  it("is read only for someone who may not assign", async () => {
+    const { network } = await board({
+      permissions: planner.filter((permission) => permission !== "company-shifts:assign"),
+    });
+
+    drag("Omar Nabil", x(8), x(10)).drop();
+    fireEvent.pointerDown(track("Mona Hassan"), { clientX: x(8), clientY: 20, button: 0 });
+    fireEvent.pointerUp(track("Mona Hassan"), { clientX: x(8), clientY: 20 });
+
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(announced()).toHaveTextContent("You can only look at the board.");
+    expect(network.count(PREVIEW)).toBe(0);
+    expect(network.count(ASSIGN)).toBe(0);
   });
 });
 

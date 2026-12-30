@@ -39,6 +39,7 @@ import {
   later,
   PEOPLE,
   pickDate,
+  planner,
   press,
   PREVIEW,
   renderPage,
@@ -604,18 +605,7 @@ describe("Assigning one person", () => {
    * @then The first is saved; after the refusal the notice says why and nothing more is sent.
    */
   it("lets a Shift Planner assign, the server deciding", async () => {
-    const { network } = renderPage({
-      permissions: [
-        "users:read",
-        "companies:read",
-        "company-branches:read",
-        "company-departments:read",
-        "company-jobs:read",
-        "company-levels:read",
-        "company-shifts:read",
-        "company-shifts:assign",
-      ],
-    });
+    const { network } = renderPage({ permissions: planner });
     const panel = await choose("Omar Nabil");
     await chooseShift(panel, /Night/);
     await waitFor(() => expect(saveButton()).toBeEnabled(), later);
