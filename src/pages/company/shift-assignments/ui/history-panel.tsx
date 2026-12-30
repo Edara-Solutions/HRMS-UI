@@ -195,10 +195,13 @@ export function HistoryPanel(props: HistoryPanelProps) {
 
   return (
     <PanelShell title={t("history.title", { name: person.name })} saving={saving} onClose={onClose}>
-      <div ref={root} className="space-y-3">
-        <Button intent="action" size="sm" disabled={saving} onClick={onBack}>
-          {t("history.back")}
-        </Button>
+      <div ref={root} className="space-y-3 text-[13px]">
+        {/* Leaving for the assigning form would drop what was typed here. */}
+        {!task && (
+          <Button intent="action" size="sm" disabled={saving} onClick={onBack}>
+            {t("history.back")}
+          </Button>
+        )}
         {done && !task && (
           <output
             ref={notice}
@@ -210,7 +213,7 @@ export function HistoryPanel(props: HistoryPanelProps) {
         )}
         {!rights.reads && <p className="text-sm">{t("panel.notAllowed")}</p>}
         {rights.reads && !task && rights.corrects && (
-          <Button intent="utility" size="sm" data-task="add" onClick={() => onTask(shiftTask())}>
+          <Button intent="dismissive" size="sm" data-task="add" onClick={() => onTask(shiftTask())}>
             {t("history.addPast")}
           </Button>
         )}

@@ -12,6 +12,7 @@ interface DateFieldProps {
   onChange: (value: string | undefined) => void;
   today: string;
   min?: string;
+  max?: string;
 }
 
 /** A date of a Shift change, in the reader's language, the week beginning on Sunday. */

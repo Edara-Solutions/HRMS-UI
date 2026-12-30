@@ -3,7 +3,7 @@ import {
   type OperationInput,
   type OperationResult,
 } from "@/shared/api";
-import { addDays } from "@/shared/lib/date-edge";
+import { addDays, daysBetween } from "@/shared/lib/date-edge";
 
 import type { SchedulePeriod } from "./assignment";
 
@@ -113,15 +113,47 @@ export function isTaskChanged(task: HistoryTask | null) {
   return task.shiftPublicId !== null || task.from !== undefined || task.to !== undefined;
 }
 
+type ShiftTask = Extract<CorrectionTask, { kind: "shift" }>;
+
+/** The record's own cycle date, while the form keeps to its Rotation. */
+export const keptCycle = ({ record, shiftPublicId }: ShiftTask) =>
+  record && shiftPublicId === record.shiftPublicId ? record.cycleStartsOn : null;
+
+/**
+ * Day 1 of the cycle once corrected. A kept cycle goes back by whole cycles to a first day before
+ * it, so that no later day moves; `undefined` when that needs a length that cannot be read.
+ */
+export function cycleDay1(task: ShiftTask, rotationDays?: number) {
+  const { from } = task;
+  const cycle = keptCycle(task);
+  if (!from || !cycle) return from;
+  if (cycle <= from) return cycle;
+  if (!rotationDays) return undefined;
+  return addDays(cycle, -Math.ceil(daysBetween(from, cycle) / rotationDays) * rotationDays);
+}
+
 /** The change asked for, without its reason: `null` while it is unfinished or changes nothing. */
-export function assignmentCorrection(task: CorrectionTask): AssignmentCorrection | null {
+export function assignmentCorrection(
+  task: CorrectionTask,
+  rotationDays?: number,
+): AssignmentCorrection | null {
   if (task.kind === "remove") return { replacesPublicId: task.record.publicId };
   if (task.kind !== "shift") return null;
   const { record, shiftPublicId, from, to } = task;
   if (!shiftPublicId || !from || sameShift(task)) return null;
+  const day1 = cycleDay1(task, rotationDays);
+  if (!day1) return null;
+  // Left out, the server keeps the cycle date, or takes the first day where that is earlier.
+  const cycle = keptCycle(task);
+  const movedBack = Boolean(cycle) && from < (cycle ?? from);
   return {
     ...(record && { replacesPublicId: record.publicId }),
-    assignment: { shiftPublicId, startsOn: from, ...(to && { endsOn: to }) },
+    assignment: {
+      shiftPublicId,
+      startsOn: from,
+      ...(to && { endsOn: to }),
+      ...(movedBack && { cycleStartsOn: day1 }),
+    },
   };
 }
 

@@ -97,7 +97,9 @@ export function useAssignmentSaves({ onSaved, onSavedMany, onChanged }: Saves) {
       );
       onChanged(variables);
     },
-    onError: (error) => failed(error, correctionPreviewRoots(identity)),
+    // It may have been written all the same, so the history is read again too.
+    onError: (error, { publicId }) =>
+      failed(error, [...correctionPreviewRoots(identity), ...historyRoots(identity, publicId)]),
   });
   const onceChange = useSendOnce(change.mutateAsync);
 

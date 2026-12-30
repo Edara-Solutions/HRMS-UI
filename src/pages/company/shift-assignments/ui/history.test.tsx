@@ -25,6 +25,8 @@ import {
   planner,
   press,
   renderPage,
+  shift,
+  twoShifts,
 } from "./page-harness";
 
 const hr = [...all, "company-shifts:correct"];
@@ -67,7 +69,7 @@ function record(
     shiftSecondName: null,
     startsOn,
     endsOn,
-    cycleStartsOn: null,
+    cycleStartsOn: null as string | null,
     state,
     cancelledAt: null,
     addedByCorrection: notes.addedByCorrection ?? null,
@@ -102,15 +104,39 @@ const daysPage = (items: ReturnType<typeof dayChange>[], page = 1, totalPages = 
 });
 
 const told = { employee: true, manager: false };
-const preview = () => ({
-  currentPeriods: [period("office", "2026-12-01")],
-  periods: [
-    period("office", "2026-12-01", "2026-12-06"),
-    period("night", "2026-12-07", null, null),
-  ],
-  replacedPublicIds: [id(3)],
-  notified: told,
-});
+const shiftKey = (publicId: string) =>
+  publicId === shiftIds.office ? "office" : publicId === shiftIds.night ? "night" : "early";
+/** A four day Rotation, which the Early fixtures stand for. */
+const rota = {
+  ...shift(shiftIds.early, "Early", "مبكرة"),
+  repeats: "rotation",
+  days: twoShifts[0]!.days.slice(3, 7),
+};
+
+interface Asked {
+  body: {
+    replacesPublicId?: string;
+    assignment?: { shiftPublicId: string; startsOn: string; endsOn?: string };
+  };
+}
+
+/** What would apply for the request made: the replaced record gives way to what was asked. */
+const answer = (items: typeof assignments) => (input: unknown) => {
+  const { body } = input as Asked;
+  const old = items.find((item) => item.publicId === body.replacesPublicId);
+  const asked = body.assignment;
+  return {
+    status: 200,
+    body: {
+      currentPeriods: old ? [period(shiftKey(old.shiftPublicId), old.startsOn, old.endsOn)] : [],
+      periods: asked
+        ? [period(shiftKey(asked.shiftPublicId), asked.startsOn, asked.endsOn ?? null, null)]
+        : [],
+      replacedPublicIds: old ? [old.publicId] : [],
+      notified: told,
+    },
+  };
+};
 const dayPreview = () => ({
   before: { source: "DAY_CHANGE" as const, day: { kind: "off" as const } },
   after: {
@@ -131,17 +157,25 @@ afterEach(async () => {
   await i18next.changeLanguage("en");
 });
 
-function page(permissions = hr, search = "") {
+interface Given {
+  items?: typeof assignments;
+  shifts?: typeof twoShifts;
+  today?: string;
+}
+
+function page(permissions = hr, search = "", given: Given = {}) {
+  const { items = assignments, shifts, today = "2026-12-29" } = given;
   const rendered = renderPage({
     permissions,
     search,
-    people: [scheduledPerson(), unscheduledPerson()],
+    shifts,
+    people: [scheduledPerson({ today }), unscheduledPerson()],
   });
   const { network } = rendered;
   const ok = (body: unknown) => () => ({ status: 200, body });
-  network.on(HISTORY, ok({ items: assignments, periods: [] }));
+  network.on(HISTORY, ok({ items, periods: [] }));
   network.on(DAYS, ok(daysPage([dayChange(9, "2026-12-15")])));
-  network.on(PREVIEW, ok(preview()));
+  network.on(PREVIEW, answer(items));
   network.on(CORRECT, ok(history(record(5, "night", "2026-12-07", null, "ACTIVE"))));
   network.on(DAY_PREVIEW, ok(dayPreview()));
   network.on(
@@ -355,8 +389,11 @@ describe("Correcting the past", () => {
     expect(save()).toBeDisabled();
     expect(network.count(PREVIEW)).toBe(0);
 
-    await chooseShift(sidePanel(), /Office/);
-    await waitFor(() => expect(effect()).toHaveTextContent("Office → Night"), later);
+    await pickDate("From date", 0, /^Sunday,? 8 November 2026$/);
+    await waitFor(
+      () => expect(effect()).toHaveTextContent("1 Nov 2026 – 7 Nov 2026: Night → No schedule"),
+      later,
+    );
     expect(effect()).toHaveTextContent("Omar Nabil will be notified in the portal.");
     expect(save()).toBeDisabled();
     giveReason();
@@ -366,7 +403,7 @@ describe("Correcting the past", () => {
     expect(sentBody(network, PREVIEW)).not.toHaveProperty("reason");
     expect(sentBody(network, CORRECT)).toEqual({
       replacesPublicId: id(2),
-      assignment: { shiftPublicId: shiftIds.office, startsOn: "2026-11-01", endsOn: "2026-11-30" },
+      assignment: { shiftPublicId: shiftIds.night, startsOn: "2026-11-08", endsOn: "2026-11-30" },
       reason: "Entered by mistake",
     });
     expect(network.count(CORRECT)).toBe(1);
@@ -383,7 +420,7 @@ describe("Correcting the past", () => {
     await openHistory();
 
     press("Remove", entry(/Night.*Ended/));
-    await waitFor(() => expect(effect()).toHaveTextContent("Office → Night"), later);
+    await waitFor(() => expect(effect()).toHaveTextContent("Night → No schedule"), later);
     expect(screen.getByText(/The old record stays visible/)).toBeInTheDocument();
     giveReason();
     fireEvent.click(save());
@@ -550,9 +587,253 @@ describe("Correcting the past", () => {
     press("Remove", entry(/Night.*Ended/));
     giveReason();
 
-    press("Close", sidePanel());
+    const [other] = screen.getAllByRole("button", { name: "Assign Shift to Mona Hassan" });
+    fireEvent.click(other as HTMLElement);
 
     expect(await screen.findByRole("dialog", { name: "Discard this change?" })).toBeInTheDocument();
+  });
+
+  /**
+   * @given A reason typed into a correction.
+   * @when The way back to assigning is looked for.
+   * @then There is none until the correction is closed.
+   */
+  it("offers no way back to assigning while a form is open", async () => {
+    page();
+    await openHistory();
+    press("Remove", entry(/Night.*Ended/));
+    giveReason();
+
+    expect(screen.queryByRole("button", { name: "Back to assigning" })).not.toBeInTheDocument();
+    press("Close without saving");
+
+    expect(screen.getByRole("button", { name: "Back to assigning" })).toBeInTheDocument();
+  });
+
+  /**
+   * @given A save the server cannot confirm.
+   * @when It has failed.
+   * @then The history is read again, as it may have been written.
+   */
+  it("reads the history again after a failed save", async () => {
+    const { network } = page();
+    network.on(CORRECT, () => ({ status: 500, body: problemBody(500) }));
+    await openHistory();
+    press("Remove", entry(/Night.*Ended/));
+    giveReason();
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+
+    fireEvent.click(save());
+
+    await waitFor(() => expect(network.count(HISTORY)).toBe(2), later);
+  });
+
+  /**
+   * @given A save refused because their Shifts changed meanwhile.
+   * @when The effect has been read again.
+   * @then It says so, and can be saved without another edit.
+   */
+  it("can be saved again after a conflict once previewed afresh", async () => {
+    const { network } = page();
+    network.on(CORRECT, () => ({ status: 409, body: problemBody(409) }));
+    await openHistory();
+    press("Remove", entry(/Night.*Ended/));
+    giveReason();
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+
+    fireEvent.click(save());
+
+    expect(await screen.findByText(/Their Shifts changed meanwhile/)).toBeInTheDocument();
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+    expect(network.count(PREVIEW)).toBe(2);
+    expect(effect()).toHaveTextContent("Night → No schedule");
+  });
+
+  /**
+   * @given A cancellation refused because their Shifts changed meanwhile.
+   * @when The effect has been read again.
+   * @then It can be confirmed again.
+   */
+  it("can cancel again after a conflict once previewed afresh", async () => {
+    const { network } = page();
+    network.on(CANCEL, () => ({ status: 409, body: problemBody(409) }));
+    await openHistory();
+    press("Cancel this plan");
+    const confirm = () => screen.getByRole("button", { name: "Cancel the plan" });
+    await waitFor(() => expect(confirm()).toBeEnabled());
+
+    fireEvent.click(confirm());
+
+    expect(await screen.findByText(/Their Shifts changed meanwhile/)).toBeInTheDocument();
+    await waitFor(() => expect(confirm()).toBeEnabled(), later);
+  });
+
+  /**
+   * @given A Shift already in force on the days asked for.
+   * @when It is added as a forgotten one.
+   * @then It says there is nothing to save, and cannot be saved.
+   */
+  it("does not add what is already there", async () => {
+    const { network } = page();
+    const same = [period("night", "2026-12-07")];
+    network.on(PREVIEW, () => ({
+      status: 200,
+      body: { currentPeriods: same, periods: same, replacedPublicIds: [], notified: told },
+    }));
+    await openHistory();
+    press("Add a forgotten Shift");
+    await chooseShift(sidePanel(), /Night/);
+    await pickDate("From date", 0, /^Monday,? 7 December 2026$/);
+    giveReason();
+
+    await waitFor(() => expect(effect()).toHaveTextContent("there is nothing to save"), later);
+    expect(save()).toBeDisabled();
+  });
+
+  /**
+   * @given A forgotten Shift being added.
+   * @when Its first day is picked.
+   * @then Only days before the person's today can be.
+   */
+  it("limits the first day of a forgotten Shift to the past", async () => {
+    page();
+    await openHistory();
+    press("Add a forgotten Shift");
+
+    press("From date");
+
+    const calendar = screen.getByRole("dialog");
+    const day = (name: RegExp) => within(calendar).getByRole("button", { name });
+    expect(day(/^Monday,? 28 December 2026$/)).toBeEnabled();
+    expect(day(/^Tuesday,? 29 December 2026$/)).toBeDisabled();
+  });
+
+  /**
+   * @given A Shift whose removal would put them back on a deleted one.
+   * @when Its removal is previewed.
+   * @then That is the reason given.
+   */
+  it("says why a removal would bring back a deleted Shift", async () => {
+    const { network } = page();
+    network.on(PREVIEW, () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: ["replacesPublicId"] }),
+    }));
+    await openHistory();
+
+    press("Remove", entry(/Night.*Ended/));
+
+    expect(
+      await screen.findByText(/back on a Shift that has been deleted/, undefined, later),
+    ).toBeInTheDocument();
+  });
+
+  /**
+   * @given A correction saved.
+   * @when What the page still holds is looked at.
+   * @then The reason is not among it.
+   */
+  it("lets go of the reason once saved", async () => {
+    const { queries } = page();
+    await openHistory();
+    press("Remove", entry(/Night.*Ended/));
+    giveReason("Typed reason canary");
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+    fireEvent.click(save());
+    await screen.findByText("The correction was saved.");
+
+    await waitFor(() =>
+      expect(
+        JSON.stringify(
+          queries
+            .getMutationCache()
+            .getAll()
+            .map((one) => one.state.variables),
+        ),
+      ).not.toContain("Typed reason canary"),
+    );
+  });
+
+  /**
+   * @given A past Shift with a last day.
+   * @when The last day is cleared, or moved into the future.
+   * @then The request has none, or has the new one.
+   */
+  it.each([
+    ["cleared", undefined],
+    ["in the future", "2027-01-05"],
+  ] as const)("sends a last day %s", async (_case, endsOn) => {
+    const { network } = page();
+    await openHistory();
+    press("Correct", entry(/Night.*Ended/));
+
+    if (endsOn) await pickDate("To date", 2, /^Tuesday,? 5 January 2027$/);
+    else {
+      press("To date");
+      press("Clear", screen.getByRole("dialog"));
+      press("Apply date", screen.getByRole("dialog"));
+    }
+    giveReason();
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+    fireEvent.click(save());
+
+    await screen.findByText("The correction was saved.");
+    expect(sentBody(network, CORRECT)).toEqual({
+      replacesPublicId: id(2),
+      assignment: {
+        shiftPublicId: shiftIds.night,
+        startsOn: "2026-11-01",
+        ...(endsOn && { endsOn }),
+      },
+      reason: "Entered by mistake",
+    });
+  });
+
+  /**
+   * @given An open history.
+   * @when The right to assign is taken away, the right to correct being kept.
+   * @then The history says access is needed, and no correction is offered.
+   */
+  it("offers no correction without the right to assign", async () => {
+    page();
+    await openHistory();
+
+    act(() =>
+      useCompanySession.getState().setSession(
+        companySessionFixture({
+          permissions: hr.filter((permission) => permission !== "company-shifts:assign"),
+        }),
+      ),
+    );
+
+    await waitFor(
+      () => expect(sidePanel()).toHaveTextContent("You need access to assign Shifts."),
+      later,
+    );
+    expect(screen.queryByRole("button", { name: "Correct" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add a forgotten Shift" })).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given A person whose today is a day ahead of the reader's.
+   * @when Their history is read.
+   * @then What began before their today is corrected, and what begins on it is not.
+   */
+  it("goes by the person's own today", async () => {
+    page(hr, "", {
+      today: "2026-12-30",
+      items: [
+        record(7, "office", "2026-12-29", "2026-12-29", "ENDED"),
+        record(8, "night", "2026-12-30", null, "ACTIVE"),
+      ],
+    });
+
+    await openHistory();
+
+    expect(within(entry(/Office/)).getByRole("button", { name: "Correct" })).toBeInTheDocument();
+    expect(
+      within(entry(/Night/)).queryByRole("button", { name: "Correct" }),
+    ).not.toBeInTheDocument();
   });
 
   /**
@@ -570,6 +851,62 @@ describe("Correcting the past", () => {
     await waitFor(() =>
       expect(within(entry(/Night.*Ended/)).getByRole("button", { name: "Correct" })).toHaveFocus(),
     );
+  });
+
+  /**
+   * @given A Rotation whose cycle began on its first day.
+   * @when Its first day is moved before that, or after it.
+   * @then Day 1 is said, and moved back by whole cycles when needed, so that no day shifts.
+   */
+  it.each([
+    ["earlier", /^Thursday,? 3 December 2026$/, "2026-12-03", "2 Dec 2026", "2026-12-02"],
+    ["later", /^Tuesday,? 15 December 2026$/, "2026-12-15", "10 Dec 2026", undefined],
+  ] as const)(
+    "keeps the cycle of a Rotation moved %s",
+    async (_case, day, startsOn, said, cycleStartsOn) => {
+      const items = [
+        { ...record(6, "early", "2026-12-10", null, "ACTIVE"), cycleStartsOn: "2026-12-10" },
+      ];
+      const { network } = page(hr, "", { items, shifts: [...twoShifts, rota] });
+      await openHistory();
+      press("Correct", entry(/Early/));
+      await screen.findByRole("radio", { name: /Early/ });
+
+      await pickDate("From date", 0, day);
+
+      await waitFor(
+        () => expect(effect()).toHaveTextContent(`Day 1 of the Rotation is ${said}.`),
+        later,
+      );
+      expect(sentBody(network, PREVIEW)).toEqual({
+        replacesPublicId: id(6),
+        assignment: {
+          shiftPublicId: shiftIds.early,
+          startsOn,
+          ...(cycleStartsOn && { cycleStartsOn }),
+        },
+      });
+    },
+  );
+
+  /**
+   * @given A deleted Rotation, whose length can no longer be read.
+   * @when Its first day is moved before Day 1.
+   * @then It says why this cannot be done, and nothing is asked.
+   */
+  it("does not move a deleted Rotation before its Day 1", async () => {
+    const items = [
+      { ...record(6, "early", "2026-12-10", null, "ACTIVE"), cycleStartsOn: "2026-12-10" },
+    ];
+    const { network } = page(hr, "", { items });
+    await openHistory();
+    press("Correct", entry(/Early/));
+    await screen.findByText(/has been deleted/);
+
+    await pickDate("From date", 0, /^Thursday,? 3 December 2026$/);
+
+    expect(effect()).toHaveTextContent("cannot be moved before Day 1 of its cycle, 10 Dec 2026");
+    expect(network.count(PREVIEW)).toBe(0);
   });
 
   /**

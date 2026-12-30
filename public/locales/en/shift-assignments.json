@@ -254,5 +254,8 @@
   "cancel.confirm": "Cancel the plan",
   "cancel.keep": "Keep it",
   "cancel.refused": "This plan cannot be cancelled.",
-  "cancel.wayOn": "Change the other Shift first."
+  "cancel.wayOn": "Change the other Shift first.",
+  "correct.already": "They already have this Shift on these days, so there is nothing to save.",
+  "correct.deletedRotation": "{{shift}} has been deleted, so its first day cannot be moved before Day 1 of its cycle, {{date}}.",
+  "correct.refused.revived": "Removing it would put them back on a Shift that has been deleted. Add another Shift from that day first, or correct this one instead."
 }

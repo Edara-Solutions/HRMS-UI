@@ -60,8 +60,11 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
       // Those it is done with are no longer ticked; those not assigned stay.
       selection.tick([...answer.assigned, ...answer.unchanged], false);
     },
-    onChanged: ({ kind }) =>
-      setHistory({ task: null, done: kind === "cancel" ? "cancelled" : "corrected" }),
+    onChanged: ({ kind }) => {
+      // The mutation still holds the reason.
+      saves.change.reset();
+      setHistory({ task: null, done: kind === "cancel" ? "cancelled" : "corrected" });
+    },
   });
 
   const latest = (someone: ScheduledPerson) =>

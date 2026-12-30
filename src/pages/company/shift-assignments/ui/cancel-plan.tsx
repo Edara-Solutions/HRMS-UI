@@ -10,7 +10,7 @@ import { cancellationPreviewQuery } from "../api/history";
 import { isUnconfirmed, type ScheduledPerson } from "../model/assignment";
 import type { PastAssignment } from "../model/history";
 import { PeriodsEffect } from "./correction-effect";
-import type { FailedChange } from "./correction-form";
+import { type FailedChange, isConflict } from "./correction-form";
 import { PreviewFailed } from "./preview-failed";
 
 interface CancelPlanProps {
@@ -41,7 +41,10 @@ export function CancelPlan({
     failed?.change.kind === "cancel" && failed.change.assignmentPublicId === record.publicId
       ? failed.error
       : null;
-  const error = saveError ?? (preview.isFetching ? null : preview.error);
+  // After a conflict the fresh preview decides.
+  const conflicted = isConflict(saveError);
+  const error =
+    saveError !== null && !conflicted ? saveError : preview.isFetching ? null : preview.error;
   const refusal = error instanceof OperationRefusal ? error : null;
 
   function effect() {
@@ -71,7 +74,8 @@ export function CancelPlan({
         ) : (
           <Problem>{t("cancel.refused")}</Problem>
         ))}
-      {saveError !== null && !refusal && (
+      {conflicted && !refusal && <Problem>{t("refusal.conflict")}</Problem>}
+      {saveError !== null && !conflicted && !refusal && (
         <Problem>{t(isUnconfirmed(saveError) ? "panel.unconfirmed" : "panel.saveFailed")}</Problem>
       )}
       <div className="flex flex-wrap gap-2">

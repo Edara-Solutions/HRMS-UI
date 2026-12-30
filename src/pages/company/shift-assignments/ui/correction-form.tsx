@@ -11,6 +11,7 @@ import {
   useShiftWords,
 } from "@/features/company-shifts";
 import { OperationRefusal, useCompanyAccess, useRecordRefusal } from "@/shared/api";
+import { addDays } from "@/shared/lib/date-edge";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
@@ -21,7 +22,14 @@ import {
   type HistoryChange,
 } from "../api/history";
 import { isUnconfirmed, type ScheduledPerson } from "../model/assignment";
-import { assignmentCorrection, type CorrectionTask, dayCorrection } from "../model/history";
+import {
+  assignmentCorrection,
+  changedDays,
+  type CorrectionTask,
+  cycleDay1,
+  dayCorrection,
+  keptCycle,
+} from "../model/history";
 import { DayEffect, PeriodsEffect } from "./correction-effect";
 import { useRecordWords } from "./history-entry";
 import { PreviewFailed } from "./preview-failed";
@@ -49,6 +57,9 @@ interface CorrectionFormProps {
   closed: boolean;
 }
 
+export const isConflict = (error: unknown) =>
+  error instanceof OperationRefusal && error.status === 409 && !error.clashes;
+
 /** One correction: what it becomes, why, and what it would do. */
 export function CorrectionForm(props: CorrectionFormProps) {
   const { person, task, onChange, onSave, onClose, saving, failed, closed } = props;
@@ -60,7 +71,13 @@ export function CorrectionForm(props: CorrectionFormProps) {
 
   const { publicId } = person;
   const ofDay = task.kind === "day" || task.kind === "removeDay";
-  const shiftBody = ofDay ? null : assignmentCorrection(task);
+  const shifts = useAssignShifts(
+    "POST /api/v1/company/users/{publicId}/shift-assignments/corrections",
+    task.kind === "shift" ? task.shiftPublicId : null,
+  );
+  const rotationDays =
+    shifts.chosen?.repeats === "rotation" ? shifts.chosen.days.length : undefined;
+  const shiftBody = ofDay ? null : assignmentCorrection(task, rotationDays);
   const dayBody = ofDay ? dayCorrection(task) : null;
   const shiftPreview = useQuery({
     ...correctionPreviewQuery(identity, publicId, shiftBody),
@@ -79,12 +96,24 @@ export function CorrectionForm(props: CorrectionFormProps) {
     failed !== null &&
     failed.change.kind !== "cancel" &&
     JSON.stringify(failed.change.body) === JSON.stringify(body);
-  const error = sameAsSaved ? failed.error : preview.isFetching ? null : preview.error;
+  // After a conflict the change is previewed again, and can be saved once that has answered.
+  const conflicted = sameAsSaved && isConflict(failed.error);
+  const error =
+    sameAsSaved && !conflicted ? failed.error : preview.isFetching ? null : preview.error;
   const refusal = error instanceof OperationRefusal ? error : null;
   useReadShiftsAgain(refusal?.status === 404);
 
   const checked = body !== null && preview.isSuccess && !preview.isFetching && !closed;
-  const ready = checked && !refusal && task.reason.trim() !== "";
+  // Adding what is already in force writes nothing, so it is not offered as a save.
+  const added = shiftPreview.data;
+  const nothing =
+    checked &&
+    shiftBody !== null &&
+    shiftBody.replacesPublicId === undefined &&
+    added !== undefined &&
+    added.replacedPublicIds.length === 0 &&
+    changedDays(added.currentPeriods, added.periods).length === 0;
+  const ready = checked && !refusal && !nothing && task.reason.trim() !== "";
 
   function save() {
     const given = { publicId, reason: task.reason };
@@ -101,13 +130,31 @@ export function CorrectionForm(props: CorrectionFormProps) {
     const field = refusedFields.find((name) =>
       refusal.invalidParams.some((path) => path.split("/").at(-1) === name),
     );
+    if (
+      task.kind === "remove" &&
+      refusal.invalidParams.some((path) => path.split("/").at(-1) === "replacesPublicId")
+    )
+      return <Problem>{t("correct.refused.revived")}</Problem>;
     const reason =
       refusal.status === 404 ? "notFound" : refusal.status === 409 ? "conflict" : "other";
     return <Problem>{field ? t(`correct.refused.${field}`) : t(`refusal.${reason}`)}</Problem>;
   }
 
   function effect(): ReactNode {
+    if (task.kind === "shift" && task.from && shifts.gone) {
+      const cycle = keptCycle(task);
+      if (cycle && task.from < cycle)
+        return (
+          <p>
+            {t("correct.deletedRotation", {
+              shift: task.record && words.shift(task.record),
+              date: words.date(cycle),
+            })}
+          </p>
+        );
+    }
     if (body === null) return <p>{t("correct.incomplete")}</p>;
+    if (nothing) return <p>{t("correct.already")}</p>;
     if (closed) return null;
     if (refusal) return null;
     if (preview.isFetching || preview.isPending)
@@ -127,14 +174,22 @@ export function CorrectionForm(props: CorrectionFormProps) {
           />
         )
       );
+    // A deleted Shift is not among those offered; its cycle date says it is a Rotation.
+    const day1 =
+      task.kind === "shift" && (rotationDays || (shifts.gone && keptCycle(task)))
+        ? cycleDay1(task, rotationDays)
+        : undefined;
     return (
       shiftPreview.data && (
-        <PeriodsEffect
-          {...told}
-          currentPeriods={shiftPreview.data.currentPeriods}
-          periods={shiftPreview.data.periods}
-          notified={shiftPreview.data.notified}
-        />
+        <>
+          <PeriodsEffect
+            {...told}
+            currentPeriods={shiftPreview.data.currentPeriods}
+            periods={shiftPreview.data.periods}
+            notified={shiftPreview.data.notified}
+          />
+          {day1 && <p>{t("effect.rotation", { date: words.date(day1) })}</p>}
+        </>
       )
     );
   }
@@ -147,7 +202,9 @@ export function CorrectionForm(props: CorrectionFormProps) {
         {t(`correct.title.${title}`)}
       </h3>
       <fieldset disabled={saving} className="min-w-0 space-y-3">
-        {task.kind === "shift" && <ShiftFields person={person} task={task} onChange={onChange} />}
+        {task.kind === "shift" && (
+          <ShiftFields person={person} task={task} shifts={shifts} onChange={onChange} />
+        )}
         {task.kind === "day" && <DayFields task={task} onChange={onChange} />}
         <div className="space-y-1.5">
           <Label htmlFor="correct-reason">{t("correct.reason")}</Label>
@@ -175,8 +232,9 @@ export function CorrectionForm(props: CorrectionFormProps) {
         {effect()}
       </section>
       {refused()}
+      {conflicted && !refusal && <Problem>{t("refusal.conflict")}</Problem>}
       {closed && <Problem>{t("panel.readOnly")}</Problem>}
-      {sameAsSaved && !refusal && (
+      {sameAsSaved && !conflicted && !refusal && (
         <Problem>
           {t(isUnconfirmed(failed.error) ? "panel.unconfirmed" : "panel.saveFailed")}
         </Problem>
@@ -199,18 +257,17 @@ export function CorrectionForm(props: CorrectionFormProps) {
 function ShiftFields({
   person,
   task,
+  shifts,
   onChange,
 }: {
   person: ScheduledPerson;
   task: Extract<CorrectionTask, { kind: "shift" }>;
+  shifts: ReturnType<typeof useAssignShifts>;
   onChange: (task: CorrectionTask) => void;
 }) {
   const { t } = useTranslation(["shift-assignments", "organization"]);
   const words = useRecordWords();
-  const { items, gone, unavailable } = useAssignShifts(
-    "POST /api/v1/company/users/{publicId}/shift-assignments/corrections",
-    task.shiftPublicId,
-  );
+  const { items, gone, unavailable } = shifts;
   if (unavailable) return unavailable;
   const { record } = task;
   // A Shift deleted since can still have its own dates corrected.
@@ -222,6 +279,8 @@ function ShiftFields({
       description={t(`correct.pick.${end}`)}
       today={person.today}
       min={end === "to" ? task.from : undefined}
+      // One that was forgotten is added to the past.
+      max={end === "from" && !record ? addDays(person.today, -1) : undefined}
       value={task[end]}
       onChange={(value) => onChange({ ...task, [end]: value })}
     />

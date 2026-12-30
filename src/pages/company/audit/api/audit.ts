@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import type { z } from "zod";
 
 import type { AuditTrailFilters } from "@/features/audit-filters";
@@ -56,15 +56,25 @@ function toQuery(params: CompanyAuditTrailParams): AuditTrailQuery {
 export function useCompanyAuditTrail(params: CompanyAuditTrailParams = {}) {
   const access = useCompanyAccess();
   const query = toQuery(params);
+  // A trail carries a correction's reason only to whoever may correct past schedules.
+  const rights =
+    access.availability("POST /api/v1/company/users/{publicId}/day-changes/corrections").state ===
+    "hidden"
+      ? "plain"
+      : "reasons";
   return useQuery({
     queryKey: companyQueryKey(
       access.user?.publicId ?? "",
       operations.auditTrail,
       JSON.stringify(query),
+      rights,
     ),
     queryFn: ({ signal }) => requestCompanyOperation(operations.auditTrail, { query }, signal),
     enabled: access.user !== undefined,
-    placeholderData: keepPreviousData,
+    // A page read under other rights is not shown while this one is read.
+    placeholderData: (previous, last) => (last?.queryKey.at(-1) === rights ? previous : undefined),
+    // Reasons are not left cached once nothing shows them.
+    ...(rights === "reasons" && { gcTime: 0 }),
   });
 }
 
