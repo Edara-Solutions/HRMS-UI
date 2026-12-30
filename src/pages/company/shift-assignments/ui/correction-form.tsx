@@ -8,6 +8,7 @@ import {
   DAY_HOURS,
   PeriodFields,
   Problem,
+  shiftHoursQuery,
   useShiftWords,
 } from "@/features/company-shifts";
 import { OperationRefusal, useCompanyAccess, useRecordRefusal } from "@/shared/api";
@@ -29,6 +30,7 @@ import {
   cycleDay1,
   dayCorrection,
   keptCycle,
+  rotationSpan,
 } from "../model/history";
 import { DayEffect, PeriodsEffect } from "./correction-effect";
 import { useRecordWords } from "./history-entry";
@@ -75,9 +77,17 @@ export function CorrectionForm(props: CorrectionFormProps) {
     "POST /api/v1/company/users/{publicId}/shift-assignments/corrections",
     task.kind === "shift" ? task.shiftPublicId : null,
   );
-  const rotationDays =
-    shifts.chosen?.repeats === "rotation" ? shifts.chosen.days.length : undefined;
-  const shiftBody = ofDay ? null : assignmentCorrection(task, rotationDays);
+  const isRotation = shifts.chosen?.repeats === "rotation";
+  const cycle = task.kind === "shift" ? keptCycle(task) : null;
+  // Moving Day 1 back needs every length the cycle has had, not only the one it has now.
+  const movedBefore =
+    task.kind === "shift" && isRotation && Boolean(cycle && task.from && task.from < cycle);
+  const hours = useQuery({
+    ...shiftHoursQuery(identity, (task.kind === "shift" && task.shiftPublicId) || ""),
+    enabled: movedBefore,
+  });
+  const span = hours.data && !hours.isError ? rotationSpan(hours.data.items) : undefined;
+  const shiftBody = ofDay ? null : assignmentCorrection(task, span);
   const dayBody = ofDay ? dayCorrection(task) : null;
   const shiftPreview = useQuery({
     ...correctionPreviewQuery(identity, publicId, shiftBody),
@@ -110,6 +120,8 @@ export function CorrectionForm(props: CorrectionFormProps) {
     checked &&
     shiftBody !== null &&
     shiftBody.replacesPublicId === undefined &&
+    // The same Rotation added inside its own days starts its cycle again there.
+    !isRotation &&
     added !== undefined &&
     added.replacedPublicIds.length === 0 &&
     changedDays(added.currentPeriods, added.periods).length === 0;
@@ -121,15 +133,18 @@ export function CorrectionForm(props: CorrectionFormProps) {
     else if (shiftBody) onSave({ kind: "shift", ...given, body: shiftBody });
   }
 
+  const refusedField = refusedFields.find((name) =>
+    refusal?.invalidParams.some((path) => path.split("/").at(-1) === name),
+  );
+  const atLastDay = task.kind === "shift" && refusedField === "endsOn";
+
   function refused() {
-    if (!refusal) return null;
+    // A last day that was not taken is said beside it.
+    if (!refusal || atLastDay) return null;
     if (refusal.clashes)
       return (
         <ClashExplanation name={person.name} clashes={refusal.clashes} wayOn={t("correct.wayOn")} />
       );
-    const field = refusedFields.find((name) =>
-      refusal.invalidParams.some((path) => path.split("/").at(-1) === name),
-    );
     if (
       task.kind === "remove" &&
       refusal.invalidParams.some((path) => path.split("/").at(-1) === "replacesPublicId")
@@ -137,12 +152,33 @@ export function CorrectionForm(props: CorrectionFormProps) {
       return <Problem>{t("correct.refused.revived")}</Problem>;
     const reason =
       refusal.status === 404 ? "notFound" : refusal.status === 409 ? "conflict" : "other";
-    return <Problem>{field ? t(`correct.refused.${field}`) : t(`refusal.${reason}`)}</Problem>;
+    return (
+      <Problem>
+        {refusedField ? t(`correct.refused.${refusedField}`) : t(`refusal.${reason}`)}
+      </Problem>
+    );
   }
 
   function effect(): ReactNode {
+    if (closed) return null;
+    if (movedBefore && span === undefined) {
+      if (!hours.isError && !hours.data)
+        return <p className="text-[var(--color-text-muted)]">{t("panel.checking")}</p>;
+      return (
+        <div className="space-y-2">
+          <p>
+            {t("correct.unknownRotation", {
+              shift: task.record && words.shift(task.record),
+              date: cycle && words.date(cycle),
+            })}
+          </p>
+          <Button intent="action" size="sm" onClick={() => void hours.refetch()}>
+            {t("list.retry")}
+          </Button>
+        </div>
+      );
+    }
     if (task.kind === "shift" && task.from && shifts.gone) {
-      const cycle = keptCycle(task);
       if (cycle && task.from < cycle)
         return (
           <p>
@@ -155,7 +191,6 @@ export function CorrectionForm(props: CorrectionFormProps) {
     }
     if (body === null) return <p>{t("correct.incomplete")}</p>;
     if (nothing) return <p>{t("correct.already")}</p>;
-    if (closed) return null;
     if (refusal) return null;
     if (preview.isFetching || preview.isPending)
       return <p className="text-[var(--color-text-muted)]">{t("panel.checking")}</p>;
@@ -176,8 +211,8 @@ export function CorrectionForm(props: CorrectionFormProps) {
       );
     // A deleted Shift is not among those offered; its cycle date says it is a Rotation.
     const day1 =
-      task.kind === "shift" && (rotationDays || (shifts.gone && keptCycle(task)))
-        ? cycleDay1(task, rotationDays)
+      task.kind === "shift" && (isRotation || (shifts.gone && cycle))
+        ? cycleDay1(task, span)
         : undefined;
     return (
       shiftPreview.data && (
@@ -203,7 +238,13 @@ export function CorrectionForm(props: CorrectionFormProps) {
       </h3>
       <fieldset disabled={saving} className="min-w-0 space-y-3">
         {task.kind === "shift" && (
-          <ShiftFields person={person} task={task} shifts={shifts} onChange={onChange} />
+          <ShiftFields
+            person={person}
+            task={task}
+            shifts={shifts}
+            refusedLastDay={atLastDay ? t("correct.refused.endsOn") : null}
+            onChange={onChange}
+          />
         )}
         {task.kind === "day" && <DayFields task={task} onChange={onChange} />}
         <div className="space-y-1.5">
@@ -258,11 +299,13 @@ function ShiftFields({
   person,
   task,
   shifts,
+  refusedLastDay,
   onChange,
 }: {
   person: ScheduledPerson;
   task: Extract<CorrectionTask, { kind: "shift" }>;
   shifts: ReturnType<typeof useAssignShifts>;
+  refusedLastDay: string | null;
   onChange: (task: CorrectionTask) => void;
 }) {
   const { t } = useTranslation(["shift-assignments", "organization"]);
@@ -282,6 +325,7 @@ function ShiftFields({
       // One that was forgotten is added to the past.
       max={end === "from" && !record ? addDays(person.today, -1) : undefined}
       value={task[end]}
+      placeholder={end === "to" ? t("correct.noLastDay") : undefined}
       onChange={(value) => onChange({ ...task, [end]: value })}
     />
   );
@@ -296,7 +340,10 @@ function ShiftFields({
       />
       {kept && record && <p>{t("correct.deletedShift", { shift: words.shift(record) })}</p>}
       {field("from")}
-      {field("to")}
+      <div className="space-y-1">
+        {field("to")}
+        {refusedLastDay && <Problem>{refusedLastDay}</Problem>}
+      </div>
     </>
   );
 }

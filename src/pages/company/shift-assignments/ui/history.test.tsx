@@ -16,6 +16,7 @@ import {
   shiftIds,
   unscheduledPerson,
 } from "../../../../test/shift-assignment-fixtures";
+import { hoursList, storedHours } from "../../../../test/shift-hours-fixtures";
 import {
   all,
   choose,
@@ -26,6 +27,7 @@ import {
   press,
   renderPage,
   shift,
+  turnChangesOff,
   twoShifts,
 } from "./page-harness";
 
@@ -41,6 +43,7 @@ const DAY_PREVIEW = `POST ${base}/day-changes/corrections/preview`;
 const DAY_CORRECT = `POST ${base}/day-changes/corrections`;
 const CANCEL_PREVIEW = `POST ${base}/shift-assignments/{assignmentPublicId}/cancel/preview`;
 const CANCEL = `POST ${base}/shift-assignments/{assignmentPublicId}/cancel`;
+const HOURS = "GET /api/v1/company/shifts/{shiftPublicId}/hours";
 
 const id = (n: number) => `0e000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const at = "2026-12-20T10:00:00.000Z";
@@ -69,6 +72,7 @@ function record(
     shiftSecondName: null,
     startsOn,
     endsOn,
+    chosenEndsOn: endsOn,
     cycleStartsOn: null as string | null,
     state,
     cancelledAt: null,
@@ -137,6 +141,22 @@ const answer = (items: typeof assignments) => (input: unknown) => {
     },
   };
 };
+/** A Rotation's hours over time, one set for each length it has had. */
+const cycles = (...lengths: number[]) => {
+  const sets = lengths.map((length, index) =>
+    storedHours(index + 1, {
+      days: Array.from({ length }, () => ({ kind: "off" as const })),
+      startsOn: `2026-0${index + 1}-01`,
+    }),
+  );
+  return hoursList(
+    sets,
+    sets.map((set) => [set.startsOn, null, set]),
+  );
+};
+const rotaItems = () => [
+  { ...record(6, "early", "2026-12-10", null, "ACTIVE"), cycleStartsOn: "2026-12-10" },
+];
 const dayPreview = () => ({
   before: { source: "DAY_CHANGE" as const, day: { kind: "off" as const } },
   after: {
@@ -173,6 +193,7 @@ function page(permissions = hr, search = "", given: Given = {}) {
   });
   const { network } = rendered;
   const ok = (body: unknown) => () => ({ status: 200, body });
+  network.on(HOURS, ok(cycles(4)));
   network.on(HISTORY, ok({ items, periods: [] }));
   network.on(DAYS, ok(daysPage([dayChange(9, "2026-12-15")])));
   network.on(PREVIEW, answer(items));
@@ -193,7 +214,8 @@ function page(permissions = hr, search = "", given: Given = {}) {
 
 /** A written record is answered without the notes a history adds. */
 function history<T extends { addedByCorrection: unknown; corrected: unknown }>(item: T) {
-  const { addedByCorrection: _added, corrected: _corrected, ...written } = item;
+  const { addedByCorrection: _added, corrected: _corrected, ...rest } = item;
+  const { chosenEndsOn: _chosen, ...written }: Record<string, unknown> = rest;
   return written;
 }
 
@@ -910,6 +932,140 @@ describe("Correcting the past", () => {
   });
 
   /**
+   * @given An open correction, and a save that fails while the history cannot be read either.
+   * @when Both have failed.
+   * @then The form stays as it was typed.
+   */
+  it("keeps the form when the history cannot be read again", async () => {
+    const { network } = page();
+    await openHistory();
+    press("Remove", entry(/Night.*Ended/));
+    giveReason();
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+    network.on(CORRECT, () => ({ status: 500, body: problemBody(500) }));
+    network.on(HISTORY, () => ({ status: 500, body: problemBody(500) }));
+
+    fireEvent.click(save());
+
+    await waitFor(() => expect(network.count(HISTORY)).toBe(2), later);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(reason()).toHaveValue("Entered by mistake");
+  });
+
+  /**
+   * @given A Rotation in force, and the server showing no different Shift for any day.
+   * @when The same Rotation is added inside its own days.
+   * @then It can be saved, as its cycle starts again there.
+   */
+  it("adds the same Rotation inside its own days", async () => {
+    const { network } = page(hr, "", { shifts: [...twoShifts, rota] });
+    const same = [period("early", "2026-12-07")];
+    network.on(PREVIEW, () => ({
+      status: 200,
+      body: { currentPeriods: same, periods: same, replacedPublicIds: [], notified: told },
+    }));
+    await openHistory();
+    press("Add a forgotten Shift");
+    await chooseShift(sidePanel(), /Early/);
+    await pickDate("From date", 0, /^Monday,? 7 December 2026$/);
+    giveReason();
+
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+    expect(effect()).not.toHaveTextContent("there is nothing to save");
+  });
+
+  /**
+   * @given A Rotation whose cycle has been 4 days and 6 days long.
+   * @when Its first day is moved before Day 1.
+   * @then The cycle goes back by a length both divide.
+   */
+  it("moves a Rotation back by every length it has had", async () => {
+    const { network } = page(hr, "", { items: rotaItems(), shifts: [...twoShifts, rota] });
+    network.on(HOURS, () => ({ status: 200, body: cycles(4, 6) }));
+    await openHistory();
+    press("Correct", entry(/Early/));
+    await screen.findByRole("radio", { name: /Early/ });
+
+    await pickDate("From date", 0, /^Thursday,? 3 December 2026$/);
+
+    await waitFor(
+      () => expect(effect()).toHaveTextContent("Day 1 of the Rotation is 28 Nov 2026."),
+      later,
+    );
+    expect(sentBody(network, PREVIEW)).toMatchObject({
+      assignment: { cycleStartsOn: "2026-11-28" },
+    });
+  });
+
+  /**
+   * @given A Rotation whose hours over time cannot be read.
+   * @when Its first day is moved before Day 1.
+   * @then It says why this cannot be done, and nothing is asked.
+   */
+  it("does not guess a Rotation's lengths", async () => {
+    const { network } = page(hr, "", { items: rotaItems(), shifts: [...twoShifts, rota] });
+    network.on(HOURS, () => ({ status: 500, body: problemBody(500) }));
+    await openHistory();
+    press("Correct", entry(/Early/));
+    await screen.findByRole("radio", { name: /Early/ });
+
+    await pickDate("From date", 0, /^Thursday,? 3 December 2026$/);
+
+    await waitFor(
+      () => expect(effect()).toHaveTextContent("cannot be moved before Day 1 of its cycle"),
+      later,
+    );
+    expect(network.count(PREVIEW)).toBe(0);
+  });
+
+  /**
+   * @given A Rotation moved before its Day 1.
+   * @when The workspace turns read-only.
+   * @then The Rotation is not called deleted.
+   */
+  it("does not call a Rotation deleted when changes are turned off", async () => {
+    const rendered = page(hr, "", { items: rotaItems(), shifts: [...twoShifts, rota] });
+    await openHistory();
+    press("Correct", entry(/Early/));
+    await screen.findByRole("radio", { name: /Early/ });
+    await pickDate("From date", 0, /^Thursday,? 3 December 2026$/);
+
+    await turnChangesOff(rendered);
+
+    await waitFor(() => expect(screen.queryByRole("radio")).not.toBeInTheDocument());
+    expect(sidePanel()).not.toHaveTextContent("has been deleted");
+  });
+
+  /**
+   * @given A forgotten Shift filled in and ready.
+   * @when The right to assign, and only that, is taken away.
+   * @then The form stays, cannot be saved, and nothing more is previewed.
+   */
+  it("keeps a filled form that can no longer be saved without the right to assign", async () => {
+    const { network } = page();
+    await openHistory();
+    press("Add a forgotten Shift");
+    await chooseShift(sidePanel(), /Night/);
+    await pickDate("From date", 0, /^Monday,? 7 December 2026$/);
+    giveReason();
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+    const asked = network.count(PREVIEW);
+
+    act(() =>
+      useCompanySession.getState().setSession(
+        companySessionFixture({
+          permissions: hr.filter((permission) => permission !== "company-shifts:assign"),
+        }),
+      ),
+    );
+
+    await waitFor(() => expect(save()).toBeDisabled());
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    expect(reason()).toHaveValue("Entered by mistake");
+    expect(network.count(PREVIEW)).toBe(asked);
+  });
+
+  /**
    * @given The Arabic portal.
    * @when A history is opened.
    * @then Its title and states are in Arabic.
@@ -925,5 +1081,132 @@ describe("Correcting the past", () => {
 
     expect(await screen.findByRole("list", { name: "السجل" })).toHaveTextContent("منتهية");
     expect(sidePanel()).toHaveAccessibleName("سجل ورديات Omar Nabil");
+  });
+});
+
+describe("Correcting a Shift that employment dates shortened", () => {
+  const shortened = (chosenEndsOn: string | null) => [
+    { ...record(11, "night", "2026-11-01", "2026-12-20", "ENDED"), chosenEndsOn },
+  ];
+  const stops = "Stops earlier because of this person's employment dates.";
+  const toDate = () => screen.getByRole("button", { name: /To date/ });
+
+  async function correcting(chosenEndsOn: string | null) {
+    const rendered = page(hr, "", { items: shortened(chosenEndsOn) });
+    await openHistory();
+    press("Correct", entry(/Night/));
+    await screen.findByRole("radio", { name: /Office/ });
+    return rendered;
+  }
+
+  async function saved(network: ReturnType<typeof page>["network"]) {
+    giveReason();
+    await waitFor(() => expect(save()).toBeEnabled(), later);
+    fireEvent.click(save());
+    await screen.findByText("The correction was saved.");
+    return sentBody(network, CORRECT);
+  }
+
+  /**
+   * @given A shortened Shift, and an ordinary one.
+   * @when The history is read.
+   * @then Only the shortened one says that employment dates stop it earlier.
+   */
+  it("says in the history that it stops earlier", async () => {
+    page(hr, "", {
+      items: [...shortened(null), record(3, "office", "2026-12-21", null, "ACTIVE")],
+    });
+
+    await openHistory();
+
+    expect(entry(/Night/)).toHaveTextContent(stops);
+    expect(entry(/Office/)).not.toHaveTextContent(stops);
+  });
+
+  /**
+   * @given A shortened Shift with a chosen last day.
+   * @when Its Shift is changed.
+   * @then The form started from the chosen day, and it is sent back.
+   */
+  it("sends the chosen last day back", async () => {
+    const { network } = await correcting("2027-01-31");
+    expect(toDate()).toHaveTextContent("31 Jan 2027");
+
+    await chooseShift(sidePanel(), /Office/);
+
+    expect(await saved(network)).toMatchObject({
+      replacesPublicId: id(11),
+      assignment: { shiftPublicId: shiftIds.office, endsOn: "2027-01-31" },
+    });
+  });
+
+  /**
+   * @given A shortened Shift with no chosen last day.
+   * @when Its first day is moved.
+   * @then The form shows no last day, and none is sent.
+   */
+  it("keeps no last day when none was chosen", async () => {
+    const { network } = await correcting(null);
+    expect(toDate()).toHaveTextContent("No last day");
+
+    await pickDate("From date", 0, /^Sunday,? 8 November 2026$/);
+
+    expect(await saved(network)).toEqual({
+      replacesPublicId: id(11),
+      assignment: { shiftPublicId: shiftIds.night, startsOn: "2026-11-08" },
+      reason: "Entered by mistake",
+    });
+  });
+
+  /**
+   * @given A shortened Shift.
+   * @when Another last day is picked.
+   * @then That one is sent.
+   */
+  it("sends a last day that was changed", async () => {
+    const { network } = await correcting("2027-01-31");
+
+    await pickDate("To date", 0, /^Friday,? 15 January 2027$/);
+
+    expect(await saved(network)).toMatchObject({ assignment: { endsOn: "2027-01-15" } });
+  });
+
+  /**
+   * @given A last day the server does not take.
+   * @when It is previewed.
+   * @then The reason is said at the last day, and nothing can be saved.
+   */
+  it("says at the last day why it was not taken", async () => {
+    const { network } = await correcting("2027-01-31");
+    network.on(PREVIEW, () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: ["assignment/endsOn"] }),
+    }));
+
+    await pickDate("To date", 0, /^Friday,? 15 January 2027$/);
+    giveReason();
+
+    const said = await screen.findByText(/after this person's employment ends/, undefined, later);
+    expect(said.parentElement).toContainElement(toDate());
+    expect(effect()).not.toContainElement(said);
+    expect(screen.getAllByText(/after this person's employment ends/)).toHaveLength(1);
+    expect(save()).toBeDisabled();
+  });
+
+  /**
+   * @given A shortened Shift.
+   * @when It is removed.
+   * @then Only the record to remove is sent.
+   */
+  it("is removed as any other", async () => {
+    const { network } = page(hr, "", { items: shortened("2027-01-31") });
+    await openHistory();
+
+    press("Remove", entry(/Night/));
+
+    expect(await saved(network)).toEqual({
+      replacesPublicId: id(11),
+      reason: "Entered by mistake",
+    });
   });
 });

@@ -72,7 +72,8 @@ export const shiftTask = (record?: PastAssignment): CorrectionTask => ({
   record,
   shiftPublicId: record?.shiftPublicId ?? null,
   from: record?.startsOn,
-  to: record?.endsOn ?? undefined,
+  // The day HR chose, which employment dates may have brought forward since.
+  to: record?.chosenEndsOn ?? undefined,
   reason: "",
 });
 
@@ -99,7 +100,7 @@ function sameShift({
     record !== undefined &&
     shiftPublicId === record.shiftPublicId &&
     from === record.startsOn &&
-    to === (record.endsOn ?? undefined)
+    to === (record.chosenEndsOn ?? undefined)
   );
 }
 
@@ -118,6 +119,20 @@ type ShiftTask = Extract<CorrectionTask, { kind: "shift" }>;
 /** The record's own cycle date, while the form keeps to its Rotation. */
 export const keptCycle = ({ record, shiftPublicId }: ShiftTask) =>
   record && shiftPublicId === record.shiftPublicId ? record.cycleStartsOn : null;
+
+const commonDivisor = (a: number, b: number): number => (b ? commonDivisor(b, a % b) : a);
+
+/**
+ * A number of days that every cycle a Rotation has had divides, so that moving its Day 1 by that
+ * many moves no day.
+ */
+export function rotationSpan(
+  sets: readonly { days: readonly unknown[]; cancelledAt: string | null }[],
+) {
+  const lengths = sets.filter((set) => set.cancelledAt === null).map((set) => set.days.length);
+  if (!lengths.length) return undefined;
+  return lengths.reduce((span, length) => (span / commonDivisor(span, length)) * length);
+}
 
 /**
  * Day 1 of the cycle once corrected. A kept cycle goes back by whole cycles to a first day before

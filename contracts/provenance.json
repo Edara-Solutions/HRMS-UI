@@ -1,15 +1,15 @@
 {
-  "commit": "d1ba96fe660432117cf8af7f6ad8d124982ede97",
+  "commit": "1ba6df513387b18dc95f15cdc3185817a150eb61",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "066227b558454be565e6c82fc088588706bb1b9dc4d063c7f085cc82f7b65f1c"
+      "sha256": "a576bb0a6700d300c3435d0dc78c0f553ddf869fbe9d3335056a78534a41d73a"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "4dbc0a25293fc98eadcc6ebdc6d3c3a9d885f7fb2cde315125fdcf333329017c"
+      "sha256": "5ddbfde9935ba0fee9ea7a5398fc8fd455e01712b933b6ca52a6ee618f8adb91"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",

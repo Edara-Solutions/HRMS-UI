@@ -70,7 +70,7 @@ export function useAssignShifts(operation: Assigning, shiftPublicId: string | nu
     items,
     chosen,
     /** Chosen, and no longer among them. */
-    gone: shiftPublicId !== null && shifts.data !== undefined && chosen === undefined,
+    gone: !gate && shiftPublicId !== null && shifts.data !== undefined && chosen === undefined,
     unavailable: unavailable(),
   };
 }

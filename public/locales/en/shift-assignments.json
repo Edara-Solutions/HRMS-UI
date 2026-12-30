@@ -247,7 +247,7 @@
   "correct.deletedShift": "{{shift}} has been deleted, so only its dates can be corrected.",
   "correct.wayOn": "Change the dates or the hours, or correct the other Shift first.",
   "correct.refused.startsOn": "This first day was not accepted.",
-  "correct.refused.endsOn": "This last day was not accepted.",
+  "correct.refused.endsOn": "This last day was not accepted. It may be after this person's employment ends, or bring back a deleted Shift.",
   "correct.refused.date": "This day cannot be corrected.",
   "correct.refused.shiftPublicId": "This Shift was not accepted.",
   "cancel.title": "Cancel this plan?",
@@ -257,5 +257,8 @@
   "cancel.wayOn": "Change the other Shift first.",
   "correct.already": "They already have this Shift on these days, so there is nothing to save.",
   "correct.deletedRotation": "{{shift}} has been deleted, so its first day cannot be moved before Day 1 of its cycle, {{date}}.",
-  "correct.refused.revived": "Removing it would put them back on a Shift that has been deleted. Add another Shift from that day first, or correct this one instead."
+  "correct.refused.revived": "Removing it would put them back on a Shift that has been deleted. Add another Shift from that day first, or correct this one instead.",
+  "history.shortened": "Stops earlier because of this person's employment dates.",
+  "correct.noLastDay": "No last day",
+  "correct.unknownRotation": "The earlier cycles of {{shift}} could not be read, so its first day cannot be moved before Day 1 of its cycle, {{date}}."
 }

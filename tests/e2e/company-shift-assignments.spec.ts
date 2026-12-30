@@ -608,8 +608,12 @@ test("corrects and removes a past Shift from the history", async ({ page }, info
     route.fulfill({
       json: {
         items: [
-          { ...recorded(recordIds.night, "2026-11-01", "2026-11-30"), ...history },
-          { ...recorded(recordIds.office, "2026-12-01", null), ...history },
+          {
+            ...recorded(recordIds.night, "2026-11-01", "2026-11-30"),
+            chosenEndsOn: "2026-11-30",
+            ...history,
+          },
+          { ...recorded(recordIds.office, "2026-12-01", null), chosenEndsOn: null, ...history },
         ],
         periods: [],
       },

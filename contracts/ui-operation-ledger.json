@@ -354,7 +354,7 @@
   {
     "key": "GET /api/v1/company/shifts/{shiftPublicId}/hours",
     "audience": "company",
-    "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
+    "consumers": ["src/features/company-shifts/api/company-shifts.ts"]
   },
   {
     "key": "GET /api/v1/company/subscription",

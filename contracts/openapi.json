@@ -227107,6 +227107,7 @@
                           "cycleStartsOn",
                           "state",
                           "cancelledAt",
+                          "chosenEndsOn",
                           "addedByCorrection",
                           "corrected"
                         ],
@@ -227212,6 +227213,18 @@
                             "anyOf": [
                               {
                                 "format": "date-time",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "chosenEndsOn": {
+                            "description": "The last day HR chose; null when none was chosen. It differs from `endsOn` when employment dates have shortened the assignment.",
+                            "anyOf": [
+                              {
+                                "format": "date",
                                 "type": "string"
                               },
                               {
@@ -229531,7 +229544,7 @@
                   },
                   "assignment": {
                     "additionalProperties": false,
-                    "description": "What to record: in the replaced one's place, or backdated. Without `cycleStartsOn`, replacing the same Rotation keeps the replaced cycle date when it is not after `startsOn`.",
+                    "description": "What to record: in the replaced one's place, or backdated. Without `cycleStartsOn`, replacing the same Rotation keeps the replaced cycle date when it is not after `startsOn`. `endsOn` cannot be after the employment ended, except the replaced one's own `chosenEndsOn` sent again: it is kept as chosen, and the assignment ends with the employment.",
                     "type": "object",
                     "required": [
                       "shiftPublicId",
@@ -230208,7 +230221,7 @@
                   },
                   "assignment": {
                     "additionalProperties": false,
-                    "description": "What to record: in the replaced one's place, or backdated. Without `cycleStartsOn`, replacing the same Rotation keeps the replaced cycle date when it is not after `startsOn`.",
+                    "description": "What to record: in the replaced one's place, or backdated. Without `cycleStartsOn`, replacing the same Rotation keeps the replaced cycle date when it is not after `startsOn`. `endsOn` cannot be after the employment ended, except the replaced one's own `chosenEndsOn` sent again: it is kept as chosen, and the assignment ends with the employment.",
                     "type": "object",
                     "required": [
                       "shiftPublicId",

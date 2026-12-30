@@ -1,6 +1,6 @@
 import { type QueryClient, queryOptions } from "@tanstack/react-query";
 
-import { companyShiftsQuery } from "@/features/company-shifts";
+import { companyShiftsQuery, readShiftHours, shiftHoursQuery } from "@/features/company-shifts";
 import {
   companyOrganizationOperations as operations,
   companyQueryKey,
@@ -13,17 +13,9 @@ import {
 import type { HoursChange } from "../model/hours-change";
 import { companyShiftQuery } from "./company-shifts";
 
+export { readShiftHours, shiftHoursQuery };
+
 type ChangeHoursBody = OperationInput<typeof operations.changeShiftHours>["body"];
-
-export function shiftHoursQuery(userPublicId: string, shiftPublicId: string) {
-  return queryOptions({
-    queryKey: companyQueryKey(userPublicId, operations.shiftHours, shiftPublicId),
-    queryFn: ({ signal }) => readShiftHours(shiftPublicId, signal),
-  });
-}
-
-export const readShiftHours = (shiftPublicId: string, signal?: AbortSignal) =>
-  requestCompanyOperation(operations.shiftHours, { params: { shiftPublicId } }, signal);
 
 /**
  * What a change would give, without making it. Each change is asked on its own, and again when the

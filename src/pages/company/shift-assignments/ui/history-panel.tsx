@@ -145,7 +145,7 @@ export function HistoryPanel(props: HistoryPanelProps) {
 
   function list() {
     if (assignments.isPending || days.isPending) return <Skeleton className="h-36 w-full" />;
-    if (assignments.isError || (days.isError && !days.data))
+    if ((assignments.isError && !assignments.data) || (days.isError && !days.data))
       return (
         <div role="alert" className="space-y-2 text-sm">
           <p>{t("history.failed")}</p>

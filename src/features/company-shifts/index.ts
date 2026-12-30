@@ -1,4 +1,4 @@
-export { companyShiftsQuery } from "./api/company-shifts";
+export { companyShiftsQuery, readShiftHours, shiftHoursQuery } from "./api/company-shifts";
 export { type ChangeDates, changeDates, type DateProblem, type When } from "./model/change-dates";
 export {
   applyPreset,

@@ -28,6 +28,7 @@ export const responseSchemas = {
               z.literal("CORRECTED"),
             ]),
             cancelledAt: z.union([z.string().datetime({ offset: true }), z.null()]),
+            chosenEndsOn: z.union([z.string(), z.null()]),
             addedByCorrection: z.union([
               z
                 .object({

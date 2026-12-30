@@ -88,6 +88,9 @@ export function HistoryRecord({ entry, replacement, reasons, children }: History
                 <bdi>{words.shift(entry.record)}</bdi>
               </p>
               <p className="text-xs text-[var(--color-text-muted)]">{words.dates(entry.record)}</p>
+              {!gone && entry.record.endsOn !== entry.record.chosenEndsOn && (
+                <p className="text-xs text-[var(--color-text-muted)]">{t("history.shortened")}</p>
+              )}
             </>
           ) : (
             <p className="text-xs text-[var(--color-text-muted)]">
