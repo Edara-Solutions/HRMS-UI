@@ -10,6 +10,7 @@ import {
 
 import { act, cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 
+import { ContractViolation } from "@/shared/api";
 import { useCompanySession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
 import { i18next } from "@/shared/i18n";
@@ -44,6 +45,7 @@ import {
   says,
   sent,
   shift,
+  turnChangesOff,
   twoShifts,
 } from "./page-harness";
 
@@ -438,6 +440,50 @@ describe("Assigning one person", () => {
     network.on(PREVIEW, () => ({ status: 200, body: assignmentPreviewBody() }));
     press("Try again", panel);
     await says("Omar Nabil works Night");
+  });
+
+  /**
+   * @given A server error that answers with a page instead of a problem.
+   * @when The preview is read and then tried again.
+   * @then It offers to try again, not to refresh.
+   */
+  it("tries again after a passing server error without a readable answer", async () => {
+    const { network } = renderPage();
+    network.on(PREVIEW, () => {
+      throw new ContractViolation({
+        audience: "company",
+        key: PREVIEW,
+        phase: "response",
+        status: 502,
+      });
+    });
+    const panel = await choose("Omar Nabil");
+    await chooseShift(panel, /Night/);
+
+    await says("Could not check this change. Try again.");
+    network.on(PREVIEW, () => ({ status: 200, body: assignmentPreviewBody() }));
+    press("Try again", panel);
+    await says("Omar Nabil works Night");
+  });
+
+  /**
+   * @given A portal older than the server, whose answer is outside its contract.
+   * @when The preview is read, in either language.
+   * @then It asks for the page to be refreshed and offers nothing that cannot help.
+   */
+  it("asks for a refresh when the preview is outside the contract", async () => {
+    const { network } = renderPage();
+    network.on(PREVIEW, () => ({ status: 200, body: {} }));
+    const panel = await choose("Omar Nabil");
+    await chooseShift(panel, /Night/);
+
+    await says("Refresh the page and try again.");
+    expect(within(panel).queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    await waitFor(() => expect(panel).toHaveTextContent("حدّث الصفحة ثم حاول مرة أخرى."));
   });
 
   /**
@@ -1303,6 +1349,28 @@ describe("What the reader may do", () => {
     await waitFor(() => expect(panel).toHaveTextContent("Changes are turned off right now"));
     expect(screen.queryByRole("button", { name: "Assign Shift" })).not.toBeInTheDocument();
     expect(network.count(PREVIEW)).toBe(0);
+  });
+});
+
+describe("When access changes under an open form", () => {
+  /**
+   * @given A Shift chosen, and changes then turned off.
+   * @when The answers on screen are read again.
+   * @then The panel says why and no preview is sent.
+   */
+  it("sends no preview once changes are turned off", async () => {
+    const rendered = renderPage();
+    const { network, queries } = rendered;
+    const panel = await choose("Omar Nabil");
+    await chooseShift(panel, /Night/);
+    await waitFor(() => expect(saveButton()).toBeEnabled(), later);
+
+    await turnChangesOff(rendered);
+    await waitFor(() => expect(panel).toHaveTextContent("Changes are turned off right now"));
+    const previews = network.count(PREVIEW);
+    await act(() => queries.invalidateQueries());
+
+    expect(network.count(PREVIEW)).toBe(previews);
   });
 });
 

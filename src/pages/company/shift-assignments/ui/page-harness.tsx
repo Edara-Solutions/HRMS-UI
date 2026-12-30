@@ -9,7 +9,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { useCompanySession } from "@/shared/auth";
 
@@ -141,7 +141,20 @@ export function renderPage({
       <RouterProvider router={router as never} />
     </QueryClientProvider>,
   );
-  return { network, router };
+  return { network, router, queries };
+}
+
+/** Access is read again and finds changes turned off, with everything else still cached. */
+export async function turnChangesOff({ network, queries }: ReturnType<typeof renderPage>) {
+  network.on("GET /api/v1/company/access-policy", () => ({
+    status: 200,
+    body: accessPolicyBody("READ_ONLY"),
+  }));
+  await act(() =>
+    queries.invalidateQueries({
+      predicate: ({ queryKey }) => JSON.stringify(queryKey).includes("access-policy"),
+    }),
+  );
 }
 
 export const askedPeople = (network: typeof operationNetwork.current) =>

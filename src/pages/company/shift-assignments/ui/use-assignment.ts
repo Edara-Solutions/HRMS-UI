@@ -1,0 +1,127 @@
+import { useRef, useState } from "react";
+
+import {
+  type AssignDraft,
+  draftFor,
+  emptyDraft,
+  isChanged,
+  type ScheduledPerson,
+} from "../model/assignment";
+import type { RefusedPerson } from "../model/bulk";
+import type { BulkResult } from "./bulk-result-panel";
+import { type SaveVariables, useAssignmentSaves } from "./use-assignment-saves";
+import type { useSelection } from "./use-selection";
+
+/** One person, those ticked, or nobody. */
+type Opened = ScheduledPerson | "many" | null;
+
+/** Where the reader was before the form: on the bar of those ticked, or on a person. */
+export type ReturnTo = "bar" | { person: string };
+
+interface Assignment {
+  selection: ReturnType<typeof useSelection>;
+  /** People as last read, so that an open form follows their own day. */
+  listed: readonly ScheduledPerson[];
+  companyToday: string;
+  /** The form has closed, and focus is due where the reader was. */
+  onClosed: (to: ReturnTo) => void;
+}
+
+/**
+ * The form of one person or of many, from opening it to what was saved. It knows who is ticked and
+ * not where they were chosen, so a list is one of the places that can use it.
+ */
+export function useAssignment({ selection, listed, companyToday, onClosed }: Assignment) {
+  const [opened, setOpened] = useState<Opened>(null);
+  const [draft, setDraft] = useState<AssignDraft>(emptyDraft);
+  /** What was asked for while a changed form was open: another person, or closing it. */
+  const [asked, setAsked] = useState<{ next: Opened } | null>(null);
+  const [saved, setSaved] = useState<SaveVariables | null>(null);
+  const [result, setResult] = useState<BulkResult | null>(null);
+  /** Whether the open form was asked for from the bar of those ticked. */
+  const fromBar = useRef(false);
+
+  const saves = useAssignmentSaves({
+    onSaved: (variables) => {
+      setSaved(variables);
+      selection.tick([{ publicId: variables.publicId }], false);
+      setOpened(null);
+      setDraft(emptyDraft);
+      onClosed({ person: variables.publicId });
+    },
+    onSavedMany: (answer) => {
+      setResult(answer);
+      // Those it is done with are no longer ticked; those not assigned stay.
+      selection.tick([...answer.assigned, ...answer.unchanged], false);
+    },
+  });
+
+  const latest = (someone: ScheduledPerson) =>
+    listed.find((item) => item.publicId === someone.publicId) ?? someone;
+  const person = opened && opened !== "many" ? latest(opened) : null;
+  const many = opened === "many";
+  const ticked = [...selection.selected.values()].map(latest);
+  const dirty =
+    result === null &&
+    (many ? isChanged(draft, null) : person !== null && isChanged(draft, person));
+
+  function show(next: Opened) {
+    saves.reset();
+    setSaved(null);
+    setDraft(next && next !== "many" ? draftFor(next) : emptyDraft);
+    setAsked(null);
+    // Closing a result ends its choice: a tick on someone gone from the list cannot be undone.
+    if (result) {
+      const covered = [...result.people.keys()].map((publicId) => ({ publicId }));
+      selection.tick(covered, false);
+    }
+    setResult(null);
+    if (!next && opened)
+      onClosed(opened === "many" || fromBar.current ? "bar" : { person: opened.publicId });
+    setOpened(next);
+  }
+
+  function ask(next: Opened) {
+    if (saves.sending() || saves.saving) return;
+    if (next && next !== "many" && person?.publicId === next.publicId) return;
+    if (dirty) setAsked({ next });
+    else show(next);
+  }
+
+  return {
+    companyToday,
+    draft,
+    setDraft,
+    person,
+    many,
+    ticked,
+    dirty,
+    saved,
+    result,
+    saves,
+    isOpen: opened !== null,
+    // "Fix these" replaces the ticks, so none is taken while there is a result or one on the way.
+    locked: saves.many.isPending || result !== null,
+    leaveOut: (out: ScheduledPerson) => selection.tick([out], false),
+    open(someone: ScheduledPerson) {
+      fromBar.current = false;
+      ask(someone);
+    },
+    /** One ticked person has the fuller form of one person; several have the form for many. */
+    openTicked() {
+      const [only] = ticked;
+      fromBar.current = true;
+      ask(ticked.length === 1 && only ? only : "many");
+    },
+    close: () => ask(null),
+    fix(refused: RefusedPerson[]) {
+      const again = refused.flatMap(({ publicId }) => result?.people.get(publicId) ?? []);
+      saves.many.reset();
+      setResult(null);
+      selection.only(again);
+    },
+    asking: asked !== null,
+    stay: () => setAsked(null),
+    discard: () => show(asked?.next ?? null),
+  };
+}

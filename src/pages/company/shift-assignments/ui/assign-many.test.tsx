@@ -17,7 +17,16 @@ import {
   shiftIds,
   unscheduledPerson,
 } from "../../../../test/shift-assignment-fixtures";
-import { chooseShift, later, PEOPLE, pickDate, press, renderPage, sent } from "./page-harness";
+import {
+  chooseShift,
+  later,
+  PEOPLE,
+  pickDate,
+  press,
+  renderPage,
+  sent,
+  turnChangesOff,
+} from "./page-harness";
 
 const PREVIEW_MANY = "POST /api/v1/company/shift-assignments/bulk/preview";
 const ASSIGN_MANY = "POST /api/v1/company/shift-assignments/bulk";
@@ -334,6 +343,49 @@ describe("Before saving for many", () => {
     await reads("Nobody would be assigned.");
     expect(effect()).toHaveTextContent("Nobody will be notified.");
     expect(within(panel).getByRole("button", { name: /^Assign Shift to/ })).toBeDisabled();
+  });
+});
+
+describe("A portal older than the server", () => {
+  /**
+   * @given An answer for many that is outside the contract.
+   * @when The preview is read, in either language.
+   * @then It asks for the page to be refreshed and offers nothing that cannot help.
+   */
+  it("asks for a refresh when the preview for many is outside the contract", async () => {
+    const { network } = renderMany();
+    network.on(PREVIEW_MANY, () => ({ status: 200, body: {} }));
+    await tick("Omar Nabil", "Mona Hassan");
+    const panel = openMany(2);
+    await chooseShift(panel, /Night/);
+
+    await reads("Refresh the page and try again.");
+    expect(within(panel).queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: /^Assign Shift to/ })).toBeDisabled();
+
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    await waitFor(() => expect(panel).toHaveTextContent("حدّث الصفحة ثم حاول مرة أخرى."));
+  });
+});
+
+describe("When access changes under the form for many", () => {
+  /**
+   * @given A Shift chosen for many, and changes then turned off.
+   * @when The answers on screen are read again.
+   * @then The panel says why and no preview is sent.
+   */
+  it("sends no preview for many once changes are turned off", async () => {
+    const rendered = renderMany();
+    const { network, queries } = rendered;
+    const panel = await ready();
+
+    await turnChangesOff(rendered);
+    await waitFor(() => expect(panel).toHaveTextContent("Changes are turned off right now"));
+    const previews = network.count(PREVIEW_MANY);
+    await act(() => queries.invalidateQueries());
+
+    expect(network.count(PREVIEW_MANY)).toBe(previews);
   });
 });
 

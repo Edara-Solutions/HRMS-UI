@@ -59,6 +59,7 @@
   "panel.what": "ما الذي سيحدث",
   "panel.checking": "جارٍ التحقق من التغيير…",
   "panel.checkFailed": "تعذّر التحقق من هذا التغيير. حاول مرة أخرى.",
+  "panel.checkOutdated": "تعذّر التحقق من هذا التغيير. حدّث الصفحة ثم حاول مرة أخرى.",
   "panel.saveFailed": "لم تُحفظ الوردية. حاول مرة أخرى.",
   "effect.from": "{{name}}: وردية «{{shift}}» اعتبارًا من {{date}}.",
   "effect.span": "{{name}}: وردية «{{shift}}» من {{from}} إلى {{to}}.",
