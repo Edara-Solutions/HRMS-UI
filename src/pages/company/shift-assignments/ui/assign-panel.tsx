@@ -4,12 +4,14 @@ import { useTranslation } from "react-i18next";
 import { ClashExplanation, Problem, useShiftWords, WhenFields } from "@/features/company-shifts";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
+import { Button } from "@/shared/ui/button";
 
 import {
   type AssignDraft,
   type AssignmentBody,
   isHiredLater,
   isUnconfirmed,
+  readDraft,
   type ScheduledPerson,
 } from "../model/assignment";
 import { AssignPreview } from "./assign-preview";
@@ -56,6 +58,10 @@ export function AssignPanel(props: AssignPanelProps) {
 
   /** A start chosen for them is a date, or the first day of a span that was asked for. */
   const kindAfter = draft.when.kind === "while" ? "while" : "date";
+  const startingOn = (from: string): AssignDraft => ({
+    ...draft,
+    when: { ...draft.when, kind: kindAfter, from },
+  });
 
   // The button that chose a start goes with the refusal, so the date it chose takes the focus.
   const startChosen = useRef(false);
@@ -100,9 +106,10 @@ export function AssignPanel(props: AssignPanelProps) {
                 <StartInstead
                   publicId={person.publicId}
                   body={body}
+                  startingOn={(from) => readDraft(startingOn(from), today).body}
                   onChoose={(from) => {
                     startChosen.current = true;
-                    onChange({ ...draft, when: { ...draft.when, kind: kindAfter, from } });
+                    onChange(startingOn(from));
                   }}
                 />
               )
@@ -124,6 +131,11 @@ export function AssignPanel(props: AssignPanelProps) {
             {t(isUnconfirmed(failedSave.error) ? "panel.unconfirmed" : "panel.saveFailed")}
           </Problem>
         )}
+        {draft.placed && (
+          <Button intent="dismissive" size="sm" disabled={saving} onClick={onClose}>
+            {t("board.putBack")}
+          </Button>
+        )}
         <SaveBar
           label={t("panel.save")}
           shiftChosen={chosen !== undefined}
@@ -136,8 +148,17 @@ export function AssignPanel(props: AssignPanelProps) {
     );
   }
 
+  /** What the board did to a planned Shift, in the title's words. */
+  function title() {
+    const values = { name: person.name };
+    const moved = items.find((item) => item.publicId === draft.board?.shiftPublicId);
+    if (!moved) return t("panel.title", values);
+    const kind = body && body.startsOn !== draft.board?.startsOn ? "move" : "lastDay";
+    return t(`panel.${kind}`, { ...values, shift: entryName(moved, locale) });
+  }
+
   return (
-    <PanelShell title={t("panel.title", { name: person.name })} saving={saving} onClose={onClose}>
+    <PanelShell title={title()} saving={saving} onClose={onClose}>
       <div className="text-[13px] text-[var(--color-text-muted)]">
         {!isHiredLater(person) && <span>{t("panel.now")}: </span>}
         <CurrentWork person={person} />

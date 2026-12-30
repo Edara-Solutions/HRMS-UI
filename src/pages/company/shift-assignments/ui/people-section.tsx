@@ -1,7 +1,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Users } from "lucide-react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -15,16 +15,19 @@ import { Card } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { Skeleton } from "@/shared/ui/skeleton";
 
+import type { ScheduledPerson } from "../model/assignment";
 import { isFiltered, type ShiftAssignmentsSearch } from "../model/page-search";
 import { PeopleList } from "./people-list";
 
 interface PeopleSectionProps extends Omit<ComponentProps<typeof PeopleList>, "people"> {
   search: ShiftAssignmentsSearch;
   list: UseQueryResult<OperationResult<typeof operations.peopleSchedules>>;
+  /** Draws the people another way than as a list. */
+  drawn?: (people: ScheduledPerson[]) => ReactNode;
 }
 
 /** The people, or why there are none to show. */
-export function PeopleSection({ search, list, ...people }: PeopleSectionProps) {
+export function PeopleSection({ search, list, drawn, ...people }: PeopleSectionProps) {
   const { t } = useTranslation("shift-assignments");
   const navigate = useNavigate();
   const access = useCompanyAccess();
@@ -74,7 +77,7 @@ export function PeopleSection({ search, list, ...people }: PeopleSectionProps) {
       );
     return (
       <div className={list.isPlaceholderData ? "opacity-60" : undefined}>
-        <PeopleList {...people} people={list.data.items} />
+        {drawn ? drawn(list.data.items) : <PeopleList {...people} people={list.data.items} />}
       </div>
     );
   }

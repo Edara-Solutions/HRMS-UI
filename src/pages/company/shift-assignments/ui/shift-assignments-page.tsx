@@ -8,8 +8,9 @@ import { cn } from "@/shared/lib/cn";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 
 import { peopleSchedulesQuery } from "../api/people-schedules";
-import type { ShiftAssignmentsSearch } from "../model/page-search";
+import { peopleQuery, type ShiftAssignmentsSearch } from "../model/page-search";
 import { AssignmentPanels } from "./assignment-panels";
+import { Board } from "./board";
 import { ChooseEveryone, useChooseEveryone } from "./choose-everyone";
 import { ListPages, useLastPageWithPeople } from "./list-pages";
 import { NoShiftsNotice } from "./no-shifts-notice";
@@ -18,9 +19,10 @@ import { PeopleSection } from "./people-section";
 import { SavedMessage } from "./saved-message";
 import { SelectionBar } from "./selection-bar";
 import { useAssignment } from "./use-assignment";
-import { useCoversPage } from "./use-covers-page";
+import { useCoversPage, usePhone } from "./use-covers-page";
 import { useReturnFocus } from "./use-return-focus";
 import { useSelection } from "./use-selection";
+import { ViewSwitch } from "./view-switch";
 
 export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearch }) {
   const { t } = useTranslation("shift-assignments");
@@ -28,10 +30,18 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
   const navigate = useNavigate();
   const identity = access.user?.publicId ?? "";
   const { today } = useCompanyToday(access.user?.companyTimeZone);
+  const phone = usePhone();
+  const board = search.view === "board";
+  // A phone has room to read two weeks.
+  const shown = board && phone ? { ...search, weeks: 2 as const } : search;
   const list = useQuery({
-    ...peopleSchedulesQuery(identity, search, today),
+    ...peopleSchedulesQuery(identity, shown, today),
     enabled: Boolean(identity),
   });
+  // While other dates are being read, the people still shown say nothing about them.
+  const { from, to } = peopleQuery(shown, today);
+  const read =
+    !list.isPlaceholderData || Boolean(list.data && list.data.from <= from && list.data.to >= to);
   const readsShifts = access.availability("GET /api/v1/company/shifts").state === "enabled";
   const shifts = useQuery({ ...companyShiftsQuery(identity), enabled: readsShifts });
 
@@ -88,6 +98,8 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
 
         {shifts.data?.items.length === 0 && <NoShiftsNotice />}
 
+        <ViewSwitch board={board} onChange={(view) => change({ view })} />
+
         <PeopleFilters
           search={search}
           counts={list.data?.counts}
@@ -112,6 +124,24 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
           ticked={selection.selected}
           locked={locked}
           onTick={selection.tick}
+          drawn={
+            board
+              ? (people) => (
+                  <Board
+                    people={people}
+                    read={read}
+                    shifts={shifts.data?.items ?? []}
+                    search={shown}
+                    today={today}
+                    phone={phone}
+                    assignment={assignment}
+                    ticked={selection.selected}
+                    onTick={selection.tick}
+                    onChange={(patch) => change({ page: search.page, ...patch })}
+                  />
+                )
+              : undefined
+          }
         />
 
         {lastPage > 1 && (

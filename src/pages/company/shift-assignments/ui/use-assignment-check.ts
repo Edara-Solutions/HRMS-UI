@@ -62,7 +62,8 @@ export function useAssignmentCheck({ person, draft, chosen, failed }: Check) {
   }, [refusedStart, readAgain]);
   useReadShiftsAgain(refusal?.reason === "notFound");
 
-  const held = chosen !== undefined && holdsForGood(person, chosen);
+  // Another last day or first day of the Shift they have is still a change.
+  const held = !draft.board && chosen !== undefined && holdsForGood(person, chosen);
   const checked = body !== null && chosen !== undefined && preview.isSuccess && !preview.isFetching;
   return {
     today,
