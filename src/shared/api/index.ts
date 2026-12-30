@@ -69,7 +69,11 @@ export {
   requestDelegatedOperation,
   sendDelegatedCommand,
 } from "./transport/delegated-operation";
-export { executeOperationRequest, OperationRefusal } from "./transport/operation-request";
+export {
+  executeOperationRequest,
+  OperationRefusal,
+  type WorkClash,
+} from "./transport/operation-request";
 export { readOperationResponse } from "./transport/operation-response";
 export { loadPlatformIdentity, loginPlatform } from "./transport/platform-api";
 export { delegatedApiClient, platformApiClient } from "./transport/platform-client";

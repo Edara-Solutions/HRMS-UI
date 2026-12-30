@@ -17,6 +17,7 @@ import { i18next } from "@/shared/i18n";
 import { addDays } from "@/shared/lib/date-edge";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
+import { clash } from "../../../../test/clash-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
@@ -1671,5 +1672,82 @@ describe("Hours over time in Arabic", () => {
     fireEvent.click(change);
 
     expect(screen.getByRole("group", { name: "متى يبدأ التغيير؟" })).toBeVisible();
+  });
+});
+
+const affected = (count: number) => ({
+  code: "WORK_PERIODS_CLASH",
+  people: Array.from({ length: count }, (_, at) => ({
+    publicId: `0c4${at}0000-3333-4333-8333-333333333333`,
+    name: `Person ${at}`,
+    clash: clash(),
+  })),
+  peopleTotal: 130,
+});
+
+describe("Hours that would give people overlapping work", () => {
+  const refusing = () => ({
+    status: 422 as const,
+    body: problemBody(422, { invalidParams: ["days"], ...affected(7) }),
+  });
+
+  /**
+   * @given New hours that would give people overlapping work.
+   * @when The preview refuses them.
+   * @then Those listed are named with a reason, all are counted, the list of people can be opened,
+   *   and what was typed stays.
+   */
+  it("names who would be affected", async () => {
+    const { network } = await openForm({ permissions: [...all, "company-shifts:assign"] });
+    network.on(PREVIEW, refusing);
+    typeTime("Usual hours: end", "15:00");
+
+    const alert = await screen.findByRole("alert", undefined, later);
+    expect(alert).toHaveTextContent("130 people would have overlapping work.");
+    expect(alert).toHaveTextContent("Person 0: overlap on Tuesday 5 Jan 2027, 05:00 to 06:00");
+    expect(within(alert).getByText("Show 2 more").closest("details")).not.toHaveAttribute("open");
+    expect(alert).toHaveTextContent("Only the first 7 are listed.");
+    expect(alert).toHaveTextContent("Change the hours, choose another date, or cancel.");
+    expect(within(alert).getByRole("link", { name: "Open Shift assignments" })).toHaveAttribute(
+      "href",
+      "/company/shift-assignments",
+    );
+    expect(screen.getByRole("combobox", { name: "Usual hours: end" })).toHaveValue("15:00");
+    expect(happens()).not.toHaveTextContent("Try again");
+    expect(document.body).not.toHaveTextContent("internal-detail-canary");
+  });
+
+  /**
+   * @given A reader who may not open the list of people.
+   * @when Saving is refused for overlapping work.
+   * @then The people are named with no link, and nothing says someone else changed the hours.
+   */
+  it("offers no link to someone who may not open the list", async () => {
+    const { network } = await openForm();
+    network.on(SAVE, refusing);
+    typeTime("Usual hours: end", "15:00");
+    save();
+
+    const alert = await screen.findByRole("alert", undefined, later);
+    expect(alert).toHaveTextContent("130 people would have overlapping work.");
+    expect(within(alert).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given A planned change whose cancellation would give people overlapping work.
+   * @when It is confirmed.
+   * @then The question stays open and names them, not as a change someone else made.
+   */
+  it("names who a cancellation would affect", async () => {
+    const { network, dialog } = await askToCancel();
+    network.on(CANCEL, () => ({ status: 409, body: problemBody(409, affected(2)) }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel change" }));
+
+    const alert = await within(dialog).findByRole("alert");
+    expect(alert).toHaveTextContent("130 people would have overlapping work.");
+    expect(alert).toHaveTextContent("Person 1");
+    expect(alert).toHaveTextContent("Keep the planned change, or change their Shifts first.");
+    expect(within(dialog).getByRole("button", { name: "Cancel change" })).toBeDisabled();
+    expect(within(dialog).getByRole("button", { name: "Keep it" })).toBeEnabled();
   });
 });

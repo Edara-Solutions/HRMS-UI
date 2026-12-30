@@ -1,6 +1,7 @@
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { Problem, useShiftWords, WhenFields } from "@/features/company-shifts";
+import { ClashExplanation, Problem, useShiftWords, WhenFields } from "@/features/company-shifts";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 
@@ -16,6 +17,7 @@ import { CurrentWork } from "./current-work";
 import { PanelShell } from "./panel-shell";
 import { SaveBar } from "./save-bar";
 import { ShiftChoice } from "./shift-choice";
+import { StartInstead } from "./start-instead";
 import { useAssignShifts } from "./use-assign-shifts";
 import { type SaveAttempt, useAssignmentCheck } from "./use-assignment-check";
 
@@ -42,13 +44,26 @@ export function AssignPanel(props: AssignPanelProps) {
   const check = useAssignmentCheck({ person, draft, chosen, failed });
   const { today, hireDate, body, problems, preview, refusal, failedSave } = check;
 
+  // An overlap is explained whole, under the dates, in place of a line at one of them.
+  const clashes = refusal?.reason === "clash" ? check.clashes : undefined;
   const said = (field: "from" | "to") =>
-    refusal?.field === field && !check.unsure
+    refusal?.field === field && !check.unsure && !clashes
       ? t(`refusal.${refusal.reason}`, { date: words.date(hireDate) })
       : null;
   const ready = body !== null && chosen !== undefined;
   // After a conflict the change is previewed again, and can be saved once that has answered.
   const refused = refusal !== null && refusal.reason !== "conflict";
+
+  /** A start chosen for them is a date, or the first day of a span that was asked for. */
+  const kindAfter = draft.when.kind === "while" ? "while" : "date";
+
+  // The button that chose a start goes with the refusal, so the date it chose takes the focus.
+  const startChosen = useRef(false);
+  useEffect(() => {
+    if (!startChosen.current) return;
+    startChosen.current = false;
+    document.getElementById("assign-from")?.focus();
+  }, [draft.when]);
 
   function form() {
     if (unavailable) return unavailable;
@@ -74,6 +89,26 @@ export function AssignPanel(props: AssignPanelProps) {
             pick={{ from: t("panel.fromPick"), to: t("panel.toPick") }}
           />
         </fieldset>
+        {clashes && (
+          <ClashExplanation
+            name={person.name}
+            clashes={clashes}
+            wayOn={t("organization:shifts.clash.wayOn.assign")}
+            action={
+              body &&
+              refusal?.field === "from" && (
+                <StartInstead
+                  publicId={person.publicId}
+                  body={body}
+                  onChoose={(from) => {
+                    startChosen.current = true;
+                    onChange({ ...draft, when: { ...draft.when, kind: kindAfter, from } });
+                  }}
+                />
+              )
+            }
+          />
+        )}
         {ready && !refused && (
           <AssignPreview
             person={person}

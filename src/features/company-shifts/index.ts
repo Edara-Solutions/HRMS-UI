@@ -40,6 +40,8 @@ export {
 export { MINUTES_PER_DAY, minuteOfDay, span } from "./model/time";
 export { CompanyShiftPicker } from "./ui/company-shift-picker";
 export { Problem } from "./ui/problem";
+export { AffectedPeople, ClashExplanation, ClashingNames } from "./ui/work-clash";
+export { useClashWords } from "./ui/use-clash-words";
 export { useCompanyToday } from "./ui/use-company-today";
 export { useSendOnce } from "./ui/use-send-once";
 export { useShiftWords } from "./ui/use-shift-words";

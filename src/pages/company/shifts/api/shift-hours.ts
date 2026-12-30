@@ -89,4 +89,8 @@ export const cancelShiftHours = (params: { shiftPublicId: string; hoursPublicId:
 
 /** The hours are no longer what the change was made against. */
 export const isHoursConflict = (error: unknown) =>
-  error instanceof OperationRefusal && error.status === 409;
+  error instanceof OperationRefusal && error.status === 409 && !error.clashingPeople;
+
+/** Who the change would give overlapping work, when that is why it was refused. */
+export const clashingPeople = (error: unknown) =>
+  error instanceof OperationRefusal ? error.clashingPeople : undefined;

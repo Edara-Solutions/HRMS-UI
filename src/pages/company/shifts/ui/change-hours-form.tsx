@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import {
+  AffectedPeople,
   changeDates,
   draftProblems,
   draftToDays,
@@ -25,7 +26,12 @@ import { addDays } from "@/shared/lib/date-edge";
 import { Button } from "@/shared/ui/button";
 
 import { refusedShiftFields, type Shift } from "../api/company-shifts";
-import { changeShiftHours, isHoursConflict, refreshShiftHours } from "../api/shift-hours";
+import {
+  changeShiftHours,
+  clashingPeople,
+  isHoursConflict,
+  refreshShiftHours,
+} from "../api/shift-hours";
 import { firstClash, newShortRests, previewLine, startingInside } from "../model/hours-effect";
 import { type HoursList, listedOn, listedPeriods } from "../model/hours-over-time";
 import { draftFromSaved } from "../model/saved-draft";
@@ -138,7 +144,9 @@ export function ChangeHoursForm(props: ChangeHoursFormProps) {
   // A refusal is about what was sent, and is over once that is changed.
   const sent = JSON.stringify(mutation.variables?.body) === JSON.stringify(change);
   const error = sent && mutation.error ? mutation.error : answered ? preview.error : null;
-  const refused = readRefusedFields(refusedShiftFields(error));
+  // An overlap is about other people's days, so it marks no field of the form.
+  const affected = clashingPeople(error);
+  const refused = readRefusedFields(affected ? [] : refusedShiftFields(error));
   const inside = isHoursConflict(error) && change ? startingInside(list.items, change) : undefined;
   const nightRefused = refused.startsOn || refused.endsOn || refused.week;
   // Only a week's nights can be placed on dates.
@@ -163,7 +171,8 @@ export function ChangeHoursForm(props: ChangeHoursFormProps) {
     week: refused.week && repeats === "rotation",
   });
 
-  const marked = nightRefused || refused.days.length > 0 || inside !== undefined;
+  const marked =
+    affected !== undefined || nightRefused || refused.days.length > 0 || inside !== undefined;
   const askAgain = mutation.data === "changed";
   function outcome(error: unknown) {
     const { kind } = classifyMutationFailure(error);
@@ -331,6 +340,9 @@ export function ChangeHoursForm(props: ChangeHoursFormProps) {
                 today={today}
                 onRetry={retry}
               />
+              {affected && (
+                <AffectedPeople people={affected} wayOn={t("shifts.clash.wayOn.hours")} />
+              )}
               {failure && (
                 <p role="alert" data-problem tabIndex={-1}>
                   {failure}

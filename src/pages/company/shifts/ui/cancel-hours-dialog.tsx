@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { Repeats } from "@/features/company-shifts";
-import { useSendOnce, useShiftWords } from "@/features/company-shifts";
+import { AffectedPeople, useSendOnce, useShiftWords } from "@/features/company-shifts";
 import {
   classifyMutationFailure,
   useCompanyAccess,
@@ -13,6 +13,7 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 
 import {
   cancelShiftHours,
+  clashingPeople,
   isHoursConflict,
   refreshShiftHours,
   shiftHoursQuery,
@@ -75,6 +76,8 @@ export function CancelHoursDialog(props: CancelHoursDialogProps) {
     onError: async (error, { hoursPublicId }) => {
       await Promise.all([recover(error), refreshShiftHours(queryClient, identity, shiftPublicId)]);
       const { kind } = classifyMutationFailure(error);
+      // Said from the refusal itself, for as long as the question is open.
+      if (clashingPeople(error)) return;
       if (isHoursConflict(error)) {
         close();
         onOutdated();
@@ -94,12 +97,18 @@ export function CancelHoursDialog(props: CancelHoursDialogProps) {
     onClose();
   }
 
+  const affected = clashingPeople(mutation.error);
+  const overlapRef = useRef<HTMLDivElement>(null);
+
   // The confirm button that had focus was disabled while cancelling.
   useEffect(() => {
     if (failure) {
       failureRef.current?.focus();
     }
   }, [failure]);
+  useEffect(() => {
+    if (affected && !mutation.isPending) overlapRef.current?.focus();
+  }, [affected, mutation.isPending]);
 
   const instead = change
     ? differences(
@@ -140,7 +149,7 @@ export function CancelHoursDialog(props: CancelHoursDialogProps) {
       tone="destructive"
       isLoading={mutation.isPending}
       cancelDisabled={mutation.isPending}
-      confirmDisabled={cancel.state !== "enabled"}
+      confirmDisabled={cancel.state !== "enabled" || affected !== undefined}
       onClose={close}
       onConfirm={() => {
         if (change && cancel.state === "enabled") {
@@ -160,6 +169,11 @@ export function CancelHoursDialog(props: CancelHoursDialogProps) {
         ))}
         {change && instead.length === 0 && <li>{t("shifts.hours.cancelSame")}</li>}
       </ul>
+      {affected && (
+        <div ref={overlapRef} tabIndex={-1} className="mt-3">
+          <AffectedPeople people={affected} wayOn={t("shifts.clash.wayOn.cancelHours")} />
+        </div>
+      )}
       {failure && (
         <p ref={failureRef} role="alert" tabIndex={-1} className="mt-3 text-sm">
           {failure}

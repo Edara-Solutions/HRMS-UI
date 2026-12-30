@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 
-import { useShiftWords } from "@/features/company-shifts";
+import { ClashingNames, useShiftWords } from "@/features/company-shifts";
 
 import { byReason, type RefusedPerson } from "../model/bulk";
 import type { Selection } from "../model/selection";
@@ -33,7 +33,11 @@ export function RefusedList({ refused, people, saved = false }: RefusedListProps
         {byReason(refused).map(([reason, group]) => (
           <li key={reason} className="break-words">
             {t(`reason.${reason}`)}:{" "}
-            <bdi>{group.map(named).join(t("organization:shifts.listSeparator"))}</bdi>
+            {reason === "WORK_PERIODS_CLASH" ? (
+              <ClashingNames people={group.map((person) => ({ ...person, name: named(person) }))} />
+            ) : (
+              <bdi>{group.map(named).join(t("organization:shifts.listSeparator"))}</bdi>
+            )}
           </li>
         ))}
       </ul>

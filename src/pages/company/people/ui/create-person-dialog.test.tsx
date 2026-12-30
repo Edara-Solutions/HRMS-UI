@@ -8,6 +8,7 @@ import { usePreferencesStore } from "@/shared/config";
 import { i18next } from "@/shared/i18n";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
+import { clashProblem } from "../../../../test/clash-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
 import {
   levelListBody,
@@ -335,6 +336,60 @@ describe("New person's Shift", () => {
     const saves = net.calls.filter((call) => call.key.startsWith("POST"));
     expect(saves).toHaveLength(2);
     expect(saves[1]?.input).toHaveProperty("body.shiftPublicId", undefined);
+  });
+
+  /**
+   * @given A Shift that would give the new person overlapping work.
+   * @when The person is saved and refused.
+   * @then The overlap is explained with their name, and the Shift and everything typed stay.
+   */
+  it("explains a Shift that would overlap and keeps what was entered", async () => {
+    const dialog = renderWithShifts();
+    const picker = await shiftPicker(dialog);
+    fireEvent.click(picker);
+    fireEvent.click(screen.getByRole("option", { name: "Office" }));
+    typeThePerson(dialog);
+    operationNetwork.current.on("POST /api/v1/company/users", () => ({
+      status: 422,
+      body: problemBody(422, clashProblem(["shiftPublicId"])),
+    }));
+    fireEvent.click(dialog.getByRole("button", { name: "Add person" }));
+
+    const alert = await dialog.findByRole("alert");
+    expect(alert).toHaveTextContent("Omar Nabil can't start at 05:00 on Tuesday 5 Jan 2027.");
+    expect(alert).toHaveTextContent("Choose another Shift or another hire date, or cancel.");
+    expect(picker).toHaveTextContent("Office");
+    for (const [label, value] of typed) expect(dialog.getByLabelText(label)).toHaveValue(value);
+    expect(dialog.queryByText("Server English")).not.toBeInTheDocument();
+  });
+
+  /**
+   * @given A refusal for overlapping work on screen.
+   * @when The Shift or the hire date is changed.
+   * @then The explanation goes, as it was about what was sent.
+   */
+  it.each(["Shift", "hire date"])("drops the explanation when the %s changes", async (changed) => {
+    const dialog = renderWithShifts();
+    const picker = await shiftPicker(dialog);
+    fireEvent.click(picker);
+    fireEvent.click(screen.getByRole("option", { name: "Office" }));
+    typeThePerson(dialog);
+    operationNetwork.current.on("POST /api/v1/company/users", () => ({
+      status: 422,
+      body: problemBody(422, clashProblem(["shiftPublicId"])),
+    }));
+    fireEvent.click(dialog.getByRole("button", { name: "Add person" }));
+    await dialog.findByRole("alert");
+
+    if (changed === "Shift") {
+      await waitFor(() => expect(picker).toBeEnabled());
+      fireEvent.click(picker);
+      fireEvent.click(screen.getByRole("option", { name: "Nights" }));
+    } else {
+      fireEvent.change(dialog.getByLabelText("Hire date"), { target: { value: "2026-03-09" } });
+    }
+
+    await waitFor(() => expect(dialog.queryByRole("alert")).not.toBeInTheDocument());
   });
 
   /**
