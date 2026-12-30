@@ -142,8 +142,17 @@ export function AssignPanel(props: AssignPanelProps) {
     );
   }
 
+  /** What the board did to a planned Shift, in the title's words. */
+  function title() {
+    const values = { name: person.name };
+    const moved = items.find((item) => item.publicId === draft.board?.shiftPublicId);
+    if (!moved) return t("panel.title", values);
+    const kind = body && body.startsOn !== draft.board?.startsOn ? "move" : "lastDay";
+    return t(`panel.${kind}`, { ...values, shift: entryName(moved, locale) });
+  }
+
   return (
-    <PanelShell title={t("panel.title", { name: person.name })} saving={saving} onClose={onClose}>
+    <PanelShell title={title()} saving={saving} onClose={onClose}>
       <div className="text-[13px] text-[var(--color-text-muted)]">
         {!isHiredLater(person) && <span>{t("panel.now")}: </span>}
         <CurrentWork person={person} />

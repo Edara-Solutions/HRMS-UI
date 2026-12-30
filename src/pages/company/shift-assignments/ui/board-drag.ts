@@ -82,7 +82,13 @@ function grip(scene: Scene, person: ScheduledPerson, track: HTMLElement, x: numb
   return { day, bar, mode: "select" as const, why };
 }
 
-const cursors = { select: "select", move: "move", end: "end" } as const;
+/** The pointer's shape while a drag is on. */
+const held = {
+  select: "cursor-cell",
+  move: "cursor-grabbing",
+  end: "cursor-ew-resize",
+  refused: "cursor-not-allowed",
+};
 
 function piece(parent: HTMLElement, className: string) {
   const element = document.createElement("div");
@@ -99,6 +105,7 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
   let press: Press | undefined;
   let shape:
     { root: HTMLElement; fill: HTMLElement; edge: HTMLElement; label: HTMLElement } | undefined;
+  let hand: HTMLElement | undefined;
   let frame = 0;
   let hold = 0;
 
@@ -201,7 +208,13 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     const on = press;
     if (!on || on.active) return;
     on.active = true;
-    scroller.dataset.drag = on.why && on.why !== "started" ? "refused" : cursors[on.mode];
+    // A captured pointer takes the shape of its holder. A small holder of its own means the
+    // board's thousands of elements are not restyled to change it.
+    hand = piece(
+      scroller,
+      `absolute start-0 top-0 size-px ${held[on.why && on.why !== "started" ? "refused" : on.mode]}`,
+    );
+    hand.setPointerCapture?.(on.pointer);
     show(on);
     if (scene().barsOf(on.person).length && on.mode !== "select")
       scroller
@@ -219,7 +232,7 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     window.clearTimeout(hold);
     cancelAnimationFrame(frame);
     if (!done?.active) return;
-    delete scroller.dataset.drag;
+    hand?.remove();
     scroller
       .querySelector(`[data-bar="${done.bar?.assignment?.publicId}"]`)
       ?.classList.remove("opacity-35");
@@ -285,7 +298,6 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
         if (!scene().noDrag)
           hold = window.setTimeout(() => {
             if (!press) return;
-            scroller.setPointerCapture?.(press.pointer);
             activate();
             navigator.vibrate?.(10);
           }, HOLD_MS);
@@ -306,7 +318,6 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
       if (event.pointerType === "touch") {
         if (far > 8) finish();
       } else if (far > 4 && !scene().noDrag) {
-        scroller.setPointerCapture?.(press.pointer);
         activate();
       }
     },
@@ -334,7 +345,7 @@ export function createBoardDrag(scroller: HTMLElement, scene: () => Scene) {
     const person = track && scene().people[Number(track.dataset.row)];
     if (!track || !person) return;
     const found = grip(scene(), person, track, event.clientX);
-    scroller.dataset.hover = found.why && found.why !== "started" ? "refused" : cursors[found.mode];
+    track.dataset.hover = found.why && found.why !== "started" ? "refused" : found.mode;
   }
 
   function escape(event: KeyboardEvent) {

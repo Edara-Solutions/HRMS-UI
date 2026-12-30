@@ -210,7 +210,8 @@ export const isOnBefore = (
 export function effectOf(preview: AssignmentPreview, body: AssignmentBody, held: boolean): Effect {
   if (held) return { kind: "same" };
   const { periods } = preview;
-  const replaces = preview.replacedPublicIds.length > 0;
+  // The one being moved is not another Shift that gets replaced.
+  const replaces = preview.replacedPublicIds.some((id) => id !== body.replacesPublicId);
   const added = periods.findIndex(
     (period) => period.assignmentPublicId === null && period.shiftPublicId === body.shiftPublicId,
   );

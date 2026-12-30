@@ -39,7 +39,7 @@ import {
 } from "../model/board-move";
 import { boardWeeks, type ShiftAssignmentsSearch } from "../model/page-search";
 import { createBoardDrag, type Scene, type Why } from "./board-drag";
-import { at, BoardRow, type Plan } from "./board-row";
+import { BoardRow, type Plan } from "./board-row";
 import type { useAssignment } from "./use-assignment";
 
 interface BoardProps {
@@ -175,6 +175,17 @@ export function Board(props: BoardProps) {
     (ticked: ScheduledPerson[], on: boolean) => tick.current(ticked, on),
     [],
   );
+  const placeCursor = useCallback((person: ScheduledPerson, index: number) => {
+    setCursor((last) =>
+      last?.person === person.publicId && last.day === index
+        ? last
+        : { person: person.publicId, day: index },
+    );
+  }, []);
+  const chooseDay = useCallback(
+    (person: ScheduledPerson, value: string) => open.current(person, selectedDraft(value, value)),
+    [],
+  );
 
   const todayAt = Math.max(0, Math.min(days.length - 1, daysFrom(start, today)));
   const row = Math.max(
@@ -289,37 +300,6 @@ export function Board(props: BoardProps) {
     return plan;
   }
 
-  const cells = (person: ScheduledPerson) => (
-    <div className="absolute inset-0 flex">
-      {days.map((value, index) => {
-        const bar = barsOf(person).find(
-          (item) => index >= item.offset && index < item.offset + item.length,
-        );
-        const off = bar?.free.includes(index - bar.offset);
-        return (
-          <button
-            key={value}
-            type="button"
-            role="gridcell"
-            tabIndex={index === day ? 0 : -1}
-            aria-label={`${t("board.cell", { name: person.name, date: short(value), shift: bar ? barName(bar) : t("board.noSchedule") })}${off ? `, ${t("board.dayOff")}` : ""}`}
-            onFocus={() => {
-              if (index !== day || person.publicId !== cursor?.person)
-                setCursor({ person: person.publicId, day: index });
-            }}
-            // A press by a screen reader arrives as a click with no pointer.
-            onClick={(event) => {
-              if (event.detail === 0 && !readOnly && value >= earliestFor(person))
-                select(person, value, value);
-            }}
-            style={at(index, 1)}
-            className="absolute inset-y-0 rounded-[var(--radius-sm)] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
-          />
-        );
-      })}
-    </div>
-  );
-
   return (
     <div className="space-y-2 p-2">
       <div className="flex flex-wrap items-center gap-2">
@@ -381,10 +361,10 @@ export function Board(props: BoardProps) {
                 ? "60px"
                 : "30px",
             "--days": days.length,
-            "--names": phone ? "6rem" : "11rem",
+            "--names": phone ? "5rem" : "11rem",
           } as React.CSSProperties
         }
-        className="@container max-h-[calc(100dvh-15rem)] min-h-40 overflow-auto overscroll-x-contain rounded-[var(--radius-md)] border border-[var(--color-border)] select-none data-[drag=end]:[&_*]:cursor-ew-resize data-[drag=move]:[&_*]:cursor-grabbing data-[drag=refused]:[&_*]:cursor-not-allowed data-[drag=select]:[&_*]:cursor-cell data-[hover=end]:[&_[data-track]]:cursor-ew-resize data-[hover=end]:[&_[data-track]_*]:cursor-ew-resize data-[hover=move]:[&_[data-track]]:cursor-grab data-[hover=move]:[&_[data-track]_*]:cursor-grab data-[hover=refused]:[&_[data-track]]:cursor-not-allowed data-[hover=refused]:[&_[data-track]_*]:cursor-not-allowed data-[hover=select]:[&_[data-track]]:cursor-cell data-[hover=select]:[&_[data-track]_*]:cursor-cell"
+        className="@container max-h-[calc(100dvh-15rem)] min-h-40 overflow-auto overscroll-x-contain rounded-[var(--radius-md)] border border-[var(--color-border)] select-none"
       >
         <div className="w-max">
           <div role="row" className="sticky top-0 z-40 flex bg-[var(--color-surface-2)]">
@@ -428,7 +408,10 @@ export function Board(props: BoardProps) {
               onTick={tickPerson}
               onOpen={openPerson}
               locked={assignment.locked}
-              cells={index === row ? cells(person) : null}
+              cursorDay={index === row ? day : null}
+              readOnly={readOnly}
+              onDay={placeCursor}
+              onChoose={chooseDay}
             />
           ))}
         </div>

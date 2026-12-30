@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, setSystemTime } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, setSystemTime, spyOn } from "bun:test";
 
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 
@@ -9,19 +9,23 @@ import { i18next } from "@/shared/i18n";
 import { clashProblem } from "../../../../test/clash-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import {
+  assignmentPreviewBody,
   period,
   scheduledPerson,
   shiftIds,
   unscheduledPerson,
 } from "../../../../test/shift-assignment-fixtures";
+import * as layout from "../model/board-layout";
 import {
   all,
   askedPeople,
   chooseShift,
+  happens,
   later,
   press,
   PREVIEW,
   renderPage,
+  says,
   sent,
 } from "./page-harness";
 
@@ -104,7 +108,9 @@ function drag(name: string, from: number, to: number) {
 }
 
 const panel = (name: string) =>
-  screen.getByRole("complementary", { name: `Assign a Shift to ${name}` });
+  screen.getByRole("complementary", {
+    name: new RegExp(`^(Assign a Shift to|Move .+ for|Change the last day of .+ for) ${name}$`),
+  });
 
 describe("Reading the board", () => {
   /**
@@ -184,14 +190,28 @@ describe("Dragging on the board", () => {
   /**
    * @given A night week planned from 3 January.
    * @when It is dragged two days on and let go.
-   * @then The form opens with the new dates and what it replaces, previewed and not saved.
+   * @then The form is titled as a move, holds the new dates and what it replaces, and does not
+   *   speak of replacing some other Shift. Nothing is saved.
    */
   it("moves a planned Shift into the form", async () => {
     const { network } = await board();
+    network.on(PREVIEW, () => ({
+      status: 200,
+      body: assignmentPreviewBody({
+        periods: [
+          period("office", "2026-12-27", "2027-01-04"),
+          period("night", "2027-01-05", "2027-01-11", null),
+          period("office", "2027-01-12"),
+        ],
+        replacedPublicIds: [planned.assignmentPublicId ?? ""],
+      }),
+    }));
 
     drag("Omar Nabil", x(8), x(10)).drop();
 
-    expect(panel("Omar Nabil")).toBeInTheDocument();
+    expect(screen.getByRole("complementary")).toHaveAccessibleName("Move Night for Omar Nabil");
+    await says("Office");
+    expect(happens()).not.toHaveTextContent("replaces");
     await waitFor(() =>
       expect(sent(network, PREVIEW)).toMatchObject({
         body: {
@@ -212,12 +232,16 @@ describe("Dragging on the board", () => {
   /**
    * @given A night week planned.
    * @when Its last day is dragged two days back.
-   * @then The form asks for the same first day with the earlier last day.
+   * @then The form, titled as a new last day, asks for the same first day with the earlier one.
    */
   it("shortens a last day", async () => {
     const { network } = await board();
 
     drag("Omar Nabil", 14 * DAY - 2, x(11)).drop();
+
+    expect(screen.getByRole("complementary")).toHaveAccessibleName(
+      "Change the last day of Night for Omar Nabil",
+    );
 
     await waitFor(() =>
       expect(sent(network, PREVIEW)).toMatchObject({
@@ -446,5 +470,24 @@ describe("The board on a phone", () => {
     fireEvent.pointerUp(row, { clientX: x(4), clientY: 20, pointerType: "touch" });
 
     expect(panel("Mona Hassan")).toBeInTheDocument();
+  });
+});
+
+describe("Drawing the board", () => {
+  /**
+   * @given A board of two people.
+   * @when The second one's planned week is moved and dropped, opening the form.
+   * @then The first one's row is not drawn again.
+   */
+  it("draws again only the row that changed", async () => {
+    await board({ people: [unscheduledPerson(), omar()] });
+    const drawn = spyOn(layout, "rowBars");
+
+    drag("Omar Nabil", x(8), x(10)).drop();
+    await says("Night");
+
+    const others = drawn.mock.calls.filter(([person]) => person.name !== "Omar Nabil");
+    drawn.mockRestore();
+    expect(others).toHaveLength(0);
   });
 });

@@ -40,6 +40,8 @@
   "noShifts.hint": "There is no Shift to assign yet.",
   "noShifts.add": "Add shift",
   "panel.title": "Assign a Shift to {{name}}",
+  "panel.move": "Move {{shift}} for {{name}}",
+  "panel.lastDay": "Change the last day of {{shift}} for {{name}}",
   "panel.close": "Close",
   "panel.shift": "Shift",
   "panel.shiftSearch": "Search Shifts",

@@ -353,15 +353,30 @@ test("moves a planned Shift on the board", async ({ page }, info) => {
   );
   const previewed: unknown[] = [];
   await page.route("**/shift-assignments/preview", (route) => {
-    previewed.push(JSON.parse(route.request().postData() ?? ""));
-    return route.fallback();
+    const asked = JSON.parse(route.request().postData() ?? "");
+    previewed.push(asked);
+    // What the server would answer: the moved week replaced, Office around it.
+    const day = (date: string, offset: number) =>
+      new Date(Date.parse(date) + offset * 86_400_000).toISOString().slice(0, 10);
+    return route.fulfill({
+      json: assignmentPreviewBody({
+        periods: [
+          period("office", "2026-12-27", day(asked.startsOn, -1)),
+          period("night", asked.startsOn, asked.endsOn, null),
+          period("office", day(asked.endsOn, 1)),
+        ],
+        replacedPublicIds: [asked.replacesPublicId],
+      }),
+    });
   });
   await page.goto("/company/shift-assignments?view=board");
   const grid = page.getByRole("grid", { name: copy["board.label"] });
   const row = grid.getByRole("row", { name: "Omar Nabil" });
   const bar = row.locator(`[data-bar="${plannedNight.assignmentPublicId}"]`);
   const panel = page.getByRole("complementary", {
-    name: copy["panel.title"].replace("{{name}}", "Omar Nabil"),
+    name: copy["panel.move"]
+      .replace("{{shift}}", arabic ? "ليلية" : "Night")
+      .replace("{{name}}", "Omar Nabil"),
   });
   const before = await bar.boundingBox();
   if (!before) throw new Error("The planned Shift is not drawn");
@@ -390,6 +405,7 @@ test("moves a planned Shift on the board", async ({ page }, info) => {
   await page.mouse.up();
   await expect(panel).toBeVisible();
   await expect(row.locator("[data-plan]")).toBeVisible();
+  await expect(panel.getByText(arabic ? /دوام المكتب|المكتب/ : /Office/).last()).toBeVisible();
   const planned = await row.locator("[data-plan]").boundingBox();
   // Two days later, to the reading side.
   expect(Math.round(((planned?.x ?? 0) - before.x) / day)).toBe(forward * 2);

@@ -44,6 +44,8 @@
   "noShifts.hint": "لا توجد وردية لتعيينها بعد.",
   "noShifts.add": "إضافة وردية",
   "panel.title": "تعيين وردية لـ {{name}}",
+  "panel.move": "نقل وردية «{{shift}}» لـ {{name}}",
+  "panel.lastDay": "تغيير آخر يوم لوردية «{{shift}}» لـ {{name}}",
   "panel.close": "إغلاق",
   "panel.shift": "الوردية",
   "panel.shiftSearch": "ابحث في الورديات",

@@ -1,10 +1,12 @@
 import { TriangleAlert } from "lucide-react";
-import { memo, type ReactNode } from "react";
+import { memo } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useShiftWords } from "@/features/company-shifts";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { cn } from "@/shared/lib/cn";
+import { addDays } from "@/shared/lib/date-edge";
 
 import type { ScheduledPerson } from "../model/assignment";
 import {
@@ -14,7 +16,7 @@ import {
   noScheduleSpans,
   rowBars,
 } from "../model/board-layout";
-import { liftable } from "../model/board-move";
+import { earliestFor, liftable } from "../model/board-move";
 
 /** What is chosen or moved and not saved. */
 export interface Plan {
@@ -26,7 +28,7 @@ export interface Plan {
 }
 
 /** A place along the track, which mirrors itself with the reading direction. */
-export const at = (offset: number, length: number) => ({
+const at = (offset: number, length: number) => ({
   insetInlineStart: `calc(var(--day) * ${offset})`,
   width: `calc(var(--day) * ${length})`,
 });
@@ -82,8 +84,47 @@ interface BoardRowProps {
   onTick: (people: ScheduledPerson[], on: boolean) => void;
   onOpen: (person: ScheduledPerson) => void;
   locked: boolean;
-  /** The day cells of the row the keyboard is on. */
-  cells: ReactNode;
+  /** The keyboard's day, on the one row it is on. */
+  cursorDay: number | null;
+  readOnly: boolean;
+  onDay: (person: ScheduledPerson, day: number) => void;
+  onChoose: (person: ScheduledPerson, date: string) => void;
+}
+
+/** The days of the row the keyboard is on, each a cell it can stand in. */
+function DayCells({ bars, ...props }: BoardRowProps & { cursorDay: number; bars: Bar[] }) {
+  const { person, start, count } = props;
+  const { t } = useTranslation("shift-assignments");
+  const { date } = useShiftWords();
+  const locale = usePreferencesStore((state) => state.locale);
+  const earliest = earliestFor(person);
+  return (
+    <div className="absolute inset-0 flex">
+      {Array.from({ length: count }, (_, index) => {
+        const value = addDays(start, index);
+        const bar = bars.find((item) => index >= item.offset && index < item.offset + item.length);
+        const off = bar?.free.includes(index - bar.offset);
+        const shift = bar ? entryName(bar.name, locale) : t("board.noSchedule");
+        return (
+          <button
+            key={value}
+            type="button"
+            role="gridcell"
+            tabIndex={index === props.cursorDay ? 0 : -1}
+            aria-label={`${t("board.cell", { name: person.name, date: date(value, true), shift })}${off ? `, ${t("board.dayOff")}` : ""}`}
+            onFocus={() => props.onDay(person, index)}
+            // A press by a screen reader arrives as a click with no pointer.
+            onClick={(event) => {
+              if (event.detail === 0 && !props.readOnly && value >= earliest)
+                props.onChoose(person, value);
+            }}
+            style={at(index, 1)}
+            className="absolute inset-y-0 cursor-[inherit] rounded-[var(--radius-sm)] focus-visible:z-10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]"
+          />
+        );
+      })}
+    </div>
+  );
 }
 
 export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
@@ -105,7 +146,7 @@ export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
     >
       <div
         role="rowheader"
-        className="sticky start-0 z-20 flex w-[var(--names)] shrink-0 items-center gap-2 bg-[var(--color-surface)] px-2"
+        className="sticky start-0 z-20 flex w-[var(--names)] shrink-0 items-center gap-2 bg-[var(--color-surface)] px-2 max-md:gap-1 max-md:px-1"
       >
         <input
           type="checkbox"
@@ -113,22 +154,23 @@ export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
           checked={props.ticked}
           disabled={props.locked}
           onChange={({ target }) => props.onTick([person], target.checked)}
-          className="size-4 shrink-0 accent-[var(--color-primary)]"
+          className="size-4 shrink-0 accent-[var(--color-primary)] max-md:size-3.5"
         />
         <button
           type="button"
           data-person={person.publicId}
           aria-label={t("list.choose", { name: person.name })}
           onClick={() => props.onOpen(person)}
-          className="line-clamp-2 min-w-0 flex-1 cursor-pointer text-start text-[13px] leading-tight font-semibold break-words underline-offset-4 hover:underline max-md:text-[11px]"
+          className="line-clamp-2 min-w-0 flex-1 cursor-pointer text-start text-[13px] leading-tight font-semibold break-words underline-offset-4 hover:underline"
         >
-          <bdi>{person.name}</bdi>
+          {/* On the text itself: a button takes its font from around it. */}
+          <bdi className="max-md:block max-md:text-[11px] max-md:leading-tight">{person.name}</bdi>
         </button>
       </div>
       <div
         data-track
         data-row={props.index}
-        className="relative w-[calc(var(--day)*var(--days))] shrink-0 bg-[repeating-linear-gradient(to_right,var(--color-border)_0_1px,transparent_1px_var(--day))] rtl:bg-[repeating-linear-gradient(to_left,var(--color-border)_0_1px,transparent_1px_var(--day))]"
+        className="relative w-[calc(var(--day)*var(--days))] shrink-0 bg-[repeating-linear-gradient(to_right,var(--color-border)_0_1px,transparent_1px_var(--day))] rtl:bg-[repeating-linear-gradient(to_left,var(--color-border)_0_1px,transparent_1px_var(--day))] data-[hover=end]:cursor-ew-resize data-[hover=move]:cursor-grab data-[hover=refused]:cursor-not-allowed data-[hover=select]:cursor-cell"
       >
         {noScheduleSpans(person, bars, start, count).map((span) => (
           <div
@@ -179,7 +221,9 @@ export const BoardRow = memo(function BoardRow(props: BoardRowProps) {
             <bdi className="truncate">{plan.name ?? t("board.plan")}</bdi>
           </div>
         )}
-        {props.cells}
+        {props.cursorDay !== null && (
+          <DayCells {...props} cursorDay={props.cursorDay} bars={bars} />
+        )}
         <span className="sr-only">{bars.map((bar) => entryName(bar.name, locale)).join(", ")}</span>
       </div>
     </div>
