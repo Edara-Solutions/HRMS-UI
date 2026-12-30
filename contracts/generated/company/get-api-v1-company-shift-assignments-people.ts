@@ -123,6 +123,7 @@ export const responseSchemas = {
                     z.literal("ACTIVE"),
                     z.literal("ENDED"),
                     z.literal("CANCELLED"),
+                    z.literal("CORRECTED"),
                   ]),
                   cancelledAt: z.union([z.string().datetime({ offset: true }), z.null()]),
                 })
@@ -157,6 +158,7 @@ export const responseSchemas = {
                     z.literal("ACTIVE"),
                     z.literal("ENDED"),
                     z.literal("CANCELLED"),
+                    z.literal("CORRECTED"),
                   ]),
                   cancelledAt: z.union([z.string().datetime({ offset: true }), z.null()]),
                 })

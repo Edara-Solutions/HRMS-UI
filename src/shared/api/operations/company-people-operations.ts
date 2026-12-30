@@ -11,9 +11,11 @@ import { operation as users } from "@/generated/company/get-api-v1-company-users
 import { operation as employeeCode } from "@/generated/company/get-api-v1-company-users-generate-code";
 import { operation as user } from "@/generated/company/get-api-v1-company-users-publicid";
 import { operation as userAssignments } from "@/generated/company/get-api-v1-company-users-publicid-assignments";
+import { operation as listDayChanges } from "@/generated/company/get-api-v1-company-users-publicid-day-changes";
 import { operation as userEmploymentPeriods } from "@/generated/company/get-api-v1-company-users-publicid-employment-periods";
 import { operation as userRole } from "@/generated/company/get-api-v1-company-users-publicid-role";
 import { operation as userSessions } from "@/generated/company/get-api-v1-company-users-publicid-sessions";
+import { operation as listShiftAssignments } from "@/generated/company/get-api-v1-company-users-publicid-shift-assignments";
 import { operation as updateRole } from "@/generated/company/patch-api-v1-company-roles-publicid";
 import { operation as updateUsers } from "@/generated/company/patch-api-v1-company-users-bulk";
 import { operation as updateUser } from "@/generated/company/patch-api-v1-company-users-publicid";
@@ -23,10 +25,16 @@ import { operation as bulkAssignShift } from "@/generated/company/post-api-v1-co
 import { operation as previewBulkShiftAssignment } from "@/generated/company/post-api-v1-company-shift-assignments-bulk-preview";
 import { operation as createUser } from "@/generated/company/post-api-v1-company-users";
 import { operation as createUsers } from "@/generated/company/post-api-v1-company-users-bulk";
+import { operation as correctDayChange } from "@/generated/company/post-api-v1-company-users-publicid-day-changes-corrections";
+import { operation as previewDayCorrection } from "@/generated/company/post-api-v1-company-users-publicid-day-changes-corrections-preview";
 import { operation as reissueInvitation } from "@/generated/company/post-api-v1-company-users-publicid-invitation";
 import { operation as resetUserPassword } from "@/generated/company/post-api-v1-company-users-publicid-password-reset";
 import { operation as assignUserRole } from "@/generated/company/post-api-v1-company-users-publicid-role";
 import { operation as assignShift } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments";
+import { operation as cancelShiftAssignment } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments-assignmentpublicid-cancel";
+import { operation as previewCancellation } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments-assignmentpublicid-cancel-preview";
+import { operation as correctAssignments } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments-corrections";
+import { operation as previewCorrection } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments-corrections-preview";
 import { operation as previewShiftAssignment } from "@/generated/company/post-api-v1-company-users-publicid-shift-assignments-preview";
 import { operation as replaceRolePermissions } from "@/generated/company/put-api-v1-company-roles-publicid-permissions";
 
@@ -63,4 +71,12 @@ export const companyPeopleOperations = {
   assignShift,
   previewBulkShiftAssignment,
   bulkAssignShift,
+  listShiftAssignments,
+  listDayChanges,
+  previewCancellation,
+  cancelShiftAssignment,
+  previewCorrection,
+  correctAssignments,
+  previewDayCorrection,
+  correctDayChange,
 };

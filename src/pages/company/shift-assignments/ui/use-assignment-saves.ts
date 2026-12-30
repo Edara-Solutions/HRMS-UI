@@ -9,6 +9,12 @@ import {
   assignShiftToMany,
   bulkPreviewRoot,
 } from "../api/assign-shift";
+import {
+  correctionPreviewRoots,
+  type HistoryChange,
+  historyRoots,
+  saveHistoryChange,
+} from "../api/history";
 import { peopleSchedulesRoot } from "../api/people-schedules";
 import type { AssignmentBody } from "../model/assignment";
 import type { BulkSave } from "./assign-many-panel";
@@ -24,20 +30,22 @@ export interface SaveVariables {
 interface Saves {
   onSaved: (saved: SaveVariables) => void;
   onSavedMany: (result: BulkResult) => void;
+  /** A correction or a cancellation from someone's history has been written. */
+  onChanged: (change: HistoryChange) => void;
 }
 
 /** Saving for one person and for many, each sent once, and what is read again afterwards. */
-export function useAssignmentSaves({ onSaved, onSavedMany }: Saves) {
+export function useAssignmentSaves({ onSaved, onSavedMany, onChanged }: Saves) {
   const identity = useCompanyAccess().user?.publicId ?? "";
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
   const readAgain = () =>
     queryClient.invalidateQueries({ queryKey: peopleSchedulesRoot(identity) });
   // Read again before the failure is said: a Shift or a day may be what changed.
-  async function failed(error: unknown, previews: readonly unknown[]) {
+  async function failed(error: unknown, previews: readonly (readonly unknown[])[]) {
     await recover(error);
     await Promise.all(
-      [peopleSchedulesRoot(identity), companyShiftsQuery(identity).queryKey, previews].map(
+      [peopleSchedulesRoot(identity), companyShiftsQuery(identity).queryKey, ...previews].map(
         (queryKey) => queryClient.invalidateQueries({ queryKey }),
       ),
     );
@@ -51,7 +59,7 @@ export function useAssignmentSaves({ onSaved, onSavedMany }: Saves) {
       await readAgain();
       onSaved(variables);
     },
-    onError: (error) => failed(error, assignmentPreviewRoot(identity)),
+    onError: (error) => failed(error, [assignmentPreviewRoot(identity)]),
   });
   const onceOne = useSendOnce(one.mutateAsync);
 
@@ -72,20 +80,40 @@ export function useAssignmentSaves({ onSaved, onSavedMany }: Saves) {
         people: new Map(people.map((person) => [person.publicId, person])),
       });
     },
-    onError: (error) => failed(error, bulkPreviewRoot(identity)),
+    onError: (error) => failed(error, [bulkPreviewRoot(identity)]),
   });
   const onceMany = useSendOnce(many.mutateAsync);
+
+  const change = useMutation({
+    retry: false,
+    mutationFn: saveHistoryChange,
+    // A reason is not kept once its form is gone.
+    gcTime: 0,
+    onSuccess: async (_answer, variables) => {
+      await Promise.all(
+        [peopleSchedulesRoot(identity), ...historyRoots(identity, variables.publicId)].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        ),
+      );
+      onChanged(variables);
+    },
+    onError: (error) => failed(error, correctionPreviewRoots(identity)),
+  });
+  const onceChange = useSendOnce(change.mutateAsync);
 
   return {
     one,
     many,
+    change,
     send: onceOne.send,
     sendMany: onceMany.send,
-    sending: () => onceOne.sending() || onceMany.sending(),
-    saving: one.isPending || many.isPending,
+    sendChange: onceChange.send,
+    sending: () => onceOne.sending() || onceMany.sending() || onceChange.sending(),
+    saving: one.isPending || many.isPending || change.isPending,
     reset() {
       one.reset();
       many.reset();
+      change.reset();
     },
   };
 }

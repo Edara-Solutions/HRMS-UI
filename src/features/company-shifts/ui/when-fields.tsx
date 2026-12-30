@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
-import { DatePicker } from "@/shared/ui/date-picker";
 
 import type { DateProblem, When } from "../model/change-dates";
+import { DateField } from "./date-field";
 import { Problem } from "./problem";
 
 const kinds = ["today", "date", "while"] as const;
@@ -31,8 +30,7 @@ interface WhenFieldsProps {
 /** "When should this start?": today, on a date, or from a first to a last day. */
 export function WhenFields(props: WhenFieldsProps) {
   const { when, today, problems, refused, submitted, onChange, idPrefix, pick, about } = props;
-  const { t } = useTranslation(["organization", "common"]);
-  const locale = usePreferencesStore((state) => state.locale);
+  const { t } = useTranslation("organization");
 
   function message(problem: DateProblem | undefined) {
     if (!problem || (problem.code === "missing" && !submitted)) {
@@ -45,29 +43,15 @@ export function WhenFields(props: WhenFieldsProps) {
     const said = [message(problems[end]), refused[end]].filter((text) => text !== null);
     return (
       <div className="space-y-1">
-        <div className="w-48">
-          <DatePicker
-            id={`${idPrefix}-${end}`}
-            label={t(`shifts.when.${end}`)}
-            locale={locale}
-            numberingSystem="latn"
-            today={today}
-            min={end === "from" ? today : (when.from ?? today)}
-            weekStartsOn={0}
-            messageSpace={false}
-            value={when[end]}
-            onChange={(value) => onChange({ ...when, [end]: value })}
-            text={{
-              description: pick?.[end] ?? t(`shifts.when.${end}Pick`),
-              placeholder: t("shifts.when.choose"),
-              previousMonth: t("common:datePicker.previousMonth"),
-              nextMonth: t("common:datePicker.nextMonth"),
-              clear: t("common:datePicker.clear"),
-              cancel: t("common:datePicker.cancel"),
-              apply: t("common:datePicker.apply"),
-            }}
-          />
-        </div>
+        <DateField
+          id={`${idPrefix}-${end}`}
+          label={t(`shifts.when.${end}`)}
+          description={pick?.[end] ?? t(`shifts.when.${end}Pick`)}
+          today={today}
+          min={end === "from" ? today : (when.from ?? today)}
+          value={when[end]}
+          onChange={(value) => onChange({ ...when, [end]: value })}
+        />
         {said.map((text) => (
           <Problem key={text}>{text}</Problem>
         ))}

@@ -6,13 +6,13 @@ import {
   isOnly,
   NIGHT_HOURS,
   type Period,
+  PeriodFields,
   Problem,
   useShiftWords,
 } from "@/features/company-shifts";
 import { Button } from "@/shared/ui/button";
 
 import { About } from "./about";
-import { PeriodFields } from "./period-fields";
 
 interface HoursFieldsProps {
   /** "Usual hours", or a Rotation's "Day hours" and "Night hours". */

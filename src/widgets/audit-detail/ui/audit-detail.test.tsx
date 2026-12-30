@@ -71,6 +71,19 @@ const followed = {
   cancelledDayChanges: ["2027-04-15"],
 };
 
+const correctedShift = {
+  assignmentPublicId: "3c9a7d10-2222-4b11-8c44-555566667777",
+  new: assigned,
+  replaced: [{ ...assigned, startsOn: "2027-05-01" }],
+};
+const correctedDay = {
+  date: "2027-06-01",
+  dayChangePublicId: "7b0e2a52-7b1d-4a57-9c7b-3f0f3a1c2d4e",
+  replacedPublicId: null,
+  previous: { source: "SHIFT", day: onsiteDay },
+  new: { source: "DAY_CHANGE", day: { kind: "off" } },
+};
+
 /** The rows of the payload as read, one string for each label and its value. */
 function readRows(container: HTMLElement) {
   return [...container.querySelectorAll("[data-audit-renderer] dt")].map(
@@ -261,6 +274,45 @@ describe("AuditDetail", () => {
     const read = container.querySelector("[data-audit-renderer] dl")?.textContent;
     expect(read).not.toContain(i18next.t("audit:chrome.unableToDisplay"));
     expect(read).not.toMatch(/field\.|enum\.|DAY_CHANGE|SHIFT|NONE|\d{4}-\d{2}-\d{2}(?!-)/);
+  });
+
+  /**
+   * @given A correction of a past Shift and of a past day, read by someone who may correct.
+   * @when Each event is read.
+   * @then It is named in words with its reason.
+   */
+  it.each([
+    [
+      "en",
+      "company.shift_assignment.corrected",
+      "Past shift assignments corrected",
+      correctedShift,
+    ],
+    ["ar", "company.shift_assignment.corrected", "صُححت إسنادات ورديات سابقة", correctedShift],
+    ["en", "company.day_change.corrected", "Past day corrected", correctedDay],
+    ["ar", "company.day_change.corrected", "صُحح يوم سابق", correctedDay],
+  ] as const)("reads a correction with its reason (%s %s)", async (locale, key, title, details) => {
+    const { container } = await renderIn(locale, key, { ...details, reason: "Wrong rota canary" });
+
+    expect(i18next.t(`audit:${key}`)).toBe(title);
+    expect(readRows(container)).toContain(`${i18next.t("audit:field.reason")}: Wrong rota canary`);
+    const read = container.querySelector("[data-audit-renderer] dl")?.textContent;
+    expect(read).not.toContain(i18next.t("audit:chrome.unableToDisplay"));
+    expect(read).not.toMatch(/field\.|enum\.|replacedPublicId|Replaced public/);
+  });
+
+  /**
+   * @given A correction whose reason the reader is not sent.
+   * @when It is read.
+   * @then Nothing says there is a reason.
+   */
+  it.each([
+    ["company.shift_assignment.corrected", correctedShift],
+    ["company.day_change.corrected", correctedDay],
+  ] as const)("does not mention a reason that was not sent (%s)", async (key, details) => {
+    const { container } = await renderIn("en", key, { ...details, reason: null });
+
+    expect(container).not.toHaveTextContent("Reason");
   });
 
   /**

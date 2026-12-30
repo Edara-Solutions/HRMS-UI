@@ -32,10 +32,12 @@ interface AssignPanelProps {
   saving: boolean;
   /** The last save, when it failed. */
   failed: SaveAttempt | null;
+  /** Shows the person's history in this panel, for those who may read it. */
+  onHistory?: () => void;
 }
 
 export function AssignPanel(props: AssignPanelProps) {
-  const { person, draft, onChange, onSave, onClose, saving, failed } = props;
+  const { person, draft, onChange, onSave, onClose, saving, failed, onHistory } = props;
   const { t } = useTranslation(["shift-assignments", "organization"]);
   const words = useShiftWords();
   const locale = usePreferencesStore((state) => state.locale);
@@ -163,6 +165,11 @@ export function AssignPanel(props: AssignPanelProps) {
         {!isHiredLater(person) && <span>{t("panel.now")}: </span>}
         <CurrentWork person={person} />
       </div>
+      {onHistory && (
+        <Button intent="action" size="sm" disabled={saving} onClick={onHistory}>
+          {t("history.button")}
+        </Button>
+      )}
       {form()}
     </PanelShell>
   );

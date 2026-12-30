@@ -8,12 +8,16 @@ import {
   type ScheduledPerson,
 } from "../model/assignment";
 import type { RefusedPerson } from "../model/bulk";
+import { type HistoryTask, isTaskChanged } from "../model/history";
 import type { BulkResult } from "./bulk-result-panel";
 import { type SaveVariables, useAssignmentSaves } from "./use-assignment-saves";
 import type { useSelection } from "./use-selection";
 
 /** One person, those ticked, or nobody. */
 type Opened = ScheduledPerson | "many" | null;
+
+/** What was last written from the history, to be said there. */
+type Done = "corrected" | "cancelled";
 
 /** Where the reader was before the form: on the bar of those ticked, or on a person. */
 export type ReturnTo = "bar" | { person: string };
@@ -38,6 +42,8 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
   const [asked, setAsked] = useState<{ next: Opened; given?: AssignDraft } | null>(null);
   const [saved, setSaved] = useState<SaveVariables | null>(null);
   const [result, setResult] = useState<BulkResult | null>(null);
+  /** `null` while the person's panel assigns; their history once it is shown. */
+  const [history, setHistory] = useState<{ task: HistoryTask | null; done?: Done } | null>(null);
   /** Whether the open form was asked for from the bar of those ticked. */
   const fromBar = useRef(false);
 
@@ -54,6 +60,8 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
       // Those it is done with are no longer ticked; those not assigned stay.
       selection.tick([...answer.assigned, ...answer.unchanged], false);
     },
+    onChanged: ({ kind }) =>
+      setHistory({ task: null, done: kind === "cancel" ? "cancelled" : "corrected" }),
   });
 
   const latest = (someone: ScheduledPerson) =>
@@ -61,13 +69,15 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
   const person = opened && opened !== "many" ? latest(opened) : null;
   const many = opened === "many";
   const ticked = [...selection.selected.values()].map(latest);
+  const typed = isTaskChanged(history?.task ?? null);
   const dirty =
     result === null &&
-    (many ? isChanged(draft, null) : person !== null && isChanged(draft, person));
+    (many ? isChanged(draft, null) : person !== null && (isChanged(draft, person) || typed));
 
   function show(next: Opened, given?: AssignDraft) {
     saves.reset();
     setSaved(null);
+    setHistory(null);
     setDraft(given ?? (next && next !== "many" ? draftFor(next) : emptyDraft));
     setAsked(null);
     // Closing a result ends its choice: a tick on someone gone from the list cannot be undone.
@@ -99,6 +109,16 @@ export function useAssignment({ selection, listed, companyToday, onClosed }: Ass
     many,
     ticked,
     dirty,
+    history,
+    showHistory(shown: boolean) {
+      if (!busy()) setHistory(shown ? { task: null } : null);
+    },
+    /** Opens, fills or closes the form inside the history. */
+    setTask(task: HistoryTask | null) {
+      if (busy()) return;
+      saves.change.reset();
+      setHistory({ task });
+    },
     saved,
     result,
     saves,

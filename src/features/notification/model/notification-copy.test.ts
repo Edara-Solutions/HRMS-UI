@@ -48,6 +48,8 @@ const SAMPLE_PARAMS: Record<string, Record<string, unknown>> = {
   "company.day-changed": { date: "2027-06-01" },
   "company.report-day-changed": { date: "2027-06-01" },
   "company.reports-schedules-changed": { date: "2027-06-01", count: 3 },
+  "company.schedule-corrected": { startsOn: "2027-06-01", endsOn: "2027-06-14" },
+  "company.reports-schedules-corrected": { date: "2027-06-01", count: 3 },
 };
 
 function copyFor(
@@ -92,6 +94,25 @@ describe("resolveNotificationCopy", () => {
         expect(copy?.body, `${typeKey} (${locale}) body`).not.toContain("notifications.");
       }
     }
+  });
+
+  /**
+   * @given A correction of past days that also changed every day after them.
+   * @when The employee reads of it.
+   * @then It says from when, with no last day, and one day alone is said once.
+   */
+  it("says a correction with no last day and one of a single day", () => {
+    const startsOn = "2027-06-01";
+
+    expect(copyFor("company.schedule-corrected", "en", { startsOn, endsOn: null })?.body).toBe(
+      "Your schedule from 1 Jun 2027 on was corrected.",
+    );
+    expect(copyFor("company.schedule-corrected", "en", { startsOn, endsOn: startsOn })?.body).toBe(
+      "Your schedule for 1 Jun 2027 was corrected.",
+    );
+    expect(
+      copyFor("company.schedule-corrected", "ar", { startsOn, endsOn: null })?.body,
+    ).not.toContain("{{");
   });
 
   it("interpolates typed params", () => {

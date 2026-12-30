@@ -6,17 +6,39 @@ import { AssignManyPanel } from "./assign-many-panel";
 import { AssignPanel } from "./assign-panel";
 import { LeavePageGuard } from "./assignment-guards";
 import { BulkResultPanel } from "./bulk-result-panel";
+import { HistoryPanel } from "./history-panel";
 import type { useAssignment } from "./use-assignment";
+import { useHistoryRights } from "./use-history-rights";
 
 /** The open form or its result, and the questions asked before a changed one is left. */
 export function AssignmentPanels({ assignment }: { assignment: ReturnType<typeof useAssignment> }) {
   const { t } = useTranslation("shift-assignments");
   const { person, many, ticked, draft, setDraft, result, saves, close } = assignment;
-  const { one, many: bulk, saving } = saves;
+  const { one, many: bulk, change, saving } = saves;
+  const { history, showHistory, setTask } = assignment;
+  const { reads } = useHistoryRights();
 
   return (
     <>
-      {person && (
+      {person && history && (
+        <HistoryPanel
+          key={person.publicId}
+          person={person}
+          task={history.task}
+          done={history.done}
+          onTask={setTask}
+          saving={saving}
+          failed={
+            change.isError && change.variables.publicId === person.publicId
+              ? { change: change.variables, error: change.error }
+              : null
+          }
+          onSave={saves.sendChange}
+          onBack={() => showHistory(false)}
+          onClose={close}
+        />
+      )}
+      {person && !history && (
         <AssignPanel
           key={person.publicId}
           person={person}
@@ -32,6 +54,7 @@ export function AssignmentPanels({ assignment }: { assignment: ReturnType<typeof
             saves.send({ publicId: person.publicId, name: person.name, shift, body })
           }
           onClose={draft.placed ? assignment.putBack : close}
+          onHistory={reads ? () => showHistory(true) : undefined}
         />
       )}
 

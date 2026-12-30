@@ -39,6 +39,8 @@ export {
 } from "./model/shift-week";
 export { MINUTES_PER_DAY, minuteOfDay, span } from "./model/time";
 export { CompanyShiftPicker } from "./ui/company-shift-picker";
+export { DateField } from "./ui/date-field";
+export { PeriodFields } from "./ui/period-fields";
 export { Problem } from "./ui/problem";
 export { AffectedPeople, ClashExplanation, ClashingNames } from "./ui/work-clash";
 export { useClashWords } from "./ui/use-clash-words";

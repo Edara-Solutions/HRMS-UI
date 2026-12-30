@@ -85,6 +85,7 @@ function localizeShiftName(params: Record<string, unknown>, locale: SupportedLoc
 function periodContext(entry: NotificationTypeEntry, params: Record<string, unknown>) {
   if (!entry.periodParams) return {};
   const [first, last] = entry.periodParams;
+  if (params[last] === null) return { context: "open" };
   return typeof params[first] === "string" && params[first] === params[last]
     ? { context: "oneDay" }
     : {};

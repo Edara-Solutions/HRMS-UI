@@ -9,7 +9,8 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 type Assigning =
   | "POST /api/v1/company/users/{publicId}/shift-assignments"
-  | "POST /api/v1/company/shift-assignments/bulk";
+  | "POST /api/v1/company/shift-assignments/bulk"
+  | "POST /api/v1/company/users/{publicId}/shift-assignments/corrections";
 
 /** What stands in place of the form while a Shift cannot be assigned; `null` when it can. */
 function useAssignGate(operation: Assigning) {

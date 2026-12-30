@@ -335,6 +335,24 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     dateParams: ["date"],
     route: null,
   }),
+  catalogEntry("company.schedule-corrected", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    // No last day when every day after the first was changed too.
+    paramsSchema: z.object({ startsOn: z.string(), endsOn: z.string().nullable() }),
+    dateParams: ["startsOn", "endsOn"],
+    periodParams: ["startsOn", "endsOn"],
+    route: null,
+  }),
+  catalogEntry("company.reports-schedules-corrected", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ date: z.string(), count: z.number() }),
+    dateParams: ["date"],
+    route: null,
+  }),
   catalogEntry("company.announcement", {
     importance: "normal",
     tone: "info",

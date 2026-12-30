@@ -100,5 +100,11 @@
   "notifications.company.report-schedule-changed.title": "A report's schedule is changing",
   "notifications.company.report-schedule-changed.body": "The schedule of someone who reports to you changes from {{date}}.",
   "notifications.company.reports-schedules-changed.title": "Your reports' schedules are changing",
-  "notifications.company.reports-schedules-changed.body": "Schedules of people who report to you change from {{date}} ({{count}})."
+  "notifications.company.reports-schedules-changed.body": "Schedules of people who report to you change from {{date}} ({{count}}).",
+  "notifications.company.schedule-corrected.title": "Your past schedule was corrected",
+  "notifications.company.schedule-corrected.body": "Your schedule from {{startsOn}} to {{endsOn}} was corrected.",
+  "notifications.company.schedule-corrected.body_oneDay": "Your schedule for {{startsOn}} was corrected.",
+  "notifications.company.schedule-corrected.body_open": "Your schedule from {{startsOn}} on was corrected.",
+  "notifications.company.reports-schedules-corrected.title": "Your reports' past schedules were corrected",
+  "notifications.company.reports-schedules-corrected.body": "Past schedules of people who report to you were corrected, from {{date}} ({{count}})."
 }
