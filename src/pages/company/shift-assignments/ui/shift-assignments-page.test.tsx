@@ -628,10 +628,13 @@ describe("Assigning one person", () => {
       status: 403,
       body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
     }));
+    const previews = network.count(PREVIEW);
     const next = await choose("Mona Hassan");
     await chooseShift(next, /Night/);
 
     expect(await screen.findByText("Your company workspace is read-only")).toBeInTheDocument();
+    await act(() => new Promise((done) => setTimeout(done, 300)));
+    expect(network.count(PREVIEW)).toBe(previews + 1);
     expect(screen.queryByRole("button", { name: "Assign Shift" })).not.toBeInTheDocument();
     expect(screen.queryByText("Could not check this change. Try again.")).not.toBeInTheDocument();
     expect(network.count("GET /api/v1/company/access-policy")).toBe(0);

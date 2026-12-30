@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
+import { companyAccessPolicyQuery } from "@/shared/api";
 import { useCompanySession } from "@/shared/auth";
 
 import { companySessionFixture } from "../../../../test/audience-fixtures";
@@ -48,12 +49,14 @@ function renderSetup({
   mode = "NORMAL",
   profileStatus = "COMPLETE",
   policyFails = false,
+  queries = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
 }: {
   permissions?: string[];
   steps?: ReturnType<typeof setupStep>[];
   mode?: string;
   profileStatus?: string;
   policyFails?: boolean;
+  queries?: QueryClient;
 } = {}) {
   operationNetwork.install();
   const current = operationNetwork.current;
@@ -85,7 +88,6 @@ function renderSetup({
     },
   }));
   useCompanySession.getState().setSession(companySessionFixture({ permissions }));
-  const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queries}>
       <CompanySetupPage />
@@ -285,9 +287,11 @@ describe("Company setup checklist", () => {
    * @then Starting a step is closed, and says access could not be confirmed.
    */
   it("fails closed with an honest reason when the access mode cannot be read", async () => {
-    const net = renderSetup({ policyFails: true });
+    const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderSetup({ policyFails: true, queries });
     const start = await screen.findByRole("button", { name: "Start Roles" });
-    await waitFor(() => expect(net.count("GET /api/v1/company/access-policy")).toBe(1));
+    const { queryKey } = companyAccessPolicyQuery(companySessionFixture().user.publicId);
+    await waitFor(() => expect(queries.getQueryState(queryKey)?.status).toBe("error"));
     expect(start).toBeDisabled();
     expect(
       screen.getAllByText(
