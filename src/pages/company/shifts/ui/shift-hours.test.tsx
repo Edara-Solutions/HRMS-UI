@@ -1774,3 +1774,110 @@ describe("A change of hours the server will not preview", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("Who a change of hours reaches", () => {
+  const counted = (employeesAffected: number, employees: number, managers: number) => () => {
+    const answer = periodsBody(fromToday);
+    return {
+      ...answer,
+      body: { ...answer.body, employeesAffected, notified: { employees, managers } },
+    };
+  };
+
+  async function previewed(answer: ReturnType<typeof counted>) {
+    const app = await openForm();
+    app.network.on(PREVIEW, answer);
+    typeTime("Usual hours: end", "15:00");
+    return app;
+  }
+
+  /**
+   * @given A change the server says alters the days of 12 people, 11 of them and 2 Managers told.
+   * @when It is previewed.
+   * @then Both are said beside the effect, in the part that is announced.
+   */
+  it("says how many people change and who is told", async () => {
+    await previewed(counted(12, 11, 2));
+
+    await says("Changes the days of 12 people.");
+    expect(happens()).toHaveTextContent("11 people and 2 managers will be notified in the portal.");
+    expect(
+      screen.getByText("Changes the days of 12 people.").closest("[aria-live='polite']"),
+    ).not.toBeNull();
+  });
+
+  /**
+   * @given A change that alters nobody's days.
+   * @when It is previewed.
+   * @then It says so, and says nothing of notifications.
+   */
+  it("says that no one's days change", async () => {
+    await previewed(counted(0, 0, 0));
+
+    await says("No one's days change.");
+    expect(happens()).not.toHaveTextContent("notified");
+  });
+
+  /**
+   * @given A change that alters someone's days with nobody to tell.
+   * @when It is previewed.
+   * @then It says nobody will be notified.
+   */
+  it("says when nobody would be told", async () => {
+    await previewed(counted(1, 0, 0));
+
+    await says("Changes the days of 1 person.");
+    expect(happens()).toHaveTextContent("Nobody will be notified.");
+  });
+
+  /**
+   * @given A change that only a Manager would be told of.
+   * @when It is previewed.
+   * @then Only the Manager is said to be notified.
+   */
+  it("says when only Managers would be told", async () => {
+    await previewed(counted(1, 0, 1));
+
+    await says("1 manager will be notified in the portal.");
+    expect(happens()).not.toHaveTextContent("person will be notified");
+  });
+
+  /**
+   * @given A count shown for one draft.
+   * @when The draft is edited and the new answer is still to come.
+   * @then The old count is gone, and the new one shows when it arrives.
+   */
+  it("never shows the count of another draft", async () => {
+    const { network } = await previewed(counted(12, 11, 2));
+    await says("Changes the days of 12 people.");
+    const next = held<ReturnType<ReturnType<typeof counted>>>();
+    network.on(PREVIEW, () => next.promise);
+
+    typeTime("Usual hours: end", "14:00");
+
+    expect(happens()).not.toHaveTextContent("12 people");
+    await waitFor(() => expect(network.count(PREVIEW)).toBeGreaterThan(2), later);
+    expect(happens()).not.toHaveTextContent("12 people");
+    next.answer(counted(3, 3, 0)());
+    await says("Changes the days of 3 people.");
+    expect(happens()).toHaveTextContent("3 people will be notified in the portal.");
+  });
+
+  /**
+   * @given The Arabic portal, and a change that alters two people's days.
+   * @when It is previewed.
+   * @then The two are said as a figure with the plural noun.
+   */
+  it("says two people in Arabic with the figure", async () => {
+    usePreferencesStore.setState({ locale: "ar" });
+    await i18next.changeLanguage("ar");
+    const app = renderShift();
+    app.network.on(PREVIEW, counted(2, 2, 1));
+    fireEvent.click(await screen.findByRole("button", { name: "تغيير الساعات" }));
+
+    const region = () => screen.getByRole("region", { name: "ماذا سيحدث" });
+
+    await waitFor(() => expect(region()).toHaveTextContent("تتغيّر أيام 2 من الموظفين."), later);
+    expect(region()).toHaveTextContent("سيصل إشعار في البوابة إلى 2 من الموظفين ومدير واحد.");
+  });
+});

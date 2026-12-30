@@ -209,7 +209,13 @@ export function ChangeHoursForm(props: ChangeHoursFormProps) {
       : !answered || preview.isFetching
         ? { kind: "working", retrying }
         : preview.data
-          ? { kind: "known", preview: preview.data.periods, added: change }
+          ? {
+              kind: "known",
+              preview: preview.data.periods,
+              added: change,
+              employeesAffected: preview.data.employeesAffected,
+              notified: preview.data.notified,
+            }
           : { kind: "unknown" };
 
   useEffect(() => {
@@ -333,13 +339,16 @@ export function ChangeHoursForm(props: ChangeHoursFormProps) {
               <h3 id="what-will-happen" className="font-semibold">
                 {t("shifts.will.title")}
               </h3>
-              <WhatWillHappen
-                list={list}
-                effect={effect}
-                repeats={repeats}
-                today={today}
-                onRetry={retry}
-              />
+              {/* Stays while its content changes, so each answer is announced. */}
+              <div aria-live="polite">
+                <WhatWillHappen
+                  list={list}
+                  effect={effect}
+                  repeats={repeats}
+                  today={today}
+                  onRetry={retry}
+                />
+              </div>
               {affected && (
                 <AffectedPeople people={affected} wayOn={t("shifts.clash.wayOn.hours")} />
               )}

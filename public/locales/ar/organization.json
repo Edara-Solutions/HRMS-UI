@@ -683,6 +683,8 @@
   "shifts.will.holidaysOn": "تعمل الوردية في العطلات الرسمية.",
   "shifts.will.holidaysOff": "لن تعمل الوردية في العطلات الرسمية.",
   "shifts.will.nothing": "لا شيء يتغيّر: هذه الساعات سارية بالفعل في هذه التواريخ.",
+  "shifts.will.affected": "تتغيّر أيام {{people}}.",
+  "shifts.will.nobody": "لن تتغيّر أيام أحد.",
   "shifts.will.never": "التغيير المخطّط من {{date}} لن يحدث.",
   "shifts.info.when": "لا تغيّر الساعات الجديدة الماضي أبدًا. الساعات المؤقتة تنتهي من نفسها وتعود الساعات الدائمة.",
   "shifts.rest.title": "الراحة بين الأيام",

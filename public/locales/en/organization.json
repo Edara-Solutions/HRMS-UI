@@ -608,6 +608,8 @@
   "shifts.will.holidaysOn": "The shift works on holidays.",
   "shifts.will.holidaysOff": "The shift no longer works on holidays.",
   "shifts.will.nothing": "Nothing changes: these hours already apply on these dates.",
+  "shifts.will.affected": "Changes the days of {{people}}.",
+  "shifts.will.nobody": "No one's days change.",
   "shifts.will.never": "The change planned from {{date}} will no longer happen.",
   "shifts.info.when": "New hours never change the past. Temporary hours end by themselves and the lasting ones come back.",
   "shifts.rest.title": "rest between days",
