@@ -12,7 +12,12 @@ export interface CopyEntry {
   ticked: boolean;
   /** Set to the Islamic date, which is an estimate until announced. */
   islamic: boolean;
+  /** Who is chosen here instead of the source's coverage. */
+  coverage?: { wholeCompany: boolean; branches: readonly string[] };
 }
+
+/** The Branches that are still there; unknown where they may not be viewed. */
+export type ActiveBranches = ReadonlySet<string> | undefined;
 
 /** The same day and month in another year; 29 February becomes 28 February where there is none. */
 export function sameDay(date: string, year: number) {
@@ -48,16 +53,35 @@ export function draftEntries(previous: readonly Holiday[], year: number): CopyEn
 export const liveBranches = (holiday: Holiday) =>
   holiday.branches.filter((branch) => !branch.deleted);
 
-export const bodyOfEntry = ({ source, startsOn, endsOn }: CopyEntry): HolidayBody => ({
-  name: source.name,
-  secondName: source.secondName,
-  startsOn,
-  endsOn,
-  wholeCompany: source.wholeCompany,
-  ...(source.wholeCompany
-    ? {}
-    : { branchPublicIds: liveBranches(source).map((branch) => branch.publicId) }),
-});
+const isThere = (publicId: string, active: ActiveBranches) => active?.has(publicId) ?? true;
+
+/** The source's Branches that have been deleted, which a copy leaves out. */
+export const goneBranches = (holiday: Holiday, active?: ActiveBranches) =>
+  holiday.branches.filter((branch) => branch.deleted || !isThere(branch.publicId, active));
+
+export function coverageOf({ source, coverage }: CopyEntry, active?: ActiveBranches) {
+  const chosen = coverage ?? {
+    wholeCompany: source.wholeCompany,
+    branches: liveBranches(source).map((branch) => branch.publicId),
+  };
+  return {
+    wholeCompany: chosen.wholeCompany,
+    branches: chosen.wholeCompany ? [] : chosen.branches.filter((id) => isThere(id, active)),
+  };
+}
+
+export function bodyOfEntry(entry: CopyEntry, active?: ActiveBranches): HolidayBody {
+  const { source, startsOn, endsOn } = entry;
+  const { wholeCompany, branches } = coverageOf(entry, active);
+  return {
+    name: source.name,
+    secondName: source.secondName,
+    startsOn,
+    endsOn,
+    wholeCompany,
+    ...(wholeCompany ? {} : { branchPublicIds: branches }),
+  };
+}
 
 const identity = (holiday: Holiday) =>
   JSON.stringify([
@@ -88,15 +112,17 @@ export function alreadyThere(entries: readonly CopyEntry[], stored: readonly Hol
   return found;
 }
 
-export type EntryState = "open" | "have" | "past" | "deleted";
+export type EntryState = "open" | "have" | "past" | "nobody";
 
 export function entryState(
   entry: CopyEntry,
   there: ReadonlySet<string>,
   today: string,
+  active?: ActiveBranches,
 ): EntryState {
   if (there.has(entry.id)) return "have";
-  if (!entry.source.wholeCompany && liveBranches(entry.source).length === 0) return "deleted";
+  const { wholeCompany, branches } = coverageOf(entry, active);
+  if (!wholeCompany && branches.length === 0) return "nobody";
   return entry.startsOn < today ? "past" : "open";
 }
 

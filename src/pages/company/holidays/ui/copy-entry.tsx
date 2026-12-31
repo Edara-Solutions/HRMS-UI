@@ -7,8 +7,17 @@ import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { DatePicker } from "@/shared/ui/date-picker";
 
-import { type CopyEntry, type EntryState, liveBranches, startingOn, stepped } from "../model/copy";
+import {
+  type ActiveBranches,
+  type CopyEntry,
+  coverageOf,
+  type EntryState,
+  goneBranches,
+  startingOn,
+  stepped,
+} from "../model/copy";
 import { weekdayDate } from "../model/format";
+import { type HolidayBranchChoice, WhoFields } from "./who-fields";
 
 /** What looking for the Islamic date found, kept while the entry holds it. */
 export type IslamicDates = readonly string[];
@@ -17,6 +26,9 @@ interface CopyEntryRowProps {
   entry: CopyEntry;
   state: EntryState;
   today: string;
+  /** Null when Branches may not be viewed. */
+  branches: readonly HolidayBranchChoice[] | null;
+  active: ActiveBranches;
   open: boolean;
   /** Translated; why the server refused this entry. */
   fault?: string;
@@ -33,6 +45,8 @@ export function CopyEntryRow({
   entry,
   state,
   today,
+  branches,
+  active,
   open,
   fault,
   islamic,
@@ -47,16 +61,26 @@ export function CopyEntryRow({
   const locale = usePreferencesStore((store) => store.locale);
   const name = entryName(entry.source, locale);
   const year = Number(entry.startsOn.slice(0, 4));
-  const fixed = state === "have" || state === "deleted";
+  const fixed = state === "have";
   const dates =
     entry.startsOn === entry.endsOn
       ? weekdayDate(entry.startsOn, locale)
       : `${weekdayDate(entry.startsOn, locale)} – ${weekdayDate(entry.endsOn, locale)}`;
-  const branches = entry.source.wholeCompany
-    ? ""
-    : liveBranches(entry.source)
-        .map((branch) => entryName(branch, locale))
-        .join(", ");
+  const coverage = coverageOf(entry, active);
+  const chosen = entry.source.branches
+    .concat(
+      (branches ?? [])
+        .filter(
+          (branch) => !entry.source.branches.some((held) => held.publicId === branch.publicId),
+        )
+        .map((branch) => ({ ...branch, deleted: false })),
+    )
+    .filter((branch) => coverage.branches.includes(branch.publicId))
+    .map((branch) => entryName(branch, locale))
+    .join(", ");
+  const gone = goneBranches(entry.source, active)
+    .map((branch) => entryName(branch, locale))
+    .join(", ");
   const [Earlier, Later] =
     i18n.dir() === "rtl" ? [ChevronRight, ChevronLeft] : [ChevronLeft, ChevronRight];
 
@@ -75,6 +99,9 @@ export function CopyEntryRow({
     );
   };
 
+  const first = `${year}-01-01`;
+  const earliest = today > first ? today : first;
+
   const dateField = (field: "startsOn" | "endsOn", label: string) => (
     <div className="space-y-1.5">
       <span className="block text-sm font-medium" aria-hidden="true">
@@ -91,7 +118,7 @@ export function CopyEntryRow({
           });
         }}
         today={today}
-        min={field === "endsOn" && entry.startsOn > today ? entry.startsOn : today}
+        min={field === "endsOn" && entry.startsOn > earliest ? entry.startsOn : earliest}
         max={field === "startsOn" ? `${year}-12-31` : undefined}
         locale={locale}
         numberingSystem="latn"
@@ -140,13 +167,18 @@ export function CopyEntryRow({
         </button>
         <p className="text-xs text-[var(--color-text-muted)]">
           {state === "have" ? t("copy.have") : <span>{dates}</span>}
-          {state !== "have" && branches && ` · ${branches}`}
+          {state !== "have" && chosen && ` · ${chosen}`}
         </p>
         {state === "past" && (
           <p className="text-xs text-[var(--color-text-muted)]">{t("copy.past")}</p>
         )}
-        {state === "deleted" && (
-          <p className="text-xs text-[var(--color-text-muted)]">{t("copy.deleted")}</p>
+        {state !== "have" && gone && (
+          <p className="text-xs text-[var(--color-text-muted)]">
+            {t("copy.gone", { names: gone })}
+          </p>
+        )}
+        {state === "nobody" && (
+          <p className="text-xs text-[var(--color-text-muted)]">{t("copy.nobody")}</p>
         )}
         {entry.islamic && (
           <p className="text-xs text-[var(--color-text-muted)]">{t("copy.estimate")}</p>
@@ -169,6 +201,15 @@ export function CopyEntryRow({
         <fieldset disabled={disabled} className="col-start-2 col-end-4 min-w-0 space-y-3 pt-3">
           {dateField("startsOn", t("field.first"))}
           {dateField("endsOn", t("field.last"))}
+          {!entry.source.wholeCompany && (
+            <WhoFields
+              id={`copy-branches-${entry.id}`}
+              wholeCompany={coverage.wholeCompany}
+              selected={coverage.branches}
+              choices={branches}
+              onChange={(change) => onChange({ ...entry, coverage: { ...coverage, ...change } })}
+            />
+          )}
           {islamic?.length === 0 && (
             <p role="status" className="text-xs">
               {t("copy.noIslamic", { year })}

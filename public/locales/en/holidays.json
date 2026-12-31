@@ -87,7 +87,7 @@
   "copy.from": "Copy from {{year}}",
   "copy.title": "Copy {{from}} to {{to}}",
   "copy.offer": "No holidays in {{year}} yet. Start from the {{total}} of {{from}}, then change what moved.",
-  "copy.note": "Dates are the same day of the year. Untick what you do not need, and change any date here or by dragging it on the calendar.",
+  "copy.note": "Dates are the same day of the year. Untick what you do not need, and change any date here.",
   "copy.islamic": "Use the Islamic date",
   "copy.same": "Use the same date",
   "copy.estimate": "Islamic date, estimated. Confirm it when announced.",
@@ -96,7 +96,6 @@
   "copy.noIslamic": "{{year}} has no such Islamic date, so the date is unchanged.",
   "copy.have": "Already added",
   "copy.past": "Already past. Move it to today or later to add it.",
-  "copy.deleted": "Its Branches were deleted.",
   "copy.save_one": "Add {{count}} holiday",
   "copy.save_other": "Add {{count}} holidays",
   "copy.once": "One notice each.",
@@ -105,5 +104,11 @@
   "copy.limit": "At most {{limit}} holidays can be added at once. Untick some.",
   "copy.done": "Holidays added",
   "copy.refused": "This one was not accepted.",
-  "copy.fix": "Nothing was added. Fix or untick what is marked."
+  "copy.fix": "Nothing was added. Fix or untick what is marked.",
+  "copy.noteDrag": "You can also drag a holiday on the calendar.",
+  "copy.newer": "Someone added holidays to {{year}} since you started. Check the list, then add again.",
+  "copy.nothing": "Nothing was added: they are already there.",
+  "copy.gone": "Left out, deleted: {{names}}.",
+  "copy.nobody": "Choose who has it off to add it.",
+  "error.outsideYear": "The first day is outside the year being filled."
 }

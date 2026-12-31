@@ -76,7 +76,7 @@ describe("copying a year's Holidays", () => {
     );
 
     expect(bodyOfEntry(kept!).branchPublicIds).toEqual(["a"]);
-    expect(entryState(lost!, new Set(), "2027-04-20")).toBe("deleted");
+    expect(entryState(lost!, new Set(), "2027-04-20")).toBe("nobody");
   });
 
   /**

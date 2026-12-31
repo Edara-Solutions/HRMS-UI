@@ -85,7 +85,11 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
   const chosenDay = dayState?.year === year ? dayState.date : null;
   /** What the person asked for while the form holds unsaved typing. */
   const [discarding, setDiscarding] = useState<{ then: () => void } | null>(null);
-  const [success, setSuccess] = useState<"saved" | "cancelled" | "copy.done" | null>(null);
+  const [success, setSuccess] = useState<
+    "saved" | "cancelled" | "copy.done" | "copy.nothing" | null
+  >(null);
+  // Set when a draft is closed, to give the focus back to what starts one.
+  const copyClosed = useRef(false);
   const successRef = useRef<HTMLParagraphElement>(null);
   const openings = useRef(0);
   // What had the focus before the form, to give it back.
@@ -274,6 +278,12 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     return () => document.removeEventListener("keydown", escape);
   }, []);
 
+  useEffect(() => {
+    if (copying || !copyClosed.current) return;
+    copyClosed.current = false;
+    document.querySelector<HTMLElement>("[data-copy]")?.focus();
+  }, [copying]);
+
   if (isCompanyBlocked(error)) throw error;
   if (error instanceof OperationRefusal && [403, 404].includes(error.status)) throw error;
   if (!access.user) return null;
@@ -303,7 +313,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
           {success && t(success)}
         </p>
         {!copying && !emptyYear && copyable.length > 0 && (
-          <Button variant="secondary" onClick={copy}>
+          <Button data-copy variant="secondary" onClick={copy}>
             {t("copy.from", { year: year - 1 })}
           </Button>
         )}
@@ -334,10 +344,13 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
           today={today}
           stored={holidays}
           previous={copyable}
-          onClose={() => setCopyingYear(null)}
-          onAdded={() => {
+          onClose={() => {
+            copyClosed.current = true;
             setCopyingYear(null);
-            setSuccess("copy.done");
+          }}
+          onAdded={(added) => {
+            setCopyingYear(null);
+            setSuccess(added > 0 ? "copy.done" : "copy.nothing");
           }}
         />
       ) : (

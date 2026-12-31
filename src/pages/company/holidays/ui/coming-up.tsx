@@ -31,14 +31,16 @@ export function ComingUp({ year, today, holidays, onOpen, offer }: ComingUpProps
           <p className="text-sm text-[var(--color-text-muted)]">
             {t("copy.offer", { year, from: year - 1, total: offer.total })}
           </p>
-          <Button onClick={offer.onCopy}>{t("copy.from", { year: year - 1 })}</Button>
+          <Button data-copy onClick={offer.onCopy}>
+            {t("copy.from", { year: year - 1 })}
+          </Button>
         </div>
       ) : coming.length === 0 ? (
         <p className="text-sm text-[var(--color-text-muted)]">{t("nextNone", { year })}</p>
       ) : (
         <HolidayRows holidays={coming} onOpen={onOpen} />
       )}
-      <p className="mt-4 hidden text-xs text-[var(--color-text-muted)] md:block">{t("hint")}</p>
+      <p className="mt-4 hidden text-xs text-[var(--color-text-muted)] lg:block">{t("hint")}</p>
       <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)]">
         {(
           [

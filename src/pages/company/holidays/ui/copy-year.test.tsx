@@ -54,7 +54,12 @@ async function renderCopy({ items = [fitr, labour], year = 2028, permissions = a
     const from = /"from":"(\d{4})/.exec(JSON.stringify(input))?.[1] ?? "";
     return {
       status: 200,
-      body: { items: items.filter((item) => item.startsOn.startsWith(from)) },
+      // As the server does, those that touch the year.
+      body: {
+        items: items.filter(
+          (item) => item.startsOn <= `${from}-12-31` && item.endsOn >= `${from}-01-01`,
+        ),
+      },
     };
   });
   network.on("GET /api/v1/company/access-policy", () => ({
@@ -321,5 +326,221 @@ describe("Copying last year's Holidays", () => {
     expect(day("2027-01-07").dataset.draft).toBe("true");
     await press("Cancel");
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  /**
+   * @given A Holiday that runs from one year into the next.
+   * @when It is copied.
+   * @then The one stored does not count as the new year's own.
+   */
+  it("does not take a Holiday crossing the new year for an added one", async () => {
+    await renderCopy({ items: [holiday("f", "New Year", "2027-12-30", "2028-01-02")] });
+
+    await start();
+
+    expect(entry("New Year").queryByText("Already added")).toBeNull();
+    expect(screen.getByRole("button", { name: "Add 1 holiday" })).toBeTruthy();
+  });
+
+  /**
+   * @given A draft on the first days of the year.
+   * @when It is dragged back by its last day, and its first day is picked.
+   * @then It cannot start in the year before.
+   */
+  it("keeps a draft's first day in the year", async () => {
+    await renderCopy({ items: [holiday("3", "Opening", "2027-01-01", "2027-01-03")] });
+    await start();
+
+    fireEvent(day("2028-01-03"), new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    document.elementFromPoint = () => day("2028-01-01");
+    fireEvent.pointerMove(document);
+    fireEvent.pointerUp(document);
+    expect(day("2028-01-01").dataset.draft).toBe("true");
+
+    // The press on its band has opened the row.
+    await act(async () => {
+      fireEvent.click(document.querySelector('[id^="copy-startsOn-"]')!);
+    });
+    await press("Previous month");
+
+    const grid = within(screen.getByRole("grid"));
+    expect(grid.getByText("31").closest("button")!.disabled).toBe(true);
+  });
+
+  /**
+   * @given A server that refuses an entry as outside the year.
+   * @when The draft is previewed.
+   * @then The entry says so.
+   */
+  it("says when an entry is outside the year", async () => {
+    const network = await renderCopy();
+    network.on("POST /api/v1/company/holidays/bulk/preview", () => ({
+      status: 422,
+      body: problemBody(422, {
+        invalidParams: ["/holidays/1/startsOn"],
+        entries: [{ index: 1, code: "HOLIDAY_OUTSIDE_YEAR", detail: "no" }],
+      }),
+    }));
+    await start();
+
+    expect(
+      await entry("Labour Day").findByText("The first day is outside the year being filled."),
+    ).toBeTruthy();
+  });
+
+  /**
+   * @given A draft band.
+   * @when It is pressed and then let go.
+   * @then Its row is scrolled to only on the release.
+   */
+  it("scrolls to a pressed draft's row only once it is let go", async () => {
+    await renderCopy();
+    await start();
+    const scrolled: string[] = [];
+    Element.prototype.scrollIntoView = function () {
+      scrolled.push(this.id);
+    };
+
+    fireEvent(day("2028-05-01"), new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    expect(scrolled).toEqual([]);
+    fireEvent.pointerUp(document);
+
+    expect(scrolled).toEqual([`copy-entry-${labour.publicId}`]);
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  /**
+   * @given A draft, and a Holiday someone else adds to the new year meanwhile.
+   * @when The draft is added.
+   * @then Nothing is sent and the newcomer is shown, and adding again goes through.
+   */
+  it("stops to show what someone else has added", async () => {
+    const items = [fitr, labour];
+    const network = await renderCopy({ items });
+    network.on("POST /api/v1/company/holidays/bulk", () => ({
+      status: 200,
+      body: { added: 1, alreadyThere: 0, items: [] },
+    }));
+    await start();
+    items.push(holiday("4", "Labour Day", "2028-05-01"));
+
+    await press("Add 2 holidays");
+
+    await screen.findByText(/added holidays to 2028 since you started/);
+    expect(entry("Labour Day").getByText("Already added")).toBeTruthy();
+    expect(bodies(network, "POST /api/v1/company/holidays/bulk")).toHaveLength(0);
+    await press("Add 1 holiday");
+    await screen.findByText("Holidays added");
+  });
+
+  /**
+   * @given A server that finds every entry already there.
+   * @when The draft is added.
+   * @then The page does not say that any were added.
+   */
+  it("does not claim to add what was already there", async () => {
+    const network = await renderCopy();
+    network.on("POST /api/v1/company/holidays/bulk", () => ({
+      status: 200,
+      body: { added: 0, alreadyThere: 2, items: [] },
+    }));
+    await start();
+
+    await press("Add 2 holidays");
+
+    await screen.findByText("Nothing was added: they are already there.");
+    expect(screen.queryByText("Holidays added")).toBeNull();
+  });
+
+  /**
+   * @given Holidays of Branches, some or all of them deleted since.
+   * @when They are drafted and the one left with none is given to the whole Company.
+   * @then The deleted ones are named and the Holiday can be added.
+   */
+  it("names deleted Branches and lets another coverage be chosen", async () => {
+    const place = (publicId: string, name: string, deleted: boolean) => ({
+      publicId: `${publicId}0d67fb0-9562-4d94-a6d4-dce8e3ac17b6`,
+      name,
+      nameLanguage: "en" as const,
+      secondName: null,
+      deleted,
+    });
+    const giza = place("1", "Giza", true);
+    await renderCopy({
+      items: [
+        {
+          ...holiday("5", "Some", "2027-07-01"),
+          wholeCompany: false,
+          branches: [place("2", "Cairo", false), giza],
+        },
+        { ...holiday("6", "Gone", "2027-07-26"), wholeCompany: false, branches: [giza] },
+      ],
+    });
+    await start();
+
+    expect(entry("Some").getByText("Left out, deleted: Giza.")).toBeTruthy();
+    await press("Gone");
+    await press("Whole Company");
+
+    expect(screen.getByRole("button", { name: "Add 2 holidays" })).toBeTruthy();
+  });
+
+  /**
+   * @given A draft band reached by keyboard, and a draft then closed.
+   * @when Enter is pressed on the band, and Cancel afterwards.
+   * @then The focus goes to its row, and back to what started the copy.
+   */
+  it("moves the focus to the row and back", async () => {
+    await renderCopy();
+    await start();
+
+    await act(async () => {
+      fireEvent.click(day("2028-05-01"));
+    });
+    expect(document.activeElement?.textContent).toBe("Labour Day");
+    await press("Cancel");
+
+    expect(document.activeElement?.textContent).toBe("Copy from 2027");
+  });
+
+  /**
+   * @given A Branch Holiday whose Branch is deleted while its draft is open.
+   * @when Adding is refused.
+   * @then The deleted Branch is named and another coverage can be chosen.
+   */
+  it("offers a choice when a Branch is refused later", async () => {
+    const cairo = {
+      publicId: "20d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "Cairo",
+      nameLanguage: "en" as const,
+      secondName: null,
+      deleted: false,
+    };
+    const at = "2026-09-20T09:00:00.000Z";
+    const { deleted: _, ...branch } = cairo;
+    const listed = [{ ...branch, createdAt: at, updatedAt: at }];
+    const network = await renderCopy({
+      items: [{ ...holiday("7", "Local", "2027-07-01"), wholeCompany: false, branches: [cairo] }],
+      permissions: [...all, "company-branches:read"],
+    });
+    network.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: listed } }));
+    network.on("POST /api/v1/company/holidays/bulk", () => ({
+      status: 422,
+      body: problemBody(422, {
+        invalidParams: ["/holidays/0/branchPublicIds"],
+        entries: [{ index: 0, detail: "no" }],
+      }),
+    }));
+    await start();
+    listed.length = 0;
+
+    await press("Add 1 holiday");
+
+    await entry("Local").findByText("Left out, deleted: Cairo.");
+    await press("Local");
+    await press("Whole Company");
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Add 1 holiday" }).disabled).toBe(
+      false,
+    );
   });
 });

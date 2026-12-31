@@ -8,6 +8,7 @@ import {
   companyOrganizationOperations,
   companyQueryKey,
   OperationRefusal,
+  useCompanyAccess,
   useCompanyMutationRecovery,
   useRecordRefusal,
 } from "@/shared/api";
@@ -16,16 +17,23 @@ import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { LeaveGuard } from "@/shared/ui/leave-guard";
 
-import { addHolidays, bulkPreviewQuery, type Holiday, type HolidayBulk } from "../api/holidays";
+import {
+  addHolidays,
+  bulkPreviewQuery,
+  type Holiday,
+  holidayBranchesQuery,
+  type HolidayBulk,
+  holidaysQuery,
+} from "../api/holidays";
 import { holidaysOn, movedRange } from "../model/calendar";
 import {
   alreadyThere,
   bodyOfEntry,
   BULK_LIMIT,
   type CopyEntry,
+  coverageOf,
   draftEntries,
   entryState,
-  liveBranches,
   sameDay,
   startingOn,
 } from "../model/copy";
@@ -48,13 +56,15 @@ interface CopyYearProps {
   /** Last year's, not cancelled. */
   previous: readonly Holiday[];
   onClose: () => void;
-  onAdded: () => void;
+  onAdded: (added: number) => void;
 }
 
 /** The entries sent, so that a refusal by position can be put back on them. */
 interface Sent {
   body: HolidayBulk;
   ids: readonly string[];
+  /** The holidays of the year as they were shown. */
+  known: ReadonlySet<string>;
 }
 
 /** The entry's refusal by the position it was sent at. */
@@ -93,17 +103,47 @@ export function CopyYear({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const failureRef = useRef<HTMLParagraphElement>(null);
 
-  const there = alreadyThere(initial, stored);
-  const states = new Map(entries.map((entry) => [entry.id, entryState(entry, there, today)]));
+  const access = useCompanyAccess();
+  const readBranches = access.availability("GET /api/v1/company/branches").state === "enabled";
+  const { data: branchList } = useQuery({
+    ...holidayBranchesQuery(identity),
+    enabled: readBranches && previous.some((holiday) => !holiday.wholeCompany),
+  });
+  const branches = readBranches ? (branchList?.items ?? []) : null;
+  const active = branchList && new Set(branchList.items.map((branch) => branch.publicId));
+
+  // A holiday that runs in from the year before is not the new year's own.
+  const inYear = (holiday: Holiday) => holiday.startsOn.startsWith(`${year}-`);
+  const own = stored.filter(inYear);
+  const there = alreadyThere(initial, own);
+  const states = new Map(
+    entries.map((entry) => [entry.id, entryState(entry, there, today, active)]),
+  );
   const included = entries.filter((entry) => entry.ticked && states.get(entry.id) === "open");
   const ids = included.map((entry) => entry.id);
-  const body = { year, holidays: included.map(bodyOfEntry) };
+  const body = { year, holidays: included.map((entry) => bodyOfEntry(entry, active)) };
   const sendable = included.length > 0 && included.length <= BULK_LIMIT;
 
   const mutation = useMutation({
-    mutationFn: ({ body: sent }: Sent) => addHolidays(sent),
-    onSuccess: onAdded,
-    onError: (error) => recover(error),
+    // The year is read again first, as someone else may have added to it since.
+    mutationFn: async ({ body: sent, known }: Sent) => {
+      const { items } = await queryClient.fetchQuery({
+        ...holidaysQuery(identity, year),
+        staleTime: 0,
+      });
+      if (items.some((holiday) => inYear(holiday) && !known.has(holiday.publicId))) return "newer";
+      return addHolidays(sent);
+    },
+    onSuccess: (result) => {
+      if (result !== "newer") onAdded(result.added);
+    },
+    onError: async (error) => {
+      // A refused Branch has gone, so the list of them is read again.
+      await queryClient.invalidateQueries({
+        queryKey: holidayBranchesQuery(identity).queryKey,
+      });
+      return recover(error);
+    },
     onSettled: () =>
       queryClient.invalidateQueries({
         queryKey: companyQueryKey(identity, companyOrganizationOperations.holidays),
@@ -111,6 +151,9 @@ export function CopyYear({
   });
   const { send, sending } = useSendOnce(mutation.mutateAsync);
   const saving = mutation.isPending;
+  const newer = mutation.data === "newer";
+  const added = mutation.data !== undefined && !newer;
+  const newerRef = useRef<HTMLParagraphElement>(null);
 
   const asked = sendable ? JSON.stringify(body) : "";
   const settled = useDebouncedValue(asked, PREVIEW_DELAY);
@@ -131,6 +174,9 @@ export function CopyYear({
   useEffect(() => {
     if (failure) failureRef.current?.focus();
   }, [failure]);
+  useEffect(() => {
+    if (newer) newerRef.current?.focus();
+  }, [newer]);
 
   function change(next: CopyEntry) {
     setTouched(true);
@@ -145,10 +191,8 @@ export function CopyYear({
     if (first) change({ ...startingOn(entry, first), islamic: true });
   }
 
-  function show(id: string) {
-    setOpen(id);
+  const scrollTo = (id: string) =>
     document.getElementById(`copy-entry-${id}`)?.scrollIntoView?.({ block: "nearest" });
-  }
 
   const drawn: CalendarHoliday[] = entries
     .filter((entry) => {
@@ -160,7 +204,10 @@ export function CopyYear({
       publicId: `${DRAFT}${entry.id}`,
       startsOn: entry.startsOn,
       endsOn: entry.endsOn,
-      branches: liveBranches(entry.source),
+      wholeCompany: coverageOf(entry, active).wholeCompany,
+      branches: entry.source.branches.filter((branch) =>
+        coverageOf(entry, active).branches.includes(branch.publicId),
+      ),
       canChange: true,
       canCancel: true,
       draft: true,
@@ -174,11 +221,13 @@ export function CopyYear({
 
   const { drag, start } = useDayDrag<{ held: string; before: CopyEntry }>({
     move({ held, before }, date) {
-      const { startsOn } = movedRange(before, held, date, today);
+      const first = `${year}-01-01`;
+      const { startsOn } = movedRange(before, held, date, today > first ? today : first);
       const last = `${year}-12-31`;
       change({ ...startingOn(before, startsOn > last ? last : startsOn), islamic: false });
     },
-    release() {},
+    // Scrolled only now: a page that moves under a held mouse moves the holiday with it.
+    release: ({ before }) => scrollTo(before.id),
     giveUp: ({ before }) => change(before),
   });
 
@@ -221,7 +270,7 @@ export function CopyYear({
       <aside className="min-w-0 lg:order-last lg:border-s lg:border-[var(--color-border)] lg:ps-6">
         <section aria-labelledby="copy-title" className="space-y-3">
           <LeaveGuard
-            unsaved={() => touched && !mutation.isSuccess}
+            unsaved={() => touched && !added}
             saving={saving}
             words={{
               title: t("leave.title"),
@@ -241,7 +290,15 @@ export function CopyYear({
           >
             {t("copy.title", { from: year - 1, to: year })}
           </h2>
-          <p className="text-sm text-[var(--color-text-muted)]">{t("copy.note")}</p>
+          <p className="text-sm text-[var(--color-text-muted)]">
+            {t("copy.note")}
+            <span className="hidden lg:inline"> {t("copy.noteDrag")}</span>
+          </p>
+          {newer && (
+            <p ref={newerRef} role="status" tabIndex={-1} className="text-sm">
+              {t("copy.newer", { year })}
+            </p>
+          )}
           <ul className="divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
             {entries.map((entry) => {
               const fault = faults.get(entry.id);
@@ -251,6 +308,8 @@ export function CopyYear({
                   entry={entry}
                   state={states.get(entry.id) ?? "open"}
                   today={today}
+                  branches={branches}
+                  active={active}
                   open={open === entry.id}
                   fault={fault && t(fault)}
                   islamic={islamic.get(entry.id)}
@@ -296,7 +355,8 @@ export function CopyYear({
               isLoading={saving}
               disabled={!sendable}
               onClick={() => {
-                if (!sending()) send({ body, ids });
+                if (!sending())
+                  send({ body, ids, known: new Set(own.map((holiday) => holiday.publicId)) });
               }}
             >
               {t("copy.save", { count: included.length })}
@@ -316,13 +376,17 @@ export function CopyYear({
         dragging={drag !== null}
         onChoose={(date) => {
           const entry = draftOn(date);
-          if (entry) show(entry.id);
+          if (!entry) return;
+          setOpen(entry.id);
+          scrollTo(entry.id);
+          document.getElementById(`copy-name-${entry.id}`)?.focus({ preventScroll: true });
         }}
         onPress={(date) => {
           const entry = draftOn(date);
           if (!entry) return;
-          show(entry.id);
+          setOpen(entry.id);
           if (!isStacked() && !saving) start({ held: date, before: entry });
+          else scrollTo(entry.id);
         }}
       />
       <ConfirmDialog
