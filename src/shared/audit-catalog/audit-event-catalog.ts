@@ -296,6 +296,16 @@ export const auditEventCatalog: readonly AuditEventMetadata[] = [
     audience: "COMPANY",
   },
   {
+    eventType: "company.holiday.corrected",
+    description: "A past Holiday was added, changed or removed, with the reason.",
+    lifecycle: "ACTIVE",
+    outcomePolicy: "SUCCESS_ONLY",
+    personalData: "none",
+    actors: ["USER"],
+    scope: "COMPANY",
+    audience: "COMPANY",
+  },
+  {
     eventType: "company.holiday.created",
     description: "A Holiday was added.",
     lifecycle: "ACTIVE",

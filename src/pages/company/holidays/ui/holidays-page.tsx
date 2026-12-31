@@ -13,6 +13,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import { type Holiday, holidayBranchesQuery, holidaysQuery } from "../api/holidays";
 import { type DateRange, holidaysOn, movedRange, pickedRange } from "../model/calendar";
+import { unlistedRecords } from "../model/history";
 import { draftOf, type HolidayDraft, isUnsaved, newDraft } from "../model/holiday-form";
 import { ComingUp } from "./coming-up";
 import { CopyYear } from "./copy-year";
@@ -61,6 +62,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     enabled: Boolean(identity),
   });
   const holidays = data?.items ?? NO_HOLIDAYS;
+  const earlier = data?.earlier ?? NO_HOLIDAYS;
   const bulk = access.availability("POST /api/v1/company/holidays/bulk");
   // A past year takes no new holidays.
   const copiesInto = bulk.state === "enabled" && year >= Number(today.slice(0, 4));
@@ -86,7 +88,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
   /** What the person asked for while the form holds unsaved typing. */
   const [discarding, setDiscarding] = useState<{ then: () => void } | null>(null);
   const [success, setSuccess] = useState<
-    "saved" | "cancelled" | "copy.done" | "copy.nothing" | null
+    "saved" | "cancelled" | "correction.saved" | "removed" | "copy.done" | "copy.nothing" | null
   >(null);
   // Set when a draft is closed, to give the focus back to what starts one.
   const copyClosed = useRef(false);
@@ -104,7 +106,9 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     enabled: Boolean(identity) && readBranches && editor !== null,
   });
 
+  const corrections = access.availability("POST /api/v1/company/holidays/corrections");
   const allowed = {
+    correct: corrections.state === "enabled" && update.state === "enabled",
     create: create.state === "enabled",
     change: update.state === "enabled",
     cancel: cancel.state === "enabled",
@@ -191,13 +195,16 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       : null;
 
   const at = (date: string) => holidaysOn(displayed, date);
+  // A day before today takes a correction; with it, days may be picked from any day.
+  const floor = allowed.correct ? "" : today;
+  const adds = (date: string) => (date < today ? allowed.correct : allowed.create);
 
   const { drag, start: setDrag } = useDayDrag<Drag>({
     move(dragged, date) {
       change(
         dragged.moving
-          ? movedRange(dragged.moving, dragged.held, date, today)
-          : pickedRange(dragged.held, date, today),
+          ? movedRange(dragged.moving, dragged.held, date, floor)
+          : pickedRange(dragged.held, date, floor),
       );
     },
     release(dragged, moved) {
@@ -225,7 +232,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       unlessUnsaved(() => show(holidays.find((h) => h.publicId === holiday.publicId) ?? holiday));
       return;
     }
-    if (date < today || !allowed.create) return;
+    if (!adds(date)) return;
     const range = { startsOn: date, endsOn: date };
     if (editor && editor.publicId === null) change(range);
     else unlessUnsaved(() => show(null, range));
@@ -253,12 +260,13 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       const stored = holidays.find((h) => h.publicId === holiday.publicId) ?? holiday;
       if (!mine) show(stored);
       // Where the form opens above the calendar, the page moves under a held mouse.
-      if (!isStacked() && allowed.change && stored.canChange && stored.startsOn >= today)
-        setDrag({ held: date, moving: holiday, before, shared });
+      const movable =
+        allowed.correct || (allowed.change && stored.canChange && stored.startsOn >= today);
+      if (!isStacked() && movable) setDrag({ held: date, moving: holiday, before, shared });
       else if (shared) choose(date);
       return;
     }
-    if (date < today || !allowed.create) return;
+    if (!adds(date)) return;
     const range = { startsOn: date, endsOn: date };
     if (editor && editor.publicId === null) change(range);
     else show(null, range);
@@ -317,9 +325,9 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
             {t("copy.from", { year: year - 1 })}
           </Button>
         )}
-        {!copying && create.state !== "hidden" && !(isError && !data) && (
+        {!copying && (create.state !== "hidden" || allowed.correct) && !(isError && !data) && (
           <Button
-            disabled={!allowed.create || !data}
+            disabled={!(allowed.create || allowed.correct) || !data}
             leadingIcon={<Plus aria-hidden="true" size={15} />}
             onClick={() => unlessUnsaved(() => show(null))}
           >
@@ -371,6 +379,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
                 publicId={editor.publicId}
                 seen={editor.seen}
                 current={current}
+                earlier={earlier}
                 draft={editor.draft}
                 opened={editor.opened}
                 branches={readBranches ? (branches?.items ?? []) : null}
@@ -381,12 +390,23 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
                 }
                 onClose={() => unlessUnsaved(close)}
                 onSaved={(command) => {
-                  setSuccess(command.kind === "cancel" ? "cancelled" : "saved");
+                  const body = command.kind === "correct" ? command.body.holiday : undefined;
+                  setSuccess(
+                    command.kind === "cancel"
+                      ? "cancelled"
+                      : command.kind !== "correct"
+                        ? "saved"
+                        : body
+                          ? "correction.saved"
+                          : "removed",
+                  );
                   // A form opened while this one was saving stays.
                   if (openings.current !== editor.key) return;
                   close();
-                  if (command.kind === "cancel") return;
-                  const { startsOn, endsOn } = command.body;
+                  const stored =
+                    command.kind === "add" || command.kind === "change" ? command.body : body;
+                  if (!stored) return;
+                  const { startsOn, endsOn } = stored;
                   if (endsOn < `${year}-01-01` || startsOn > `${year}-12-31`)
                     onYearChange(Number(startsOn.slice(0, 4)), true);
                 }}
@@ -401,6 +421,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
               />
             ) : (
               <ComingUp
+                identity={identity}
                 offer={
                   emptyYear && copyable.length > 0
                     ? { total: copyable.length, onCopy: copy }
@@ -409,6 +430,8 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
                 year={year}
                 today={today}
                 holidays={holidays}
+                removed={unlistedRecords(holidays, earlier)}
+                earlier={earlier}
                 onOpen={(holiday) => show(holiday)}
               />
             )}

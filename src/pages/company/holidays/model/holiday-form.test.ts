@@ -1,6 +1,14 @@
 import { describe, expect, it } from "bun:test";
 
-import { bodyOf, draftOf, isSameDraft, newDraft, problemsOf } from "./holiday-form";
+import {
+  bodyOf,
+  draftOf,
+  isCorrection,
+  isSameDraft,
+  isUnsaved,
+  newDraft,
+  problemsOf,
+} from "./holiday-form";
 
 const stored = {
   name: "Eid al-Adha",
@@ -103,5 +111,38 @@ describe("Holiday form values", () => {
       true,
     );
     expect(isSameDraft({ ...opened, endsOn: "2027-05-20" }, opened)).toBe(false);
+  });
+
+  /**
+   * @given Drafts of new, coming, running and past Holidays.
+   * @when Each is checked for whether saving it changes a day before today.
+   * @then Only those that do are corrections.
+   */
+  it("tells a correction from an ordinary change", () => {
+    const coming = draftOf(stored);
+    const running = { ...coming, startsOn: "2027-04-19", endsOn: "2027-04-21" };
+    const past = { ...coming, startsOn: "2027-01-10", endsOn: "2027-01-11" };
+
+    expect(isCorrection({ ...newDraft(), startsOn: "2027-04-20" }, null, today)).toBe(false);
+    expect(isCorrection({ ...newDraft(), startsOn: "2027-04-19" }, null, today)).toBe(true);
+    expect(isCorrection({ ...coming, startsOn: "2027-05-01" }, coming, today)).toBe(false);
+    expect(isCorrection({ ...coming, startsOn: "2027-04-01" }, coming, today)).toBe(true);
+    expect(isCorrection({ ...running, endsOn: "2027-04-25" }, running, today)).toBe(false);
+    expect(isCorrection({ ...running, endsOn: "2027-04-19" }, running, today)).toBe(true);
+    expect(isCorrection({ ...running, name: "Feast" }, running, today)).toBe(true);
+    expect(isCorrection(running, running, today)).toBe(false);
+    expect(isCorrection(past, past, today)).toBe(true);
+  });
+
+  /**
+   * @given A draft in the past, by someone who may correct.
+   * @when It is checked, and a reason alone is typed on a stored Holiday.
+   * @then The past dates are no problem and the reason counts as unsaved.
+   */
+  it("allows past days to those who correct", () => {
+    const past = { ...draftOf(stored), startsOn: "2027-01-10", endsOn: "2027-01-11" };
+
+    expect(problemsOf(past, today, false, true)).toEqual({});
+    expect(isUnsaved({ ...past, reason: "Wrong day" }, past)).toBe(true);
   });
 });

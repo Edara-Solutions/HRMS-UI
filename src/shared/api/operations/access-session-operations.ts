@@ -27,7 +27,16 @@ export const accessRequestOperations = {
   rejectRequest,
 };
 
-export const delegatedCompanyOperations = {
+// Written out, as the audit trail's type is too long for the compiler to print on its own.
+interface DelegatedCompanyOperations {
+  diagnosticTypes: typeof diagnosticTypes;
+  diagnosticPreview: typeof diagnosticPreview;
+  diagnosticSend: typeof diagnosticSend;
+  diagnosticResult: typeof diagnosticResult;
+  auditTrail: typeof auditTrail;
+}
+
+export const delegatedCompanyOperations: DelegatedCompanyOperations = {
   diagnosticTypes,
   diagnosticPreview,
   diagnosticSend,

@@ -41,6 +41,29 @@ export const responseSchemas = {
       cancelled: z.boolean(),
       canChange: z.boolean(),
       canCancel: z.boolean(),
+      addedByCorrection: z
+        .union([
+          z
+            .object({
+              at: z.string().datetime({ offset: true }),
+              reason: z.union([z.string(), z.null()]).optional(),
+            })
+            .strict(),
+          z.null(),
+        ])
+        .optional(),
+      corrected: z
+        .union([
+          z
+            .object({
+              at: z.string().datetime({ offset: true }),
+              reason: z.union([z.string(), z.null()]).optional(),
+              replacedByPublicId: z.union([z.string().uuid(), z.null()]),
+            })
+            .strict(),
+          z.null(),
+        ])
+        .optional(),
     })
     .strict(),
   "400": z.object({
@@ -216,6 +239,9 @@ export const responseSchemas = {
           z.literal("HOLIDAY_OVER"),
           z.literal("HOLIDAY_CANCELLED"),
           z.literal("HOLIDAY_OUTSIDE_YEAR"),
+          z.literal("HOLIDAY_NOT_PAST"),
+          z.literal("HOLIDAY_NOT_STARTED"),
+          z.literal("HOLIDAY_CORRECTED"),
         ])
         .optional(),
     })
@@ -253,6 +279,9 @@ export const responseSchemas = {
           z.literal("HOLIDAY_OVER"),
           z.literal("HOLIDAY_CANCELLED"),
           z.literal("HOLIDAY_OUTSIDE_YEAR"),
+          z.literal("HOLIDAY_NOT_PAST"),
+          z.literal("HOLIDAY_NOT_STARTED"),
+          z.literal("HOLIDAY_CORRECTED"),
         ])
         .optional(),
     })

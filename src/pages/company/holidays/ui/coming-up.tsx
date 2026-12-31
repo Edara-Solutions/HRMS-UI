@@ -5,20 +5,35 @@ import { Button } from "@/shared/ui/button";
 
 import type { Holiday } from "../api/holidays";
 import { comingHolidays } from "../model/calendar";
+import { RemovedHolidays } from "./correction-history";
 import { HolidayRows } from "./holiday-rows";
 
 interface ComingUpProps {
+  identity: string;
   year: number;
   today: string;
   holidays: readonly Holiday[];
   onOpen: (holiday: Holiday) => void;
+  /** Those corrections took out of the year. */
+  removed: readonly Holiday[];
+  /** All the records corrections replaced, for what led to those. */
+  earlier: readonly Holiday[];
   /** Copying last year's, offered while this one is empty. */
   offer?: { total: number; onCopy: () => void };
 }
 
 const COMING_SHOWN = 6;
 
-export function ComingUp({ year, today, holidays, onOpen, offer }: ComingUpProps) {
+export function ComingUp({
+  identity,
+  year,
+  today,
+  holidays,
+  removed,
+  earlier,
+  onOpen,
+  offer,
+}: ComingUpProps) {
   const { t } = useTranslation("holidays");
   const coming = comingHolidays(holidays, today).slice(0, COMING_SHOWN);
   return (
@@ -55,6 +70,11 @@ export function ComingUp({ year, today, holidays, onOpen, offer }: ComingUpProps
           </li>
         ))}
       </ul>
+      {removed.length > 0 && (
+        <div className="mt-4">
+          <RemovedHolidays identity={identity} year={year} records={removed} earlier={earlier} />
+        </div>
+      )}
     </section>
   );
 }

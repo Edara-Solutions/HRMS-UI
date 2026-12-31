@@ -47,7 +47,12 @@ const stored = [
 ];
 
 /** Every request the page makes is answered here; any other one fails the test. */
-async function signedIn(page: Page, locale: "en" | "ar", path = "/company/holidays") {
+async function signedIn(
+  page: Page,
+  locale: "en" | "ar",
+  path = "/company/holidays",
+  { permissions = [] as string[], items = stored as readonly object[] } = {},
+) {
   const sent: unknown[] = [];
   const session = companySessionFixture({
     permissions: [
@@ -57,6 +62,7 @@ async function signedIn(page: Page, locale: "en" | "ar", path = "/company/holida
       "company-holidays:update",
       "company-holidays:delete",
       "company-branches:read",
+      ...permissions,
     ],
   });
   await page.clock.setFixedTime(new Date("2027-04-20T09:00:00Z"));
@@ -92,7 +98,8 @@ async function signedIn(page: Page, locale: "en" | "ar", path = "/company/holida
       return json(route, { mode: "NORMAL", reason: null, effectiveUntil: null });
     if (call === "GET /company/holidays") {
       const year = new URL(request.url()).searchParams.get("from")!.slice(0, 4);
-      return json(route, { items: stored.filter((holiday) => holiday.startsOn.startsWith(year)) });
+      const held = items as typeof stored;
+      return json(route, { items: held.filter((holiday) => holiday.startsOn.startsWith(year)) });
     }
     if (call === "POST /company/holidays/bulk/preview")
       return json(route, { added: 3, alreadyThere: 0, notified: 248 });
@@ -104,6 +111,12 @@ async function signedIn(page: Page, locale: "en" | "ar", path = "/company/holida
       const { deleted: _, ...item } = branch;
       const at = "2026-09-20T09:00:00.000Z";
       return json(route, { items: [{ ...item, createdAt: at, updatedAt: at }] });
+    }
+    if (call === "POST /company/holidays/corrections/preview")
+      return json(route, { notified: { employees: 3, managers: 1 } });
+    if (call === "POST /company/holidays/corrections") {
+      sent.push(request.postDataJSON());
+      return json(route, eid);
     }
     if (request.method() === "POST" && path.endsWith("/preview"))
       return json(route, { notified: 248 });
@@ -393,4 +406,94 @@ test("shows the draft list first on a phone", async ({ page }, info) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+});
+
+const christmas = stored[2]!;
+const corrections = [
+  stored[0]!,
+  {
+    ...christmas,
+    addedByCorrection: { at: "2027-02-01T09:00:00.000Z", reason: "Entered a day early" },
+    corrected: null,
+  },
+  {
+    ...christmas,
+    publicId: "e0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+    startsOn: "2027-01-06",
+    endsOn: "2027-01-06",
+    addedByCorrection: null,
+    corrected: {
+      at: "2027-02-01T09:00:00.000Z",
+      reason: "Entered a day early",
+      replacedByPublicId: christmas.publicId,
+    },
+  },
+];
+
+const correcting = {
+  en: {
+    name: "Name",
+    history: "History",
+    reason: "Reason for the correction",
+    add: "Add as a correction",
+    remove: "Remove",
+    removed: "Holiday removed",
+    saved: "Correction saved",
+  },
+  ar: {
+    name: "الاسم",
+    history: "السجل",
+    reason: "سبب التصحيح",
+    add: "إضافة كتصحيح",
+    remove: "إزالة",
+    removed: "تمت إزالة العطلة",
+    saved: "تم حفظ التصحيح",
+  },
+};
+
+/**
+ * @given Past days and a corrected Holiday, for someone who may correct.
+ * @when Past days are dragged across and saved, then the corrected Holiday is removed.
+ * @then Each is sent as a correction with its reason, and the earlier version shows on asking.
+ */
+test("corrects past days with a reason", async ({ page }, info) => {
+  const locale = info.project.name.endsWith("rtl") ? "ar" : "en";
+  const text = correcting[locale];
+  const sent = await signedIn(page, locale, "/company/holidays", {
+    permissions: ["company-holidays:correct"],
+    items: corrections,
+  });
+  const form = page.getByRole("form");
+  await expect(day(page, "2027-01-06")).not.toHaveAttribute("data-band", /./);
+
+  await drag(page, "2027-03-02", "2027-03-03");
+  await page.mouse.up();
+  await form.getByLabel(text.name, { exact: true }).fill("Storm");
+  await form.getByLabel(text.reason).fill("Forgotten");
+  await form.getByRole("button", { name: text.add }).click();
+  await expect(page.getByRole("status").filter({ hasText: text.saved })).toBeVisible();
+
+  await day(page, "2027-01-07").click();
+  await expect(form.getByText("Entered a day early")).toHaveCount(0);
+  await form.getByRole("button", { name: text.history }).click();
+  await expect(form.getByText("Entered a day early").first()).toBeVisible();
+  await form.getByRole("button", { name: text.remove }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(text.reason).fill("Never happened");
+  await dialog.getByRole("button", { name: text.remove }).click();
+  await expect(page.getByRole("status").filter({ hasText: text.removed })).toBeVisible();
+
+  expect(sent).toEqual([
+    {
+      holiday: {
+        name: "Storm",
+        secondName: null,
+        startsOn: "2027-03-02",
+        endsOn: "2027-03-03",
+        wholeCompany: true,
+      },
+      reason: "Forgotten",
+    },
+    { replacesPublicId: christmas.publicId, reason: "Never happened" },
+  ]);
 });
