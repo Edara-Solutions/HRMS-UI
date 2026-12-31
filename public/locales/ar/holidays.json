@@ -159,11 +159,12 @@
   "history.removed": "أُزيلت بتصحيح في {{date}}.",
   "history.removedList": "المزالة أو المنقولة بالتصحيح ({{total}})",
   "history.reason": "السبب:",
-  "error.corrected": "حل تصحيح آخر محل هذا السجل بالفعل.",
+  "error.corrected": "استبدل تصحيح آخر هذا السجل أو أزاله بالفعل.",
   "error.notStarted": "لا يغيّر هذا شيئًا قبل اليوم. عدّل العطلة أو ألغها بدلًا من ذلك.",
   "error.notPast": "لا يغيّر هذا شيئًا قبل اليوم. أضفها بالطريقة العادية.",
   "tellOne": "سيتم إبلاغ {{who}}.",
   "onlyCorrections": "يمكنك فقط إضافة عطلة تبدأ قبل اليوم، كتصحيح.",
   "history.replacedElsewhere": "استُبدلت بتصحيح في {{date}}، والسجل الجديد غير مدرج في هذه السنة.",
-  "history.inYear": "في {{year}}."
+  "history.inYear": "في {{year}}.",
+  "history.unread": "تعذر تحميل النسخ السابقة من {{years}}."
 }

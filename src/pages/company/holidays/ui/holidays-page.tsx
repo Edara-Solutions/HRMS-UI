@@ -421,6 +421,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
               />
             ) : (
               <ComingUp
+                identity={identity}
                 offer={
                   emptyYear && copyable.length > 0
                     ? { total: copyable.length, onCopy: copy }

@@ -9,6 +9,7 @@ import { RemovedHolidays } from "./correction-history";
 import { HolidayRows } from "./holiday-rows";
 
 interface ComingUpProps {
+  identity: string;
   year: number;
   today: string;
   holidays: readonly Holiday[];
@@ -24,6 +25,7 @@ interface ComingUpProps {
 const COMING_SHOWN = 6;
 
 export function ComingUp({
+  identity,
   year,
   today,
   holidays,
@@ -70,7 +72,7 @@ export function ComingUp({
       </ul>
       {removed.length > 0 && (
         <div className="mt-4">
-          <RemovedHolidays year={year} records={removed} earlier={earlier} />
+          <RemovedHolidays identity={identity} year={year} records={removed} earlier={earlier} />
         </div>
       )}
     </section>

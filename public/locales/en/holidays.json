@@ -135,11 +135,12 @@
   "history.removed": "Removed by a correction on {{date}}.",
   "history.removedList": "Removed or moved by corrections ({{total}})",
   "history.reason": "Reason:",
-  "error.corrected": "Another correction already replaced this record.",
+  "error.corrected": "Another correction already replaced or removed this record.",
   "error.notStarted": "This changes nothing before today. Change or cancel the holiday instead.",
   "error.notPast": "This changes nothing before today. Add it the ordinary way.",
   "tellOne": "{{who}} will be told.",
   "onlyCorrections": "You can only add a holiday that starts before today, as a correction.",
   "history.replacedElsewhere": "Replaced by a correction on {{date}}; the new record is not listed in this year.",
-  "history.inYear": "In {{year}}."
+  "history.inYear": "In {{year}}.",
+  "history.unread": "Earlier versions from {{years}} could not be loaded."
 }

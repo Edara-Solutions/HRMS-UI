@@ -107,9 +107,10 @@ interface HistoryProps {
 
 /** A correction may move a holiday over a new year, so the years on both sides are read too. */
 function AcrossYears({ identity, year, holiday, earlier }: HistoryProps) {
-  const beside = useQueries({
-    queries: [year - 1, year + 1].map((other) => holidaysQuery(identity, other)),
-  });
+  const { t } = useTranslation("holidays");
+  const others = [year - 1, year + 1];
+  const beside = useQueries({ queries: others.map((other) => holidaysQuery(identity, other)) });
+  const unread = others.filter((_, index) => beside[index]?.isError);
   const records = new Map(
     [...beside.flatMap((read) => read.data?.earlier ?? []), ...earlier].map((record) => [
       record.publicId,
@@ -117,7 +118,14 @@ function AcrossYears({ identity, year, holiday, earlier }: HistoryProps) {
     ]),
   );
   return (
-    <Versions versions={versionsBefore(holiday.publicId, [...records.values()])} year={year} />
+    <>
+      <Versions versions={versionsBefore(holiday.publicId, [...records.values()])} year={year} />
+      {unread.length > 0 && (
+        <p role="status" className="text-xs text-[var(--color-text-muted)]">
+          {t("history.unread", { years: unread.join(", ") })}
+        </p>
+      )}
+    </>
   );
 }
 
@@ -134,10 +142,12 @@ export function VersionHistory(props: HistoryProps) {
 }
 
 export function RemovedHolidays({
+  identity,
   year,
   records,
   earlier,
 }: {
+  identity: string;
   year: number;
   records: readonly Holiday[];
   earlier: readonly Holiday[];
@@ -158,7 +168,7 @@ export function RemovedHolidays({
                 correction={record.corrected}
               />
             )}
-            <Versions versions={versionsBefore(record.publicId, earlier)} year={year} />
+            <AcrossYears identity={identity} year={year} holiday={record} earlier={earlier} />
           </Record>
         ))}
       </ul>

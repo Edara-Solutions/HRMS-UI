@@ -895,7 +895,7 @@ describe("Correcting past Holidays", () => {
 
     await press("Save correction");
 
-    await screen.findByText("Another correction already replaced this record.");
+    await screen.findByText("Another correction already replaced or removed this record.");
   });
 
   /**
@@ -978,7 +978,7 @@ describe("Correcting past Holidays", () => {
 
     await press("Save correction");
 
-    await screen.findByText("Another correction already replaced this record.");
+    await screen.findByText("Another correction already replaced or removed this record.");
     expect(screen.queryByText(/Someone else cancelled/)).toBeNull();
     expect(sent(network, CORRECT)).toEqual([]);
   });
@@ -1049,5 +1049,59 @@ describe("Correcting past Holidays", () => {
     await press("One day later");
 
     await screen.findByText("3 employees will be told.");
+  });
+
+  /**
+   * @given A record moved over a new year and then removed.
+   * @when The removed ones are asked for.
+   * @then Its version in the other year shows under it.
+   */
+  it("shows a removed record's versions from another year", async () => {
+    const gone: Holiday = {
+      ...past,
+      publicId: "15d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "New Year day",
+      corrected: { at, replacedByPublicId: null },
+    };
+    const before: Holiday = {
+      ...past,
+      publicId: "16d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "Old year day",
+      startsOn: "2026-12-31",
+      endsOn: "2026-12-31",
+      corrected: { at, replacedByPublicId: gone.publicId },
+    };
+    const { network } = renderCorrecting([gone]);
+    network.on("GET /api/v1/company/holidays", (input) => ({
+      status: 200,
+      body: { items: JSON.stringify(input).includes('"from":"2026') ? [before] : [gone] },
+    }));
+    await loaded();
+
+    await press("Removed or moved by corrections (1)");
+
+    expect(await screen.findByText("Old year day")).toBeTruthy();
+    expect(screen.getByText("In 2026.")).toBeTruthy();
+  });
+
+  /**
+   * @given A corrected Holiday, and a neighbouring year that cannot be read.
+   * @when Its history is asked for.
+   * @then It says which earlier versions are missing.
+   */
+  it("says when another year's versions could not be loaded", async () => {
+    const now: Holiday = { ...past, addedByCorrection: { at }, corrected: null };
+    const { network } = renderCorrecting([now]);
+    network.on("GET /api/v1/company/holidays", (input) =>
+      JSON.stringify(input).includes('"from":"2026')
+        ? { status: 500, body: problemBody(500) }
+        : { status: 200, body: { items: [now] } },
+    );
+    await loaded();
+    await open("2027-01-10");
+
+    await press("History");
+
+    await screen.findByText("Earlier versions from 2026 could not be loaded.");
   });
 });
