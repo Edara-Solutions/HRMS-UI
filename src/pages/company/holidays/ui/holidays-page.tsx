@@ -42,6 +42,8 @@ interface Drag {
   moving: DateRange | null;
   /** The form as it was, for Escape to put back. */
   before: Editor | null;
+  /** The held day holds other holidays too, which a release without movement offers. */
+  shared: boolean;
 }
 
 const NO_HOLIDAYS: readonly Holiday[] = [];
@@ -186,6 +188,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       choose(date);
       return;
     }
+    const shared = here.length > 1;
     const holiday = held ?? here[0];
     const mine = held !== undefined;
     const other = holiday ? !mine : editor !== null && editor.publicId !== null;
@@ -200,14 +203,15 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       if (!mine) show(stored);
       // Where the form opens above the calendar, the page moves under a held mouse.
       if (!isStacked() && allowed.change && stored.canChange && stored.startsOn >= today)
-        setDrag({ held: date, moving: holiday, before });
+        setDrag({ held: date, moving: holiday, before, shared });
+      else if (shared) choose(date);
       return;
     }
     if (date < today || !allowed.create) return;
     const range = { startsOn: date, endsOn: date };
     if (editor && editor.publicId === null) change(range);
     else show(null, range);
-    if (!isStacked()) setDrag({ held: date, moving: null, before });
+    if (!isStacked()) setDrag({ held: date, moving: null, before, shared });
   }
 
   const dragTo = useEffectEvent((date: string) => {
@@ -218,9 +222,16 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
         : pickedRange(drag.held, date, today),
     );
   });
+  const release = useEffectEvent((moved: boolean) => {
+    if (drag?.shared && !moved) choose(drag.held);
+    setDrag(null);
+  });
   const giveUp = useEffectEvent(() => {
-    if (drag?.before) setEditor(drag.before);
-    else if (drag) close();
+    if (drag?.before) {
+      // The form put back is the current one again, so that its save closes it.
+      openings.current = drag.before.key;
+      setEditor(drag.before);
+    } else if (drag) close();
     setDrag(null);
   });
   const escape = useEffectEvent((event: KeyboardEvent) => {
@@ -232,9 +243,11 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
   });
 
   const dragging = drag !== null;
+  const held = drag?.held;
   useEffect(() => {
     if (!dragging) return;
     let over: string | undefined;
+    let moved = false;
     const move = (event: globalThis.PointerEvent) => {
       // The release can be lost, as when a menu takes it.
       if (event.buttons === 0) {
@@ -244,8 +257,10 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       const date = dateOf(document.elementFromPoint(event.clientX, event.clientY));
       if (date && date !== over) dragTo(date);
       over = date ?? over;
+      moved ||= date !== undefined && date !== held;
     };
-    const drop = () => setDrag(null);
+    const drop = () => release(moved);
+    const abandon = () => setDrag(null);
     const key = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
@@ -253,15 +268,15 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     };
     document.addEventListener("pointermove", move);
     document.addEventListener("pointerup", drop);
-    document.addEventListener("pointercancel", drop);
+    document.addEventListener("pointercancel", abandon);
     document.addEventListener("keydown", key, true);
     return () => {
       document.removeEventListener("pointermove", move);
       document.removeEventListener("pointerup", drop);
-      document.removeEventListener("pointercancel", drop);
+      document.removeEventListener("pointercancel", abandon);
       document.removeEventListener("keydown", key, true);
     };
-  }, [dragging]);
+  }, [dragging, held]);
   useEffect(() => {
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);

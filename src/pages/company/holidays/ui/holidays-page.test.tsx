@@ -574,4 +574,74 @@ describe("Holidays page", () => {
     expect(screen.getByRole("button", { name: "Cancel this holiday" })).toBeTruthy();
     expect(screen.queryByText("You can view holidays but not change them.")).toBeNull();
   });
+
+  /**
+   * @given A form opened again by Escape after a drag of another Holiday.
+   * @when It is changed and saved.
+   * @then The form closes, as the save was its own.
+   */
+  it("closes a form that Escape brought back once it is saved", async () => {
+    const july: Holiday = {
+      ...eid,
+      publicId: "f0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "July day",
+      secondName: null,
+      startsOn: "2027-07-01",
+      endsOn: "2027-07-01",
+    };
+    const { network } = renderHolidays({ items: [eid, july] });
+    network.on("PUT /api/v1/company/holidays/{holidayPublicId}", () => ({
+      status: 200,
+      body: eid,
+    }));
+    await loaded();
+
+    fireEvent.click(day("2027-05-17"));
+    drag("2027-07-01", "2027-07-08");
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Eid al-Adha");
+    type("Name", "Eid");
+    await press("Save changes");
+
+    await screen.findByText("Saved");
+    expect(screen.queryByLabelText("Name")).toBeNull();
+  });
+
+  /**
+   * @given One Holiday of a day that holds two open in the form.
+   * @when The mouse is pressed on that day and released, and then dragged away from it.
+   * @then The release offers the day's Holidays, and the drag moves the open one without asking.
+   */
+  it("offers a shared day's Holidays when a press does not move", async () => {
+    const under: Holiday = {
+      ...eid,
+      publicId: "e0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "Alexandria day",
+      secondName: null,
+      startsOn: "2027-05-17",
+      endsOn: "2027-05-17",
+      wholeCompany: false,
+    };
+    renderHolidays({ items: [eid, under] });
+    await loaded();
+    const offered = () => screen.queryByRole("region", { name: "On Monday, 17 May 2027" });
+    const openEid = () => {
+      fireEvent.click(day("2027-05-17"));
+      fireEvent.click(within(offered()!).getByRole("button", { name: /Eid al-Adha/ }));
+    };
+
+    openEid();
+    drag("2027-05-17", "2027-05-24");
+    fireEvent.pointerUp(document);
+    expect(offered()).toBeNull();
+    expect(screen.getByRole("button", { name: "Save new dates" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await press("Discard");
+    openEid();
+    fireEvent(day("2027-05-17"), new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    fireEvent.pointerUp(document);
+
+    expect(offered()).not.toBeNull();
+  });
 });
