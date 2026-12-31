@@ -8,7 +8,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { useCompanySession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
@@ -39,6 +39,7 @@ const home = {
   country: "Egypt",
 };
 const publicId = "e4827627-311b-4fe2-a73d-387967af596f";
+const ownKey = ["company", publicId, "self-address"];
 
 afterEach(async () => {
   cleanup();
@@ -216,6 +217,94 @@ describe("One's own home address", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("could not confirm");
     expect(box("City")).toHaveValue("Giza");
     await waitFor(() => expect(network.count(GET)).toBe(2));
+  });
+
+  /**
+   * @given A save that is still running.
+   * @when The page is left and the save then succeeds.
+   * @then The address is not put back into memory.
+   */
+  it("keeps nothing of a save that finishes after the page is left", async () => {
+    const { network, router, queries } = await page();
+    let finish = () => {};
+    network.on(
+      PUT,
+      () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ status: 200, body: { address: { ...home, city: "Giza" } } });
+        }),
+    );
+    await edit();
+    type("City", "Giza");
+    save();
+    await waitFor(() => expect(network.count(PUT)).toBe(1));
+    void router.navigate({ to: "/away" as never });
+    fireEvent.click(await screen.findByRole("button", { name: "Leave" }));
+    await screen.findByText("Away");
+    await waitFor(() => expect(queries.getQueryState(ownKey)).toBeUndefined());
+
+    await act(async () => {
+      finish();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+
+    expect(held(queries)).not.toContain("Example Street");
+  });
+
+  /**
+   * @given An address on screen.
+   * @when Reading it again is refused.
+   * @then It is hidden at once and the session is read again.
+   */
+  it("hides the address as soon as reading it is refused", async () => {
+    const { network, queries } = await page();
+    await screen.findByText(home.addressLine);
+    network.on(GET, () => ({ status: 403, body: problemBody(403) }));
+
+    await act(() => queries.invalidateQueries());
+
+    await waitFor(() => expect(screen.queryByText(home.addressLine)).not.toBeInTheDocument());
+    await waitFor(() => expect(network.count("GET /api/v1/company/me")).toBeGreaterThan(0));
+  });
+
+  /**
+   * @given A save the server refuses for the city.
+   * @when It has answered.
+   * @then Focus is at the city.
+   */
+  it("moves focus to the first field the server refused", async () => {
+    const { network } = await page();
+    network.on(PUT, () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: ["/address/city"] }),
+    }));
+    await edit();
+    type("City", "Giza");
+
+    save();
+
+    await waitFor(() => expect(box("City")).toHaveFocus());
+  });
+
+  /**
+   * @given A save or a removal the server cannot confirm.
+   * @when It has failed.
+   * @then Focus is back on the button that sent it.
+   */
+  it("keeps focus on the action after a failure", async () => {
+    const { network } = await page();
+    network.on(PUT, () => ({ status: 500, body: problemBody(500) }));
+    network.on(DELETE, () => ({ status: 500, body: problemBody(500) }));
+    await edit();
+    type("City", "Giza");
+    save();
+    await waitFor(() => expect(button("Save address")).toHaveFocus());
+
+    fireEvent.click(button("Remove address"));
+    fireEvent.click(button("Remove address"));
+
+    await screen.findByRole("alert");
+    await waitFor(() => expect(button("Remove address")).toHaveFocus());
   });
 
   /**

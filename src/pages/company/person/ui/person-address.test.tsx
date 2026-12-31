@@ -8,6 +8,7 @@ import { useCompanySession } from "@/shared/auth";
 import { companySessionFixture } from "../../../../test/audience-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
 import { peopleIds, personBody } from "../../../../test/company-people-fixtures";
+import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import type { PersonRecord } from "../model/person";
 import { PersonAddress } from "./person-address";
@@ -145,6 +146,56 @@ describe("A person's home address", () => {
     await edit();
 
     expect(section()).not.toHaveTextContent("notified");
+  });
+
+  /**
+   * @given Someone the portal sends no notices to yet or for now.
+   * @when Their address is edited.
+   * @then No notification is promised.
+   */
+  it.each(["ONBOARDING", "SUSPENDED"])("promises no notification to %s", async (status) => {
+    page({ status });
+
+    await edit();
+
+    expect(section()).not.toHaveTextContent("notified");
+  });
+
+  /**
+   * @given Someone on probation.
+   * @when Their address is edited.
+   * @then The notification is mentioned.
+   */
+  it("mentions the notification for someone on probation", async () => {
+    page({ status: "PROBATION" });
+
+    await edit();
+
+    expect(section()).toHaveTextContent("notified");
+  });
+
+  /**
+   * @given The right to update taken away while the form is open.
+   * @when The save is refused.
+   * @then The form goes and the refusal is still said.
+   */
+  it("says why the form went when updating is no longer allowed", async () => {
+    const { network } = page();
+    network.on(PUT, () => {
+      useCompanySession
+        .getState()
+        .setSession(
+          companySessionFixture({ publicId: peopleIds.actor, permissions: [read, policy] }),
+        );
+      return { status: 403, body: problemBody(403) };
+    });
+    await edit();
+    fireEvent.change(screen.getByRole("textbox", { name: "City" }), { target: { value: "Giza" } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save address" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("no longer make this change");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
   /**

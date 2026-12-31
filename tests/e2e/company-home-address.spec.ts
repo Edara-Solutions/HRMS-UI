@@ -94,6 +94,15 @@ test("adds, changes and removes one's own home address", async ({ page }, info) 
   const line = section.getByRole("textbox", { name: copy["address.field.addressLine"] });
   const city = section.getByRole("textbox", { name: copy["address.field.city"] });
 
+  // The words that add it stand 28px under the last of the three lines.
+  const gap = await named(copy["address.add"]).evaluate((button) => {
+    const [line, words] = [...button.children]
+      .slice(-2)
+      .map((child) => child.getBoundingClientRect());
+    return words.top - line.bottom;
+  });
+  expect.soft(Math.round(gap)).toBe(28);
+  await expect.soft(section).toHaveCSS("padding-bottom", "0px");
   await named(copy["address.add"]).press("Enter");
   await expect(line).toBeFocused();
   await line.fill("12 Example Street, Building 3");
@@ -110,7 +119,22 @@ test("adds, changes and removes one's own home address", async ({ page }, info) 
   await expect(section.getByRole("status")).toHaveText(copy["address.saved"]);
   const edit = named(copy["address.editLabel"]);
   await expect(edit).toBeFocused();
+  // Edit ends where the line above the section ends.
+  const [own, button] = [await section.boundingBox(), await edit.boundingBox()];
+  if (!own || !button) throw new Error("Nothing to measure");
+  const ends = arabic ? button.x - own.x : own.x + own.width - (button.x + button.width);
+  expect.soft(Math.round(ends)).toBe(0);
+  await expect
+    .soft(section.getByText("12 Example Street, Building 3"))
+    .toHaveCSS("unicode-bidi", "isolate");
+  await expect
+    .soft(section.locator("address p").first())
+    .toHaveCSS("direction", arabic ? "rtl" : "ltr");
   await edit.press("Enter");
+  for (const name of [copy["address.field.addressLine"], copy["address.field.postalCode"]])
+    await expect
+      .soft(section.getByRole("textbox", { name }))
+      .toHaveCSS("text-align", arabic ? "right" : "start");
   await city.fill("Giza");
   await city.press("Enter");
   await expect(section).toContainText("Giza");

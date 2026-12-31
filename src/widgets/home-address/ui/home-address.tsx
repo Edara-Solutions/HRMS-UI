@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -26,6 +26,8 @@ interface HomeAddressProps {
   autofill?: boolean;
 }
 
+const isRefusedRead = (error: unknown) => error instanceof OperationRefusal && error.status === 403;
+
 /** One person's home address: read where it stands, and changed there. */
 export function HomeAddress(props: HomeAddressProps) {
   const { source, person, told = false, change, autofill = false } = props;
@@ -42,7 +44,15 @@ export function HomeAddress(props: HomeAddressProps) {
   // Personal: nothing of it is kept once the section is gone.
   const address = useQuery({
     queryKey: source.queryKey,
-    queryFn: ({ signal }) => source.read(signal),
+    queryFn: async ({ signal }) => {
+      try {
+        return await source.read(signal);
+      } catch (error) {
+        // The right to see it is gone: the session is read again, without waiting to hide it.
+        if (isRefusedRead(error)) void recover(error);
+        throw error;
+      }
+    },
     gcTime: 0,
     retry: false,
   });
@@ -56,7 +66,9 @@ export function HomeAddress(props: HomeAddressProps) {
       return { address: null };
     },
     onSuccess: (result, next) => {
-      queryClient.setQueryData(source.queryKey, result);
+      // Left while saving: writing now would put the address back into memory.
+      if (queryClient.getQueryState(source.queryKey))
+        queryClient.setQueryData(source.queryKey, result);
       // The mutation still holds what was sent.
       write.reset();
       setDone(next ? "saved" : "removed");
@@ -89,10 +101,15 @@ export function HomeAddress(props: HomeAddressProps) {
   }
 
   const outcome = write.error ? classifyMutationFailure(write.error) : null;
-  const refused =
-    write.error instanceof OperationRefusal && outcome?.kind === "invalid"
-      ? write.error.invalidParams.map((path) => path.split("/").at(-1) ?? "")
-      : [];
+  // Kept between renders, so the form moves focus for a new answer only.
+  const refused = useMemo(
+    () =>
+      write.error instanceof OperationRefusal &&
+      classifyMutationFailure(write.error).kind === "invalid"
+        ? write.error.invalidParams.map((path) => path.split("/").at(-1) ?? "")
+        : [],
+    [write.error],
+  );
   const failure = !outcome
     ? null
     : outcome.kind === "uncertain"
@@ -113,14 +130,14 @@ export function HomeAddress(props: HomeAddressProps) {
           onClick={open}
           className="group block w-full cursor-pointer rounded-[var(--radius-md)] text-start disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {["mt-[22px] w-3/4", "w-[46%]", "w-[28%] mb-4"].map((size) => (
+          {["mt-[22px] mb-[23px] w-3/4", "mb-[23px] w-[46%]", "mb-7 w-[28%]"].map((size) => (
             <span
               key={size}
               aria-hidden="true"
-              className={`mb-[23px] block h-px bg-[var(--color-border)] transition-colors group-enabled:group-hover:bg-[var(--color-text-faint)] ${size}`}
+              className={`block h-px bg-[var(--color-border)] transition-colors group-enabled:group-hover:bg-[var(--color-text-faint)] ${size}`}
             />
           ))}
-          <span className="text-[13.5px] font-medium text-[var(--color-primary)] underline-offset-[3px] group-enabled:group-hover:underline">
+          <span className="block text-[13.5px] font-medium text-[var(--color-primary)] underline-offset-[3px] group-enabled:group-hover:underline">
             {t(person ? "address.addFor" : "address.add")}
           </span>
         </button>
@@ -128,8 +145,8 @@ export function HomeAddress(props: HomeAddressProps) {
     return (
       <div className="flex items-start justify-between gap-5">
         <address className="min-w-0 break-words not-italic">
-          <p className="text-[19px] font-medium leading-snug" dir="auto">
-            {value.addressLine}
+          <p className="text-[19px] font-medium leading-snug">
+            <bdi>{value.addressLine}</bdi>
           </p>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
             <bdi>{value.city}</bdi>
@@ -163,7 +180,7 @@ export function HomeAddress(props: HomeAddressProps) {
   function content() {
     if (address.isPending) return <Skeleton className="h-14 w-full" />;
     // A read that failed again leaves what was already read, and an open form.
-    if (address.data === undefined)
+    if (address.data === undefined || isRefusedRead(address.error))
       return (
         <div role="alert" className="space-y-2 text-sm">
           <p>
@@ -192,6 +209,7 @@ export function HomeAddress(props: HomeAddressProps) {
             paused={change === "paused"}
             failure={failure}
             refused={refused}
+            failedAt={write.isError ? write.submittedAt : 0}
             onSave={(next) => write.mutate(next)}
             onRemove={() => write.mutate(null)}
             onClose={close}
@@ -201,6 +219,12 @@ export function HomeAddress(props: HomeAddressProps) {
     return (
       <>
         {read(value)}
+        {/* The form was taken away mid-change; why is still owed. */}
+        {editing && failure && (
+          <p role="alert" className="mt-3 text-[13px] text-[var(--color-danger)]">
+            {failure}
+          </p>
+        )}
         {done && (
           <p
             role="status"
@@ -217,7 +241,7 @@ export function HomeAddress(props: HomeAddressProps) {
   return (
     <section
       aria-labelledby={heading}
-      className="@container border-t border-[var(--color-border)] py-6"
+      className="@container max-w-[51.5rem] border-t border-[var(--color-border)] pt-6"
     >
       <div className="grid gap-x-11 gap-y-3 @[34rem]:grid-cols-[14.75rem_minmax(0,1fr)]">
         <div>

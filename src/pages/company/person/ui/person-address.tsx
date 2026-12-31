@@ -2,7 +2,7 @@ import { useCompanyAccess } from "@/shared/api";
 import { HomeAddress } from "@/widgets/home-address";
 
 import { personAddressSource } from "../api/address";
-import { isFormerStatus, type PersonRecord } from "../model/person";
+import type { PersonRecord } from "../model/person";
 
 /** Someone's home address, for those allowed to see addresses. */
 export function PersonAddress({ person }: { person: PersonRecord }) {
@@ -18,8 +18,8 @@ export function PersonAddress({ person }: { person: PersonRecord }) {
       key={person.publicId}
       source={personAddressSource(actor, person.publicId)}
       person={self ? undefined : person.firstName}
-      // Nobody is told of their own change, nor is someone who has left.
-      told={!self && !isFormerStatus(person.status)}
+      // Nobody is told of their own change, and notices reach only these two statuses.
+      told={!self && (person.status === "ACTIVE" || person.status === "PROBATION")}
       change={writes.state === "enabled" ? "open" : writes.state === "hidden" ? "none" : "paused"}
     />
   );

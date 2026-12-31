@@ -1,6 +1,7 @@
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { CountrySelect } from "@/shared/ui/country-select";
 import { Input } from "@/shared/ui/input";
@@ -38,6 +39,8 @@ interface AddressFormProps {
   paused: boolean;
   /** The last save or removal did not happen, or may not have. */
   failure: string | null;
+  /** When the failed attempt was sent; 0 while nothing has failed. */
+  failedAt: number;
   /** Fields the server did not accept in what was last sent. */
   refused: readonly string[];
   onSave: (address: HomeAddressValue) => void;
@@ -47,7 +50,7 @@ interface AddressFormProps {
 
 /** The address as a form, in the place where it is read. */
 export function AddressForm(props: AddressFormProps) {
-  const { address, autofill, notice, saving, paused, failure, refused } = props;
+  const { address, autofill, notice, saving, paused, failure, refused, failedAt } = props;
   const { onSave, onRemove, onClose } = props;
   const { t } = useTranslation(["people", "organization"]);
   const [draft, setDraft] = useState<AddressDraft>(() => draftOf(address));
@@ -59,6 +62,8 @@ export function AddressForm(props: AddressFormProps) {
   const keepRef = useRef<HTMLButtonElement>(null);
   const removeRef = useRef<HTMLButtonElement>(null);
   const wasAsking = useRef(false);
+  /** Whatever sends the form's current action: Save, or the removal once asked. */
+  const sendRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     form.current?.querySelector<HTMLElement>("#address-addressLine")?.focus();
@@ -68,6 +73,15 @@ export function AddressForm(props: AddressFormProps) {
     else if (wasAsking.current) removeRef.current?.focus();
     wasAsking.current = asking;
   }, [asking]);
+  // Saving disables what had focus, so a failure has to give it back.
+  useEffect(() => {
+    if (!failedAt) return;
+    const first = addressFields.find((name) => refused.includes(name));
+    // A paused workspace leaves nothing to send with.
+    const field = first ?? (paused ? "addressLine" : null);
+    if (field) form.current?.querySelector<HTMLElement>(`#address-${field}`)?.focus();
+    else sendRef.current?.focus();
+  }, [failedAt, paused, refused]);
 
   const missing = asked ? missingFields(draft) : [];
   const problem = (field: AddressField) =>
@@ -132,7 +146,11 @@ export function AddressForm(props: AddressFormProps) {
       autoComplete={autofill ? autofillNames[name] : "off"}
       dir={draft[name] ? "auto" : undefined}
       placeholder={name === "addressLine" ? t("address.linePlaceholder") : undefined}
-      className={big ? "h-[46px]" : "h-10"}
+      // Starts where the form does, whichever way its own text runs.
+      className={cn(
+        big ? "h-[46px]" : "h-10",
+        (name === "addressLine" || name === "postalCode") && "rtl:text-right",
+      )}
     />
   );
 
@@ -201,6 +219,7 @@ export function AddressForm(props: AddressFormProps) {
             {t("address.removeQuestion")}
           </span>
           <Button
+            ref={sendRef}
             intent="destructive"
             isLoading={saving}
             disabled={saving || paused}
@@ -219,7 +238,13 @@ export function AddressForm(props: AddressFormProps) {
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" intent="cta" isLoading={saving} disabled={saving || paused}>
+          <Button
+            ref={sendRef}
+            type="submit"
+            intent="cta"
+            isLoading={saving}
+            disabled={saving || paused}
+          >
             {t("address.save")}
           </Button>
           <Button intent="dismissive" disabled={saving} onClick={onClose}>
