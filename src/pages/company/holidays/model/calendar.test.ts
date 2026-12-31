@@ -7,7 +7,6 @@ import {
   holidaysOn,
   monthDays,
   movedRange,
-  paintedDays,
   pickedRange,
 } from "./calendar";
 
@@ -106,17 +105,5 @@ describe("Holiday calendar dates", () => {
       startsOn: "2027-04-20",
       endsOn: "2027-04-23",
     });
-  });
-
-  /**
-   * @given A range that crosses a month.
-   * @when The days to paint are listed for a month.
-   * @then Only that month's days of the range are given.
-   */
-  it("names the days of a range that fall in a month", () => {
-    const range = { startsOn: "2027-05-30", endsOn: "2027-06-02" };
-
-    expect(paintedDays(range, "2027-06")).toEqual("2027-06-01..2027-06-02");
-    expect(paintedDays(range, "2027-07")).toBeUndefined();
   });
 });

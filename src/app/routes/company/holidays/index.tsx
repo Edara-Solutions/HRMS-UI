@@ -10,5 +10,10 @@ export const Route = createFileRoute("/company/holidays/")({
 function HolidaysRoute() {
   const { year } = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <HolidaysPage year={year} onYearChange={(next) => navigate({ search: { year: next } })} />;
+  return (
+    <HolidaysPage
+      year={year}
+      onYearChange={(next, ignoreBlocker) => navigate({ search: { year: next }, ignoreBlocker })}
+    />
+  );
 }

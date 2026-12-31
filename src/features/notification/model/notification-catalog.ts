@@ -46,13 +46,13 @@ export interface NotificationSubject {
   readonly publicId: string;
 }
 
-/** A Shift as a notice names it; notices sent before second names carry only `shiftName`. */
 const holidayNameParams = {
   holidayName: z.string(),
   holidaySecondName: z.string().nullish(),
   holidayNameLanguage: z.enum(["en", "ar"]).nullish(),
 };
 
+/** A Shift as a notice names it; notices sent before second names carry only `shiftName`. */
 const shiftNameParams = {
   shiftName: z.string(),
   shiftSecondName: z.string().nullish(),

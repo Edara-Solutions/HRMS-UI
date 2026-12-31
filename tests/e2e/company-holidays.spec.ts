@@ -125,6 +125,10 @@ const words = {
   en: {
     name: "Name",
     add: "Add holiday",
+    open: "Add holiday",
+    change: "Save changes",
+    nextMonth: "Next month",
+    apply: "Apply date",
     move: "Save new dates",
     saved: "Saved",
     who: "248 people",
@@ -132,6 +136,10 @@ const words = {
   ar: {
     name: "الاسم",
     add: "إضافة العطلة",
+    open: "إضافة عطلة",
+    change: "حفظ التغييرات",
+    nextMonth: "الشهر التالي",
+    apply: "تطبيق التاريخ",
     move: "حفظ الموعد الجديد",
     saved: "تم الحفظ",
     who: "248 شخص",
@@ -232,4 +240,78 @@ test("puts what is coming and the form first on a phone", async ({ page }, info)
   // A tap far down the year brings the form into view.
   await day(page, "2027-05-17").click();
   await expect(page.getByRole("form").getByRole("heading")).toBeInViewport();
+});
+
+/**
+ * @given A new Holiday dated in another year than the one on screen.
+ * @when It is saved.
+ * @then The page goes to that year without asking about unsaved work.
+ */
+test("follows a Holiday saved into another year", async ({ page }, info) => {
+  const locale = info.project.name.endsWith("rtl") ? "ar" : "en";
+  const text = words[locale];
+  const sent = await signedIn(page, locale);
+  const form = page.getByRole("form");
+
+  await page.getByRole("button", { name: text.open }).click();
+  await form.getByLabel(text.name, { exact: true }).fill("Retreat");
+  for (const [field, date] of [
+    ["startsOn", "2028-01-03"],
+    ["endsOn", "2028-01-04"],
+  ]) {
+    await page.locator(`#holiday-${field}`).click();
+    const picker = page.getByRole("dialog");
+    // The picker opens on April 2027; January 2028 is nine months on.
+    for (let month = 0; month < 9; month += 1)
+      await picker.getByRole("button", { name: text.nextMonth }).click();
+    await picker
+      .getByRole("grid")
+      .getByText(String(Number(date.slice(8))), { exact: true })
+      .click();
+    await picker.getByRole("button", { name: text.apply }).click();
+  }
+  await form.getByRole("button", { name: text.add }).click();
+
+  await expect(page).toHaveURL(/year=2028/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText(text.saved, { exact: true })).toBeVisible();
+  expect(sent).toHaveLength(1);
+});
+
+/**
+ * @given The saved message on the page.
+ * @when A Holiday is pressed and the mouse moves a few pixels, on a wide and a narrow screen.
+ * @then The Holiday stays where it is.
+ */
+test("does not move a Holiday when a press shifts nothing but a few pixels", async ({
+  page,
+}, info) => {
+  const locale = info.project.name.endsWith("rtl") ? "ar" : "en";
+  const text = words[locale];
+  await signedIn(page, locale);
+  const form = page.getByRole("form");
+
+  async function pressAndShake(date: string) {
+    const cell = day(page, date);
+    await cell.scrollIntoViewIfNeeded();
+    const box = (await cell.boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.waitForTimeout(200);
+    for (const step of [1, 2, 3]) await page.mouse.move(x, y + step);
+    await page.mouse.up();
+    await expect(form.getByRole("button", { name: text.change })).toBeDisabled();
+  }
+
+  await drag(page, "2027-09-06", "2027-09-09");
+  await page.mouse.up();
+  await form.getByLabel(text.name, { exact: true }).fill("Retreat");
+  await form.getByRole("button", { name: text.add }).click();
+  await expect(page.getByText(text.saved, { exact: true })).toBeVisible();
+  await pressAndShake("2027-05-17");
+
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 900, height: 700 });
+  await pressAndShake("2027-05-17");
 });

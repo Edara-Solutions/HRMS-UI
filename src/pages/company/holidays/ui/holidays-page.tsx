@@ -15,13 +15,15 @@ import { type Holiday, holidayBranchesQuery, holidaysQuery } from "../api/holida
 import { type DateRange, holidaysOn, movedRange, pickedRange } from "../model/calendar";
 import { draftOf, type HolidayDraft, isUnsaved, newDraft } from "../model/holiday-form";
 import { ComingUp } from "./coming-up";
-import { dateOf } from "./day-cell";
+import { dateOf, isStacked } from "./day-cell";
+import { DayHolidays } from "./day-holidays";
 import { HolidayForm } from "./holiday-form";
 import { YearCalendar } from "./year-calendar";
 
 interface HolidaysPageProps {
   year?: number;
-  onYearChange: (year: number) => void;
+  /** `saved` leaves without asking: the form that was saved is closing. */
+  onYearChange: (year: number, saved?: boolean) => void;
 }
 
 interface Editor {
@@ -60,6 +62,9 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
   // Leaving the year leaves its form.
   const editor = editorState?.year === year ? editorState : null;
   const [drag, setDrag] = useState<Drag | null>(null);
+  const [dayState, setDay] = useState<{ date: string; year: number } | null>(null);
+  /** The day whose holidays are offered to choose from. */
+  const chosenDay = dayState?.year === year ? dayState.date : null;
   /** What the person asked for while the form holds unsaved typing. */
   const [discarding, setDiscarding] = useState<{ then: () => void } | null>(null);
   const [success, setSuccess] = useState<"saved" | "cancelled" | null>(null);
@@ -88,7 +93,8 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
   const unsaved = editor !== null && isUnsaved(editor.draft, editor.opened);
 
   useEffect(() => {
-    if (success) successRef.current?.focus();
+    // A form opened since the save keeps the focus.
+    if (success && !document.activeElement?.closest("form")) successRef.current?.focus();
   }, [success]);
 
   function unlessUnsaved(then: () => void) {
@@ -98,8 +104,9 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
 
   function show(holiday: Holiday | null, range?: DateRange) {
     openings.current += 1;
-    if (!editor) opener.current = document.activeElement;
+    if (!editor && !chosenDay) opener.current = document.activeElement;
     setSuccess(null);
+    setDay(null);
     setEditor({
       key: openings.current,
       year,
@@ -110,8 +117,17 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     });
   }
 
+  function offer(date: string) {
+    openings.current += 1;
+    if (!editor && !chosenDay) opener.current = document.activeElement;
+    setSuccess(null);
+    setEditor(null);
+    setDay({ date, year });
+  }
+
   function close() {
     setEditor(null);
+    setDay(null);
     const from = opener.current;
     if (from instanceof HTMLElement && from.isConnected) from.focus();
   }
@@ -142,11 +158,15 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       ? current
       : null;
 
-  const at = (date: string) => holidaysOn(displayed, date)[0];
+  const at = (date: string) => holidaysOn(displayed, date);
 
   /** A tap or the keyboard: the form, with nothing dragged. */
   function choose(date: string) {
-    const holiday = at(date);
+    const [holiday, ...others] = at(date);
+    if (others.length > 0) {
+      unlessUnsaved(() => offer(date));
+      return;
+    }
     if (holiday) {
       if (holiday.publicId === editor?.publicId) return;
       unlessUnsaved(() => show(holidays.find((h) => h.publicId === holiday.publicId) ?? holiday));
@@ -160,8 +180,14 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
 
   /** A mouse press opens as a tap does, and may go on to drag. */
   function press(date: string) {
-    const holiday = at(date);
-    const mine = holiday !== undefined && holiday.publicId === editor?.publicId;
+    const here = at(date);
+    const held = here.find((h) => h.publicId === editor?.publicId);
+    if (here.length > 1 && !held) {
+      choose(date);
+      return;
+    }
+    const holiday = held ?? here[0];
+    const mine = held !== undefined;
     const other = holiday ? !mine : editor !== null && editor.publicId !== null;
     // A question cannot be answered in the middle of a drag.
     if (other && unsaved) {
@@ -172,7 +198,8 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     if (holiday) {
       const stored = holidays.find((h) => h.publicId === holiday.publicId) ?? holiday;
       if (!mine) show(stored);
-      if (allowed.change && stored.canChange && stored.startsOn >= today)
+      // Where the form opens above the calendar, the page moves under a held mouse.
+      if (!isStacked() && allowed.change && stored.canChange && stored.startsOn >= today)
         setDrag({ held: date, moving: holiday, before });
       return;
     }
@@ -180,7 +207,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     const range = { startsOn: date, endsOn: date };
     if (editor && editor.publicId === null) change(range);
     else show(null, range);
-    setDrag({ held: date, moving: null, before });
+    if (!isStacked()) setDrag({ held: date, moving: null, before });
   }
 
   const dragTo = useEffectEvent((date: string) => {
@@ -197,7 +224,8 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     setDrag(null);
   });
   const escape = useEffectEvent((event: KeyboardEvent) => {
-    if (event.key !== "Escape" || event.defaultPrevented || !editor || discarding) return;
+    if (event.key !== "Escape" || event.defaultPrevented || discarding) return;
+    if (!editor && !chosenDay) return;
     // An open picker or dialog has Escape first.
     if (event.target instanceof Element && event.target.closest('[role="dialog"]')) return;
     unlessUnsaved(close);
@@ -206,9 +234,16 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
   const dragging = drag !== null;
   useEffect(() => {
     if (!dragging) return;
+    let over: string | undefined;
     const move = (event: globalThis.PointerEvent) => {
+      // The release can be lost, as when a menu takes it.
+      if (event.buttons === 0) {
+        setDrag(null);
+        return;
+      }
       const date = dateOf(document.elementFromPoint(event.clientX, event.clientY));
-      if (date) dragTo(date);
+      if (date && date !== over) dragTo(date);
+      over = date ?? over;
     };
     const drop = () => setDrag(null);
     const key = (event: KeyboardEvent) => {
@@ -256,10 +291,13 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
           </span>
           {yearButton(1, t("nextYear"), Forward)}
         </div>
-        {create.state !== "hidden" && (
+        {/* Always there, so that a message coming or going moves nothing under the mouse. */}
+        <p ref={successRef} role="status" tabIndex={-1} className="ms-auto text-sm font-medium">
+          {success && t(success)}
+        </p>
+        {create.state !== "hidden" && !(isError && !data) && (
           <Button
-            className="ms-auto"
-            disabled={!allowed.create}
+            disabled={!allowed.create || !data}
             leadingIcon={<Plus aria-hidden="true" size={15} />}
             onClick={() => unlessUnsaved(() => show(null))}
           >
@@ -267,11 +305,6 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
           </Button>
         )}
       </header>
-      {success && (
-        <p ref={successRef} role="status" tabIndex={-1} className="text-sm font-medium">
-          {t(success)}
-        </p>
-      )}
       {isError && (
         <div role="alert" className="flex flex-wrap items-center gap-3 text-sm">
           <p>{t("state.loadFailed")}</p>
@@ -280,8 +313,8 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
           </Button>
         </div>
       )}
-      {isPending ? (
-        <Skeleton className="h-96 w-full" />
+      {!data ? (
+        isPending && <Skeleton className="h-96 w-full" />
       ) : (
         <div className="grid items-start gap-x-11 gap-y-7 lg:grid-cols-[minmax(0,1fr)_316px]">
           <aside
@@ -305,16 +338,28 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
                 branches={readBranches ? (branches?.items ?? []) : null}
                 allowed={allowed}
                 onDraft={change}
-                onSeen={(seen) => setEditor((now) => now && { ...now, seen })}
+                onSeen={(seen) =>
+                  setEditor((now) => (now?.key === editor.key ? { ...now, seen } : now))
+                }
                 onClose={() => unlessUnsaved(close)}
                 onSaved={(command) => {
                   setSuccess(command.kind === "cancel" ? "cancelled" : "saved");
+                  // A form opened while this one was saving stays.
+                  if (openings.current !== editor.key) return;
                   close();
                   if (command.kind === "cancel") return;
                   const { startsOn, endsOn } = command.body;
                   if (endsOn < `${year}-01-01` || startsOn > `${year}-12-31`)
-                    onYearChange(Number(startsOn.slice(0, 4)));
+                    onYearChange(Number(startsOn.slice(0, 4)), true);
                 }}
+              />
+            ) : chosenDay ? (
+              <DayHolidays
+                key={chosenDay}
+                date={chosenDay}
+                holidays={holidaysOn(holidays, chosenDay)}
+                onOpen={(holiday) => show(holiday)}
+                onClose={close}
               />
             ) : (
               <ComingUp

@@ -51,11 +51,3 @@ export function movedRange(range: DateRange, held: string, over: string, today: 
   const startsOn = later(addDays(range.startsOn, daysBetween(held, over)), today);
   return { startsOn, endsOn: addDays(startsOn, daysBetween(range.startsOn, range.endsOn)) };
 }
-
-/** The part of a range within a month (`YYYY-MM`), as text so that a month redraws only for it. */
-export function paintedDays(range: DateRange | null, month: string): string | undefined {
-  if (!range?.startsOn || !range.endsOn) return undefined;
-  const from = later(range.startsOn, `${month}-01`);
-  const to = range.endsOn < `${month}-31` ? range.endsOn : `${month}-31`;
-  return from <= to ? `${from}..${to}` : undefined;
-}

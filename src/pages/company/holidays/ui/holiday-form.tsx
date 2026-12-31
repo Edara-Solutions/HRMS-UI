@@ -28,6 +28,7 @@ import {
   NAME_LIMIT,
   problemsOf,
 } from "../model/holiday-form";
+import { isStacked } from "./day-cell";
 import { type HolidayCommand, useHolidaySave } from "./use-holiday-save";
 
 /** How long after the last edit the server is asked how many would be told. */
@@ -84,11 +85,14 @@ function refusalMessage(error: unknown) {
     const named = error.code && codeMessages[error.code];
     if (named) return named;
     if (error.status === 404) return "error.missing";
-    if (error.invalidParams.includes("branchPublicIds")) return "error.branchesRefused";
-    if (error.invalidParams.includes("secondName") || error.invalidParams.includes("name"))
+  }
+  const outcome = classifyMutationFailure(error);
+  if (outcome.kind === "invalid") {
+    if (outcome.fields.includes("branchPublicIds")) return "error.branchesRefused";
+    if (outcome.fields.includes("secondName") || outcome.fields.includes("name"))
       return "error.nameRefused";
   }
-  return `outcome.${classifyMutationFailure(error).kind}`;
+  return `outcome.${outcome.kind}`;
 }
 
 const problemKey = (problems: HolidayProblems, field: keyof HolidayProblems) => {
@@ -126,6 +130,7 @@ export function HolidayForm({
   const nameRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const failureRef = useRef<HTMLParagraphElement>(null);
+  const noticeRef = useRef<HTMLParagraphElement>(null);
 
   const over = current !== undefined && current.endsOn < today;
   const running = current !== undefined && !over && current.startsOn < today;
@@ -153,25 +158,36 @@ export function HolidayForm({
     onSaved,
   });
   const saving = mutation.isPending;
+  // A command stopped because the holiday changed or went has saved nothing.
+  const saved = mutation.data === "saved";
 
   // The form sits apart from the day that opened it, so the focus moves to it. On a narrow
   // screen it is above the calendar and has to be scrolled to as well.
   useEffect(() => {
     const landing = publicId ? titleRef.current : nameRef.current;
     landing?.focus({ preventScroll: true });
-    if (window.matchMedia?.("(max-width: 1023px)").matches)
-      titleRef.current?.scrollIntoView?.({ block: "start" });
+    if (isStacked()) titleRef.current?.scrollIntoView?.({ block: "start" });
   }, [publicId]);
   useEffect(() => {
     if (mutation.error) failureRef.current?.focus();
   }, [mutation.error]);
+  // What stopped a command is told by the notice, which takes the focus.
+  useEffect(() => {
+    if (mutation.data === "stopped") noticeRef.current?.focus();
+  }, [mutation.data]);
 
   const changed = opened === null || !isSameDraft(draft, opened);
   const moved =
     current !== undefined &&
     (current.startsOn !== draft.startsOn || current.endsOn !== draft.endsOn);
-  // The count depends on the days and whom they cover, so the names are stood in for.
-  const counted = { ...bodyOf(draft), name: "Holiday", secondName: null };
+  // The count depends on the days and whom they cover. A stored holiday keeps its names, as a
+  // started one may not be renamed; a new one is counted before it has a name.
+  const stored = current ?? seen;
+  const counted = {
+    ...bodyOf(draft),
+    name: stored?.name ?? "Holiday",
+    secondName: stored?.secondName ?? null,
+  };
   const countable =
     writable && changed && !problems.startsOn && !problems.endsOn && !problems.branches;
   const asked = countable ? JSON.stringify(counted) : "";
@@ -201,8 +217,7 @@ export function HolidayForm({
   const title = current
     ? entryName(current, locale)
     : (seen && entryName(seen, locale)) || t("newTitle");
-  const goneElsewhere =
-    publicId !== null && current === undefined && !saving && !mutation.isSuccess;
+  const goneElsewhere = publicId !== null && current === undefined && !saving && !saved;
   const changedElsewhere =
     opened !== null && current !== undefined && !saving && !isSameDraft(draftOf(current), opened);
 
@@ -308,9 +323,9 @@ export function HolidayForm({
     </div>
   );
 
+  const ordered = draft.startsOn !== "" && draft.endsOn >= draft.startsOn;
   const shift = (days: number) =>
     onDraft({ startsOn: addDays(draft.startsOn, days), endsOn: addDays(draft.endsOn, days) });
-  const ordered = draft.startsOn !== "" && draft.endsOn >= draft.startsOn;
   const failure = mutation.error;
 
   return (
@@ -321,7 +336,7 @@ export function HolidayForm({
       className="space-y-4 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
     >
       <LeaveGuard
-        unsaved={() => isUnsaved(draft, opened) && !mutation.isSuccess}
+        unsaved={() => isUnsaved(draft, opened) && !saved}
         saving={saving}
         words={{
           title: t("leave.title"),
@@ -343,11 +358,11 @@ export function HolidayForm({
       </h2>
       {publicId && over && <p className="text-sm text-[var(--color-text-muted)]">{t("over")}</p>}
       {running && <p className="text-sm text-[var(--color-text-muted)]">{t("running")}</p>}
-      {publicId && !over && !allowed.change && (
+      {publicId && !over && !allowed.change && !allowed.cancel && (
         <p className="text-sm text-[var(--color-text-muted)]">{t("viewOnly")}</p>
       )}
       {(changedElsewhere || goneElsewhere) && (
-        <p role="status" className="text-sm">
+        <p ref={noticeRef} role="status" tabIndex={-1} className="text-sm">
           {t(goneElsewhere ? "goneElsewhere" : "changedElsewhere")}
         </p>
       )}
@@ -370,7 +385,7 @@ export function HolidayForm({
           {dateField("startsOn", t("field.first"))}
           {dateField("endsOn", t("field.last"))}
         </div>
-        {publicId && writable && !running && draft.startsOn !== "" && (
+        {publicId && writable && !running && ordered && (
           <div className="flex flex-wrap gap-2">
             <Button
               intent="action"
