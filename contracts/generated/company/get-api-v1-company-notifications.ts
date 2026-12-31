@@ -46,6 +46,32 @@ export const responseSchemas = {
               z.object({ date: z.string() }).strict(),
               z
                 .object({
+                  holidayName: z.string(),
+                  holidaySecondName: z.union([z.string(), z.null()]).optional(),
+                  holidayNameLanguage: z.union([z.literal("en"), z.literal("ar")]).optional(),
+                  startsOn: z.string(),
+                  endsOn: z.string(),
+                })
+                .strict(),
+              z
+                .object({
+                  holidayName: z.string(),
+                  holidaySecondName: z.union([z.string(), z.null()]).optional(),
+                  holidayNameLanguage: z.union([z.literal("en"), z.literal("ar")]).optional(),
+                  startsOn: z.string(),
+                  endsOn: z.string(),
+                })
+                .strict(),
+              z
+                .object({
+                  holidayName: z.string(),
+                  holidaySecondName: z.union([z.string(), z.null()]).optional(),
+                  holidayNameLanguage: z.union([z.literal("en"), z.literal("ar")]).optional(),
+                  startsOn: z.string(),
+                })
+                .strict(),
+              z
+                .object({
                   shiftName: z.string(),
                   shiftSecondName: z.union([z.string(), z.null()]).optional(),
                   shiftNameLanguage: z.union([z.literal("en"), z.literal("ar")]).optional(),

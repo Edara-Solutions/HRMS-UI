@@ -6,6 +6,7 @@ import {
   Building2,
   Calendar,
   CalendarClock,
+  CalendarDays,
   CheckCircle,
   ClipboardCheck,
   Clock,
@@ -86,6 +87,7 @@ const groupMap: Record<AudienceName, GroupSpec[]> = {
         { path: "jobs", icon: <BriefcaseBusiness size={17} /> },
         { path: "levels", icon: <Layers size={17} /> },
         { path: "shifts", icon: <Clock size={17} /> },
+        { path: "holidays", icon: <CalendarDays size={17} /> },
       ],
     },
     {

@@ -24,6 +24,7 @@ void i18next
       "organization",
       "people",
       "shift-assignments",
+      "holidays",
       "communications",
       "platform-people",
       "platform-companies",

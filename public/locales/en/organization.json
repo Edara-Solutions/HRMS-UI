@@ -213,7 +213,7 @@
   "branches.unavailable": "Couldn’t load branches",
   "branches.saved": "Branch saved.",
   "branches.deleted": "Branch deleted.",
-  "branches.assigned": "Reassign employees before deleting this branch.",
+  "branches.assigned": "This branch cannot be deleted while it has current employees, or a running or coming holiday. Reassign the employees; cancel or move coming holidays, and wait for a running one to end.",
   "branches.duplicate": "A branch with this name already exists.",
   "branches.confirmDelete": "Delete {{name}} from the branch catalog?",
   "branches.field.name": "Branch name",

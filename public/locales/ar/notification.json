@@ -113,5 +113,13 @@
   "notifications.company.reports-schedules-corrected.title": "صُححت جداول سابقة لموظفين يتبعونك",
   "notifications.company.reports-schedules-corrected.body": "صُححت جداول {{count}} من الموظفين الذين يتبعونك اعتبارًا من {{date}}.",
   "notifications.company.home-address-changed.title": "تم تغيير عنوان منزلك",
-  "notifications.company.home-address-changed.body": "افتح ملفي الشخصي للاطلاع عليه."
+  "notifications.company.home-address-changed.body": "افتح ملفي الشخصي للاطلاع عليه.",
+  "notifications.company.holiday-added.title": "أضيفت عطلة",
+  "notifications.company.holiday-added.body": "{{holidayName}}: من {{startsOn}} إلى {{endsOn}}. راجع جدولك لهذه الأيام.",
+  "notifications.company.holiday-added.body_oneDay": "{{holidayName}}: {{startsOn}}. راجع جدولك لهذا اليوم.",
+  "notifications.company.holiday-moved.title": "تغيّر موعد عطلة",
+  "notifications.company.holiday-moved.body": "أصبح موعد {{holidayName}} من {{startsOn}} إلى {{endsOn}}. راجع جدولك.",
+  "notifications.company.holiday-moved.body_oneDay": "أصبح موعد {{holidayName}} يوم {{startsOn}}. راجع جدولك.",
+  "notifications.company.holiday-cancelled.title": "أُلغيت عطلة",
+  "notifications.company.holiday-cancelled.body": "أُلغيت عطلة {{holidayName}} في {{startsOn}}. راجع جدولك."
 }

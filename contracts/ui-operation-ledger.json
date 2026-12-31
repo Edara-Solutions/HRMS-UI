@@ -155,7 +155,10 @@
   {
     "key": "GET /api/v1/company/branches",
     "audience": "company",
-    "consumers": ["src/features/company-branch-picker/api/company-branches.ts"]
+    "consumers": [
+      "src/features/company-branch-picker/api/company-branches.ts",
+      "src/pages/company/holidays/api/holidays.ts"
+    ]
   },
   {
     "key": "GET /api/v1/company/branches/{branchPublicId}",
@@ -211,6 +214,11 @@
     "key": "GET /api/v1/company/email-types/{key}/variants",
     "audience": "company",
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/holidays",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
   },
   {
     "key": "GET /api/v1/company/jobs",
@@ -907,6 +915,31 @@
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
   },
   {
+    "key": "POST /api/v1/company/holidays",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/holidays/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/holidays/{holidayPublicId}/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
     "key": "POST /api/v1/company/jobs",
     "audience": "company",
     "consumers": ["src/pages/company/jobs/api/company-jobs.ts"]
@@ -1392,6 +1425,11 @@
     "key": "PUT /api/v1/company/email-settings",
     "audience": "company",
     "consumers": ["src/pages/company/email-settings/api/email-settings.ts"]
+  },
+  {
+    "key": "PUT /api/v1/company/holidays/{holidayPublicId}",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
   },
   {
     "key": "PUT /api/v1/company/levels/{levelPublicId}/position",

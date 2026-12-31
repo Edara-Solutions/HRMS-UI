@@ -47,8 +47,13 @@ export function resolveNotificationCopy(
 
   const params = readParams(entry, source.params);
   const values = {
-    ...localizeShiftName(
-      localizeDateParams(entry, localizeEnumParams(entry, params, t), locale),
+    ...localizeEntryName(
+      localizeEntryName(
+        localizeDateParams(entry, localizeEnumParams(entry, params, t), locale),
+        "shift",
+        locale,
+      ),
+      "holiday",
       locale,
     ),
     ...periodContext(entry, params),
@@ -73,12 +78,18 @@ function readParams(entry: NotificationTypeEntry, raw: Record<string, unknown>) 
   return parsed.success ? parsed.data : {};
 }
 
-/** A Shift with both names is shown by the reader's own one. */
-function localizeShiftName(params: Record<string, unknown>, locale: SupportedLocale) {
-  const { shiftName: name, shiftSecondName: secondName, shiftNameLanguage: nameLanguage } = params;
+/** A Shift or Holiday with both names is shown by the reader's own one. */
+function localizeEntryName(
+  params: Record<string, unknown>,
+  of: "shift" | "holiday",
+  locale: SupportedLocale,
+) {
+  const name = params[`${of}Name`];
+  const secondName = params[`${of}SecondName`];
+  const nameLanguage = params[`${of}NameLanguage`];
   if (typeof name !== "string" || typeof secondName !== "string") return params;
   if (nameLanguage !== "en" && nameLanguage !== "ar") return params;
-  return { ...params, shiftName: entryName({ name, nameLanguage, secondName }, locale) };
+  return { ...params, [`${of}Name`]: entryName({ name, nameLanguage, secondName }, locale) };
 }
 
 /** Selects the one-day wording of a period that starts and ends on the same day. */

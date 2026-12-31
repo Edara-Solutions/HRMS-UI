@@ -408,5 +408,10 @@
   "field.replacedPublicId": "Replaced record",
   "user.address.set": "Home address added",
   "user.address.changed": "Home address changed",
-  "user.address.cleared": "Home address removed"
+  "user.address.cleared": "Home address removed",
+  "company.holiday.created": "Holiday added",
+  "company.holiday.updated": "Holiday changed",
+  "company.holiday.cancelled": "Holiday cancelled",
+  "field.branchPublicIds": "Branches",
+  "field.wholeCompany": "Whole Company"
 }
