@@ -128,7 +128,7 @@
     "src/pages/company/dashboard/model/company-dashboard.test.ts": "5d400fc04410ed6b8814832fa1456d3c1d348f1f709910fe9caa8afa974ee076",
     "src/pages/company/dashboard/model/company-dashboard.ts": "4e856e5992efaff2704019181865174e9221b27bd497f8f4b9f4fd147ce24f1d",
     "src/shared/auth/access-projections.test.ts": "eaede3b47b3f685522aa041a0adf48f14180ea4ae6390be2cfaa43413bcfcc68",
-    "src/shared/auth/access-projections.ts": "4cf5aa02383f2424219192896d68f0eb586a4ddad3c890ee686da837b687ffb2",
+    "src/shared/auth/access-projections.ts": "14342da7b75139c9b52e9bad68041ca5c46486abd3bcf07715dcc3379796b866",
     "src/pages/platform/conversion-requests/api/review.test.ts": "c15e3c9e7322e98f46fdcc5cc2a111a6f1bd9cb6b04cb0691404dbc8cbb1cbdf",
     "src/pages/platform/conversion-requests/api/review.ts": "c29bd4c482234f001f7553f2dc9fc880149f747b4d4b4b2cff90e13df4eebb05",
     "src/shared/config/preferences-store.test.ts": "498026b7396a57fc4423a16190bac505b60991989c08f973f89a4970f387b014",
