@@ -94,14 +94,14 @@ test("adds, changes and removes one's own home address", async ({ page }, info) 
   const line = section.getByRole("textbox", { name: copy["address.field.addressLine"] });
   const city = section.getByRole("textbox", { name: copy["address.field.city"] });
 
-  // The words that add it stand 28px under the last of the three lines.
+  // The words that add it stand 16px under the last of the three lines.
   const gap = await named(copy["address.add"]).evaluate((button) => {
     const [line, words] = [...button.children]
       .slice(-2)
       .map((child) => child.getBoundingClientRect());
     return words.top - line.bottom;
   });
-  expect.soft(Math.round(gap)).toBe(28);
+  expect.soft(Math.round(gap)).toBe(16);
   await expect.soft(section).toHaveCSS("padding-bottom", "0px");
   await named(copy["address.add"]).press("Enter");
   await expect(line).toBeFocused();
@@ -131,7 +131,11 @@ test("adds, changes and removes one's own home address", async ({ page }, info) 
     .soft(section.locator("address p").first())
     .toHaveCSS("direction", arabic ? "rtl" : "ltr");
   await edit.press("Enter");
-  for (const name of [copy["address.field.addressLine"], copy["address.field.postalCode"]])
+  for (const name of [
+    copy["address.field.addressLine"],
+    copy["address.field.city"],
+    copy["address.field.postalCode"],
+  ])
     await expect
       .soft(section.getByRole("textbox", { name }))
       .toHaveCSS("text-align", arabic ? "right" : "start");

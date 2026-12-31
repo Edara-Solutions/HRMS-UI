@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/cn";
@@ -74,14 +74,16 @@ export function AddressForm(props: AddressFormProps) {
     wasAsking.current = asking;
   }, [asking]);
   // Saving disables what had focus, so a failure has to give it back.
-  useEffect(() => {
-    if (!failedAt) return;
+  const giveFocusBack = useEffectEvent(() => {
     const first = addressFields.find((name) => refused.includes(name));
     // A paused workspace leaves nothing to send with.
     const field = first ?? (paused ? "addressLine" : null);
     if (field) form.current?.querySelector<HTMLElement>(`#address-${field}`)?.focus();
     else sendRef.current?.focus();
-  }, [failedAt, paused, refused]);
+  });
+  useEffect(() => {
+    if (failedAt) giveFocusBack();
+  }, [failedAt]);
 
   const missing = asked ? missingFields(draft) : [];
   const problem = (field: AddressField) =>
@@ -147,10 +149,7 @@ export function AddressForm(props: AddressFormProps) {
       dir={draft[name] ? "auto" : undefined}
       placeholder={name === "addressLine" ? t("address.linePlaceholder") : undefined}
       // Starts where the form does, whichever way its own text runs.
-      className={cn(
-        big ? "h-[46px]" : "h-10",
-        (name === "addressLine" || name === "postalCode") && "rtl:text-right",
-      )}
+      className={cn(big ? "h-[46px]" : "h-10", "rtl:text-right")}
     />
   );
 

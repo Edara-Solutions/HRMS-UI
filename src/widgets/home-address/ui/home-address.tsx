@@ -130,7 +130,7 @@ export function HomeAddress(props: HomeAddressProps) {
           onClick={open}
           className="group block w-full cursor-pointer rounded-[var(--radius-md)] text-start disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {["mt-[22px] mb-[23px] w-3/4", "mb-[23px] w-[46%]", "mb-7 w-[28%]"].map((size) => (
+          {["mt-[22px] mb-[23px] w-3/4", "mb-[23px] w-[46%]", "mb-4 w-[28%]"].map((size) => (
             <span
               key={size}
               aria-hidden="true"

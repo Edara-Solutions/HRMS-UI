@@ -199,6 +199,41 @@ describe("A person's home address", () => {
   });
 
   /**
+   * @given A save refused because the workspace turned read-only.
+   * @when Changes are allowed again while another field is being typed in.
+   * @then Focus stays in that field.
+   */
+  it("leaves focus alone when changes are allowed again", async () => {
+    const { network, queries } = page();
+    let mode = "NORMAL";
+    network.on("GET /api/v1/company/access-policy", () => ({
+      status: 200,
+      body: accessPolicyBody(mode),
+    }));
+    network.on(PUT, () => {
+      mode = "READ_ONLY";
+      return {
+        status: 403,
+        body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode }),
+      };
+    });
+    await edit();
+    const city = screen.getByRole("textbox", { name: "City" });
+    fireEvent.change(city, { target: { value: "Giza" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save address" }));
+    await screen.findByRole("alert");
+    const save = screen.getByRole("button", { name: "Save address" });
+    await waitFor(() => expect(save).toBeDisabled());
+    act(() => city.focus());
+
+    mode = "NORMAL";
+    await act(() => queries.invalidateQueries());
+
+    await waitFor(() => expect(save).toBeEnabled());
+    expect(city).toHaveFocus();
+  });
+
+  /**
    * @given A read-only workspace.
    * @when The page is opened.
    * @then The address is read and cannot be edited.
