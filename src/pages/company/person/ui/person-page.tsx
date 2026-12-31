@@ -24,6 +24,7 @@ import { type PersonCommand, type PersonRecord, personTarget, targetFacts } from
 import { useConfirmedCommand } from "../model/use-confirmed-command";
 import { PersonAccessCard } from "./person-access-card";
 import { PersonAccountCard } from "./person-account-card";
+import { PersonAddress } from "./person-address";
 import { PersonAssignmentsCard } from "./person-assignments-card";
 import { PersonEmploymentCard } from "./person-employment-card";
 import { PersonProfileForm } from "./person-profile-form";
@@ -142,6 +143,7 @@ function PersonWorkspace({
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 space-y-6">
           <PersonProfileForm person={person} target={target} />
+          <PersonAddress person={person} />
           {canReadAssignments.state !== "hidden" && <PersonAssignmentsCard person={person} />}
           {canReadEmployment.state !== "hidden" && <PersonEmploymentCard person={person} />}
           {canReadSessions.state !== "hidden" && (

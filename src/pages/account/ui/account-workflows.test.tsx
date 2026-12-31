@@ -55,6 +55,11 @@ function companyService() {
     revokeSession: vi.fn().mockResolvedValue(undefined),
     readEmploymentHistory: vi.fn().mockResolvedValue({ items: [] }),
     readAssignmentHistory: vi.fn().mockResolvedValue({ items: [] }),
+    address: {
+      read: vi.fn().mockResolvedValue({ address: null }),
+      save: vi.fn().mockResolvedValue({ address: null }),
+      remove: vi.fn().mockResolvedValue(undefined),
+    },
     canRevokeCurrent: true,
     signOut: vi.fn().mockResolvedValue({ remoteConfirmed: true }),
   } satisfies SelfService;
@@ -80,6 +85,7 @@ function platformService() {
     schemas: platformSelfSchemas,
     readEmploymentHistory: null,
     readAssignmentHistory: null,
+    address: null,
     canRevokeCurrent: false,
   };
 }

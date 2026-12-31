@@ -106,5 +106,7 @@
   "notifications.company.schedule-corrected.body_oneDay": "Your schedule for {{startsOn}} was corrected.",
   "notifications.company.schedule-corrected.body_open": "Your schedule from {{startsOn}} on was corrected.",
   "notifications.company.reports-schedules-corrected.title": "Your reports' past schedules were corrected",
-  "notifications.company.reports-schedules-corrected.body": "Past schedules of people who report to you were corrected, from {{date}} ({{count}})."
+  "notifications.company.reports-schedules-corrected.body": "Past schedules of people who report to you were corrected, from {{date}} ({{count}}).",
+  "notifications.company.home-address-changed.title": "Your home address was changed",
+  "notifications.company.home-address-changed.body": "Open My profile to see it."
 }

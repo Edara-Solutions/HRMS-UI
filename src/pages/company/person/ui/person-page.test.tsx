@@ -191,6 +191,21 @@ describe("Company person detail", () => {
     });
   });
 
+  /**
+   * @given Someone allowed to see addresses.
+   * @when An employee's page is opened.
+   * @then It carries the home address section for that person.
+   */
+  it("shows the home address to those allowed to see it", async () => {
+    const net = renderPerson({ permissions: [...administrator, "employee-addresses:read"] });
+    net.on("GET /api/v1/company/users/{userPublicId}/address", () => ({
+      status: 200,
+      body: { address: null },
+    }));
+
+    expect(await screen.findByRole("region", { name: "Home address" })).toBeInTheDocument();
+  });
+
   it("names the target and consequence before reissuing an invitation", async () => {
     const net = renderPerson({ status: "ONBOARDING" });
     net.on("POST /api/v1/company/users/{publicId}/invitation", () => ({ status: 204 }));

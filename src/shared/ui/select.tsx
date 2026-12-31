@@ -312,6 +312,8 @@ export function SelectContent({ children, className }: SelectContentProps) {
     items,
   } = useSelectContext("SelectContent");
   const [style, setStyle] = useState<CSSProperties>(HIDDEN_CONTENT_STYLE);
+  /** Where the trigger was when the popup was placed against it. */
+  const placedAt = useRef<{ top: number; left: number }>(null);
 
   useLayoutEffect(() => {
     if (!open || !triggerRef.current || !contentRef.current) {
@@ -320,6 +322,7 @@ export function SelectContent({ children, className }: SelectContentProps) {
     }
 
     const rect = triggerRef.current.getBoundingClientRect();
+    placedAt.current = { top: rect.top, left: rect.left };
     const isRTL = document.documentElement.dir === "rtl";
     const contentHeight = contentRef.current.scrollHeight;
     const spaceBelow = window.innerHeight - rect.bottom - 8;
@@ -353,6 +356,10 @@ export function SelectContent({ children, className }: SelectContentProps) {
     function handleScroll(event: Event) {
       // Scrolling the listbox itself (a long options list) must not close it — only ancestor scrolling should.
       if (contentRef.current?.contains(event.target as Node)) return;
+      // A scroll is reported a frame late, so one made just before opening arrives after it. Only a
+      // scroll that has moved the trigger leaves the popup out of place.
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (rect?.top === placedAt.current?.top && rect?.left === placedAt.current?.left) return;
       handleClose();
     }
 

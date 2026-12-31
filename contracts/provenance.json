@@ -1,23 +1,23 @@
 {
-  "commit": "1ba6df513387b18dc95f15cdc3185817a150eb61",
+  "commit": "47ae97438fefad55901eed91f41e5c794edd42f9",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "a576bb0a6700d300c3435d0dc78c0f553ddf869fbe9d3335056a78534a41d73a"
+      "sha256": "1d3292c143c317990d5f3436ccb03abf7bb6a5d6c83b9499fee5831ddd987875"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "5ddbfde9935ba0fee9ea7a5398fc8fd455e01712b933b6ca52a6ee618f8adb91"
+      "sha256": "9509b4de960b0be744d787c8bfbaeabeb6160e8cfa6073dcbfdc8874f677c622"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "6fad21736e3ba7f175dc314ffbdbe5be0a4402df834a25ae1d1dab8d8f2e9f6d"
+      "sha256": "a1832407c37dc30144b96bfb72d1c558361352b6ce5c89e8509ca12becc0ffb1"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "2f56b432991777d7e6ee78f80229af737af1d9fc0fe3e3276749017623baab7d"
+      "sha256": "10f7e9083cb253a00698af538bf6158f0775d393af520e1d25aa16e7187764fc"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -47,6 +47,10 @@
         "key": "DELETE /api/v1/company/levels/{levelPublicId}"
       },
       {
+        "file": "delete-api-v1-company-me-address.ts",
+        "key": "DELETE /api/v1/company/me/address"
+      },
+      {
         "file": "delete-api-v1-company-me-sessions-sessionid.ts",
         "key": "DELETE /api/v1/company/me/sessions/{sessionId}"
       },
@@ -69,6 +73,10 @@
       {
         "file": "delete-api-v1-company-users-publicid-sessions-sessionpublicid.ts",
         "key": "DELETE /api/v1/company/users/{publicId}/sessions/{sessionPublicId}"
+      },
+      {
+        "file": "delete-api-v1-company-users-userpublicid-address.ts",
+        "key": "DELETE /api/v1/company/users/{userPublicId}/address"
       },
       {
         "file": "delete-api-v1-company-users-bulk.ts",
@@ -157,6 +165,10 @@
       {
         "file": "get-api-v1-company-me.ts",
         "key": "GET /api/v1/company/me"
+      },
+      {
+        "file": "get-api-v1-company-me-address.ts",
+        "key": "GET /api/v1/company/me/address"
       },
       {
         "file": "get-api-v1-company-me-assignments.ts",
@@ -281,6 +293,10 @@
       {
         "file": "get-api-v1-company-users-publicid-shift-assignments.ts",
         "key": "GET /api/v1/company/users/{publicId}/shift-assignments"
+      },
+      {
+        "file": "get-api-v1-company-users-userpublicid-address.ts",
+        "key": "GET /api/v1/company/users/{userPublicId}/address"
       },
       {
         "file": "get-api-v1-company-users-generate-code.ts",
@@ -523,12 +539,20 @@
         "key": "PUT /api/v1/company/levels/{levelPublicId}/position"
       },
       {
+        "file": "put-api-v1-company-me-address.ts",
+        "key": "PUT /api/v1/company/me/address"
+      },
+      {
         "file": "put-api-v1-company-notification-settings-typekey.ts",
         "key": "PUT /api/v1/company/notification-settings/{typeKey}"
       },
       {
         "file": "put-api-v1-company-roles-publicid-permissions.ts",
         "key": "PUT /api/v1/company/roles/{publicId}/permissions"
+      },
+      {
+        "file": "put-api-v1-company-users-userpublicid-address.ts",
+        "key": "PUT /api/v1/company/users/{userPublicId}/address"
       }
     ],
     "delegated": [

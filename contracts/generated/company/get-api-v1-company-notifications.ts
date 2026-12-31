@@ -75,6 +75,7 @@ export const responseSchemas = {
               z.object({ date: z.string() }).strict(),
               z.object({ startsOn: z.string(), endsOn: z.union([z.string(), z.null()]) }).strict(),
               z.object({ date: z.string(), count: z.number().int().min(1) }).strict(),
+              z.object({}).strict(),
               z.object({ date: z.string(), count: z.number().int().min(2) }).strict(),
               z
                 .object({

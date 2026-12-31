@@ -13,6 +13,11 @@ export async function loadSelfService(audience: AudienceName) {
       revokeSession: company.revokeCompanySession,
       readEmploymentHistory: company.readCompanyEmploymentHistory,
       readAssignmentHistory: company.readCompanyAssignmentHistory,
+      address: {
+        read: company.readCompanyAddress,
+        save: company.saveCompanyAddress,
+        remove: company.removeCompanyAddress,
+      },
       canRevokeCurrent: true,
       signOut: auth.signOutCompany,
     };
@@ -28,6 +33,7 @@ export async function loadSelfService(audience: AudienceName) {
     revokeSession: platform.revokePlatformSession,
     readEmploymentHistory: null,
     readAssignmentHistory: null,
+    address: null,
     canRevokeCurrent: false,
     signOut: auth.signOutPlatform,
   };

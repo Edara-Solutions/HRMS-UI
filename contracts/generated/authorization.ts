@@ -285,6 +285,36 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "sessions:revoke",
   },
+  "GET /api/v1/company/me/address": {
+    audience: "company",
+    authorization: "SELF",
+    permission: null,
+  },
+  "PUT /api/v1/company/me/address": {
+    audience: "company",
+    authorization: "SELF",
+    permission: null,
+  },
+  "DELETE /api/v1/company/me/address": {
+    audience: "company",
+    authorization: "SELF",
+    permission: null,
+  },
+  "GET /api/v1/company/users/{userPublicId}/address": {
+    audience: "company",
+    authorization: "C",
+    permission: "employee-addresses:read",
+  },
+  "PUT /api/v1/company/users/{userPublicId}/address": {
+    audience: "company",
+    authorization: "C",
+    permission: "employee-addresses:update",
+  },
+  "DELETE /api/v1/company/users/{userPublicId}/address": {
+    audience: "company",
+    authorization: "C",
+    permission: "employee-addresses:update",
+  },
   "GET /api/v1/company/permissions": {
     audience: "company",
     authorization: "C",

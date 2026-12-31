@@ -1,10 +1,13 @@
+import { operation as clearAddress } from "@/generated/company/delete-api-v1-company-me-address";
 import { operation as revoke } from "@/generated/company/delete-api-v1-company-me-sessions-sessionid";
+import { operation as address } from "@/generated/company/get-api-v1-company-me-address";
 import { operation as assignments } from "@/generated/company/get-api-v1-company-me-assignments";
 import { operation as employmentPeriods } from "@/generated/company/get-api-v1-company-me-employment-periods";
 import { operation as profile } from "@/generated/company/get-api-v1-company-me-profile";
 import { operation as sessions } from "@/generated/company/get-api-v1-company-me-sessions";
 import { operation as updateProfile } from "@/generated/company/patch-api-v1-company-me-profile";
 import { operation as email } from "@/generated/company/post-api-v1-company-me-email";
+import { operation as setAddress } from "@/generated/company/put-api-v1-company-me-address";
 
 import { loadCompanyIdentity } from "../api/transport/company-api";
 import { companyApiClient } from "../api/transport/company-client";
@@ -69,4 +72,16 @@ export async function readCompanyEmploymentHistory(signal?: AbortSignal) {
 /** The caller's own Organization Assignments, newest first, with their Manager and HR by name. */
 export async function readCompanyAssignmentHistory(signal?: AbortSignal) {
   return assignments.responses["200"].parse(await request(assignments, {}, signal));
+}
+
+export async function readCompanyAddress(signal?: AbortSignal) {
+  return address.responses["200"].parse(await request(address, {}, signal));
+}
+
+export async function saveCompanyAddress(value: unknown) {
+  return setAddress.responses["200"].parse(await request(setAddress, { body: { address: value } }));
+}
+
+export async function removeCompanyAddress() {
+  await request(clearAddress, {});
 }
