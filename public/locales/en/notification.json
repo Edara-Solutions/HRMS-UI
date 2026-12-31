@@ -116,5 +116,7 @@
   "notifications.company.holiday-moved.body": "{{holidayName}} is now {{startsOn}} to {{endsOn}}. Check your schedule.",
   "notifications.company.holiday-moved.body_oneDay": "{{holidayName}} is now {{startsOn}}. Check your schedule.",
   "notifications.company.holiday-cancelled.title": "Holiday cancelled",
-  "notifications.company.holiday-cancelled.body": "{{holidayName}} on {{startsOn}} was cancelled. Check your schedule."
+  "notifications.company.holiday-cancelled.body": "{{holidayName}} on {{startsOn}} was cancelled. Check your schedule.",
+  "notifications.company.holidays-added.title": "Holidays added",
+  "notifications.company.holidays-added.body": "Holidays for {{year}} were added. Check your schedule."
 }

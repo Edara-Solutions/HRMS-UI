@@ -121,5 +121,7 @@
   "notifications.company.holiday-moved.body": "أصبح موعد {{holidayName}} من {{startsOn}} إلى {{endsOn}}. راجع جدولك.",
   "notifications.company.holiday-moved.body_oneDay": "أصبح موعد {{holidayName}} يوم {{startsOn}}. راجع جدولك.",
   "notifications.company.holiday-cancelled.title": "أُلغيت عطلة",
-  "notifications.company.holiday-cancelled.body": "أُلغيت عطلة {{holidayName}} في {{startsOn}}. راجع جدولك."
+  "notifications.company.holiday-cancelled.body": "أُلغيت عطلة {{holidayName}} في {{startsOn}}. راجع جدولك.",
+  "notifications.company.holidays-added.title": "أضيفت عطلات",
+  "notifications.company.holidays-added.body": "أُضيفت عطلات {{year}}. راجع جدولك."
 }

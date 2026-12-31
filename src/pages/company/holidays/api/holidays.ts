@@ -59,6 +59,21 @@ export function previewQuery(userPublicId: string, id: string | null, body: Holi
   });
 }
 
+export type HolidayBulk = OperationInput<typeof operations.addHolidays>["body"];
+
+export const addHolidays = (body: HolidayBulk) =>
+  requestCompanyOperation(operations.addHolidays, { body });
+
+/** What adding them would do; nothing is written. */
+export function bulkPreviewQuery(userPublicId: string, body: HolidayBulk) {
+  return queryOptions({
+    queryKey: companyQueryKey(userPublicId, operations.previewHolidays, JSON.stringify(body)),
+    queryFn: ({ signal }) => requestCompanyOperation(operations.previewHolidays, { body }, signal),
+    gcTime: 0,
+    retry: false,
+  });
+}
+
 export function cancelPreviewQuery(userPublicId: string, holidayPublicId: string) {
   return queryOptions({
     queryKey: companyQueryKey(userPublicId, operations.previewHolidayCancel, holidayPublicId),

@@ -1,15 +1,15 @@
 {
-  "commit": "ca0f7054f723f071da2a444247d6b9ffb21d9ce2",
+  "commit": "4e8f411b8df0273b063ef52cce282de9ed92a371",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "7fea0bc6aa4ea83e9cf6998f5cb8d3058c7c2919791fcadc532f59f1f351f2d6"
+      "sha256": "94f21d45302dc878b6edfd861f1790d9326f25cb50a91292cd08e293cf4c170b"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "8014b3f64bbb3544eef960eb6b9ce8dfd1ef262b8b3e3024bd93dac93ea3d825"
+      "sha256": "bbee3df4aabb51fa6c3504d7e540e0220ef34b7005436e9d4164165dc2be9ba1"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
@@ -405,6 +405,14 @@
       {
         "file": "post-api-v1-company-holidays-holidaypublicid-preview.ts",
         "key": "POST /api/v1/company/holidays/{holidayPublicId}/preview"
+      },
+      {
+        "file": "post-api-v1-company-holidays-bulk.ts",
+        "key": "POST /api/v1/company/holidays/bulk"
+      },
+      {
+        "file": "post-api-v1-company-holidays-bulk-preview.ts",
+        "key": "POST /api/v1/company/holidays/bulk/preview"
       },
       {
         "file": "post-api-v1-company-holidays-preview.ts",

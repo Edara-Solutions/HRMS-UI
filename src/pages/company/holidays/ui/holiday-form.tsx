@@ -6,7 +6,6 @@ import { Trans, useTranslation } from "react-i18next";
 import { classifyMutationFailure, OperationRefusal, useRecordRefusal } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName, nameLanguageOf, otherLanguage } from "@/shared/i18n";
-import { cn } from "@/shared/lib/cn";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
@@ -29,18 +28,12 @@ import {
   problemsOf,
 } from "../model/holiday-form";
 import { isStacked } from "./day-cell";
+import { refusalKey } from "./refusal";
 import { type HolidayCommand, useHolidaySave } from "./use-holiday-save";
+import { type HolidayBranchChoice, WhoFields } from "./who-fields";
 
 /** How long after the last edit the server is asked how many would be told. */
 const PREVIEW_DELAY = 500;
-
-export interface HolidayBranchChoice {
-  publicId: string;
-  name: string;
-  nameLanguage: "en" | "ar";
-  secondName: string | null;
-  deleted?: boolean;
-}
 
 export interface HolidayPermissions {
   create: boolean;
@@ -70,27 +63,12 @@ interface HolidayFormProps {
   onSaved: (command: HolidayCommand) => void;
 }
 
-const codeMessages: Partial<Record<string, string>> = {
-  HOLIDAY_STARTED: "error.started",
-  HOLIDAY_OVER: "error.over",
-  HOLIDAY_CANCELLED: "error.cancelled",
-  HOLIDAY_STARTS_IN_PAST: "error.startsOnPast",
-  HOLIDAY_ENDS_IN_PAST: "error.endsOnPast",
-  HOLIDAY_DATES_OUT_OF_ORDER: "error.before",
-  HOLIDAY_TOO_LONG: "error.long",
-};
-
 function refusalMessage(error: unknown) {
+  const outcome = classifyMutationFailure(error);
   if (error instanceof OperationRefusal) {
-    const named = error.code && codeMessages[error.code];
+    const named = refusalKey(error.code, outcome.kind === "invalid" ? outcome.fields : []);
     if (named) return named;
     if (error.status === 404) return "error.missing";
-  }
-  const outcome = classifyMutationFailure(error);
-  if (outcome.kind === "invalid") {
-    if (outcome.fields.includes("branchPublicIds")) return "error.branchesRefused";
-    if (outcome.fields.includes("secondName") || outcome.fields.includes("name"))
-      return "error.nameRefused";
   }
   return `outcome.${outcome.kind}`;
 }
@@ -243,13 +221,6 @@ export function HolidayForm({
     send(publicId ? { kind: "change", publicId, body } : { kind: "add", body });
   }
 
-  const toggleBranch = (branch: string) =>
-    onDraft({
-      branches: draft.branches.includes(branch)
-        ? draft.branches.filter((id) => id !== branch)
-        : [...draft.branches, branch],
-    });
-
   const error = (field: keyof HolidayProblems) => {
     const key = problemKey(shown, field);
     return (
@@ -400,46 +371,15 @@ export function HolidayForm({
             </Button>
           </div>
         )}
-        <fieldset className="min-w-0 space-y-2">
-          <legend className="mb-2 text-sm font-medium">{t("field.who")}</legend>
-          <div className="flex gap-1">
-            {([true, false] as const).map((all) => (
-              <Button
-                key={String(all)}
-                intent="toggle"
-                size="sm"
-                pressed={draft.wholeCompany === all}
-                disabled={lastDayOnly || (!all && branches === null && draft.wholeCompany)}
-                onClick={() => onDraft({ wholeCompany: all })}
-              >
-                {t(all ? "who.all" : "who.some")}
-              </Button>
-            ))}
-          </div>
-          {branches === null && (
-            <p className="text-xs text-[var(--color-text-muted)]">{t("noBranches")}</p>
-          )}
-          {!draft.wholeCompany && (
-            <div id="holiday-branches" tabIndex={-1} className="flex flex-wrap gap-1.5">
-              {choices.map((branch) => (
-                <Button
-                  key={branch.publicId}
-                  variant="secondary"
-                  size="sm"
-                  pressed={draft.branches.includes(branch.publicId)}
-                  disabled={lastDayOnly}
-                  className={cn("h-auto min-h-8 whitespace-normal py-1.5")}
-                  onClick={() => toggleBranch(branch.publicId)}
-                >
-                  {branch.deleted
-                    ? t("branchDeleted", { name: entryName(branch, locale) })
-                    : entryName(branch, locale)}
-                </Button>
-              ))}
-            </div>
-          )}
-          {error("branches")}
-        </fieldset>
+        <WhoFields
+          id="holiday-branches"
+          wholeCompany={draft.wholeCompany}
+          selected={draft.branches}
+          choices={branches === null ? null : choices}
+          disabled={lastDayOnly}
+          error={error("branches")}
+          onChange={onDraft}
+        />
       </fieldset>
       <div className="space-y-1 text-sm text-[var(--color-text-muted)]">
         {ordered && (
