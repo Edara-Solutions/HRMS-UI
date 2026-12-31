@@ -66,8 +66,33 @@ export function coverageOf({ source, coverage }: CopyEntry, active?: ActiveBranc
   };
   return {
     wholeCompany: chosen.wholeCompany,
-    branches: chosen.wholeCompany ? [] : chosen.branches.filter((id) => isThere(id, active)),
+    // Kept while the whole Company is chosen, for going back to them.
+    branches: chosen.branches.filter((id) => isThere(id, active)),
   };
+}
+
+/** The Branches an entry is for, among those it had and those listed. */
+export function branchesOf(
+  entry: CopyEntry,
+  listed: readonly Omit<Holiday["branches"][number], "deleted">[],
+  active?: ActiveBranches,
+): Holiday["branches"] {
+  const { wholeCompany, branches } = coverageOf(entry, active);
+  if (wholeCompany) return [];
+  const held = entry.source.branches;
+  return held
+    .concat(
+      listed
+        .filter((branch) => !held.some((had) => had.publicId === branch.publicId))
+        .map(({ publicId, name, nameLanguage, secondName }) => ({
+          publicId,
+          name,
+          nameLanguage,
+          secondName,
+          deleted: false,
+        })),
+    )
+    .filter((branch) => branches.includes(branch.publicId));
 }
 
 export function bodyOfEntry(entry: CopyEntry, active?: ActiveBranches): HolidayBody {

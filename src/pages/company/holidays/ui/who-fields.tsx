@@ -47,7 +47,10 @@ export function WhoFields({
             intent="toggle"
             size="sm"
             pressed={wholeCompany === all}
-            disabled={disabled || (!all && choices === null && wholeCompany)}
+            // Without the list, only Branches already held can be gone back to.
+            disabled={
+              disabled || (!all && choices === null && wholeCompany && selected.length === 0)
+            }
             onClick={() => onChange({ wholeCompany: all })}
           >
             {t(all ? "who.all" : "who.some")}

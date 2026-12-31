@@ -518,7 +518,17 @@ describe("Copying last year's Holidays", () => {
     };
     const at = "2026-09-20T09:00:00.000Z";
     const { deleted: _, ...branch } = cairo;
-    const listed = [{ ...branch, createdAt: at, updatedAt: at }];
+    const listed = [
+      {
+        ...branch,
+        city: "Cairo",
+        country: "EG",
+        streetAddress: null,
+        timeZone: null,
+        createdAt: at,
+        updatedAt: at,
+      },
+    ];
     const network = await renderCopy({
       items: [{ ...holiday("7", "Local", "2027-07-01"), wholeCompany: false, branches: [cairo] }],
       permissions: [...all, "company-branches:read"],
@@ -543,4 +553,72 @@ describe("Copying last year's Holidays", () => {
       false,
     );
   });
+
+  /**
+   * @given A Branch Holiday drafted by someone who may not view Branches.
+   * @when Whole Company is chosen, then Branches again.
+   * @then Its Branches are still the ticked ones.
+   */
+  it("keeps the Branches through Whole Company and back", async () => {
+    await renderCopy({
+      items: [{ ...holiday("8", "Local", "2027-07-01"), wholeCompany: false, branches: [cairo] }],
+    });
+    await start();
+    await press("Local");
+
+    await press("Whole Company");
+    expect(entry("Local").queryByText("Cairo", { exact: false })).toBeNull();
+    await press("Chosen Branches");
+
+    expect(entry("Local").getByText("Cairo", { exact: false })).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Add 1 holiday" }).disabled).toBe(
+      false,
+    );
+  });
+
+  /**
+   * @given A draft of one Branch's Holiday.
+   * @when Another Branch is chosen for it.
+   * @then The day names both.
+   */
+  it("names a newly chosen Branch on the calendar", async () => {
+    const at = "2026-09-20T09:00:00.000Z";
+    const { deleted: _, ...first } = cairo;
+    const second = { ...first, publicId: "30d67fb0-9562-4d94-a6d4-dce8e3ac17b6", name: "Alex" };
+    const network = await renderCopy({
+      items: [{ ...holiday("9", "Local", "2027-07-01"), wholeCompany: false, branches: [cairo] }],
+      permissions: [...all, "company-branches:read"],
+    });
+    network.on("GET /api/v1/company/branches", () => ({
+      status: 200,
+      body: {
+        items: [first, second].map((b) => ({
+          ...b,
+          city: "Cairo",
+          country: "EG",
+          streetAddress: null,
+          timeZone: null,
+          createdAt: at,
+          updatedAt: at,
+        })),
+      },
+    }));
+    await start();
+    await press("Local");
+
+    await screen.findByRole("button", { name: "Alex" });
+    await press("Alex");
+
+    const label = day("2028-07-01").getAttribute("aria-label");
+    expect(label).toContain("Cairo");
+    expect(label).toContain("Alex");
+  });
 });
+
+const cairo = {
+  publicId: "20d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+  name: "Cairo",
+  nameLanguage: "en" as const,
+  secondName: null,
+  deleted: false,
+};

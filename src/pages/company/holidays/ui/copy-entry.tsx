@@ -9,6 +9,7 @@ import { DatePicker } from "@/shared/ui/date-picker";
 
 import {
   type ActiveBranches,
+  branchesOf,
   type CopyEntry,
   coverageOf,
   type EntryState,
@@ -67,15 +68,7 @@ export function CopyEntryRow({
       ? weekdayDate(entry.startsOn, locale)
       : `${weekdayDate(entry.startsOn, locale)} – ${weekdayDate(entry.endsOn, locale)}`;
   const coverage = coverageOf(entry, active);
-  const chosen = entry.source.branches
-    .concat(
-      (branches ?? [])
-        .filter(
-          (branch) => !entry.source.branches.some((held) => held.publicId === branch.publicId),
-        )
-        .map((branch) => ({ ...branch, deleted: false })),
-    )
-    .filter((branch) => coverage.branches.includes(branch.publicId))
+  const chosen = branchesOf(entry, branches ?? [], active)
     .map((branch) => entryName(branch, locale))
     .join(", ");
   const gone = goneBranches(entry.source, active)

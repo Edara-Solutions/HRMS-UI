@@ -29,6 +29,7 @@ import { holidaysOn, movedRange } from "../model/calendar";
 import {
   alreadyThere,
   bodyOfEntry,
+  branchesOf,
   BULK_LIMIT,
   type CopyEntry,
   coverageOf,
@@ -205,9 +206,7 @@ export function CopyYear({
       startsOn: entry.startsOn,
       endsOn: entry.endsOn,
       wholeCompany: coverageOf(entry, active).wholeCompany,
-      branches: entry.source.branches.filter((branch) =>
-        coverageOf(entry, active).branches.includes(branch.publicId),
-      ),
+      branches: branchesOf(entry, branches ?? [], active),
       canChange: true,
       canCancel: true,
       draft: true,
