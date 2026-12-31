@@ -450,6 +450,41 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-jobs:delete",
   },
+  "GET /api/v1/company/holidays": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:read",
+  },
+  "POST /api/v1/company/holidays": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:create",
+  },
+  "POST /api/v1/company/holidays/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:create",
+  },
+  "PUT /api/v1/company/holidays/{holidayPublicId}": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:update",
+  },
+  "POST /api/v1/company/holidays/{holidayPublicId}/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:update",
+  },
+  "POST /api/v1/company/holidays/{holidayPublicId}/cancel": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:delete",
+  },
+  "POST /api/v1/company/holidays/{holidayPublicId}/cancel/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:delete",
+  },
   "GET /api/v1/company/levels": {
     audience: "company",
     authorization: "C",
@@ -1349,6 +1384,13 @@ export const generatedRefusalCodes = [
   "DIAGNOSTIC_RATE_LIMITED",
   "DIAGNOSTIC_REQUEST_CONFLICT",
   "EMAIL_DIAGNOSTIC_NOT_READY",
+  "HOLIDAY_CANCELLED",
+  "HOLIDAY_DATES_OUT_OF_ORDER",
+  "HOLIDAY_ENDS_IN_PAST",
+  "HOLIDAY_OVER",
+  "HOLIDAY_STARTED",
+  "HOLIDAY_STARTS_IN_PAST",
+  "HOLIDAY_TOO_LONG",
   "PERMISSION_DENIED",
   "WORK_PERIODS_CLASH",
 ] as const;

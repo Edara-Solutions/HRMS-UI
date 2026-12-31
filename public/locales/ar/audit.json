@@ -420,5 +420,10 @@
   "field.replacedPublicId": "السجل المستبدل",
   "user.address.set": "إضافة عنوان المنزل",
   "user.address.changed": "تغيير عنوان المنزل",
-  "user.address.cleared": "حذف عنوان المنزل"
+  "user.address.cleared": "حذف عنوان المنزل",
+  "company.holiday.created": "إضافة عطلة",
+  "company.holiday.updated": "تغيير عطلة",
+  "company.holiday.cancelled": "إلغاء عطلة",
+  "field.branchPublicIds": "الفروع",
+  "field.wholeCompany": "الشركة كلها"
 }

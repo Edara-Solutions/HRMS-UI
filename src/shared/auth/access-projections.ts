@@ -171,6 +171,13 @@ const companyWorkRoutes: RouteDeclaration[] = [
     operation: "GET /api/v1/company/shifts/{shiftPublicId}",
   },
   {
+    path: "/company/holidays",
+    audience: "company",
+    category: "work",
+    operation: "GET /api/v1/company/holidays",
+    label: { en: "Holidays", ar: "العطلات" },
+  },
+  {
     path: "/company/profile",
     audience: "company",
     category: "work",

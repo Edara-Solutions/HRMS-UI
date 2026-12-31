@@ -127,3 +127,9 @@ import enShiftAssignments from "../../public/locales/en/shift-assignments.json";
 
 i18next.addResourceBundle("en", "shift-assignments", enShiftAssignments);
 i18next.addResourceBundle("ar", "shift-assignments", arShiftAssignments);
+
+import arHolidays from "../../public/locales/ar/holidays.json";
+import enHolidays from "../../public/locales/en/holidays.json";
+
+i18next.addResourceBundle("en", "holidays", enHolidays);
+i18next.addResourceBundle("ar", "holidays", arHolidays);

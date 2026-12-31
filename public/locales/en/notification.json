@@ -108,5 +108,13 @@
   "notifications.company.reports-schedules-corrected.title": "Your reports' past schedules were corrected",
   "notifications.company.reports-schedules-corrected.body": "Past schedules of people who report to you were corrected, from {{date}} ({{count}}).",
   "notifications.company.home-address-changed.title": "Your home address was changed",
-  "notifications.company.home-address-changed.body": "Open My profile to see it."
+  "notifications.company.home-address-changed.body": "Open My profile to see it.",
+  "notifications.company.holiday-added.title": "Holiday added",
+  "notifications.company.holiday-added.body": "{{holidayName}}: {{startsOn}} to {{endsOn}}. Check your schedule for these days.",
+  "notifications.company.holiday-added.body_oneDay": "{{holidayName}}: {{startsOn}}. Check your schedule for this day.",
+  "notifications.company.holiday-moved.title": "Holiday moved",
+  "notifications.company.holiday-moved.body": "{{holidayName}} is now {{startsOn}} to {{endsOn}}. Check your schedule.",
+  "notifications.company.holiday-moved.body_oneDay": "{{holidayName}} is now {{startsOn}}. Check your schedule.",
+  "notifications.company.holiday-cancelled.title": "Holiday cancelled",
+  "notifications.company.holiday-cancelled.body": "{{holidayName}} on {{startsOn}} was cancelled. Check your schedule."
 }

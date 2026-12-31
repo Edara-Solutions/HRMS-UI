@@ -47,6 +47,12 @@ export interface NotificationSubject {
 }
 
 /** A Shift as a notice names it; notices sent before second names carry only `shiftName`. */
+const holidayNameParams = {
+  holidayName: z.string(),
+  holidaySecondName: z.string().nullish(),
+  holidayNameLanguage: z.enum(["en", "ar"]).nullish(),
+};
+
 const shiftNameParams = {
   shiftName: z.string(),
   shiftSecondName: z.string().nullish(),
@@ -284,6 +290,32 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ ...shiftNameParams, date: z.string() }),
     dateParams: ["date"],
+    route: null,
+  }),
+  catalogEntry("company.holiday-added", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarRange,
+    paramsSchema: z.object({ ...holidayNameParams, startsOn: z.string(), endsOn: z.string() }),
+    dateParams: ["startsOn", "endsOn"],
+    periodParams: ["startsOn", "endsOn"],
+    route: null,
+  }),
+  catalogEntry("company.holiday-moved", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ ...holidayNameParams, startsOn: z.string(), endsOn: z.string() }),
+    dateParams: ["startsOn", "endsOn"],
+    periodParams: ["startsOn", "endsOn"],
+    route: null,
+  }),
+  catalogEntry("company.holiday-cancelled", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarClock,
+    paramsSchema: z.object({ ...holidayNameParams, startsOn: z.string() }),
+    dateParams: ["startsOn"],
     route: null,
   }),
   catalogEntry("company.shift-temporary", {

@@ -42,6 +42,7 @@ describe("sidebar group map", () => {
           "Jobs",
           "Levels",
           "Shifts",
+          "Holidays",
         ],
       ],
       ["Workforce", ["People", "Shift assignments", "Roles"]],

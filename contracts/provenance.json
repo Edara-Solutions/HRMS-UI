@@ -1,23 +1,23 @@
 {
-  "commit": "47ae97438fefad55901eed91f41e5c794edd42f9",
-  "ref": "dev",
+  "commit": "c03e88895ae39a3a7e9ea86c7007595c67789acb",
+  "ref": "feat/386-company-holidays",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "1d3292c143c317990d5f3436ccb03abf7bb6a5d6c83b9499fee5831ddd987875"
+      "sha256": "7fea0bc6aa4ea83e9cf6998f5cb8d3058c7c2919791fcadc532f59f1f351f2d6"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "9509b4de960b0be744d787c8bfbaeabeb6160e8cfa6073dcbfdc8874f677c622"
+      "sha256": "8014b3f64bbb3544eef960eb6b9ce8dfd1ef262b8b3e3024bd93dac93ea3d825"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "a1832407c37dc30144b96bfb72d1c558361352b6ce5c89e8509ca12becc0ffb1"
+      "sha256": "abf33021956a6e5c85ad79b77311bf645ff36370b3788f58f1cf0647eaa74176"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "10f7e9083cb253a00698af538bf6158f0775d393af520e1d25aa16e7187764fc"
+      "sha256": "51b7bb10eaf2ce6e62038ea4dcc1b23c7aadac7ba03ceaf659b7249ad83a0949"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -145,6 +145,10 @@
       {
         "file": "get-api-v1-company-email-types-key-variants.ts",
         "key": "GET /api/v1/company/email-types/{key}/variants"
+      },
+      {
+        "file": "get-api-v1-company-holidays.ts",
+        "key": "GET /api/v1/company/holidays"
       },
       {
         "file": "get-api-v1-company-jobs.ts",
@@ -387,6 +391,26 @@
         "key": "POST /api/v1/company/emails/test-send"
       },
       {
+        "file": "post-api-v1-company-holidays.ts",
+        "key": "POST /api/v1/company/holidays"
+      },
+      {
+        "file": "post-api-v1-company-holidays-holidaypublicid-cancel.ts",
+        "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel"
+      },
+      {
+        "file": "post-api-v1-company-holidays-holidaypublicid-cancel-preview.ts",
+        "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel/preview"
+      },
+      {
+        "file": "post-api-v1-company-holidays-holidaypublicid-preview.ts",
+        "key": "POST /api/v1/company/holidays/{holidayPublicId}/preview"
+      },
+      {
+        "file": "post-api-v1-company-holidays-preview.ts",
+        "key": "POST /api/v1/company/holidays/preview"
+      },
+      {
         "file": "post-api-v1-company-jobs.ts",
         "key": "POST /api/v1/company/jobs"
       },
@@ -533,6 +557,10 @@
       {
         "file": "put-api-v1-company-email-settings.ts",
         "key": "PUT /api/v1/company/email-settings"
+      },
+      {
+        "file": "put-api-v1-company-holidays-holidaypublicid.ts",
+        "key": "PUT /api/v1/company/holidays/{holidayPublicId}"
       },
       {
         "file": "put-api-v1-company-levels-levelpublicid-position.ts",
