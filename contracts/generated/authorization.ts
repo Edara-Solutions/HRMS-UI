@@ -465,6 +465,16 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-holidays:create",
   },
+  "POST /api/v1/company/holidays/bulk": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:create",
+  },
+  "POST /api/v1/company/holidays/bulk/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:create",
+  },
   "PUT /api/v1/company/holidays/{holidayPublicId}": {
     audience: "company",
     authorization: "C",
@@ -1387,6 +1397,7 @@ export const generatedRefusalCodes = [
   "HOLIDAY_CANCELLED",
   "HOLIDAY_DATES_OUT_OF_ORDER",
   "HOLIDAY_ENDS_IN_PAST",
+  "HOLIDAY_OUTSIDE_YEAR",
   "HOLIDAY_OVER",
   "HOLIDAY_STARTED",
   "HOLIDAY_STARTS_IN_PAST",

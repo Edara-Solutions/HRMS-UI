@@ -47,7 +47,7 @@ const stored = [
 ];
 
 /** Every request the page makes is answered here; any other one fails the test. */
-async function signedIn(page: Page, locale: "en" | "ar") {
+async function signedIn(page: Page, locale: "en" | "ar", path = "/company/holidays") {
   const sent: unknown[] = [];
   const session = companySessionFixture({
     permissions: [
@@ -90,7 +90,16 @@ async function signedIn(page: Page, locale: "en" | "ar") {
     if (call === "GET /company/notifications/unread-count") return json(route, { unreadCount: 0 });
     if (call === "GET /company/access-policy")
       return json(route, { mode: "NORMAL", reason: null, effectiveUntil: null });
-    if (call === "GET /company/holidays") return json(route, { items: stored });
+    if (call === "GET /company/holidays") {
+      const year = new URL(request.url()).searchParams.get("from")!.slice(0, 4);
+      return json(route, { items: stored.filter((holiday) => holiday.startsOn.startsWith(year)) });
+    }
+    if (call === "POST /company/holidays/bulk/preview")
+      return json(route, { added: 3, alreadyThere: 0, notified: 248 });
+    if (call === "POST /company/holidays/bulk") {
+      sent.push(request.postDataJSON());
+      return json(route, { added: 3, alreadyThere: 0, items: [] });
+    }
     if (call === "GET /company/branches") {
       const { deleted: _, ...item } = branch;
       const at = "2026-09-20T09:00:00.000Z";
@@ -108,8 +117,8 @@ async function signedIn(page: Page, locale: "en" | "ar") {
     }
     throw new Error(`Unexpected request ${call}`);
   });
-  await page.goto("/company/holidays");
-  await expect(page.locator('[data-date="2027-05-16"]')).toBeVisible();
+  await page.goto(path);
+  await expect(page.locator('[data-date$="-05-16"]')).toBeVisible();
   return sent;
 }
 
@@ -314,4 +323,74 @@ test("does not move a Holiday when a press shifts nothing but a few pixels", asy
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 900, height: 700 });
   await pressAndShake("2027-05-17");
+});
+
+const copyWords = {
+  en: {
+    from: "Copy from 2027",
+    title: "Copy 2027 to 2028",
+    add: "Add 3 holidays",
+    done: "Holidays added",
+  },
+  ar: {
+    from: "نسخ من 2027",
+    title: "نسخ عطلات 2027 إلى 2028",
+    add: "إضافة 3 عطلات",
+    done: "أُضيفت العطلات",
+  },
+};
+
+/**
+ * @given An empty year after one with Holidays, in either reading direction.
+ * @when Last year's are copied, one is dragged a week on and they are added.
+ * @then The whole draft is sent once, with the dragged one on its new date.
+ */
+test("copies last year's Holidays, moving one on the calendar", async ({ page }, info) => {
+  const text = copyWords[info.project.name.endsWith("rtl") ? "ar" : "en"];
+  const sent = await signedIn(
+    page,
+    info.project.name.endsWith("rtl") ? "ar" : "en",
+    "/company/holidays?year=2028",
+  );
+
+  await expect(page.getByRole("button", { name: text.from })).toHaveCount(1);
+  await page.getByRole("button", { name: text.from }).click();
+  await expect(page.getByRole("heading", { name: text.title })).toBeVisible();
+  await drag(page, "2028-05-17", "2028-05-24");
+  await page.mouse.up();
+  await expect(day(page, "2028-05-23")).toHaveAttribute("data-draft", "true");
+  await page.getByRole("button", { name: text.add }).click();
+  await expect(page.getByText(text.done, { exact: true })).toBeVisible();
+
+  expect(sent).toHaveLength(1);
+  expect(sent[0]).toMatchObject({
+    year: 2028,
+    holidays: [
+      { name: "Coptic Christmas", startsOn: "2028-01-07" },
+      { name: eid.name, startsOn: "2028-05-23", endsOn: "2028-05-26" },
+      { name: "Alexandria day", startsOn: "2028-07-26", branchPublicIds: [branch.publicId] },
+    ],
+  });
+});
+
+/**
+ * @given A phone-sized screen.
+ * @when Last year's Holidays are copied.
+ * @then The list comes before the months with no sideways scroll.
+ */
+test("shows the draft list first on a phone", async ({ page }, info) => {
+  const locale = info.project.name.endsWith("rtl") ? "ar" : "en";
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signedIn(page, locale, "/company/holidays?year=2028");
+
+  await page.getByRole("button", { name: copyWords[locale].from }).click();
+
+  const title = page.getByRole("heading", { name: copyWords[locale].title });
+  await expect(title).toBeInViewport();
+  const list = await title.boundingBox();
+  const january = await day(page, "2028-01-01").boundingBox();
+  expect(list!.y).toBeLessThan(january!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
 });

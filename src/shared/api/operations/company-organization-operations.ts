@@ -29,6 +29,8 @@ import { operation as renameShift } from "@/generated/company/patch-api-v1-compa
 import { operation as createBranch } from "@/generated/company/post-api-v1-company-branches";
 import { operation as createDepartment } from "@/generated/company/post-api-v1-company-departments";
 import { operation as createHoliday } from "@/generated/company/post-api-v1-company-holidays";
+import { operation as addHolidays } from "@/generated/company/post-api-v1-company-holidays-bulk";
+import { operation as previewHolidays } from "@/generated/company/post-api-v1-company-holidays-bulk-preview";
 import { operation as cancelHoliday } from "@/generated/company/post-api-v1-company-holidays-holidaypublicid-cancel";
 import { operation as previewHolidayCancel } from "@/generated/company/post-api-v1-company-holidays-holidaypublicid-cancel-preview";
 import { operation as previewHolidayChange } from "@/generated/company/post-api-v1-company-holidays-holidaypublicid-preview";
@@ -52,6 +54,8 @@ export type CompanySetup = OperationResult<typeof setup>;
 
 /** Generated Company organization operations. Pages own the queries and models built on them. */
 export const companyOrganizationOperations = {
+  addHolidays,
+  previewHolidays,
   holidays,
   createHoliday,
   previewHoliday,

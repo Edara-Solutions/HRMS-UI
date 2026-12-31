@@ -301,6 +301,13 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     periodParams: ["startsOn", "endsOn"],
     route: null,
   }),
+  catalogEntry("company.holidays-added", {
+    importance: "normal",
+    tone: "info",
+    icon: CalendarRange,
+    paramsSchema: z.object({ year: z.number().int() }),
+    route: null,
+  }),
   catalogEntry("company.holiday-moved", {
     importance: "normal",
     tone: "info",

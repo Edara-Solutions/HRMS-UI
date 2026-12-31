@@ -29,6 +29,7 @@ import {
   problemsOf,
 } from "../model/holiday-form";
 import { isStacked } from "./day-cell";
+import { refusalKey } from "./refusal";
 import { type HolidayCommand, useHolidaySave } from "./use-holiday-save";
 
 /** How long after the last edit the server is asked how many would be told. */
@@ -70,27 +71,12 @@ interface HolidayFormProps {
   onSaved: (command: HolidayCommand) => void;
 }
 
-const codeMessages: Partial<Record<string, string>> = {
-  HOLIDAY_STARTED: "error.started",
-  HOLIDAY_OVER: "error.over",
-  HOLIDAY_CANCELLED: "error.cancelled",
-  HOLIDAY_STARTS_IN_PAST: "error.startsOnPast",
-  HOLIDAY_ENDS_IN_PAST: "error.endsOnPast",
-  HOLIDAY_DATES_OUT_OF_ORDER: "error.before",
-  HOLIDAY_TOO_LONG: "error.long",
-};
-
 function refusalMessage(error: unknown) {
+  const outcome = classifyMutationFailure(error);
   if (error instanceof OperationRefusal) {
-    const named = error.code && codeMessages[error.code];
+    const named = refusalKey(error.code, outcome.kind === "invalid" ? outcome.fields : []);
     if (named) return named;
     if (error.status === 404) return "error.missing";
-  }
-  const outcome = classifyMutationFailure(error);
-  if (outcome.kind === "invalid") {
-    if (outcome.fields.includes("branchPublicIds")) return "error.branchesRefused";
-    if (outcome.fields.includes("secondName") || outcome.fields.includes("name"))
-      return "error.nameRefused";
   }
   return `outcome.${outcome.kind}`;
 }

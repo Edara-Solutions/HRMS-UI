@@ -18,10 +18,13 @@ import { addDays, type DateRange, holidaysOn, monthDays } from "../model/calenda
 import { fullDate, monthName, weekdayInitials } from "../model/format";
 import { cellOf, dateOf } from "./day-cell";
 
+/** A holiday drawn on the calendar; a draft is one that is not stored yet. */
+export type CalendarHoliday = Holiday & { draft?: boolean };
+
 interface YearCalendarProps {
   year: number;
   today: string;
-  holidays: readonly Holiday[];
+  holidays: readonly CalendarHoliday[];
   /** The days of the holiday being written that are not yet a band. */
   picked: DateRange | null;
   /** Where the holiday being moved still is in the server's record. */
@@ -41,7 +44,7 @@ interface MonthProps {
   month: number;
   today: string;
   /** Those that touch this month. */
-  holidays: readonly Holiday[];
+  holidays: readonly CalendarHoliday[];
   picked: DateRange | null;
   left: DateRange | null;
   dragging: boolean;
@@ -109,6 +112,7 @@ const Month = memo(function Month({
           data-left={within(left, date) || undefined}
           tabIndex={date === tabStop ? 0 : -1}
           aria-label={past ? `${label} (${t("dayPast")})` : label}
+          data-draft={shown?.draft || undefined}
           data-many={here.length > 1 || undefined}
           aria-current={date === today ? "date" : undefined}
           className={cn(
@@ -125,6 +129,8 @@ const Month = memo(function Month({
                 : "bg-[var(--color-primary-soft)] text-[var(--color-primary)]"),
             shown && (date === shown.startsOn || date === first) && "rounded-s-[var(--radius-md)]",
             shown && (date === shown.endsOn || date === last) && "rounded-e-[var(--radius-md)]",
+            shown?.draft &&
+              "shadow-[0_2px_0_color-mix(in_srgb,var(--color-primary)_45%,transparent)]",
             within(picked, date) &&
               "outline outline-2 outline-dashed outline-[var(--color-primary)]",
           )}

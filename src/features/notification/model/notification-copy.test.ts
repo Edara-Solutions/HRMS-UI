@@ -41,6 +41,7 @@ const SAMPLE_PARAMS: Record<string, Record<string, unknown>> = {
   "company.role-assigned": { roleName: "Payroll Manager" },
   "company.user-joined": {},
   "company.holiday-added": { holidayName: "Eid", startsOn: "2027-06-01", endsOn: "2027-06-04" },
+  "company.holidays-added": { year: 2028 },
   "company.holiday-moved": { holidayName: "Eid", startsOn: "2027-06-01", endsOn: "2027-06-04" },
   "company.holiday-cancelled": { holidayName: "Eid", startsOn: "2027-06-01" },
   "company.home-address-changed": {},

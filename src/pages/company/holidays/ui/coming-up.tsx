@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/cn";
+import { Button } from "@/shared/ui/button";
 
 import type { Holiday } from "../api/holidays";
 import { comingHolidays } from "../model/calendar";
@@ -11,11 +12,13 @@ interface ComingUpProps {
   today: string;
   holidays: readonly Holiday[];
   onOpen: (holiday: Holiday) => void;
+  /** Copying last year's, offered while this one is empty. */
+  offer?: { total: number; onCopy: () => void };
 }
 
 const COMING_SHOWN = 6;
 
-export function ComingUp({ year, today, holidays, onOpen }: ComingUpProps) {
+export function ComingUp({ year, today, holidays, onOpen, offer }: ComingUpProps) {
   const { t } = useTranslation("holidays");
   const coming = comingHolidays(holidays, today).slice(0, COMING_SHOWN);
   return (
@@ -23,7 +26,14 @@ export function ComingUp({ year, today, holidays, onOpen }: ComingUpProps) {
       <h2 id="holidays-next" className="mb-3 text-[13.5px] font-semibold">
         {t("next")}
       </h2>
-      {coming.length === 0 ? (
+      {offer ? (
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--color-text-muted)]">
+            {t("copy.offer", { year, from: year - 1, total: offer.total })}
+          </p>
+          <Button onClick={offer.onCopy}>{t("copy.from", { year: year - 1 })}</Button>
+        </div>
+      ) : coming.length === 0 ? (
         <p className="text-sm text-[var(--color-text-muted)]">{t("nextNone", { year })}</p>
       ) : (
         <HolidayRows holidays={coming} onOpen={onOpen} />

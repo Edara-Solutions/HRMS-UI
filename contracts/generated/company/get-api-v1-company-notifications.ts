@@ -53,6 +53,7 @@ export const responseSchemas = {
                   endsOn: z.string(),
                 })
                 .strict(),
+              z.object({ year: z.number().int() }).strict(),
               z
                 .object({
                   holidayName: z.string(),

@@ -15,9 +15,11 @@ import { type Holiday, holidayBranchesQuery, holidaysQuery } from "../api/holida
 import { type DateRange, holidaysOn, movedRange, pickedRange } from "../model/calendar";
 import { draftOf, type HolidayDraft, isUnsaved, newDraft } from "../model/holiday-form";
 import { ComingUp } from "./coming-up";
-import { dateOf, isStacked } from "./day-cell";
+import { CopyYear } from "./copy-year";
+import { isStacked } from "./day-cell";
 import { DayHolidays } from "./day-holidays";
 import { HolidayForm } from "./holiday-form";
+import { useDayDrag } from "./use-day-drag";
 import { YearCalendar } from "./year-calendar";
 
 interface HolidaysPageProps {
@@ -59,17 +61,31 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     enabled: Boolean(identity),
   });
   const holidays = data?.items ?? NO_HOLIDAYS;
+  const bulk = access.availability("POST /api/v1/company/holidays/bulk");
+  // A past year takes no new holidays.
+  const copiesInto = bulk.state === "enabled" && year >= Number(today.slice(0, 4));
+  const { data: lastYear } = useQuery({
+    ...holidaysQuery(identity, year - 1),
+    enabled: Boolean(identity) && copiesInto,
+  });
+  const copyable = copiesInto
+    ? (lastYear?.items ?? []).filter(
+        (holiday) => !holiday.cancelled && holiday.startsOn.startsWith(`${year - 1}-`),
+      )
+    : NO_HOLIDAYS;
+  const emptyYear = !holidays.some((holiday) => holiday.startsOn.startsWith(`${year}-`));
+  const [copyingYear, setCopyingYear] = useState<number | null>(null);
+  const copying = copyingYear === year && data !== undefined;
 
   const [editorState, setEditor] = useState<Editor | null>(null);
   // Leaving the year leaves its form.
   const editor = editorState?.year === year ? editorState : null;
-  const [drag, setDrag] = useState<Drag | null>(null);
   const [dayState, setDay] = useState<{ date: string; year: number } | null>(null);
   /** The day whose holidays are offered to choose from. */
   const chosenDay = dayState?.year === year ? dayState.date : null;
   /** What the person asked for while the form holds unsaved typing. */
   const [discarding, setDiscarding] = useState<{ then: () => void } | null>(null);
-  const [success, setSuccess] = useState<"saved" | "cancelled" | null>(null);
+  const [success, setSuccess] = useState<"saved" | "cancelled" | "copy.done" | null>(null);
   const successRef = useRef<HTMLParagraphElement>(null);
   const openings = useRef(0);
   // What had the focus before the form, to give it back.
@@ -119,6 +135,16 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     });
   }
 
+  function copy() {
+    unlessUnsaved(() => {
+      openings.current += 1;
+      setSuccess(null);
+      setEditor(null);
+      setDay(null);
+      setCopyingYear(year);
+    });
+  }
+
   function offer(date: string) {
     openings.current += 1;
     if (!editor && !chosenDay) opener.current = document.activeElement;
@@ -161,6 +187,27 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       : null;
 
   const at = (date: string) => holidaysOn(displayed, date);
+
+  const { drag, start: setDrag } = useDayDrag<Drag>({
+    move(dragged, date) {
+      change(
+        dragged.moving
+          ? movedRange(dragged.moving, dragged.held, date, today)
+          : pickedRange(dragged.held, date, today),
+      );
+    },
+    release(dragged, moved) {
+      if (dragged.shared && !moved) choose(dragged.held);
+    },
+    giveUp({ before }) {
+      if (before) {
+        // The form put back is the current one again, so that its save closes it.
+        openings.current = before.key;
+        setEditor(before);
+      } else close();
+    },
+  });
+  const dragging = drag !== null;
 
   /** A tap or the keyboard: the form, with nothing dragged. */
   function choose(date: string) {
@@ -214,26 +261,6 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     if (!isStacked()) setDrag({ held: date, moving: null, before, shared });
   }
 
-  const dragTo = useEffectEvent((date: string) => {
-    if (!drag) return;
-    change(
-      drag.moving
-        ? movedRange(drag.moving, drag.held, date, today)
-        : pickedRange(drag.held, date, today),
-    );
-  });
-  const release = useEffectEvent((moved: boolean) => {
-    if (drag?.shared && !moved) choose(drag.held);
-    setDrag(null);
-  });
-  const giveUp = useEffectEvent(() => {
-    if (drag?.before) {
-      // The form put back is the current one again, so that its save closes it.
-      openings.current = drag.before.key;
-      setEditor(drag.before);
-    } else if (drag) close();
-    setDrag(null);
-  });
   const escape = useEffectEvent((event: KeyboardEvent) => {
     if (event.key !== "Escape" || event.defaultPrevented || discarding) return;
     if (!editor && !chosenDay) return;
@@ -242,41 +269,6 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
     unlessUnsaved(close);
   });
 
-  const dragging = drag !== null;
-  const held = drag?.held;
-  useEffect(() => {
-    if (!dragging) return;
-    let over: string | undefined;
-    let moved = false;
-    const move = (event: globalThis.PointerEvent) => {
-      // The release can be lost, as when a menu takes it.
-      if (event.buttons === 0) {
-        setDrag(null);
-        return;
-      }
-      const date = dateOf(document.elementFromPoint(event.clientX, event.clientY));
-      if (date && date !== over) dragTo(date);
-      over = date ?? over;
-      moved ||= date !== undefined && date !== held;
-    };
-    const drop = () => release(moved);
-    const abandon = () => setDrag(null);
-    const key = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      giveUp();
-    };
-    document.addEventListener("pointermove", move);
-    document.addEventListener("pointerup", drop);
-    document.addEventListener("pointercancel", abandon);
-    document.addEventListener("keydown", key, true);
-    return () => {
-      document.removeEventListener("pointermove", move);
-      document.removeEventListener("pointerup", drop);
-      document.removeEventListener("pointercancel", abandon);
-      document.removeEventListener("keydown", key, true);
-    };
-  }, [dragging, held]);
   useEffect(() => {
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
@@ -310,7 +302,12 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
         <p ref={successRef} role="status" tabIndex={-1} className="ms-auto text-sm font-medium">
           {success && t(success)}
         </p>
-        {create.state !== "hidden" && !(isError && !data) && (
+        {!copying && !emptyYear && copyable.length > 0 && (
+          <Button variant="secondary" onClick={copy}>
+            {t("copy.from", { year: year - 1 })}
+          </Button>
+        )}
+        {!copying && create.state !== "hidden" && !(isError && !data) && (
           <Button
             disabled={!allowed.create || !data}
             leadingIcon={<Plus aria-hidden="true" size={15} />}
@@ -330,6 +327,19 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
       )}
       {!data ? (
         isPending && <Skeleton className="h-96 w-full" />
+      ) : copying ? (
+        <CopyYear
+          identity={identity}
+          year={year}
+          today={today}
+          stored={holidays}
+          previous={copyable}
+          onClose={() => setCopyingYear(null)}
+          onAdded={() => {
+            setCopyingYear(null);
+            setSuccess("copy.done");
+          }}
+        />
       ) : (
         <div className="grid items-start gap-x-11 gap-y-7 lg:grid-cols-[minmax(0,1fr)_316px]">
           <aside
@@ -378,6 +388,11 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
               />
             ) : (
               <ComingUp
+                offer={
+                  emptyYear && copyable.length > 0
+                    ? { total: copyable.length, onCopy: copy }
+                    : undefined
+                }
                 year={year}
                 today={today}
                 holidays={holidays}

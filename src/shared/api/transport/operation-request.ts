@@ -46,6 +46,8 @@ export class OperationRefusal extends Error {
   readonly retryAfterSeconds?: number;
   /** Field names the validated problem declared invalid; never the backend's message text. */
   readonly invalidParams: readonly string[];
+  /** The entries of a whole step that are at fault, by their position. */
+  readonly faultyEntries?: readonly { index: number; code?: RefusalCode }[];
   /** One person's overlapping work, the first clash first; `total` counts those not listed too. */
   readonly clashes?: { listed: WorkClash[]; total: number };
   /** Who a change would give overlapping work, as many as are listed, and how many in all. */
@@ -66,6 +68,14 @@ export class OperationRefusal extends Error {
         mode: z.enum(generatedRefusalModes).optional(),
         invalidParams: z.array(z.string()).optional(),
         retryAfterSeconds: z.number().int().min(1).max(600).optional(),
+        entries: z
+          .array(
+            z.object({
+              index: z.number().int().min(0),
+              code: z.enum(generatedRefusalCodes).optional(),
+            }),
+          )
+          .optional(),
         clashes: z.array(workClash).min(1).optional(),
         clashesTotal: z.number().int().optional(),
         people: z
@@ -80,6 +90,7 @@ export class OperationRefusal extends Error {
       this.code = metadata.data.code;
       this.mode = metadata.data.mode;
       this.retryAfterSeconds = metadata.data.retryAfterSeconds;
+      this.faultyEntries = metadata.data.entries;
       const { clashes, clashesTotal, people, peopleTotal } = metadata.data;
       if (clashes) this.clashes = { listed: clashes, total: clashesTotal ?? clashes.length };
       if (people) this.clashingPeople = { listed: people, total: peopleTotal ?? people.length };

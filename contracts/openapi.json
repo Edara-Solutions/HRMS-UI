@@ -2918,6 +2918,18 @@
                 "additionalProperties": false,
                 "type": "object",
                 "required": [
+                  "year"
+                ],
+                "properties": {
+                  "year": {
+                    "type": "integer"
+                  }
+                }
+              },
+              {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
                   "holidayName",
                   "startsOn",
                   "endsOn"
@@ -218858,6 +218870,12 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
                     }
@@ -218954,6 +218972,12 @@
                           "type": "string",
                           "enum": [
                             "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
                           ]
                         }
                       ]
@@ -219701,6 +219725,12 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
                     }
@@ -219797,6 +219827,12 @@
                           "type": "string",
                           "enum": [
                             "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
                           ]
                         }
                       ]
@@ -220433,6 +220469,12 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
                     }
@@ -220530,8 +220572,1732 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company/holidays/bulk": {
+      "post": {
+        "summary": "Add many Holidays in one step",
+        "tags": [
+          "Company Holidays"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "year",
+                  "holidays"
+                ],
+                "properties": {
+                  "year": {
+                    "minimum": 2000,
+                    "maximum": 9999,
+                    "description": "Every entry starts in this year; one may end in the next.",
+                    "type": "integer"
+                  },
+                  "holidays": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "startsOn",
+                        "endsOn",
+                        "wholeCompany"
+                      ],
+                      "properties": {
+                        "name": {
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "type": "string"
+                        },
+                        "secondName": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "startsOn": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "endsOn": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "wholeCompany": {
+                          "type": "boolean"
+                        },
+                        "branchPublicIds": {
+                          "maxItems": 500,
+                          "description": "At least one unless it is for the whole Company, which takes none.",
+                          "type": "array",
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-edara-audience": "COMPANY",
+        "x-edara-authorization": "C",
+        "x-edara-permission": "company-holidays:create",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "added",
+                    "alreadyThere",
+                    "items"
+                  ],
+                  "properties": {
+                    "added": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "alreadyThere": {
+                      "minimum": 0,
+                      "description": "Entries equal to a stored Holiday, or to an earlier entry, and left out.",
+                      "type": "integer"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "publicId",
+                          "name",
+                          "nameLanguage",
+                          "secondName",
+                          "startsOn",
+                          "endsOn",
+                          "wholeCompany",
+                          "branches",
+                          "cancelled",
+                          "canChange",
+                          "canCancel"
+                        ],
+                        "properties": {
+                          "publicId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "name": {
+                            "minLength": 1,
+                            "maxLength": 120,
+                            "type": "string"
+                          },
+                          "nameLanguage": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "en"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "ar"
+                                ]
+                              }
+                            ]
+                          },
+                          "secondName": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "startsOn": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "endsOn": {
+                            "format": "date",
+                            "type": "string"
+                          },
+                          "wholeCompany": {
+                            "type": "boolean"
+                          },
+                          "branches": {
+                            "type": "array",
+                            "items": {
+                              "additionalProperties": false,
+                              "type": "object",
+                              "required": [
+                                "publicId",
+                                "name",
+                                "nameLanguage",
+                                "secondName",
+                                "deleted"
+                              ],
+                              "properties": {
+                                "publicId": {
+                                  "format": "uuid",
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "nameLanguage": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "en"
+                                      ]
+                                    },
+                                    {
+                                      "type": "string",
+                                      "enum": [
+                                        "ar"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "secondName": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "deleted": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          },
+                          "cancelled": {
+                            "type": "boolean"
+                          },
+                          "canChange": {
+                            "description": "Once started, only the last day may change.",
+                            "type": "boolean"
+                          },
+                          "canCancel": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_STARTS_IN_PAST"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_ENDS_IN_PAST"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_DATES_OUT_OF_ORDER"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_TOO_LONG"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_STARTED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OVER"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "index",
+                          "detail"
+                        ],
+                        "properties": {
+                          "index": {
+                            "minimum": 0,
+                            "description": "The entry's position, from 0.",
+                            "type": "integer"
+                          },
+                          "code": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_STARTS_IN_PAST"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_ENDS_IN_PAST"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_DATES_OUT_OF_ORDER"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_TOO_LONG"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_STARTED"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_OVER"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_CANCELLED"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_OUTSIDE_YEAR"
+                                ]
+                              }
+                            ]
+                          },
+                          "detail": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/company/holidays/bulk/preview": {
+      "post": {
+        "summary": "Count what adding many Holidays would do",
+        "tags": [
+          "Company Holidays"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "type": "object",
+                "required": [
+                  "year",
+                  "holidays"
+                ],
+                "properties": {
+                  "year": {
+                    "minimum": 2000,
+                    "maximum": 9999,
+                    "description": "Every entry starts in this year; one may end in the next.",
+                    "type": "integer"
+                  },
+                  "holidays": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "additionalProperties": false,
+                      "type": "object",
+                      "required": [
+                        "name",
+                        "startsOn",
+                        "endsOn",
+                        "wholeCompany"
+                      ],
+                      "properties": {
+                        "name": {
+                          "minLength": 1,
+                          "maxLength": 120,
+                          "type": "string"
+                        },
+                        "secondName": {
+                          "anyOf": [
+                            {
+                              "minLength": 1,
+                              "maxLength": 120,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "startsOn": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "endsOn": {
+                          "format": "date",
+                          "type": "string"
+                        },
+                        "wholeCompany": {
+                          "type": "boolean"
+                        },
+                        "branchPublicIds": {
+                          "maxItems": 500,
+                          "description": "At least one unless it is for the whole Company, which takes none.",
+                          "type": "array",
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-edara-audience": "COMPANY",
+        "x-edara-authorization": "C",
+        "x-edara-permission": "company-holidays:create",
+        "responses": {
+          "200": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "added",
+                    "alreadyThere",
+                    "notified"
+                  ],
+                  "properties": {
+                    "added": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "alreadyThere": {
+                      "minimum": 0,
+                      "description": "Entries equal to a stored Holiday, or to an earlier entry, and left out.",
+                      "type": "integer"
+                    },
+                    "notified": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "COMPANY_ACCESS_DENIED"
+                      ]
+                    },
+                    "mode": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "NORMAL"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "READ_ONLY"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "FROZEN"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "BLOCKED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "MAINTENANCE"
+                          ]
+                        }
+                      ]
+                    },
+                    "reason": {
+                      "anyOf": [
+                        {
+                          "maxLength": 255,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "effectiveUntil": {
+                      "anyOf": [
+                        {
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "code": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_STARTS_IN_PAST"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_ENDS_IN_PAST"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_DATES_OUT_OF_ORDER"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_TOO_LONG"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_STARTED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OVER"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "traceId"
+                  ],
+                  "properties": {
+                    "type": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "minimum": 400,
+                      "maximum": 599,
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "instance": {
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "pattern": "^[0-9a-f]{32}$",
+                      "type": "string"
+                    },
+                    "invalidParams": {
+                      "type": "array",
+                      "items": {
+                        "minLength": 1,
+                        "type": "string"
+                      }
+                    },
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "additionalProperties": false,
+                        "type": "object",
+                        "required": [
+                          "index",
+                          "detail"
+                        ],
+                        "properties": {
+                          "index": {
+                            "minimum": 0,
+                            "description": "The entry's position, from 0.",
+                            "type": "integer"
+                          },
+                          "code": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_STARTS_IN_PAST"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_ENDS_IN_PAST"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_DATES_OUT_OF_ORDER"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_TOO_LONG"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_STARTED"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_OVER"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_CANCELLED"
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "HOLIDAY_OUTSIDE_YEAR"
+                                ]
+                              }
+                            ]
+                          },
+                          "detail": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }
@@ -221289,6 +223055,12 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
                     }
@@ -221385,6 +223157,12 @@
                           "type": "string",
                           "enum": [
                             "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
                           ]
                         }
                       ]
@@ -222032,6 +223810,12 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
                     }
@@ -222128,6 +223912,12 @@
                           "type": "string",
                           "enum": [
                             "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
                           ]
                         }
                       ]
@@ -222832,6 +224622,12 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
                     }
@@ -222928,6 +224724,12 @@
                           "type": "string",
                           "enum": [
                             "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
                           ]
                         }
                       ]
@@ -223519,6 +225321,12 @@
                           "enum": [
                             "HOLIDAY_CANCELLED"
                           ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
+                          ]
                         }
                       ]
                     }
@@ -223615,6 +225423,12 @@
                           "type": "string",
                           "enum": [
                             "HOLIDAY_CANCELLED"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "HOLIDAY_OUTSIDE_YEAR"
                           ]
                         }
                       ]
