@@ -1,6 +1,6 @@
 {
-  "commit": "2aae7017029702dc1aaa242806c6a5b88f2d3fed",
-  "ref": "feat/384-employee-address",
+  "commit": "47ae97438fefad55901eed91f41e5c794edd42f9",
+  "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
