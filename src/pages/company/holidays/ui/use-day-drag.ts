@@ -34,7 +34,8 @@ export function useDayDrag<T extends { held: string }>({
 
   useEffect(() => {
     if (held === undefined) return;
-    let over: string | undefined;
+    // The held day is where it starts, so stirring within it moves nothing.
+    let over: string = held;
     let moved = false;
     const pointerMove = (event: globalThis.PointerEvent) => {
       // The release can be lost, as when a menu takes it.

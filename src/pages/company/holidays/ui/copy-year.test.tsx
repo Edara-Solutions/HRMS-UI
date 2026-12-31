@@ -303,4 +303,23 @@ describe("Copying last year's Holidays", () => {
 
     expect(screen.queryByRole("button", { name: /Copy from/ })).toBeNull();
   });
+
+  /**
+   * @given A draft entry whose date has passed.
+   * @when It is pressed and the mouse stirs within the day.
+   * @then It stays where it was and there is nothing to guard.
+   */
+  it("does not move a draft by a press within its day", async () => {
+    await renderCopy({ year: 2027, items: [holiday("d", "Winter", "2026-01-07")] });
+    await start(2026);
+
+    fireEvent(day("2027-01-07"), new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    document.elementFromPoint = () => day("2027-01-07");
+    fireEvent.pointerMove(document);
+    fireEvent.pointerUp(document);
+
+    expect(day("2027-01-07").dataset.draft).toBe("true");
+    await press("Cancel");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
 });
