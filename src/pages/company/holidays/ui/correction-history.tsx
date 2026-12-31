@@ -1,3 +1,4 @@
+import { useQueries } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -6,15 +7,16 @@ import { entryName } from "@/shared/i18n";
 import { todayCalendarDate } from "@/shared/lib/format-date";
 import { Button } from "@/shared/ui/button";
 
-import type { Holiday } from "../api/holidays";
+import { type Holiday, holidaysQuery } from "../api/holidays";
 import { fullDate, shortDate } from "../model/format";
+import { versionsBefore } from "../model/history";
 
 /** What the server notes of one correction. It leaves the reason out for most readers. */
 function Note({
   text,
   correction,
 }: {
-  text: "history.made" | "history.removed";
+  text: "history.made" | "history.removed" | "history.replacedElsewhere";
   correction: { at: string; reason?: string | null };
 }) {
   const { t } = useTranslation("holidays");
@@ -67,41 +69,96 @@ function Disclosure({ label, children }: { label: string; children: ReactNode })
   );
 }
 
-/** How a corrected holiday came to be what it is. */
-export function VersionHistory({
-  holiday,
+function Versions({
   versions,
+  year,
 }: {
-  holiday: Holiday;
   versions: readonly Holiday[];
+  /** The year shown; a version wholly outside it says which it is in. */
+  year: number;
 }) {
   const { t } = useTranslation("holidays");
+  const shown = String(year);
+  return (
+    <ul className="divide-y divide-[var(--color-border)]">
+      {versions.map((version) => (
+        <Record key={version.publicId} record={version}>
+          {!version.startsOn.startsWith(shown) && !version.endsOn.startsWith(shown) && (
+            <p className="text-xs text-[var(--color-text-muted)]">
+              {t("history.inYear", { year: version.startsOn.slice(0, 4) })}
+            </p>
+          )}
+          {version.addedByCorrection && (
+            <Note text="history.made" correction={version.addedByCorrection} />
+          )}
+        </Record>
+      ))}
+    </ul>
+  );
+}
+
+interface HistoryProps {
+  identity: string;
+  year: number;
+  holiday: Holiday;
+  /** The year's replaced and removed records. */
+  earlier: readonly Holiday[];
+}
+
+/** A correction may move a holiday over a new year, so the years on both sides are read too. */
+function AcrossYears({ identity, year, holiday, earlier }: HistoryProps) {
+  const beside = useQueries({
+    queries: [year - 1, year + 1].map((other) => holidaysQuery(identity, other)),
+  });
+  const records = new Map(
+    [...beside.flatMap((read) => read.data?.earlier ?? []), ...earlier].map((record) => [
+      record.publicId,
+      record,
+    ]),
+  );
+  return (
+    <Versions versions={versionsBefore(holiday.publicId, [...records.values()])} year={year} />
+  );
+}
+
+/** How a corrected holiday came to be what it is. */
+export function VersionHistory(props: HistoryProps) {
+  const { t } = useTranslation("holidays");
+  const { addedByCorrection } = props.holiday;
   return (
     <Disclosure label={t("history.open")}>
-      {holiday.addedByCorrection && (
-        <Note text="history.made" correction={holiday.addedByCorrection} />
-      )}
-      <ul className="divide-y divide-[var(--color-border)]">
-        {versions.map((version) => (
-          <Record key={version.publicId} record={version}>
-            {version.addedByCorrection && (
-              <Note text="history.made" correction={version.addedByCorrection} />
-            )}
-          </Record>
-        ))}
-      </ul>
+      {addedByCorrection && <Note text="history.made" correction={addedByCorrection} />}
+      <AcrossYears {...props} />
     </Disclosure>
   );
 }
 
-export function RemovedHolidays({ records }: { records: readonly Holiday[] }) {
+export function RemovedHolidays({
+  year,
+  records,
+  earlier,
+}: {
+  year: number;
+  records: readonly Holiday[];
+  earlier: readonly Holiday[];
+}) {
   const { t } = useTranslation("holidays");
   return (
     <Disclosure label={t("history.removedList", { total: records.length })}>
       <ul className="divide-y divide-[var(--color-border)]">
         {records.map((record) => (
           <Record key={record.publicId} record={record}>
-            {record.corrected && <Note text="history.removed" correction={record.corrected} />}
+            {record.corrected && (
+              <Note
+                text={
+                  record.corrected.replacedByPublicId
+                    ? "history.replacedElsewhere"
+                    : "history.removed"
+                }
+                correction={record.corrected}
+              />
+            )}
+            <Versions versions={versionsBefore(record.publicId, earlier)} year={year} />
           </Record>
         ))}
       </ul>

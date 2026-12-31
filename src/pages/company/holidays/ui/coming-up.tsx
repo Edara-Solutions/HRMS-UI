@@ -15,13 +15,23 @@ interface ComingUpProps {
   onOpen: (holiday: Holiday) => void;
   /** Those corrections took out of the year. */
   removed: readonly Holiday[];
+  /** All the records corrections replaced, for what led to those. */
+  earlier: readonly Holiday[];
   /** Copying last year's, offered while this one is empty. */
   offer?: { total: number; onCopy: () => void };
 }
 
 const COMING_SHOWN = 6;
 
-export function ComingUp({ year, today, holidays, removed, onOpen, offer }: ComingUpProps) {
+export function ComingUp({
+  year,
+  today,
+  holidays,
+  removed,
+  earlier,
+  onOpen,
+  offer,
+}: ComingUpProps) {
   const { t } = useTranslation("holidays");
   const coming = comingHolidays(holidays, today).slice(0, COMING_SHOWN);
   return (
@@ -60,7 +70,7 @@ export function ComingUp({ year, today, holidays, removed, onOpen, offer }: Comi
       </ul>
       {removed.length > 0 && (
         <div className="mt-4">
-          <RemovedHolidays records={removed} />
+          <RemovedHolidays year={year} records={removed} earlier={earlier} />
         </div>
       )}
     </section>

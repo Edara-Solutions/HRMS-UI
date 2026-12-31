@@ -13,7 +13,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 
 import { type Holiday, holidayBranchesQuery, holidaysQuery } from "../api/holidays";
 import { type DateRange, holidaysOn, movedRange, pickedRange } from "../model/calendar";
-import { removedRecords } from "../model/history";
+import { unlistedRecords } from "../model/history";
 import { draftOf, type HolidayDraft, isUnsaved, newDraft } from "../model/holiday-form";
 import { ComingUp } from "./coming-up";
 import { CopyYear } from "./copy-year";
@@ -325,7 +325,7 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
             {t("copy.from", { year: year - 1 })}
           </Button>
         )}
-        {!copying && create.state !== "hidden" && !(isError && !data) && (
+        {!copying && (create.state !== "hidden" || allowed.correct) && !(isError && !data) && (
           <Button
             disabled={!(allowed.create || allowed.correct) || !data}
             leadingIcon={<Plus aria-hidden="true" size={15} />}
@@ -429,7 +429,8 @@ export function HolidaysPage({ year: asked, onYearChange }: HolidaysPageProps) {
                 year={year}
                 today={today}
                 holidays={holidays}
-                removed={removedRecords(earlier)}
+                removed={unlistedRecords(holidays, earlier)}
+                earlier={earlier}
                 onOpen={(holiday) => show(holiday)}
               />
             )}

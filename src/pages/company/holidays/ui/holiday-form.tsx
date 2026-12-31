@@ -25,7 +25,6 @@ import {
 } from "../api/holidays";
 import { addDays, dayCount } from "../model/calendar";
 import { fullDate, shortDate, weekdayDate } from "../model/format";
-import { versionsBefore } from "../model/history";
 import {
   bodyOf,
   draftOf,
@@ -129,6 +128,8 @@ export function HolidayForm({
   const [secondAsked, setSecondAsked] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [removing, setRemoving] = useState(false);
+  // Apart from the draft, so that a removal not made leaves nothing unsaved.
+  const [removalReason, setRemovalReason] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const failureRef = useRef<HTMLParagraphElement>(null);
@@ -146,6 +147,9 @@ export function HolidayForm({
   const lastDayOnly = running && !corrects;
   const problems = problemsOf(draft, today, running, corrects);
   const reasonMissing = draft.reason.trim() === "";
+  // A new holiday today or later takes the permission to add; a correction does not.
+  const notAdder = publicId === null && !allowed.create && !correction;
+  const replaced = publicId !== null && earlier.some((record) => record.publicId === publicId);
   const shown = attempted ? problems : {};
 
   const { mutation, send, sending } = useHolidaySave({
@@ -196,7 +200,12 @@ export function HolidayForm({
     secondName: stored?.secondName ?? null,
   };
   const countable =
-    writable && changed && !problems.startsOn && !problems.endsOn && !problems.branches;
+    writable &&
+    !notAdder &&
+    changed &&
+    !problems.startsOn &&
+    !problems.endsOn &&
+    !problems.branches;
   const asked = countable
     ? JSON.stringify([correction, correction ? publicId : null, counted])
     : "";
@@ -260,7 +269,7 @@ export function HolidayForm({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (sending() || !writable) return;
+    if (sending() || !writable || notAdder) return;
     setAttempted(true);
     const wrong = (["name", "secondName", "startsOn", "endsOn", "branches"] as const).find(
       (field) => problems[field],
@@ -397,7 +406,7 @@ export function HolidayForm({
       {current?.addedByCorrection && (
         <div className="space-y-1">
           <Badge variant="warn">{t("corrected")}</Badge>
-          <VersionHistory holiday={current} versions={versionsBefore(current.publicId, earlier)} />
+          <VersionHistory identity={identity} year={year} holiday={current} earlier={earlier} />
         </div>
       )}
       {publicId && over && !corrects && (
@@ -413,7 +422,7 @@ export function HolidayForm({
       )}
       {(changedElsewhere || goneElsewhere) && (
         <p ref={noticeRef} role="status" tabIndex={-1} className="text-sm">
-          {t(goneElsewhere ? "goneElsewhere" : "changedElsewhere")}
+          {t(replaced ? "error.corrected" : goneElsewhere ? "goneElsewhere" : "changedElsewhere")}
         </p>
       )}
       <fieldset disabled={saving || !writable} className="min-w-0 space-y-4">
@@ -474,6 +483,7 @@ export function HolidayForm({
           />
         </div>
       )}
+      {notAdder && <p className="text-sm">{t("onlyCorrections")}</p>}
       <div className="space-y-1 text-sm text-[var(--color-text-muted)]">
         {ordered && (
           <p data-testid="holiday-span">
@@ -530,7 +540,7 @@ export function HolidayForm({
       )}
       <div className="flex flex-wrap items-center gap-2">
         {writable && (
-          <Button type="submit" isLoading={saving} disabled={!changed}>
+          <Button type="submit" isLoading={saving} disabled={!changed || notAdder}>
             {t(
               correction
                 ? publicId
@@ -562,7 +572,10 @@ export function HolidayForm({
             intent="destructive-trigger"
             className="ms-auto"
             disabled={saving}
-            onClick={() => setRemoving(true)}
+            onClick={() => {
+              setRemovalReason((typed) => typed || draft.reason);
+              setRemoving(true);
+            }}
           >
             {t("remove")}
           </Button>
@@ -575,21 +588,24 @@ export function HolidayForm({
           description={t("removeNote")}
           confirmLabel={t("remove")}
           cancelLabel={t("cancelKeep")}
-          confirmDisabled={reasonMissing}
-          onClose={() => setRemoving(false)}
+          confirmDisabled={removalReason.trim() === ""}
+          onClose={() => {
+            setRemovalReason("");
+            setRemoving(false);
+          }}
           onConfirm={() => {
             setRemoving(false);
             send({
               kind: "correct",
-              body: { replacesPublicId: publicId, reason: draft.reason.trim() },
+              body: { replacesPublicId: publicId, reason: removalReason.trim() },
             });
           }}
         >
           <div className="mt-3 space-y-3">
             <ReasonField
               id="holiday-remove-reason"
-              value={draft.reason}
-              onChange={(reason) => onDraft({ reason })}
+              value={removalReason}
+              onChange={setRemovalReason}
             />
             <p className="text-sm">
               <CorrectionCount failed={removalFailed} counts={removalCount?.notified} />
@@ -688,9 +704,9 @@ function CorrectionCount({
   const { t } = useTranslation("holidays");
   if (failed) return t("tellUnknown");
   if (!counts) return t("tellWorking");
-  if (counts.employees + counts.managers === 0) return t("tellNone");
-  return t("tellBoth", {
-    employees: t("employees", { count: counts.employees }),
-    managers: t("managers", { count: counts.managers }),
-  });
+  const employees = counts.employees ? t("employees", { count: counts.employees }) : null;
+  const managers = counts.managers ? t("managers", { count: counts.managers }) : null;
+  if (employees && managers) return t("tellBoth", { employees, managers });
+  const who = employees ?? managers;
+  return who ? t("tellOne", { who }) : t("tellNone");
 }

@@ -862,7 +862,7 @@ describe("Correcting past Holidays", () => {
     expect(day("2027-03-01").dataset.band).toBeUndefined();
     expect(screen.queryByText("Storm day")).toBeNull();
 
-    await press("Removed by corrections (1)");
+    await press("Removed or moved by corrections (1)");
     expect(screen.getByText("Storm day")).toBeTruthy();
     expect(screen.getByText(/Never happened/)).toBeTruthy();
     await open("2027-01-10");
@@ -896,5 +896,158 @@ describe("Correcting past Holidays", () => {
     await press("Save correction");
 
     await screen.findByText("Another correction already replaced this record.");
+  });
+
+  /**
+   * @given A record replaced by one that the year no longer lists.
+   * @when The corrected records are asked for.
+   * @then It is listed as replaced outside the year, with what it was before.
+   */
+  it("lists a record moved to another year", async () => {
+    const gone: Holiday = {
+      ...past,
+      publicId: "f0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "Year end",
+      addedByCorrection: { at, reason: "Wrong name" },
+      corrected: { at, replacedByPublicId: "11d67fb0-9562-4d94-a6d4-dce8e3ac17b6" },
+    };
+    const older: Holiday = {
+      ...past,
+      publicId: "12d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "Year's end",
+      addedByCorrection: null,
+      corrected: { at, replacedByPublicId: gone.publicId },
+    };
+    renderCorrecting([gone, older]);
+    await loaded();
+
+    await press("Removed or moved by corrections (1)");
+
+    expect(screen.getByText("Year end")).toBeTruthy();
+    expect(screen.getByText("Year's end")).toBeTruthy();
+    expect(screen.getByText(/the new record is not listed in this year/)).toBeTruthy();
+  });
+
+  /**
+   * @given A Holiday whose earlier version lies in the year before.
+   * @when Its history is asked for.
+   * @then That version shows, said to be in another year.
+   */
+  it("says when an earlier version is in another year", async () => {
+    const now: Holiday = {
+      ...past,
+      addedByCorrection: { at, reason: "Wrong year" },
+      corrected: null,
+    };
+    const before: Holiday = {
+      ...past,
+      publicId: "13d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
+      name: "Old year day",
+      startsOn: "2026-12-31",
+      endsOn: "2026-12-31",
+      corrected: { at, replacedByPublicId: past.publicId },
+    };
+    const { network } = renderCorrecting([now]);
+    network.on("GET /api/v1/company/holidays", (input) => ({
+      status: 200,
+      body: { items: JSON.stringify(input).includes('"from":"2026') ? [before] : [now] },
+    }));
+    await loaded();
+    await open("2027-01-10");
+
+    await press("History");
+
+    expect(await screen.findByText("Old year day")).toBeTruthy();
+    expect(screen.getByText("In 2026.")).toBeTruthy();
+  });
+
+  /**
+   * @given A Holiday open while someone else corrects it.
+   * @when A change of it is saved.
+   * @then The form says another correction replaced it, and nothing is sent.
+   */
+  it("says that another correction replaced an open record", async () => {
+    const { network, stored } = renderCorrecting([past]);
+    await loaded();
+    await open("2027-01-10");
+    await press("One day later");
+    type("Reason for the correction", "Wrong day");
+    stored.items = [
+      { ...past, corrected: { at, replacedByPublicId: "14d67fb0-9562-4d94-a6d4-dce8e3ac17b6" } },
+    ];
+
+    await press("Save correction");
+
+    await screen.findByText("Another correction already replaced this record.");
+    expect(screen.queryByText(/Someone else cancelled/)).toBeNull();
+    expect(sent(network, CORRECT)).toEqual([]);
+  });
+
+  /**
+   * @given Someone who may correct but not add.
+   * @when A new Holiday is given today or later, and then past days.
+   * @then Only the past one can be sent, and the form says why.
+   */
+  it("adds only corrections without the permission to add", async () => {
+    renderHolidays({ permissions: corrector.filter((p) => p !== "company-holidays:create") });
+    await loaded();
+    await press("Add holiday");
+    type("Name", "Retreat");
+
+    expect(screen.getByText(/only add a holiday that starts before today/)).toBeTruthy();
+    expect(
+      within(screen.getByRole("form")).getByRole<HTMLButtonElement>("button", {
+        name: "Add holiday",
+      }).disabled,
+    ).toBe(true);
+
+    drag("2027-03-01", "2027-03-02");
+    fireEvent.pointerUp(document);
+
+    expect(screen.queryByText(/only add a holiday that starts before today/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Add as a correction" })).toBeTruthy();
+  });
+
+  /**
+   * @given A past Holiday.
+   * @when A reason is typed to remove it and it is kept.
+   * @then Nothing is left unsaved.
+   */
+  it("leaves nothing behind a removal not made", async () => {
+    renderCorrecting();
+    await loaded();
+    await open("2027-01-10");
+    await press("Remove");
+    fireEvent.change(
+      within(screen.getByRole("dialog")).getByLabelText("Reason for the correction"),
+      {
+        target: { value: "Never happened" },
+      },
+    );
+
+    await press("Keep it");
+    await open("2027-05-16");
+
+    expect(screen.queryByText("Discard your changes?")).toBeNull();
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Eid al-Adha");
+  });
+
+  /**
+   * @given A correction that tells employees and no Manager.
+   * @when It is counted.
+   * @then No zero is spoken.
+   */
+  it("leaves a zero out of the count", async () => {
+    const { network } = renderCorrecting();
+    network.on("POST /api/v1/company/holidays/corrections/preview", () => ({
+      status: 200,
+      body: { notified: { employees: 3, managers: 0 } },
+    }));
+    await loaded();
+    await open("2027-01-10");
+
+    await press("One day later");
+
+    await screen.findByText("3 employees will be told.");
   });
 });
