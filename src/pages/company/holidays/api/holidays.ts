@@ -12,16 +12,45 @@ import {
 export type Holiday = OperationResult<typeof operations.holidays>["items"][number];
 export type HolidayBody = OperationInput<typeof operations.createHoliday>["body"];
 
-/** The Holidays that touch a year, cancelled ones left out. */
+export type HolidayCorrection = OperationInput<typeof operations.correctHoliday>["body"];
+type CorrectionPreview = OperationInput<typeof operations.previewHolidayCorrection>["body"];
+
+/**
+ * The Holidays that touch a year, cancelled ones left out. Those a correction replaced or removed
+ * are no longer Holidays, and come apart as `earlier`.
+ */
 export function holidaysQuery(userPublicId: string, year: number) {
   return queryOptions({
     queryKey: companyQueryKey(userPublicId, operations.holidays, year),
-    queryFn: ({ signal }) =>
-      requestCompanyOperation(
+    queryFn: async ({ signal }) => {
+      const { items } = await requestCompanyOperation(
         operations.holidays,
-        { query: { from: `${year}-01-01`, to: `${year}-12-31` } },
+        { query: { from: `${year}-01-01`, to: `${year}-12-31`, includeCorrected: true } },
         signal,
-      ),
+      );
+      return {
+        items: items.filter((holiday) => !holiday.corrected),
+        earlier: items.filter((holiday) => holiday.corrected),
+      };
+    },
+  });
+}
+
+export const correctHoliday = (body: HolidayCorrection) =>
+  requestCompanyOperation(operations.correctHoliday, { body });
+
+/** How many people and Managers a correction would tell; nothing is written. */
+export function correctionPreviewQuery(userPublicId: string, body: CorrectionPreview) {
+  return queryOptions({
+    queryKey: companyQueryKey(
+      userPublicId,
+      operations.previewHolidayCorrection,
+      JSON.stringify(body),
+    ),
+    queryFn: ({ signal }) =>
+      requestCompanyOperation(operations.previewHolidayCorrection, { body }, signal),
+    gcTime: 0,
+    retry: false,
   });
 }
 

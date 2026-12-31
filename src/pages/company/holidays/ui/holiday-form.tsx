@@ -7,26 +7,37 @@ import { classifyMutationFailure, OperationRefusal, useRecordRefusal } from "@/s
 import { usePreferencesStore } from "@/shared/config";
 import { entryName, nameLanguageOf, otherLanguage } from "@/shared/i18n";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
+import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { DatePicker } from "@/shared/ui/date-picker";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { LeaveGuard } from "@/shared/ui/leave-guard";
+import { Textarea } from "@/shared/ui/textarea";
 
-import { cancelPreviewQuery, type Holiday, holidaysQuery, previewQuery } from "../api/holidays";
+import {
+  cancelPreviewQuery,
+  correctionPreviewQuery,
+  type Holiday,
+  holidaysQuery,
+  previewQuery,
+} from "../api/holidays";
 import { addDays, dayCount } from "../model/calendar";
 import { fullDate, shortDate, weekdayDate } from "../model/format";
+import { versionsBefore } from "../model/history";
 import {
   bodyOf,
   draftOf,
   type HolidayDraft,
   type HolidayProblems,
+  isCorrection,
   isSameDraft,
   isUnsaved,
   NAME_LIMIT,
   problemsOf,
 } from "../model/holiday-form";
+import { VersionHistory } from "./correction-history";
 import { isStacked } from "./day-cell";
 import { refusalKey } from "./refusal";
 import { type HolidayCommand, useHolidaySave } from "./use-holiday-save";
@@ -34,11 +45,15 @@ import { type HolidayBranchChoice, WhoFields } from "./who-fields";
 
 /** How long after the last edit the server is asked how many would be told. */
 const PREVIEW_DELAY = 500;
+/** The server's limit on a reason. */
+const REASON_LIMIT = 1000;
 
 export interface HolidayPermissions {
   create: boolean;
   change: boolean;
   cancel: boolean;
+  /** Both permissions a correction takes. */
+  correct: boolean;
 }
 
 interface HolidayFormProps {
@@ -51,6 +66,8 @@ interface HolidayFormProps {
   seen: Holiday | null;
   /** As the list has it now; undefined once it is gone. */
   current: Holiday | undefined;
+  /** The records corrections replaced or removed. */
+  earlier: readonly Holiday[];
   draft: HolidayDraft;
   /** What the form opened with; null for a new holiday. */
   opened: HolidayDraft | null;
@@ -66,7 +83,12 @@ interface HolidayFormProps {
 function refusalMessage(error: unknown) {
   const outcome = classifyMutationFailure(error);
   if (error instanceof OperationRefusal) {
-    const named = refusalKey(error.code, outcome.kind === "invalid" ? outcome.fields : []);
+    const named = refusalKey(
+      error.code,
+      outcome.kind === "invalid"
+        ? error.invalidParams.map((path) => path.split("/").at(-1) ?? "")
+        : [],
+    );
     if (named) return named;
     if (error.status === 404) return "error.missing";
   }
@@ -90,6 +112,7 @@ export function HolidayForm({
   publicId,
   seen,
   current,
+  earlier,
   draft,
   opened,
   branches,
@@ -105,6 +128,7 @@ export function HolidayForm({
   const [attempted, setAttempted] = useState(false);
   const [secondAsked, setSecondAsked] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [removing, setRemoving] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const failureRef = useRef<HTMLParagraphElement>(null);
@@ -112,10 +136,16 @@ export function HolidayForm({
 
   const over = current !== undefined && current.endsOn < today;
   const running = current !== undefined && !over && current.startsOn < today;
-  const writable = publicId ? allowed.change && (current?.canChange ?? false) : allowed.create;
-  /** A started holiday keeps everything but its last day. */
-  const lastDayOnly = running;
-  const problems = problemsOf(draft, today, running);
+  const stored = current ?? seen;
+  const corrects = allowed.correct;
+  const writable = publicId
+    ? current !== undefined && (corrects || (allowed.change && current.canChange))
+    : allowed.create || corrects;
+  const correction = corrects && isCorrection(draft, stored ? draftOf(stored) : null, today);
+  /** A started holiday keeps everything but its last day, unless it is corrected. */
+  const lastDayOnly = running && !corrects;
+  const problems = problemsOf(draft, today, running, corrects);
+  const reasonMissing = draft.reason.trim() === "";
   const shown = attempted ? problems : {};
 
   const { mutation, send, sending } = useHolidaySave({
@@ -160,7 +190,6 @@ export function HolidayForm({
     (current.startsOn !== draft.startsOn || current.endsOn !== draft.endsOn);
   // The count depends on the days and whom they cover. A stored holiday keeps its names, as a
   // started one may not be renamed; a new one is counted before it has a name.
-  const stored = current ?? seen;
   const counted = {
     ...bodyOf(draft),
     name: stored?.name ?? "Holiday",
@@ -168,7 +197,9 @@ export function HolidayForm({
   };
   const countable =
     writable && changed && !problems.startsOn && !problems.endsOn && !problems.branches;
-  const asked = countable ? JSON.stringify(counted) : "";
+  const asked = countable
+    ? JSON.stringify([correction, correction ? publicId : null, counted])
+    : "";
   const settled = useDebouncedValue(asked, PREVIEW_DELAY);
   const {
     data: preview,
@@ -176,9 +207,30 @@ export function HolidayForm({
     isError: previewFailed,
   } = useQuery({
     ...previewQuery(identity, publicId, counted),
-    enabled: countable && settled === asked,
+    enabled: countable && !correction && settled === asked,
   });
   useRecordRefusal(previewError);
+  const {
+    data: correctionCount,
+    error: correctionError,
+    isError: correctionFailed,
+  } = useQuery({
+    ...correctionPreviewQuery(identity, {
+      ...(publicId && { replacesPublicId: publicId }),
+      holiday: counted,
+    }),
+    enabled: countable && correction && settled === asked,
+  });
+  useRecordRefusal(correctionError);
+  const {
+    data: removalCount,
+    error: removalError,
+    isError: removalFailed,
+  } = useQuery({
+    ...correctionPreviewQuery(identity, { replacesPublicId: publicId ?? "" }),
+    enabled: removing && publicId !== null,
+  });
+  useRecordRefusal(removalError);
 
   const {
     data: cancelPreview,
@@ -213,12 +265,21 @@ export function HolidayForm({
     const wrong = (["name", "secondName", "startsOn", "endsOn", "branches"] as const).find(
       (field) => problems[field],
     );
-    if (wrong) {
-      document.getElementById(`holiday-${wrong}`)?.focus();
+    if (wrong || (correction && reasonMissing)) {
+      document.getElementById(`holiday-${wrong ?? "reason"}`)?.focus();
       return;
     }
     const body = bodyOf(draft);
-    send(publicId ? { kind: "change", publicId, body } : { kind: "add", body });
+    if (correction)
+      send({
+        kind: "correct",
+        body: {
+          ...(publicId && { replacesPublicId: publicId }),
+          holiday: body,
+          reason: draft.reason.trim(),
+        },
+      });
+    else send(publicId ? { kind: "change", publicId, body } : { kind: "add", body });
   }
 
   const error = (field: keyof HolidayProblems) => {
@@ -274,7 +335,13 @@ export function HolidayForm({
           value={draft[field] || undefined}
           onChange={(value) => onDraft({ [field]: value ?? "" })}
           today={today}
-          min={field === "endsOn" && draft.startsOn > today ? draft.startsOn : today}
+          min={
+            field === "endsOn" && (corrects || draft.startsOn > today)
+              ? draft.startsOn || undefined
+              : corrects
+                ? undefined
+                : today
+          }
           locale={locale}
           numberingSystem="latn"
           weekStartsOn={0}
@@ -327,8 +394,20 @@ export function HolidayForm({
       >
         <bdi>{title}</bdi>
       </h2>
-      {publicId && over && <p className="text-sm text-[var(--color-text-muted)]">{t("over")}</p>}
-      {running && <p className="text-sm text-[var(--color-text-muted)]">{t("running")}</p>}
+      {current?.addedByCorrection && (
+        <div className="space-y-1">
+          <Badge variant="warn">{t("corrected")}</Badge>
+          <VersionHistory holiday={current} versions={versionsBefore(current.publicId, earlier)} />
+        </div>
+      )}
+      {publicId && over && !corrects && (
+        <p className="text-sm text-[var(--color-text-muted)]">{t("over")}</p>
+      )}
+      {running && (
+        <p className="text-sm text-[var(--color-text-muted)]">
+          {t(corrects ? "runningCorrects" : "running")}
+        </p>
+      )}
       {publicId && !over && !allowed.change && !allowed.cancel && (
         <p className="text-sm text-[var(--color-text-muted)]">{t("viewOnly")}</p>
       )}
@@ -356,12 +435,12 @@ export function HolidayForm({
           {dateField("startsOn", t("field.first"))}
           {dateField("endsOn", t("field.last"))}
         </div>
-        {publicId && writable && !running && ordered && (
+        {publicId && writable && (!running || corrects) && ordered && (
           <div className="flex flex-wrap gap-2">
             <Button
               intent="action"
               size="sm"
-              disabled={draft.startsOn <= today}
+              disabled={!corrects && draft.startsOn <= today}
               onClick={() => shift(-1)}
             >
               {t("earlier")}
@@ -381,6 +460,20 @@ export function HolidayForm({
           onChange={onDraft}
         />
       </fieldset>
+      {correction && (
+        <div className="space-y-3">
+          <p role="status" className="text-sm font-medium">
+            {t(publicId ? "correction.change" : "correction.add")}
+          </p>
+          <ReasonField
+            id="holiday-reason"
+            value={draft.reason}
+            disabled={saving}
+            missing={attempted && reasonMissing}
+            onChange={(reason) => onDraft({ reason })}
+          />
+        </div>
+      )}
       <div className="space-y-1 text-sm text-[var(--color-text-muted)]">
         {ordered && (
           <p data-testid="holiday-span">
@@ -398,7 +491,15 @@ export function HolidayForm({
               })}`}
           </p>
         )}
-        {countable && (
+        {countable && correction && (
+          <p aria-live="polite">
+            <CorrectionCount
+              failed={correctionFailed}
+              counts={settled === asked ? correctionCount?.notified : undefined}
+            />
+          </p>
+        )}
+        {countable && !correction && (
           <p aria-live="polite">
             {previewFailed ? (
               t("tellUnknown")
@@ -430,7 +531,17 @@ export function HolidayForm({
       <div className="flex flex-wrap items-center gap-2">
         {writable && (
           <Button type="submit" isLoading={saving} disabled={!changed}>
-            {t(publicId ? (moved ? "save.move" : "save.change") : "save.add")}
+            {t(
+              correction
+                ? publicId
+                  ? "save.correction"
+                  : "save.addCorrection"
+                : publicId
+                  ? moved
+                    ? "save.move"
+                    : "save.change"
+                  : "save.add",
+            )}
           </Button>
         )}
         <Button intent="dismissive" disabled={saving} onClick={onClose}>
@@ -446,7 +557,46 @@ export function HolidayForm({
             {t("cancel")}
           </Button>
         )}
+        {publicId && corrects && current && current.startsOn < today && (
+          <Button
+            intent="destructive-trigger"
+            className="ms-auto"
+            disabled={saving}
+            onClick={() => setRemoving(true)}
+          >
+            {t("remove")}
+          </Button>
+        )}
       </div>
+      {publicId && (
+        <ConfirmDialog
+          open={removing}
+          title={t("removeAsk", { name: title })}
+          description={t("removeNote")}
+          confirmLabel={t("remove")}
+          cancelLabel={t("cancelKeep")}
+          confirmDisabled={reasonMissing}
+          onClose={() => setRemoving(false)}
+          onConfirm={() => {
+            setRemoving(false);
+            send({
+              kind: "correct",
+              body: { replacesPublicId: publicId, reason: draft.reason.trim() },
+            });
+          }}
+        >
+          <div className="mt-3 space-y-3">
+            <ReasonField
+              id="holiday-remove-reason"
+              value={draft.reason}
+              onChange={(reason) => onDraft({ reason })}
+            />
+            <p className="text-sm">
+              <CorrectionCount failed={removalFailed} counts={removalCount?.notified} />
+            </p>
+          </div>
+        </ConfirmDialog>
+      )}
       {publicId && (
         <ConfirmDialog
           open={confirming}
@@ -486,4 +636,61 @@ export function HolidayForm({
       )}
     </form>
   );
+}
+
+function ReasonField({
+  id,
+  value,
+  disabled,
+  missing = false,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  disabled?: boolean;
+  missing?: boolean;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation("holidays");
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{t("reason")}</Label>
+      <Textarea
+        id={id}
+        rows={2}
+        maxLength={REASON_LIMIT}
+        dir={value ? "auto" : undefined}
+        aria-invalid={missing}
+        aria-describedby={`${id}-hint`}
+        disabled={disabled}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      <p id={`${id}-hint`} className="text-xs text-[var(--color-text-muted)]">
+        {t("reasonHint")}
+      </p>
+      {missing && (
+        <p role="alert" className="text-xs text-[var(--color-danger)]">
+          {t("error.reason")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CorrectionCount({
+  failed,
+  counts,
+}: {
+  failed: boolean;
+  counts: { employees: number; managers: number } | undefined;
+}) {
+  const { t } = useTranslation("holidays");
+  if (failed) return t("tellUnknown");
+  if (!counts) return t("tellWorking");
+  if (counts.employees + counts.managers === 0) return t("tellNone");
+  return t("tellBoth", {
+    employees: t("employees", { count: counts.employees }),
+    managers: t("managers", { count: counts.managers }),
+  });
 }

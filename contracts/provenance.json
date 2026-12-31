@@ -1,23 +1,23 @@
 {
-  "commit": "4e8f411b8df0273b063ef52cce282de9ed92a371",
-  "ref": "dev",
+  "commit": "b34302f4893234f1341fcb233f5d3a087ca450a0",
+  "ref": "feat/387-holiday-corrections",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "94f21d45302dc878b6edfd861f1790d9326f25cb50a91292cd08e293cf4c170b"
+      "sha256": "5d960b68262d1a4056ad22a91bd78076b6a3883cfd35647a7c0a3de7d85325c3"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "bbee3df4aabb51fa6c3504d7e540e0220ef34b7005436e9d4164165dc2be9ba1"
+      "sha256": "e67467b6f44ffa1d03be68722444f2cfff955a8ee6462818ff16ae6333b4f525"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
-      "sha256": "abf33021956a6e5c85ad79b77311bf645ff36370b3788f58f1cf0647eaa74176"
+      "sha256": "1976de596e5af124ace75a1aaad23c266b042dda3752647716e765971db80381"
     },
     "platform": {
       "file": "contracts/openapi.platform.json",
-      "sha256": "51b7bb10eaf2ce6e62038ea4dcc1b23c7aadac7ba03ceaf659b7249ad83a0949"
+      "sha256": "a675a6d23bef18d5152ab14fa7b38e31b746aa46b8d6030eb05370541370d799"
     },
     "public": {
       "file": "contracts/openapi.public.json",
@@ -413,6 +413,14 @@
       {
         "file": "post-api-v1-company-holidays-bulk-preview.ts",
         "key": "POST /api/v1/company/holidays/bulk/preview"
+      },
+      {
+        "file": "post-api-v1-company-holidays-corrections.ts",
+        "key": "POST /api/v1/company/holidays/corrections"
+      },
+      {
+        "file": "post-api-v1-company-holidays-corrections-preview.ts",
+        "key": "POST /api/v1/company/holidays/corrections/preview"
       },
       {
         "file": "post-api-v1-company-holidays-preview.ts",

@@ -7,6 +7,9 @@ const codeMessages: Partial<Record<string, string>> = {
   HOLIDAY_DATES_OUT_OF_ORDER: "error.before",
   HOLIDAY_TOO_LONG: "error.long",
   HOLIDAY_OUTSIDE_YEAR: "error.outsideYear",
+  HOLIDAY_CORRECTED: "error.corrected",
+  HOLIDAY_NOT_STARTED: "error.notStarted",
+  HOLIDAY_NOT_PAST: "error.notPast",
 };
 
 /** The text of a refusal by its code, else by the field it names; none where it says neither. */

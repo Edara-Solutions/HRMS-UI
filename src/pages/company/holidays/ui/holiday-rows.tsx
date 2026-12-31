@@ -36,6 +36,7 @@ export function HolidayRows({ holidays, onOpen }: HolidayRowsProps) {
                 {t("days", { count: dayCount(holiday.startsOn, holiday.endsOn) })}
                 {!holiday.wholeCompany &&
                   ` · ${holiday.branches.map((branch) => entryName(branch, locale)).join(", ")}`}
+                {holiday.addedByCorrection && ` · ${t("corrected")}`}
               </span>
             </span>
           </button>

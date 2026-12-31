@@ -7,12 +7,20 @@ import {
   useCompanyMutationRecovery,
 } from "@/shared/api";
 
-import { cancelHoliday, changeHoliday, createHoliday, type HolidayBody } from "../api/holidays";
+import {
+  cancelHoliday,
+  changeHoliday,
+  correctHoliday,
+  createHoliday,
+  type HolidayBody,
+  type HolidayCorrection,
+} from "../api/holidays";
 
 export type HolidayCommand =
   | { kind: "add"; body: HolidayBody }
   | { kind: "change"; publicId: string; body: HolidayBody }
-  | { kind: "cancel"; publicId: string };
+  | { kind: "cancel"; publicId: string }
+  | { kind: "correct"; body: HolidayCorrection };
 
 /**
  * Sends one command. `check` reads the holiday again first and says whether to go on, as someone
@@ -31,9 +39,12 @@ export function useHolidaySave({
   const recover = useCompanyMutationRecovery();
   const mutation = useMutation({
     mutationFn: async (command: HolidayCommand) => {
-      if (command.kind !== "add" && !(await check())) return "stopped";
+      const changes =
+        command.kind === "correct" ? command.body.replacesPublicId : command.kind !== "add";
+      if (changes && !(await check())) return "stopped";
       if (command.kind === "add") await createHoliday(command.body);
       else if (command.kind === "change") await changeHoliday(command.publicId, command.body);
+      else if (command.kind === "correct") await correctHoliday(command.body);
       else await cancelHoliday(command.publicId);
       return "saved";
     },

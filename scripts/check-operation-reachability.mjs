@@ -38,6 +38,13 @@ function operationResolver(program, options) {
       if (ts.isBindingElement(declaration))
         return values(declaration.parent.parent.initializer, seen);
       if (declaration.initializer) return values(declaration.initializer, seen);
+      // A property written out as `typeof value`, where the object's type is declared.
+      if (
+        ts.isPropertySignature(declaration) &&
+        declaration.type &&
+        ts.isTypeQueryNode(declaration.type)
+      )
+        return declarations(checker.getSymbolAtLocation(declaration.type.exprName), seen);
       if (ts.isExportAssignment(declaration)) return values(declaration.expression, seen);
       return [];
     });
@@ -278,8 +285,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ]),
   );
   if (
-    operations.length !== 276 ||
-    counts.company !== 141 ||
+    operations.length !== 278 ||
+    counts.company !== 143 ||
     counts.platform !== 127 ||
     counts.delegated !== 5 ||
     counts.public !== 3

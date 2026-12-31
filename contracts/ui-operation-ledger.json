@@ -930,6 +930,16 @@
     "consumers": ["src/pages/company/holidays/api/holidays.ts"]
   },
   {
+    "key": "POST /api/v1/company/holidays/corrections",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/holidays/corrections/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
     "key": "POST /api/v1/company/holidays/preview",
     "audience": "company",
     "consumers": ["src/pages/company/holidays/api/holidays.ts"]

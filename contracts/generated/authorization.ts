@@ -490,6 +490,16 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "company-holidays:delete",
   },
+  "POST /api/v1/company/holidays/corrections": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:correct",
+  },
+  "POST /api/v1/company/holidays/corrections/preview": {
+    audience: "company",
+    authorization: "C",
+    permission: "company-holidays:correct",
+  },
   "POST /api/v1/company/holidays/{holidayPublicId}/cancel/preview": {
     audience: "company",
     authorization: "C",
@@ -1395,8 +1405,11 @@ export const generatedRefusalCodes = [
   "DIAGNOSTIC_REQUEST_CONFLICT",
   "EMAIL_DIAGNOSTIC_NOT_READY",
   "HOLIDAY_CANCELLED",
+  "HOLIDAY_CORRECTED",
   "HOLIDAY_DATES_OUT_OF_ORDER",
   "HOLIDAY_ENDS_IN_PAST",
+  "HOLIDAY_NOT_PAST",
+  "HOLIDAY_NOT_STARTED",
   "HOLIDAY_OUTSIDE_YEAR",
   "HOLIDAY_OVER",
   "HOLIDAY_STARTED",

@@ -31,6 +31,8 @@ import { operation as createDepartment } from "@/generated/company/post-api-v1-c
 import { operation as createHoliday } from "@/generated/company/post-api-v1-company-holidays";
 import { operation as addHolidays } from "@/generated/company/post-api-v1-company-holidays-bulk";
 import { operation as previewHolidays } from "@/generated/company/post-api-v1-company-holidays-bulk-preview";
+import { operation as correctHoliday } from "@/generated/company/post-api-v1-company-holidays-corrections";
+import { operation as previewHolidayCorrection } from "@/generated/company/post-api-v1-company-holidays-corrections-preview";
 import { operation as cancelHoliday } from "@/generated/company/post-api-v1-company-holidays-holidaypublicid-cancel";
 import { operation as previewHolidayCancel } from "@/generated/company/post-api-v1-company-holidays-holidaypublicid-cancel-preview";
 import { operation as previewHolidayChange } from "@/generated/company/post-api-v1-company-holidays-holidaypublicid-preview";
@@ -63,6 +65,8 @@ export const companyOrganizationOperations = {
   previewHolidayChange,
   cancelHoliday,
   previewHolidayCancel,
+  correctHoliday,
+  previewHolidayCorrection,
   registry,
   listBranches,
   listDepartments,

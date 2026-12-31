@@ -192,6 +192,9 @@ export const responseSchemas = {
           z.literal("HOLIDAY_OVER"),
           z.literal("HOLIDAY_CANCELLED"),
           z.literal("HOLIDAY_OUTSIDE_YEAR"),
+          z.literal("HOLIDAY_NOT_PAST"),
+          z.literal("HOLIDAY_NOT_STARTED"),
+          z.literal("HOLIDAY_CORRECTED"),
         ])
         .optional(),
     })
@@ -229,6 +232,9 @@ export const responseSchemas = {
           z.literal("HOLIDAY_OVER"),
           z.literal("HOLIDAY_CANCELLED"),
           z.literal("HOLIDAY_OUTSIDE_YEAR"),
+          z.literal("HOLIDAY_NOT_PAST"),
+          z.literal("HOLIDAY_NOT_STARTED"),
+          z.literal("HOLIDAY_CORRECTED"),
         ])
         .optional(),
     })
