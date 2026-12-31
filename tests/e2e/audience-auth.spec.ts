@@ -84,6 +84,7 @@ async function readSlot(page: Page, audience: "company" | "platform") {
  * @when The user signs out from Company security settings.
  * @then Company returns to login. The Platform session stays intact and only Company receives a logout request.
  * @why A user working in both portals should be able to leave one without losing access to the other.
+ * @reviewed fcd1e13b7158d0a7939725db
  */
 test("signs into both audiences independently and signs out only the selected slot", async ({
   page,
@@ -106,6 +107,8 @@ test("signs into both audiences independently and signs out only the selected sl
       await route.fulfill({ json: own.user });
     } else if (/\/me\/(employment-periods|assignments)$/.test(path)) {
       await route.fulfill({ json: { items: [] } });
+    } else if (path === "/api/v1/company/me/address") {
+      await route.fulfill({ json: { address: null } });
     } else if (path.endsWith("/me/profile")) {
       expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
       await route.fulfill({ json: own === company ? profile : platformProfile });
@@ -162,6 +165,7 @@ test("signs into both audiences independently and signs out only the selected sl
  * @given A previously signed-in browser is offline.
  * @when The app restores stored credentials and the user retries validation.
  * @then Cached identity details stay hidden until validation succeeds.
+ * @reviewed b50f6d51bfae030d15f7dee3
  */
 test("quarantines persisted identity offline, hides cached authority, and permits explicit retry", async ({
   page,
@@ -176,6 +180,7 @@ test("quarantines persisted identity offline, hides cached authority, and permit
     const path = new URL(route.request().url()).pathname;
     if (/\/me\/(employment-periods|assignments)$/.test(path))
       return route.fulfill({ json: { items: [] } });
+    if (path === "/api/v1/company/me/address") return route.fulfill({ json: { address: null } });
     await route.fulfill({ json: path.endsWith("/me/profile") ? profile : company.user });
   });
   await page.goto("/company/me/profile");
@@ -279,6 +284,7 @@ for (const audience of ["company", "platform"] as const) {
    * @given The recipient has an invitation for the {{audience}} portal.
    * @when The recipient accepts it and the browser loads their identity.
    * @then Only the matching portal establishes a session and the token stays out of visible text.
+   * @reviewed 7e5fa86a2f3a0c127ab146b8
    */
   test(`${audience} invitation validates its own identity before establishing a slot`, async ({
     page,
@@ -313,6 +319,7 @@ for (const audience of ["company", "platform"] as const) {
         path === `/api/v1/${audience}/me/assignments`
       )
         return route.fulfill({ json: { items: [] } });
+      if (path === "/api/v1/company/me/address") return route.fulfill({ json: { address: null } });
       if (path === `/api/v1/${audience}/me/profile`)
         return route.fulfill({ json: audience === "company" ? profile : platformProfile });
       if (path.endsWith("/notifications"))

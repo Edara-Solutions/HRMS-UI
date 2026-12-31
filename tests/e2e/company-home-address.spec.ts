@@ -160,3 +160,38 @@ test("adds, changes and removes one's own home address", async ({ page }, info) 
   };
   expect(sent).toEqual([{ address }, { address: { ...address, city: "Giza" } }, "removed"]);
 });
+
+/**
+ * @given The address form, and a page that has just moved under the country field.
+ * @when The list is opened before the browser has reported that movement.
+ * @then It stays open.
+ */
+test("keeps the country list open when the page moved just before", async ({ page }, info) => {
+  const arabic = info.project.name === "chromium-rtl";
+  const copy = arabic ? arAccount : enAccount;
+  await open(page, arabic);
+  await page.setViewportSize({ width: arabic ? 390 : 1280, height: 600 });
+  await page.goto("/company/me/profile");
+  const section = page.getByRole("region", { name: copy["address.title"] });
+  await section.getByRole("button", { name: copy["address.add"], exact: true }).press("Enter");
+  const country = section.getByRole("combobox");
+  await expect(country).toBeEnabled();
+
+  // Both in one task, so the scroll is reported only after the list has opened.
+  const moved = await country.evaluate(async (trigger) => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done));
+    trigger.scrollIntoView({ block: "end", behavior: "instant" });
+    await frame();
+    await frame();
+    const main = trigger.closest("main");
+    const before = main?.scrollTop ?? 0;
+    main?.scrollBy({ top: -40, behavior: "instant" });
+    if (trigger instanceof HTMLElement) trigger.click();
+    return before - (main?.scrollTop ?? 0);
+  });
+  // Without a real movement this would pass whatever the list does.
+  expect(moved).not.toBe(0);
+  await page.evaluate(() => new Promise((done) => setTimeout(done, 200)));
+
+  await expect(country).toHaveAttribute("aria-expanded", "true");
+});
