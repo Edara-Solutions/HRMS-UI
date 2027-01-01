@@ -1,6 +1,7 @@
 import { MapPin, Timer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import {
   daysBetween,
@@ -23,6 +24,8 @@ interface DayHeroProps {
 export function DayHero({ day, today, now }: DayHeroProps) {
   const { t } = useTranslation("schedule");
   const words = useDayWords();
+  // The 12-hour clock writes more, so it takes smaller type until the screen is wide.
+  const twelve = usePreferencesStore((state) => state.clock === "12h");
   const { tone, working, label, place, periods, reasons } = words.describe(day);
   const isToday = day.date === today;
   const away = daysBetween(today, day.date);
@@ -57,15 +60,21 @@ export function DayHero({ day, today, now }: DayHeroProps) {
             "mt-2 font-extralight leading-tight tracking-tight tabular-nums",
             periods.length > 1
               ? "text-[clamp(1.5rem,8.5vw,2.25rem)] sm:text-5xl"
-              : "text-[clamp(1.5rem,9vw,3rem)] sm:text-[4.25rem]",
+              : twelve
+                ? "text-[clamp(1.75rem,9vw,3rem)] sm:text-5xl xl:text-[4.25rem]"
+                : "text-[clamp(1.5rem,9vw,3rem)] sm:text-[4.25rem]",
           )}
         >
           {periods.map((period) => (
-            <p key={period.text} className="whitespace-nowrap">
-              {period.text}
-              {period.note && (
-                <span className="ms-2 whitespace-normal text-sm font-normal">{period.note}</span>
-              )}
+            <p key={period.text}>
+              {/* A line may break between the two times, never inside one. */}
+              <span data-time className="inline-block whitespace-nowrap">
+                {period.text.slice(0, period.text.lastIndexOf(period.end)).trim()}
+              </span>{" "}
+              <span data-time className="inline-block whitespace-nowrap">
+                {period.end}
+              </span>
+              {period.note && <span className="ms-2 text-sm font-normal">{period.note}</span>}
             </p>
           ))}
         </div>

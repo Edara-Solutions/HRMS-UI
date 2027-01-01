@@ -3,6 +3,7 @@ import { describe, expect, it } from "bun:test";
 import { period, scheduleDay, scheduleDays } from "../../../test/schedule-fixtures";
 import {
   bands,
+  blockFits,
   comingUp,
   daysBetween,
   firstHoliday,
@@ -11,6 +12,7 @@ import {
   minutesLeft,
   scaleOf,
   scheduleDate,
+  splitFits,
   toneOf,
   weekOf,
 } from "./day";
@@ -156,7 +158,34 @@ describe("schedule days", () => {
       changed: true,
       periods: [period("2027-04-27", "09:00", "13:00")],
     });
-    expect(hoursFit([scheduleDay("2027-04-27")])).toBe(true);
-    expect(hoursFit([short, night])).toBe(false);
+    expect(hoursFit([scheduleDay("2027-04-27")], false)).toBe(true);
+    expect(hoursFit([short, night], false)).toBe(false);
+  });
+
+  /**
+   * @given A four-hour block on the calendar.
+   * @when It is measured for each clock.
+   * @then The 12-hour times, which take more room, leave none for words sooner.
+   */
+  it("leaves words out sooner on the 12-hour clock", () => {
+    const four = scheduleDay("2027-04-27", {
+      periods: [period("2027-04-27", "09:00", "13:00")],
+    });
+    expect(blockFits(four, 0, [7, 24], false)).toBe(true);
+    expect(blockFits(four, 0, [7, 24], true)).toBe(false);
+  });
+
+  /**
+   * @given A split day in a week whose night makes every hour short.
+   * @when Its two blocks are measured.
+   * @then They are too short to stand apart, while in an ordinary week they are not.
+   */
+  it("knows when the two blocks of a split day would collide", () => {
+    const split = scheduleDay("2027-04-30", {
+      periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
+    });
+    expect(splitFits(split, [7, 20], false)).toBe(true);
+    expect(splitFits(split, [7, 30], false)).toBe(false);
+    expect(splitFits(split, [7, 20], true)).toBe(true);
   });
 });

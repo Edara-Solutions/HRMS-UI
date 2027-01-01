@@ -350,4 +350,58 @@ describe("My schedule", () => {
       within(chosen()).getByText(time, { selector: "[data-row]" }).getAttribute("data-row");
     expect([row("09:00"), row("12:00"), row("13:00"), row("17:00")]).toEqual(["0", "0", "1", "0"]);
   });
+
+  /**
+   * @given Last night still running.
+   * @when Today is chosen in the calendar, and then Today is pressed.
+   * @then No day is marked while the night is on top, and Today brings the night back.
+   */
+  it("returns to the running night with Today", async () => {
+    setSystemTime(new Date("2027-04-27T02:00:00Z"));
+    const view = show({}, (date) =>
+      date === "2027-04-26" ? { periods: [period(date, "22:00", "06:00")] } : {},
+    );
+    await waitFor(() => expect(chosen().textContent).toContain("Began yesterday"));
+    expect(within(calendar()).queryByRole("button", { pressed: true })).toBeNull();
+    fireEvent.click(dayButton(/27 April/));
+    expect(chosen().textContent).toContain("Today, Tuesday 27 April");
+    fireEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(view.addresses.at(-1)).toEqual({});
+    expect(chosen().textContent).toContain("Began yesterday");
+  });
+
+  /**
+   * @given A week with a night, and a short day at another Branch.
+   * @when My schedule opens.
+   * @then The list in words shows on a computer too and names that Branch.
+   */
+  it("words a short block below the calendar on a computer", async () => {
+    const giza = {
+      publicId: "6a0c5a0e-1b1d-4c55-9a53-0d6f4a7b9c33",
+      name: "Giza",
+      nameLanguage: "en" as const,
+      secondName: null,
+      deleted: false,
+    };
+    show({}, (date) => {
+      if (date === "2027-04-28") return { branch: giza, periods: [period(date, "09:00", "13:00")] };
+      return date === "2027-05-03" ? { periods: [period(date, "22:00", "06:00")] } : {};
+    });
+    const list = await screen.findByRole("list", { name: "Special days this week" });
+    expect(list.getAttribute("class") ?? "").not.toContain("md:hidden");
+    expect(list.textContent).toContain("On site, Giza");
+  });
+
+  /**
+   * @given A reader on the 12-hour clock.
+   * @when My schedule opens.
+   * @then Each time stays whole, and only the gap between the two may break.
+   */
+  it("breaks the large hours only between the two times", async () => {
+    usePreferencesStore.setState({ clock: "12h" });
+    show();
+    await screen.findByRole("group", { name: "The week" });
+    const whole = [...chosen().querySelectorAll("[data-time]")].map((each) => each.textContent);
+    expect(whole).toEqual(["9:00 AM to", "5:00 PM"]);
+  });
 });

@@ -13,6 +13,7 @@ import {
   minuteNow,
   scaleOf,
   type ScheduleDay,
+  splitFits,
   useDayWords,
 } from "@/widgets/schedule-day";
 
@@ -44,6 +45,7 @@ export function WeekCalendar({
   const words = useDayWords();
   const { hourMark } = useShiftWords();
   const rtl = usePreferencesStore((state) => state.locale === "ar");
+  const twelve = usePreferencesStore((state) => state.clock === "12h");
   const touched = useRef<number | null>(null);
 
   const [lo, hi] = scaleOf(days, CALENDAR_HOURS);
@@ -75,22 +77,37 @@ export function WeekCalendar({
     const strong = day.date === today;
     if (!day.periods.length)
       return <DayBlock description={description} variant="column" className="absolute inset-0" />;
-    return day.periods.map((period, index) => {
-      const { start, end } = blockMinutes(period);
-      const one = description.periods[index];
-      const bare = !blockFits(day, index, [lo, hi]);
+    // The blocks of a split day too short to stand apart become one that lists both.
+    const joined = !splitFits(day, [lo, hi], twelve);
+    const blocks = day.periods.map((period, index) => ({
+      key: period.startsAt,
+      ...blockMinutes(period),
+      periods: description.periods.slice(index, index + 1),
+      reasons: index === 0 ? description.reasons : [],
+      bare: !blockFits(day, index, [lo, hi], twelve),
+    }));
+    const [first] = blocks;
+    const shown =
+      joined && first
+        ? [
+            {
+              ...first,
+              end: blocks.at(-1)?.end ?? first.end,
+              periods: description.periods,
+              bare: true,
+            },
+          ]
+        : blocks;
+    return shown.map(({ key, start, end, periods, reasons, bare }) => {
       return (
         <div
-          key={period.startsAt}
-          className="absolute inset-x-0 flex min-h-12"
-          style={{ top: `${down(start)}%`, height: `${down(end) - down(start)}%` }}
+          key={key}
+          // As tall as its time on the scale, and never shorter than its hours.
+          className="absolute inset-x-0 flex"
+          style={{ top: `${down(start)}%`, minHeight: `${down(end) - down(start)}%` }}
         >
           <DayBlock
-            description={{
-              ...description,
-              periods: one ? [one] : [],
-              reasons: index === 0 ? description.reasons : [],
-            }}
+            description={{ ...description, periods, reasons }}
             variant="column"
             strong={strong}
             bare={bare}

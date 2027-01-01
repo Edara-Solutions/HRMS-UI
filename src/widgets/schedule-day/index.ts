@@ -14,6 +14,7 @@ export {
   minuteNow,
   minutesLeft,
   scheduleDate,
+  splitFits,
   scaleOf,
   type ScheduleDay,
   type SchedulePerson,

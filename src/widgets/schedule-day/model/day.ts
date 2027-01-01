@@ -96,11 +96,13 @@ export const isRunning = (day: ScheduleDay, now: number) =>
 
 /** The hours a week's calendar covers unless its days reach further. */
 export const CALENDAR_HOURS = { from: 7, to: 20 } as const;
-/** The calendar column's height, and what each line in a block takes of it, in pixels. */
+/** The calendar column's height on a computer and a phone, and what each line in a block takes. */
 const COLUMN = 320;
-const TIMES = 52;
+const NARROW_COLUMN = 288;
 const PLACE = 18;
 const REASON = 17;
+/** Two times in a block; on the 12-hour clock each may take two lines. */
+const times = (twelve: boolean) => (twelve ? 72 : 52);
 
 const reasonCount = (day: ScheduleDay) =>
   day.holidays.length +
@@ -111,18 +113,37 @@ const reasonCount = (day: ScheduleDay) =>
     day.periods.some((period) => period.endsNextDay),
   ].filter(Boolean).length;
 
+const heightOf = (period: SchedulePeriod, [lo, hi]: readonly [number, number], column: number) => {
+  const { start, end } = blockMinutes(period);
+  return ((end - start) / ((hi - lo) * 60)) * column;
+};
+
 /** Whether the block of a day's period is tall enough for its words beside its hours. */
-export function blockFits(day: ScheduleDay, index: number, [lo, hi]: readonly [number, number]) {
+export function blockFits(
+  day: ScheduleDay,
+  index: number,
+  scale: readonly [number, number],
+  twelve: boolean,
+) {
   const period = day.periods[index];
   if (!period) return true;
-  const { start, end } = blockMinutes(period);
-  const height = ((end - start) / ((hi - lo) * 60)) * COLUMN;
-  return height >= TIMES + PLACE + (index === 0 ? reasonCount(day) * REASON : 0);
+  const words = PLACE + (index === 0 ? reasonCount(day) * REASON : 0);
+  // The 12-hour block is judged by the phone's shorter column, where its times take two lines.
+  return heightOf(period, scale, twelve ? NARROW_COLUMN : COLUMN) >= times(twelve) + words;
 }
 
-export function hoursFit(days: readonly ScheduleDay[]) {
+/** Whether each block of a split day can hold its own hours without reaching the next. */
+export function splitFits(day: ScheduleDay, scale: readonly [number, number], twelve: boolean) {
+  const least = times(twelve) - (twelve ? 14 : 4);
+  return (
+    day.periods.length < 2 ||
+    day.periods.every((period) => heightOf(period, scale, NARROW_COLUMN) >= least)
+  );
+}
+
+export function hoursFit(days: readonly ScheduleDay[], twelve: boolean) {
   const scale = scaleOf(days, CALENDAR_HOURS);
-  return days.every((day) => day.periods.every((_, index) => blockFits(day, index, scale)));
+  return days.every((day) => day.periods.every((_, index) => blockFits(day, index, scale, twelve)));
 }
 
 /** A date from an address, within the years the screens can count across. */

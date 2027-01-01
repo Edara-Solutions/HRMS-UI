@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { useCompanyToday } from "@/features/company-shifts";
 import { useCompanySession } from "@/shared/auth";
+import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -45,6 +46,7 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
   const { today } = useCompanyToday(zone);
   const now = useMinuteClock();
   const wide = useWide();
+  const twelve = usePreferencesStore((state) => state.clock === "12h");
   const yesterday = addDays(today, -1);
 
   const { data: ahead, refetch: refetchAhead } = useQuery(
@@ -86,10 +88,13 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
     }, [refetchWeek, refetchAhead]),
   );
 
-  const lastNight =
-    !wanted && from === today
-      ? ahead?.days.find((candidate) => candidate.date === yesterday && isRunning(candidate, now))
-      : undefined;
+  const running = ahead?.days.find(
+    (candidate) => candidate.date === yesterday && isRunning(candidate, now),
+  );
+  // On top until a day is chosen.
+  const lastNight = !wanted && within(today) ? running : undefined;
+  // Today stays offered while a chosen day hides a night still running.
+  const atRest = from === today && picked === today && !(running && wanted);
 
   const coming = (
     <ComingUp
@@ -137,18 +142,23 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
               to={to}
               onPrevious={() => move(-1)}
               onNext={() => move(1)}
-              onToday={from === today && picked === today ? undefined : () => onSearch({})}
+              onToday={atRest ? undefined : () => onSearch({})}
             />
             <WeekCalendar
               days={days}
               homeBranch={week.branch?.publicId ?? null}
               today={today}
-              picked={picked}
+              picked={lastNight?.date ?? picked}
               now={now}
               onPick={(date) => onSearch({ from, day: date })}
               onWeek={move}
             />
-            <SpecialDays days={days} today={today} always={!hoursFit(days)} />
+            <SpecialDays
+              days={days}
+              today={today}
+              homeBranch={week.branch?.publicId ?? null}
+              always={!hoursFit(days, twelve)}
+            />
           </div>
           {!wide && coming}
         </div>

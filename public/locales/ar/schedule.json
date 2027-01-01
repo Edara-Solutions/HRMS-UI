@@ -60,5 +60,6 @@
   "day.outsideShort": "خارج فترة العمل",
   "day.began": "بدأ أمس",
   "day.dateBegan": "بدأ أمس، {{date}}",
-  "team.chosen": "اليوم المختار"
+  "team.chosen": "اليوم المختار",
+  "day.noneColumn": "لا يوجد جدول"
 }

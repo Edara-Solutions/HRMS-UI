@@ -57,5 +57,6 @@
   "day.outsideShort": "Not employed",
   "day.began": "Began yesterday",
   "day.dateBegan": "Began yesterday, {{date}}",
-  "team.chosen": "Chosen day"
+  "team.chosen": "Chosen day",
+  "day.noneColumn": "No sche­dule"
 }

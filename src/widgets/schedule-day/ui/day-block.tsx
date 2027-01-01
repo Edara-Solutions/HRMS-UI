@@ -74,9 +74,9 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
         >
           {column ? (
             <>
-              <span>{period.start}</span>
+              <span data-time>{period.start}</span>
               <span className="sr-only">–</span>
-              <span>{period.end}</span>
+              <span data-time>{period.end}</span>
             </>
           ) : (
             period.text
@@ -92,8 +92,11 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
             <span className="min-w-0 break-words font-medium max-md:font-normal">
               <span className={cn(tone === "off" ? "" : "max-md:hidden")}>{label}</span>
               {tone !== "off" && (
-                <span aria-hidden="true" className="md:hidden">
-                  {tone === "none" ? t("day.noneShort") : t("day.outsideShort")}
+                <span
+                  aria-hidden="true"
+                  className="text-[10px] tracking-tight max-[22.5rem]:text-[9px] md:hidden"
+                >
+                  {tone === "none" ? t("day.noneColumn") : t("day.outsideShort")}
                 </span>
               )}
             </span>

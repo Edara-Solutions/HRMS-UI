@@ -54,7 +54,7 @@ export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null
             className="absolute -inset-y-1.5 w-0.5 bg-[var(--color-text)]"
             style={{ insetInlineStart: `${share(present)}%` }}
           >
-            <span className="absolute -top-5 start-0 -translate-x-1/2 text-[11px] font-semibold tabular-nums rtl:translate-x-1/2">
+            <span className="absolute -top-5 start-0 -translate-x-1/2 whitespace-nowrap text-[11px] font-semibold tabular-nums rtl:translate-x-1/2">
               {time(clockOf(present))}
             </span>
           </span>
@@ -71,7 +71,7 @@ export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null
             key={minute}
             data-row={row}
             className={cn(
-              "absolute -translate-x-1/2 text-[var(--color-text-muted)] rtl:translate-x-1/2",
+              "absolute -translate-x-1/2 whitespace-nowrap text-[var(--color-text-muted)] rtl:translate-x-1/2",
               row ? "top-5" : "top-1",
             )}
             style={{ insetInlineStart: `${share(minute)}%` }}

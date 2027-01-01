@@ -5,9 +5,15 @@ import { period, scheduleDays, schedulePerson } from "../../src/test/schedule-fi
 
 const holiday = { name: "Sinai Day", nameLanguage: "en" as const, secondName: "عيد تحرير سيناء" };
 
-function days(from: string, to: string, person = 0) {
+function days(from: string, to: string, person = 0, rich = false) {
   return scheduleDays(from, to, (date) => {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    // A short changed day, a split one and a night, which leave a block little room.
+    if (rich && date === "2027-04-26") return { periods: [period(date, "22:00", "06:00")] };
+    if (rich && date === "2027-04-28")
+      return { changed: true, place: "remote", periods: [period(date, "09:00", "13:00")] };
+    if (rich && date === "2027-04-30")
+      return { periods: [period(date, "09:00", "12:00"), period(date, "13:00", "17:00")] };
     if (date === "2027-04-29") return { kind: "holiday", holidays: [holiday] };
     if (weekday === 5 || weekday === 6) return { kind: "day-off" };
     if (date === "2027-04-28")
@@ -33,7 +39,7 @@ async function signedIn(
   page: Page,
   locale: "en" | "ar",
   path: string,
-  { theme = "light", team = 200 } = {},
+  { theme = "light", team = 200, rich = false, clock = "24h" } = {},
 ) {
   const session = companySessionFixture({ permissions: [] });
   await page.clock.setFixedTime(new Date("2027-04-27T11:20:00Z"));
@@ -52,7 +58,7 @@ async function signedIn(
           session,
         },
       }),
-      JSON.stringify({ version: 2, state: { locale, theme, scopes: {} } }),
+      JSON.stringify({ version: 2, state: { locale, theme, clock, scopes: {} } }),
     ],
   );
   const json = (route: Route, body: unknown, status = 200) =>
@@ -69,7 +75,7 @@ async function signedIn(
     if (call === "GET /company/access-policy")
       return json(route, { mode: "NORMAL", reason: null, effectiveUntil: null });
     if (call === "GET /company/me/schedule")
-      return json(route, { ...schedulePerson, from, to, days: days(from, to) });
+      return json(route, { ...schedulePerson, from, to, days: days(from, to, 0, rich) });
     if (call === "GET /company/me/team-schedule" && team !== 200) return json(route, refused, team);
     if (call === "GET /company/me/team-schedule") {
       const items = ["Omar Nabil", "Mona Adel", "Youssef Kamal"].map((name, index) => ({
@@ -173,4 +179,64 @@ test("leaves My team out of the menu when its read is refused", async ({ page })
   await expect(page.getByRole("link", { name: "My schedule" })).toBeVisible();
   await expect(page.getByRole("link", { name: "My team's schedule" })).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+/** Every time written is whole: inside its block or the large day, and not squeezed. */
+const cut = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("[data-time]")].flatMap((time) => {
+      // In the calendar the block clips; in the large day the section does.
+      const holder = time.closest("button")
+        ? time.parentElement?.parentElement
+        : time.closest("section");
+      // No block may reach past the foot of its column.
+      const column = time.closest("button")?.lastElementChild?.getBoundingClientRect();
+      const past = column && holder && holder.getBoundingClientRect().bottom > column.bottom + 0.5;
+      // A hidden copy of a time takes no space.
+      const inner = time.getBoundingClientRect();
+      if (!holder || !inner.width) return [];
+      const outer = holder.getBoundingClientRect();
+      const out =
+        past ||
+        inner.left < outer.left - 0.5 ||
+        inner.right > outer.right + 0.5 ||
+        inner.bottom > outer.bottom + 0.5 ||
+        inner.top < outer.top - 0.5;
+      return out ? [`${time.textContent} in ${Math.round(outer.width)}`] : [];
+    }),
+  );
+
+/** Blocks of one day that run into each other. */
+const collisions = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('[role="group"] button')].flatMap((button) => {
+      const boxes = [...button.querySelectorAll("[data-time]")]
+        .map((time) => time.getBoundingClientRect())
+        .filter((box) => box.width);
+      return boxes.some((box, index) => boxes[index + 1] && box.bottom > boxes[index + 1].top + 1)
+        ? [button.getAttribute("aria-label") ?? button.textContent]
+        : [];
+    }),
+  );
+
+/**
+ * @given A reader on either clock, with an ordinary day, a split day and a night in the week.
+ * @when My schedule opens on a narrow phone, a phone and a small laptop, in both languages.
+ * @then No time is cut or overlapped, in the large day or in any block, and nothing scrolls sideways.
+ */
+test("keeps every time whole on both clocks", async ({ page }) => {
+  test.setTimeout(150_000);
+  for (const locale of ["en", "ar"] as const)
+    for (const clock of ["12h", "24h"])
+      for (const day of ["2027-04-27", "2027-04-30"])
+        for (const width of [320, 390, 1024]) {
+          await page.setViewportSize({ width, height: 800 });
+          await page.unrouteAll();
+          await signedIn(page, locale, `/company/me/schedule?day=${day}`, { rich: true, clock });
+          await page.locator('[role="group"] button').first().waitFor();
+          const at = `${locale} ${clock} ${day} ${width}`;
+          expect(await cut(page), at).toEqual([]);
+          expect(await collisions(page), at).toEqual([]);
+          expect(await sideways(page), at).toBeLessThanOrEqual(0);
+        }
 });
