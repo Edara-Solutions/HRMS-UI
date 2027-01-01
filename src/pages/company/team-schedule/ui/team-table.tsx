@@ -38,7 +38,7 @@ export function TeamTable({ people, dates, today, marked }: TeamProps) {
   const { t } = useTranslation("schedule");
   const words = useDayWords();
   return (
-    <table className="w-full table-fixed border-separate border-spacing-0 max-md:hidden">
+    <table className="w-full table-fixed border-separate border-spacing-0 max-lg:hidden">
       {/* Today is tinted down the whole table. */}
       <colgroup>
         <col className="w-44" />

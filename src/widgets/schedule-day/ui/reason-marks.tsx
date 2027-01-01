@@ -47,8 +47,9 @@ export function ReasonMarks({ reasons, variant = "words", className }: ReasonMar
                   {kind === "holiday" ? t("day.holiday", { name: text }) : text}
                 </span>
                 <span
+                  data-words
                   aria-hidden="true"
-                  className={cn("min-w-0 break-words", variant === "block" && "max-md:hidden")}
+                  className={cn("min-w-0", variant === "block" ? "max-md:hidden" : "break-words")}
                 >
                   {short}
                 </span>

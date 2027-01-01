@@ -1,3 +1,5 @@
+import { type RefObject, useLayoutEffect, useRef } from "react";
+
 import { useShiftWords } from "@/features/company-shifts";
 import { cn } from "@/shared/lib/cn";
 import { blockMinutes, minuteNow, scaleOf, type ScheduleDay } from "@/widgets/schedule-day";
@@ -5,9 +7,50 @@ import { blockMinutes, minuteNow, scaleOf, type ScheduleDay } from "@/widgets/sc
 const two = (value: number) => String(value).padStart(2, "0");
 const clockOf = (minute: number) => `${two(Math.floor(minute / 60) % 24)}:${two(minute % 60)}`;
 
+/** The height of one line of times, in pixels. */
+const LINE = 18;
+
+/**
+ * How wide a time is drawn depends on the font, so each one is looked at and put on the first line
+ * where it touches no other.
+ */
+function useClearTimes(times: RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const box = times.current;
+    if (!box) return;
+    function place() {
+      const labels = [...(box?.querySelectorAll<HTMLElement>("[data-row]") ?? [])];
+      // Nothing is measured where nothing is laid out.
+      if (!box || !labels[0]?.offsetHeight) return;
+      const lines: DOMRect[][] = [];
+      for (const label of labels) {
+        const at = label.getBoundingClientRect();
+        const clear = lines.findIndex((line) =>
+          line.every((other) => at.right + 4 <= other.left || at.left >= other.right + 4),
+        );
+        const row = clear < 0 ? lines.push([]) - 1 : clear;
+        lines[row]?.push(at);
+        label.dataset.row = `${row}`;
+        label.style.top = `${4 + row * LINE}px`;
+      }
+      box.style.height = `${4 + lines.length * LINE}px`;
+    }
+    place();
+    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    resized?.observe(box);
+    document.fonts?.addEventListener("loadingdone", place);
+    return () => {
+      resized?.disconnect();
+      document.fonts?.removeEventListener("loadingdone", place);
+    };
+  });
+}
+
 /** The chosen day's hours along a line, with the present on it when the day is today. */
 export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null }) {
   const { time } = useShiftWords();
+  const times = useRef<HTMLDivElement>(null);
+  useClearTimes(times);
   if (!day.periods.length) return null;
   const [lo, hi] = scaleOf([day], { from: 6, to: 22 });
   const share = (minute: number) =>
@@ -61,6 +104,7 @@ export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null
         )}
       </div>
       <div
+        ref={times}
         className={cn(
           "relative text-[11px] tabular-nums",
           labels.some(({ row }) => row) ? "h-9" : "h-5",

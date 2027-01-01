@@ -153,12 +153,14 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
               now={now}
               onPick={(date) => onSearch({ from, day: date })}
               onWeek={move}
-            />
-            <SpecialDays
-              days={days}
-              today={today}
-              homeBranch={week.branch?.publicId ?? null}
-              always={!hoursFit(days, { desk, wide, twelve })}
+              below={(crowded) => (
+                <SpecialDays
+                  days={days}
+                  today={today}
+                  homeBranch={week.branch?.publicId ?? null}
+                  always={crowded || !hoursFit(days, { desk, wide, twelve })}
+                />
+              )}
             />
           </div>
           {!wide && coming}

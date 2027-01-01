@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type TouchEvent, useRef } from "react";
+import { type KeyboardEvent, type ReactNode, type TouchEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useShiftWords } from "@/features/company-shifts";
@@ -17,6 +17,7 @@ import {
   useDayWords,
 } from "@/widgets/schedule-day";
 
+import { useMeasuredRoom } from "./use-measured-room";
 import { useDesk, useWide } from "./use-wide";
 
 const SWIPE = 50;
@@ -31,6 +32,8 @@ interface WeekCalendarProps {
   onPick: (date: string) => void;
   /** 1 for the week after, -1 for the one before. */
   onWeek: (step: 1 | -1) => void;
+  /** What follows the week, told whether a block had to leave its words out. */
+  below: (crowded: boolean) => ReactNode;
 }
 
 /** Seven days side by side, their hours running down. */
@@ -42,6 +45,7 @@ export function WeekCalendar({
   now,
   onPick,
   onWeek,
+  below,
 }: WeekCalendarProps) {
   const { t } = useTranslation("schedule");
   const words = useDayWords();
@@ -51,6 +55,13 @@ export function WeekCalendar({
   const desk = useDesk();
   const wide = useWide();
   const touched = useRef<number | null>(null);
+
+  const calendar = useRef<HTMLDivElement>(null);
+  const described = days.map((day) => words.describe(day, homeBranch));
+  const levels = useMeasuredRoom(
+    calendar,
+    JSON.stringify([twelve, desk, wide, described.map(({ said }) => said)]),
+  );
 
   const [lo, hi] = scaleOf(days, CALENDAR_HOURS);
   const down = (minute: number) => ((minute - lo * 60) / ((hi - lo) * 60)) * 100;
@@ -79,16 +90,20 @@ export function WeekCalendar({
 
   const block = (day: ScheduleDay, description: DayDescription) => {
     const strong = day.date === today;
-    if (!day.periods.length)
-      return <DayBlock description={description} variant="column" className="absolute inset-0" />;
+    const level = levels[day.date] ?? 0;
+    if (!day.periods.length) {
+      // Where its reasons do not fit, the list under the week says them.
+      const shown = level ? { ...description, reasons: [] } : description;
+      return <DayBlock description={shown} variant="column" className="absolute inset-0" />;
+    }
     // The blocks of a split day too short to stand apart become one that lists both.
-    const joined = !splitFits(day, [lo, hi], { desk, wide, twelve });
+    const joined = level > 1 || !splitFits(day, [lo, hi], { desk, wide, twelve });
     const blocks = day.periods.map((period, index) => ({
       key: period.startsAt,
       ...blockMinutes(period),
       periods: description.periods.slice(index, index + 1),
       reasons: index === 0 ? description.reasons : [],
-      bare: !blockFits(day, index, [lo, hi], { desk, wide, twelve }),
+      bare: level > 0 || !blockFits(day, index, [lo, hi], { desk, wide, twelve }),
     }));
     const [first] = blocks;
     const shown =
@@ -123,96 +138,102 @@ export function WeekCalendar({
   };
 
   return (
-    <div className="flex min-w-0 gap-2 max-md:-mx-2.5 max-[22.5rem]:-mx-4">
-      <div aria-hidden="true" className="w-11 shrink-0 pt-[61px] max-md:hidden">
-        <div className="relative h-80">
-          {marks.map((hour) => (
-            <span
-              key={hour}
-              className="absolute end-1 -translate-y-1/2 text-[11px] tabular-nums text-[var(--color-text-faint)]"
-              style={{ top: `${down(hour * 60)}%` }}
-            >
-              {hourMark(hour)}
-            </span>
-          ))}
+    <>
+      <div ref={calendar} className="flex min-w-0 gap-2 max-md:-mx-2.5 max-[22.5rem]:-mx-4">
+        <div aria-hidden="true" className="w-11 shrink-0 pt-[61px] max-md:hidden">
+          <div className="relative h-80">
+            {marks.map((hour) => (
+              <span
+                key={hour}
+                className="absolute end-1 -translate-y-1/2 text-[11px] tabular-nums text-[var(--color-text-faint)]"
+                style={{ top: `${down(hour * 60)}%` }}
+              >
+                {hourMark(hour)}
+              </span>
+            ))}
+          </div>
+        </div>
+        <div
+          role="group"
+          aria-label={t("week.label")}
+          className="grid min-w-0 flex-1 touch-pan-y grid-cols-7 gap-1 max-md:gap-0.5"
+          onTouchStart={(event) => {
+            touched.current = event.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={swipeEnd}
+        >
+          {days.map((day) => {
+            const description = words.describe(day, homeBranch);
+            const present = day.date === today ? minuteNow(day, now) : null;
+            const pressed = day.date === picked;
+            return (
+              <button
+                key={day.date}
+                type="button"
+                aria-pressed={pressed}
+                aria-label={words.list([words.fullDate(day.date), description.said])}
+                onClick={() => onPick(day.date)}
+                onKeyDown={arrows}
+                className={cn(
+                  "flex min-w-0 cursor-pointer flex-col rounded-[var(--radius-lg)] border border-transparent p-1 transition-colors duration-[var(--motion-fast)] max-md:p-0",
+                  "hover:bg-[var(--color-surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]",
+                  pressed && "border-[var(--color-border)] bg-[var(--color-surface)]",
+                )}
+              >
+                <span className="flex h-14 flex-col items-start justify-center ps-2 max-md:items-center max-md:ps-0">
+                  <span
+                    className={cn(
+                      "max-w-full truncate text-xs text-[var(--color-text-muted)]",
+                      day.date === today && "font-bold text-[var(--color-primary)]",
+                    )}
+                  >
+                    <span className="max-lg:hidden">
+                      {day.date === today
+                        ? words.nearDate(day.date, today)
+                        : words.longWeekday(day.date)}
+                    </span>
+                    <span className="lg:hidden">{words.columnWeekday(day.date)}</span>
+                  </span>
+                  <span
+                    className={cn(
+                      "text-2xl font-light tabular-nums max-md:text-xl",
+                      day.date === today && "font-semibold text-[var(--color-primary)]",
+                    )}
+                  >
+                    {words.dayNumber(day.date)}
+                  </span>
+                </span>
+                <span
+                  data-column={day.date}
+                  className="relative block h-80 w-full [container-type:inline-size] rounded-[var(--radius-md)] max-md:h-72 max-md:bg-[color-mix(in_srgb,var(--color-surface-2)_55%,transparent)]"
+                >
+                  {marks.map((hour) => (
+                    <span
+                      key={hour}
+                      className="absolute -inset-x-1.5 h-px bg-[var(--color-border)] opacity-70 max-md:hidden"
+                      style={{ top: `${down(hour * 60)}%` }}
+                    />
+                  ))}
+                  {hi > 24 && (
+                    <span
+                      className="absolute inset-x-0 border-t border-dashed border-[var(--color-text-faint)] max-md:hidden"
+                      style={{ top: `${down(24 * 60)}%` }}
+                    />
+                  )}
+                  {block(day, description)}
+                  {present !== null && (
+                    <span
+                      className="absolute -start-1 size-2 -translate-y-1/2 rounded-full bg-[var(--color-danger)]"
+                      style={{ top: `${Math.min(100, Math.max(0, down(present)))}%` }}
+                    />
+                  )}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
-      <div
-        role="group"
-        aria-label={t("week.label")}
-        className="grid min-w-0 flex-1 touch-pan-y grid-cols-7 gap-1 max-md:gap-0.5"
-        onTouchStart={(event) => {
-          touched.current = event.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={swipeEnd}
-      >
-        {days.map((day) => {
-          const description = words.describe(day, homeBranch);
-          const present = day.date === today ? minuteNow(day, now) : null;
-          const pressed = day.date === picked;
-          return (
-            <button
-              key={day.date}
-              type="button"
-              aria-pressed={pressed}
-              aria-label={words.list([words.fullDate(day.date), description.said])}
-              onClick={() => onPick(day.date)}
-              onKeyDown={arrows}
-              className={cn(
-                "flex min-w-0 cursor-pointer flex-col rounded-[var(--radius-lg)] border border-transparent p-1 transition-colors duration-[var(--motion-fast)] max-md:p-0",
-                "hover:bg-[var(--color-surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]",
-                pressed && "border-[var(--color-border)] bg-[var(--color-surface)]",
-              )}
-            >
-              <span className="flex h-14 flex-col items-start justify-center ps-2 max-md:items-center max-md:ps-0">
-                <span
-                  className={cn(
-                    "max-w-full truncate text-xs text-[var(--color-text-muted)]",
-                    day.date === today && "font-bold text-[var(--color-primary)]",
-                  )}
-                >
-                  <span className="max-md:hidden">
-                    {day.date === today
-                      ? words.nearDate(day.date, today)
-                      : words.longWeekday(day.date)}
-                  </span>
-                  <span className="md:hidden">{words.columnWeekday(day.date)}</span>
-                </span>
-                <span
-                  className={cn(
-                    "text-2xl font-light tabular-nums max-md:text-xl",
-                    day.date === today && "font-semibold text-[var(--color-primary)]",
-                  )}
-                >
-                  {words.dayNumber(day.date)}
-                </span>
-              </span>
-              <span className="relative block h-80 w-full rounded-[var(--radius-md)] max-md:h-72 max-md:bg-[color-mix(in_srgb,var(--color-surface-2)_55%,transparent)]">
-                {marks.map((hour) => (
-                  <span
-                    key={hour}
-                    className="absolute -inset-x-1.5 h-px bg-[var(--color-border)] opacity-70 max-md:hidden"
-                    style={{ top: `${down(hour * 60)}%` }}
-                  />
-                ))}
-                {hi > 24 && (
-                  <span
-                    className="absolute inset-x-0 border-t border-dashed border-[var(--color-text-faint)] max-md:hidden"
-                    style={{ top: `${down(24 * 60)}%` }}
-                  />
-                )}
-                {block(day, description)}
-                {present !== null && (
-                  <span
-                    className="absolute -start-1 size-2 -translate-y-1/2 rounded-full bg-[var(--color-danger)]"
-                    style={{ top: `${Math.min(100, Math.max(0, down(present)))}%` }}
-                  />
-                )}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+      {below(Object.keys(levels).length > 0)}
+    </>
   );
 }
