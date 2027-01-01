@@ -11,11 +11,13 @@ interface DayFieldsProps extends DayValues {
   /** Asks what kind of day it is. */
   legend: string;
   onChange: (values: DayValues) => void;
+  /** Said for a day at the office, where the Shift's word does not fit. */
+  onsite?: string;
 }
 
 const dayKinds = ["onsite", "remote", "off"] as const;
 
-export function DayFields({ dayKind, periods, what, legend, onChange }: DayFieldsProps) {
+export function DayFields({ dayKind, periods, what, legend, onChange, onsite }: DayFieldsProps) {
   const words = useShiftWords();
   return (
     <>
@@ -35,7 +37,7 @@ export function DayFields({ dayKind, periods, what, legend, onChange }: DayField
                 })
               }
             />
-            {words.kind(kind)}
+            {(kind === "onsite" && onsite) || words.kind(kind)}
           </label>
         ))}
       </fieldset>

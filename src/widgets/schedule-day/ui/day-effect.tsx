@@ -23,13 +23,15 @@ export function DayEffect({
   date,
   before,
   after,
+  onsite,
   ...told
-}: Told & { date: string; before: DayAnswer; after: DayAnswer }) {
+}: Told & { date: string; before: DayAnswer; after: DayAnswer; onsite?: string }) {
   const { t } = useTranslation("shift-assignments");
   const words = useShiftWords();
   const said = ({ day }: DayAnswer) => {
     if (!day) return t("list.noSchedule");
-    return day.kind === "off" ? words.kind("off") : `${words.kind(day.kind)} ${words.hours(day)}`;
+    if (day.kind === "off") return words.kind("off");
+    return `${(day.kind === "onsite" && onsite) || words.kind(day.kind)} ${words.hours(day)}`;
   };
   return (
     <>

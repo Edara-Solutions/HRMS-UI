@@ -8,7 +8,7 @@ import { isCompanyBlocked, OperationRefusal, useCompanyAccess } from "@/shared/a
 import { cn } from "@/shared/lib/cn";
 import { CompanyAccessNotice } from "@/shared/ui/company-access-notice";
 
-import { peopleSchedulesQuery } from "../api/people-schedules";
+import { namedPersonQuery, peopleSchedulesQuery } from "../api/people-schedules";
 import { peopleQuery, type ShiftAssignmentsSearch } from "../model/page-search";
 import { AssignmentPanels } from "./assignment-panels";
 import { Board } from "./board";
@@ -66,7 +66,10 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
     });
   }
 
-  const named = list.data?.items.find((item) => item.publicId === search.history);
+  const { data: named } = useQuery({
+    ...namedPersonQuery(identity, search.history ?? "", search.q, today),
+    enabled: Boolean(identity && search.history),
+  });
   const openNamed = useEffectEvent((person: NonNullable<typeof named>) => {
     assignment.open(person);
     assignment.showHistory(true);

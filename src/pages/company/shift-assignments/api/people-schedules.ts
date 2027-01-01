@@ -38,6 +38,25 @@ export async function readPerson({ publicId, employeeCode, name, today }: Schedu
   return { person, hasLeft: !person && meta.totalPages <= 1 };
 }
 
+/**
+ * Who a link names, looked for through everyone its words find: the list shows one page, and more
+ * than a page may share a name.
+ */
+export const namedPersonQuery = (
+  userPublicId: string,
+  publicId: string,
+  q: string | undefined,
+  today: string,
+) =>
+  queryOptions({
+    queryKey: companyQueryKey(userPublicId, operations.peopleSchedules, "named", publicId, q),
+    queryFn: async () => {
+      const found = await readEveryone({ q }, today);
+      return found.find((person) => person.publicId === publicId) ?? null;
+    },
+    gcTime: 0,
+  });
+
 /** Everyone the filters match, not only the page. */
 export async function readEveryone(search: ShiftAssignmentsSearch, today: string) {
   const query = { ...peopleQuery(search, today), pageSize: 200 };

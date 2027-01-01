@@ -58,12 +58,13 @@ const shownButton = (key: string) =>
 /** Under the day's button and in line with it, kept inside the page. */
 function beside(key: string, page: HTMLElement | null, rtl: boolean) {
   const button = shownButton(key);
-  if (!button || !page) return { top: 0, start: 0 };
+  if (!button || !page) return { top: 0, above: 0, start: 0 };
   const day = button.getBoundingClientRect();
   const box = page.getBoundingClientRect();
   const start = rtl ? box.right - day.right : day.left - box.left;
   return {
     top: day.bottom - box.top + 6,
+    above: day.top - box.top - 6,
     start: Math.max(0, Math.min(start, box.width - PANEL)),
   };
 }
@@ -121,7 +122,7 @@ export function EmployeeSchedulesPage({ search, onSearch }: PageProps) {
   const covers = useCoversPage();
   const rtl = usePreferencesStore((state) => state.locale === "ar");
   const root = useRef<HTMLDivElement>(null);
-  const [at, setAt] = useState({ top: 0, start: 0 });
+  const [at, setAt] = useState({ top: 0, above: 0, start: 0 });
 
   function show(next: Chosen | null) {
     if (!next && chosen) returnTo.current = dayKey(chosen.person.publicId, chosen.day.date);
@@ -265,31 +266,32 @@ export function EmployeeSchedulesPage({ search, onSearch }: PageProps) {
           }
         />
         {access.policy && <CompanyAccessNotice {...access.policy} />}
-        <ScheduleFilters search={search} onChange={change} />
-        {data && (
-          <ul className="flex flex-wrap justify-end gap-x-6 gap-y-1 text-sm text-[var(--color-text-muted)]">
-            {counted.map(([only, key, text]) => (
-              <li key={only}>
-                {assigns && data.counts[key] > 0 ? (
-                  <Link
-                    to="/company/shift-assignments"
-                    search={{
-                      only,
-                      q: search.q,
-                      branch: search.branch,
-                      department: search.department,
-                    }}
-                    className="underline-offset-4 hover:underline"
-                  >
-                    {t(text, { count: data.counts[key] })}
-                  </Link>
-                ) : (
-                  t(text, { count: data.counts[key] })
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
+        <ScheduleFilters search={search} onChange={change}>
+          {data && (
+            <ul className="ms-auto flex flex-wrap justify-end gap-x-4 gap-y-1 text-sm text-[var(--color-text-muted)]">
+              {counted.map(([only, key, text]) => (
+                <li key={only}>
+                  {assigns && data.counts[key] > 0 ? (
+                    <Link
+                      to="/company/shift-assignments"
+                      search={{
+                        only,
+                        q: search.q,
+                        branch: search.branch,
+                        department: search.department,
+                      }}
+                      className="underline-offset-4 hover:underline"
+                    >
+                      {t(text, { count: data.counts[key] })}
+                    </Link>
+                  ) : (
+                    t(text, { count: data.counts[key] })
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </ScheduleFilters>
         <output className="block text-sm empty:sr-only">{done}</output>
         {body()}
       </div>

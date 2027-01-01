@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useState } from "react";
+import { type ComponentProps, type KeyboardEvent, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
 import { usePreferencesStore } from "@/shared/config";
@@ -27,6 +27,38 @@ interface WeekTableProps extends DayChoice {
   today: string;
 }
 
+/** The one day of a table in the tab order. Only the days it leaves and reaches draw again. */
+function createTabStop() {
+  let at: string | undefined;
+  const listeners = new Set<() => void>();
+  return {
+    read: () => at,
+    move(key: string) {
+      at = key;
+      for (const listener of listeners) listener();
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => void listeners.delete(listener);
+    },
+  };
+}
+
+type TabStopButtonProps = ComponentProps<typeof DayButton> & {
+  stop: ReturnType<typeof createTabStop>;
+  /** Every day of the table, the first first. */
+  keys: ReadonlySet<string>;
+};
+
+function TabStopButton({ stop, keys, ...props }: TabStopButtonProps) {
+  const key = dayKey(props.person.publicId, props.day.date);
+  const tabbed = useSyncExternalStore(stop.subscribe, () => {
+    const at = stop.read();
+    return at && keys.has(at) ? at === key : keys.values().next().value === key;
+  });
+  return <DayButton {...props} tabIndex={tabbed ? 0 : -1} onFocus={() => stop.move(key)} />;
+}
+
 const steps: Record<string, readonly [number, number]> = {
   ArrowUp: [-1, 0],
   ArrowDown: [1, 0],
@@ -40,10 +72,10 @@ export function WeekTable(props: WeekTableProps) {
   const { t } = useTranslation("schedule");
   const words = useDayWords();
   const rtl = usePreferencesStore((state) => state.locale === "ar");
-  const [at, setAt] = useState<string>();
-  // One day of the table is in the tab order; the arrows reach the others.
-  const keys = people.flatMap((person) => dates.map((date) => dayKey(person.publicId, date)));
-  const tabbed = at && keys.includes(at) ? at : keys[0];
+  const [stop] = useState(createTabStop);
+  const keys = new Set(
+    people.flatMap((person) => dates.map((date) => dayKey(person.publicId, date))),
+  );
 
   function arrows(event: KeyboardEvent<HTMLButtonElement>) {
     const step = steps[event.key];
@@ -142,13 +174,13 @@ export function WeekTable(props: WeekTableProps) {
                         style={{ gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))` }}
                       >
                         {person.days.slice(start, start + span).map((each) => (
-                          <DayButton
+                          <TabStopButton
+                            stop={stop}
+                            keys={keys}
                             key={each.date}
                             person={person}
                             day={each}
                             open={open?.publicId === person.publicId && open.date === each.date}
-                            tabIndex={dayKey(person.publicId, each.date) === tabbed ? 0 : -1}
-                            onFocus={() => setAt(dayKey(person.publicId, each.date))}
                             onKeyDown={arrows}
                             onClick={() => onDay(person, each)}
                           />

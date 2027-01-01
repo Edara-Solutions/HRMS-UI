@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, setSystemTime } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, setSystemTime, spyOn } from "bun:test";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -10,7 +10,7 @@ import {
   RouterProvider,
   useNavigate,
 } from "@tanstack/react-router";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { AudienceSessionProvider, useCompanySession } from "@/shared/auth";
 import { i18next } from "@/shared/i18n";
@@ -47,8 +47,12 @@ const answer = {
   after: { source: "DAY_CHANGE", day: { kind: "off" } },
 };
 
+/** What someone else changed since the list was first read. */
+let since: Record<string, Partial<FixtureDay>> = {};
+
 const week = (date: string): Partial<FixtureDay> =>
-  date === "2027-04-28"
+  since[date] ??
+  (date === "2027-04-28"
     ? {
         changed: true,
         periods: [period(date, "10:00", "18:00")],
@@ -59,7 +63,7 @@ const week = (date: string): Partial<FixtureDay> =>
           holidayPublicIds: [],
         },
       }
-    : {};
+    : {});
 
 interface Setup {
   permissions?: string[];
@@ -75,6 +79,18 @@ function show({ permissions = assigns, path = "", total = 2 }: Setup = {}) {
     const { from, to } = (input as { query: { from: string; to: string } }).query;
     const days = scheduleDays(from, to, week);
     const person = { ...schedulePerson, days, noSchedule: false, endsSoon: false };
+    const asked = (input as { query: { page: number } }).query.page;
+    if (asked > 1)
+      return {
+        status: 200,
+        body: {
+          from,
+          to,
+          counts: { noSchedule: 0, endsSoon: 0 },
+          items: [],
+          meta: { mode: "page", page: asked, pageSize: 10, totalItems: total, totalPages: 1 },
+        },
+      };
     return {
       status: 200,
       body: {
@@ -143,7 +159,7 @@ function show({ permissions = assigns, path = "", total = 2 }: Setup = {}) {
     </QueryClientProvider>,
   );
   const sent = (key: string) => network.calls.filter((call) => call.key === key).at(-1)?.input;
-  return { network, router, answers, sent };
+  return { network, router, answers, sent, client };
 }
 
 const table = () => screen.findByRole("table");
@@ -151,7 +167,7 @@ const table = () => screen.findByRole("table");
 const dayOf = async (name: RegExp) => within(await table()).getByRole("button", { name });
 const panel = () => screen.getByRole("complementary");
 const save = () => within(panel()).getByRole("button", { name: "Save" });
-const dayOff = () => fireEvent.click(within(panel()).getByRole("radio", { name: "Day off" }));
+const dayOff = () => fireEvent.click(within(panel()).getByRole("radio", { name: "Off" }));
 
 beforeEach(async () => {
   setSystemTime(new Date("2027-04-27T11:20:00Z"));
@@ -159,6 +175,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  since = {};
   cleanup();
   setSystemTime();
   useCompanySession.getState().clearSession();
@@ -253,7 +270,7 @@ describe("Employee schedules", () => {
     await waitFor(() => expect(save()).toHaveProperty("disabled", false));
     fireEvent.click(save());
     await within(panel()).findByText(/changed by someone else/);
-    expect(within(panel()).getByRole("radio", { name: "Day off" })).toHaveProperty("checked", true);
+    expect(within(panel()).getByRole("radio", { name: "Off" })).toHaveProperty("checked", true);
     fireEvent.click(await dayOf(/^Sara Ahmed, Friday 30 April/));
     expect(screen.getByRole("dialog").textContent).toContain("Discard what you entered?");
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
@@ -345,7 +362,10 @@ describe("Employee schedules", () => {
    */
   it("says that a person has left meanwhile", async () => {
     const view = show();
-    view.network.on(PREVIEW, () => ({ status: 404, body: problemBody(404) }));
+    view.network.on(PREVIEW, () => ({
+      status: 422,
+      body: problemBody(422, { invalidParams: ["/date"] }),
+    }));
     fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
     dayOff();
     await within(panel()).findByText("Sara Ahmed is no longer a current employee.");
@@ -374,7 +394,7 @@ describe("Employee schedules", () => {
     const view = show();
     fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
     dayOff();
-    await within(panel()).findByText(/→ Day off/);
+    await within(panel()).findByText(/→ Off/);
     view.network.on(PREVIEW, () => new Promise(() => {}));
     fireEvent.click(within(panel()).getByRole("radio", { name: "Remote" }));
     expect(within(panel()).queryByText(/→/)).toBeNull();
@@ -398,5 +418,120 @@ describe("Employee schedules", () => {
     await table();
     expect(screen.getByLabelText("Branch").textContent).toContain("All Branches");
     expect(screen.getByLabelText("Department").textContent).toContain("All Departments");
+  });
+
+  /**
+   * @given A save refused because it would clash with another day.
+   * @when The other day is fixed and Save is pressed again.
+   * @then The same entries are sent again.
+   */
+  it("sends the same entries again after a refused save", async () => {
+    const view = show();
+    const saved = () => view.network.calls.filter((call) => call.key === SAVE).length;
+    view.network.on(SAVE, () => ({
+      status: 422,
+      body: problemBody(422, clashProblem(["/body/periods"])),
+    }));
+    fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
+    dayOff();
+    await waitFor(() => expect(save()).toHaveProperty("disabled", false));
+    fireEvent.click(save());
+    await within(panel()).findByRole("alert");
+    await waitFor(() => expect(save()).toHaveProperty("disabled", false));
+    fireEvent.click(save());
+    await waitFor(() => expect(saved()).toBe(2));
+  });
+
+  /**
+   * @given A change that cannot be undone, as it would clash.
+   * @when The day is then entered anew.
+   * @then The refusal goes and what is entered can be saved.
+   */
+  it("drops a refused undo on the next edit", async () => {
+    const view = show();
+    view.network.on(UNDO, () => ({
+      status: 422,
+      body: problemBody(422, clashProblem(["/body/periods"])),
+    }));
+    fireEvent.click(await dayOf(/^Sara Ahmed, Wednesday 28 April/));
+    fireEvent.click(within(panel()).getByRole("button", { name: "Undo this change" }));
+    await within(panel()).findByRole("alert");
+    dayOff();
+    await waitFor(() => expect(save()).toHaveProperty("disabled", false));
+    expect(within(panel()).queryByRole("alert")).toBeNull();
+  });
+
+  /**
+   * @given A change ready to save.
+   * @when Save is pressed twice at once.
+   * @then It is sent once.
+   */
+  it("sends one save for a double click", async () => {
+    const view = show();
+    fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
+    dayOff();
+    await waitFor(() => expect(save()).toHaveProperty("disabled", false));
+    const button = save();
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await screen.findByText("Saved Sara Ahmed's Thursday 29 April.");
+    expect(view.network.calls.filter((call) => call.key === SAVE)).toHaveLength(1);
+  });
+
+  /**
+   * @given A form opened and left as it was.
+   * @when A colleague makes that day a day off and the list is read again.
+   * @then The form takes the new day and says nothing of lost entries.
+   */
+  it("follows a day changed meanwhile while nothing is entered", async () => {
+    const view = show();
+    fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
+    since = { "2027-04-29": { kind: "day-off", periods: [] } };
+    await view.client.invalidateQueries();
+    await waitFor(() =>
+      expect(within(panel()).getByRole("radio", { name: "Off" })).toHaveProperty("checked", true),
+    );
+    expect(panel().textContent).not.toContain("has changed since you opened it");
+  });
+
+  /**
+   * @given Something entered for a day.
+   * @when A colleague changes that day and the list is read again.
+   * @then The entries stay and the form says that the day changed.
+   */
+  it("keeps what was entered when the day changes meanwhile", async () => {
+    const view = show();
+    fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
+    fireEvent.click(within(panel()).getByRole("radio", { name: "Remote" }));
+    since = { "2027-04-29": { kind: "day-off", periods: [] } };
+    await view.client.invalidateQueries();
+    await within(panel()).findByText(/has changed since you opened it/);
+    expect(within(panel()).getByRole("radio", { name: "Remote" })).toHaveProperty("checked", true);
+  });
+
+  /**
+   * @given An address naming a page past the last, as when people have left.
+   * @when The page opens.
+   * @then The last page is shown.
+   */
+  it("shows the last page for a page past the end", async () => {
+    const view = show({ path: "?page=5" });
+    expect(await dayOf(/^Sara Ahmed, Thursday 29 April/)).toBeTruthy();
+    expect(view.sent(LIST)).toMatchObject({ query: { page: 1 } });
+  });
+
+  /**
+   * @given A week of two people.
+   * @when An arrow key moves to the next day.
+   * @then The rest of the table is not drawn again.
+   */
+  it("redraws only the two days an arrow moves between", async () => {
+    show();
+    const first = await dayOf(/^Sara Ahmed, Tuesday 27 April/);
+    act(() => first.focus());
+    const words = spyOn(i18next, "t");
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+    expect(words.mock.calls.length).toBeLessThan(25);
+    words.mockRestore();
   });
 });

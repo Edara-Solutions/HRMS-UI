@@ -59,6 +59,8 @@
   "day.dateBegan": "Began yesterday, {{date}}",
   "team.chosen": "Chosen day",
   "day.noneColumn": "No sche­dule",
+  "all.branches": "All Branches",
+  "all.departments": "All Departments",
   "all.title": "Employee schedules",
   "all.noSchedule": "No schedule",
   "all.endsSoon": "Ends soon",

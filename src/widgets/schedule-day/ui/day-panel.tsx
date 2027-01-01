@@ -11,11 +11,11 @@ import {
   useRecordRefusal,
 } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
-import { SidePanel } from "@/shared/ui/side-panel";
+import { type PanelPlace, SidePanel } from "@/shared/ui/side-panel";
 
 import { dayPreviewQuery, dayPreviewRoot, type DayWrite, writeDay } from "../api/day-change";
 import type { ScheduleDay } from "../model/day";
-import { changeOf, draftOf, stateOf } from "../model/draft";
+import { changeOf, draftOf, drawnDay, stateOf } from "../model/draft";
 import { DayEffect } from "./day-effect";
 import { DayFields, type DayValues } from "./day-fields";
 import { LineOfHours } from "./line-of-hours";
@@ -37,7 +37,7 @@ interface DayPanelProps {
   /** The way to the correction screen, offered on a past day to those who may correct. */
   correction?: ReactNode;
   /** Where the day is on the page, to float beside it. */
-  at?: { top: number; start: number };
+  at?: PanelPlace;
   /** Reads again whatever shows this person's days. */
   refresh: (publicId: string) => Promise<unknown>;
   /** What was done, once the days have been read again. */
@@ -54,8 +54,9 @@ export function DayPanel(props: DayPanelProps) {
   const identity = useCompanyAccess().user?.publicId ?? "";
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
-  const [opened] = useState(() => ({ state: stateOf(day), draft: draftOf(day) }));
-  const [draft, setDraft] = useState<DayValues>(opened.draft);
+  // Until something is entered the form is the day as last read, so another's change shows.
+  const [entered, setEntered] = useState<{ values: DayValues; against: string } | null>(null);
+  const draft = entered?.values ?? draftOf(day);
 
   const { publicId, name } = person;
   const past = day.date < person.today;
@@ -87,28 +88,33 @@ export function DayPanel(props: DayPanelProps) {
   const saving = save.isPending;
   useRecordRefusal(preview.error);
 
-  const typed = writable && JSON.stringify(draft) !== JSON.stringify(opened.draft);
+  const typed = writable && entered !== null;
   useEffect(() => onState({ typed, saving }), [typed, saving, onState]);
 
-  // A save's refusal stands while the form still asks for what was sent.
-  const sent = save.variables;
-  const stands =
-    save.isError &&
-    sent !== undefined &&
-    ("undo" in sent || JSON.stringify(sent.body) === JSON.stringify(body));
-  const error = stands ? save.error : preview.isFetching ? null : preview.error;
+  // A refused save is said until the next edit, and the fresh preview decides what can be saved.
+  const checked = preview.isFetching ? null : preview.error;
+  const error = save.error ?? checked;
   const refusal = error instanceof OperationRefusal ? error : null;
-  const ready = body !== null && preview.isSuccess && !preview.isFetching && !refusal;
+  const ready = body !== null && preview.isSuccess && !preview.isFetching;
+
+  function enter(values: DayValues) {
+    if (save.isError) save.reset();
+    const same = JSON.stringify(values) === JSON.stringify(draftOf(day));
+    setEntered(same ? null : { values, against: entered?.against ?? stateOf(day) });
+  }
   const undo = day.date > person.today ? day.records?.dayChangePublicId : null;
 
   function problem() {
     if (refusal?.clashes)
       return <ClashExplanation name={name} clashes={refusal.clashes} wayOn={t("change.wayOn")} />;
     if (refusal) {
-      const why = refusal.status === 404 ? "gone" : refusal.status === 409 ? "conflict" : "refused";
+      // The server refuses the date itself for someone who has left.
+      const left = refusal.status === 422 && refusal.invalidParams.includes("/date");
+      const gone = refusal.status === 404 || left;
+      const why = gone ? "gone" : refusal.status === 409 ? "conflict" : "refused";
       return <Problem>{t(`change.${why}`, { name })}</Problem>;
     }
-    if (!stands) return null;
+    if (!save.isError) return null;
     const unconfirmed = ["uncertain", "contract"].includes(
       classifyMutationFailure(save.error).kind,
     );
@@ -125,7 +131,7 @@ export function DayPanel(props: DayPanelProps) {
 
   function effect() {
     if (body === null) return <p>{t("change.nothing")}</p>;
-    if (refusal) return null;
+    if (checked instanceof OperationRefusal) return null;
     if (preview.isError)
       return <PreviewFailed error={preview.error} onRetry={() => void preview.refetch()} />;
     if (!preview.data || preview.isFetching)
@@ -134,35 +140,22 @@ export function DayPanel(props: DayPanelProps) {
       );
     const { before, after, notified } = preview.data;
     return (
-      <DayEffect name={name} date={day.date} before={before} after={after} notified={notified} />
+      <DayEffect
+        name={name}
+        date={day.date}
+        before={before}
+        after={after}
+        notified={notified}
+        onsite={t("day.onsite")}
+      />
     );
   }
-
-  const drawn: ScheduleDay = {
-    ...day,
-    periods:
-      draft.dayKind === "off"
-        ? []
-        : draft.periods.flatMap(({ start, end }, index) =>
-            start && end
-              ? {
-                  start,
-                  end,
-                  startsNextDay: index > 0 && start < (draft.periods[0]?.start ?? ""),
-                  endsNextDay: end <= start,
-                  startsAt: `${index}`,
-                  endsAt: `${index}`,
-                  startMoved: false,
-                  endMoved: false,
-                }
-              : [],
-          ),
-  };
 
   return (
     <SidePanel
       title={t("change.title", { name, date: words.fullDate(day.date) })}
       at={at}
+      sheet
       saving={saving}
       closeLabel={t("shift-assignments:panel.close")}
       onClose={onClose}
@@ -187,11 +180,12 @@ export function DayPanel(props: DayPanelProps) {
                 {...draft}
                 legend={t("change.kind")}
                 what={words.fullDate(day.date)}
-                onChange={setDraft}
+                onsite={t("day.onsite")}
+                onChange={enter}
               />
             </fieldset>
-            <LineOfHours day={drawn} now={null} />
-            {stateOf(day) !== opened.state && !saving && (
+            <LineOfHours day={drawnDay(day, draft)} now={null} />
+            {entered && stateOf(day) !== entered.against && !saving && (
               <Problem>{t("change.changedMeanwhile", { name })}</Problem>
             )}
             <section
@@ -202,7 +196,9 @@ export function DayPanel(props: DayPanelProps) {
               {effect()}
             </section>
             {problem()}
-            <div className="flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] pt-3">
+            {day.changed && day.date === person.today && <p>{t("change.todayStays")}</p>}
+            {/* Stays in sight while the form above it scrolls. */}
+            <div className="sticky -bottom-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface)] py-3">
               <Button
                 size="sm"
                 isLoading={saving}
@@ -225,7 +221,6 @@ export function DayPanel(props: DayPanelProps) {
                 </Button>
               )}
             </div>
-            {day.changed && day.date === person.today && <p>{t("change.todayStays")}</p>}
           </>
         )}
       </div>

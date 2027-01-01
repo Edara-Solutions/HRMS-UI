@@ -3,7 +3,9 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useEffect,
+  useLayoutEffect,
   useRef,
   useSyncExternalStore,
 } from "react";
@@ -29,7 +31,7 @@ export function useMedia(query: string) {
 export const useCoversPage = () => useMedia(COVERS_PAGE);
 
 const TABBABLE =
-  'button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 /** Keeps Tab inside a panel that covers the page. */
 function keepTabInside(event: KeyboardEvent<HTMLElement>) {
@@ -43,10 +45,49 @@ function keepTabInside(event: KeyboardEvent<HTMLElement>) {
   }
 }
 
+/** Where a floating panel goes, within the nearest positioned box. */
+export interface PanelPlace {
+  /** Just under what it was opened from. */
+  top: number;
+  /** Just over it, for a panel that does not fit under. */
+  above: number;
+  start: number;
+}
+
+/** Keeps a floating panel whole inside the window, also as it grows. */
+function useInWindow(ref: RefObject<HTMLElement | null>, at: PanelPlace | undefined) {
+  useLayoutEffect(() => {
+    const panel = ref.current;
+    if (!panel || !at) return;
+    function place() {
+      // None while the panel covers a narrow page.
+      const box = panel?.offsetParent?.getBoundingClientRect();
+      if (!panel || !box || !at) return;
+      const height = panel.offsetHeight;
+      const room = window.innerHeight - 8;
+      const under = box.top + at.top;
+      const wanted = under + height <= room ? under : box.top + at.above - height;
+      const top = Math.max(8, Math.min(wanted, room - height));
+      panel.style.setProperty("--panel-top", `${top - box.top}px`);
+    }
+    place();
+    if (typeof ResizeObserver === "undefined") return;
+    const grown = new ResizeObserver(place);
+    grown.observe(panel);
+    window.addEventListener("resize", place);
+    return () => {
+      grown.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, [ref, at]);
+}
+
 interface SidePanelProps {
   closeLabel: string;
   /** On a computer, float there within the nearest positioned box, over the page. */
-  at?: { top: number; start: number };
+  at?: PanelPlace;
+  /** On a phone, rise from the bottom as high as the content, instead of the whole screen. */
+  sheet?: boolean;
   title: string;
   saving: boolean;
   onClose: () => void;
@@ -54,8 +95,17 @@ interface SidePanelProps {
 }
 
 /** The panel beside the list on a desktop, and the whole screen on a phone. */
-export function SidePanel({ title, saving, closeLabel, at, onClose, children }: SidePanelProps) {
+export function SidePanel({
+  title,
+  saving,
+  closeLabel,
+  at,
+  sheet,
+  onClose,
+  children,
+}: SidePanelProps) {
   const ref = useRef<HTMLElement>(null);
+  useInWindow(ref, at);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
@@ -87,9 +137,12 @@ export function SidePanel({ title, saving, closeLabel, at, onClose, children }: 
       onKeyDown={keys}
       style={placed}
       className={cn(
-        "space-y-4 bg-[var(--color-surface)] p-4 outline-none transition-[opacity,translate] duration-[var(--motion-base)] ease-[var(--motion-easing)] max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-y-auto max-lg:overscroll-contain motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0 lg:rounded-[var(--radius-lg)] lg:border lg:border-[var(--color-border)]",
+        "space-y-4 bg-[var(--color-surface)] p-4 outline-none transition-[opacity,translate] duration-[var(--motion-base)] ease-[var(--motion-easing)] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:overflow-y-auto max-lg:overscroll-contain motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0 lg:rounded-[var(--radius-lg)] lg:border lg:border-[var(--color-border)]",
+        sheet
+          ? "max-lg:max-h-dvh max-lg:rounded-t-[var(--radius-lg)] max-lg:shadow-[0_0_0_100dvmax_rgb(0_0_0/0.4)]"
+          : "max-lg:top-0",
         at
-          ? "lg:absolute lg:top-[var(--panel-top)] lg:start-[var(--panel-start)] lg:z-30 lg:w-[22rem] lg:shadow-xl"
+          ? "lg:max-h-[calc(100dvh-1rem)] lg:overflow-y-auto lg:overscroll-contain lg:absolute lg:top-[var(--panel-top)] lg:start-[var(--panel-start)] lg:z-30 lg:w-[22rem] lg:shadow-xl"
           : "lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto",
       )}
     >

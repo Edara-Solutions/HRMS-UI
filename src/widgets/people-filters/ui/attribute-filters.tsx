@@ -28,14 +28,16 @@ interface FilterProps {
   value: string | undefined;
   entries: ReadonlyArray<EntryNames & { publicId: string }>;
   onChange: (publicId: string | undefined) => void;
+  /** Says that all are shown, in place of a label above the box. */
+  all?: string;
 }
 
-function Filter({ id, label, value, entries, onChange }: FilterProps) {
+function Filter({ id, label, value, entries, onChange, all }: FilterProps) {
   const { t } = useTranslation("shift-assignments");
   const locale = usePreferencesStore((state) => state.locale);
   const [query, setQuery] = useState("");
   const options = [
-    { value: ALL, label: t("all") },
+    { value: ALL, label: all ?? t("all") },
     ...sortByEntryName(entries, locale).map((entry) => ({
       value: entry.publicId,
       label: entryName(entry, locale),
@@ -43,8 +45,10 @@ function Filter({ id, label, value, entries, onChange }: FilterProps) {
   ];
   const sought = query.trim().toLocaleLowerCase(locale);
   return (
-    <div className="w-full space-y-1.5 sm:max-w-44 sm:min-w-0 sm:flex-1">
-      <Label htmlFor={id}>{label}</Label>
+    <div className={all ? "w-full sm:w-44" : "w-full space-y-1.5 sm:max-w-44 sm:min-w-0 sm:flex-1"}>
+      <Label htmlFor={id} className={all ? "sr-only" : undefined}>
+        {label}
+      </Label>
       <SearchableSelect
         id={id}
         value={value ?? ALL}
@@ -67,10 +71,12 @@ interface AttributeFiltersProps {
   onChange: (patch: Attributes) => void;
   /** Where the list can be narrowed by Shift. */
   byShift?: boolean;
+  /** For a single row: the labels are only read out, and each box says that all are shown. */
+  all?: { branch: string; department: string };
 }
 
 /** By Branch, Department and Shift, as far as they may be read. A phone folds them away. */
-export function AttributeFilters({ search, onChange, byShift }: AttributeFiltersProps) {
+export function AttributeFilters({ search, onChange, byShift, all }: AttributeFiltersProps) {
   const { t } = useTranslation("shift-assignments");
   const access = useCompanyAccess();
   const identity = access.user?.publicId ?? "";
@@ -113,6 +119,7 @@ export function AttributeFilters({ search, onChange, byShift }: AttributeFilters
             value={search.branch}
             entries={branches?.items ?? []}
             onChange={(branch) => onChange({ branch })}
+            all={all?.branch}
           />
         )}
         {readsDepartments && (
@@ -122,6 +129,7 @@ export function AttributeFilters({ search, onChange, byShift }: AttributeFilters
             value={search.department}
             entries={departments?.items ?? []}
             onChange={(department) => onChange({ department })}
+            all={all?.department}
           />
         )}
         {readsShifts && (

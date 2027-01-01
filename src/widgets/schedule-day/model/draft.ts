@@ -25,6 +25,32 @@ export function changeOf(day: ScheduleDay, { dayKind, periods }: DayValues) {
   return same ? null : { date, kind: dayKind, periods };
 }
 
+/** The day as it would look with what is entered, for the line of its hours. */
+export function drawnDay(day: ScheduleDay, { dayKind, periods }: DayValues): ScheduleDay {
+  const first = periods[0]?.start ?? "";
+  return {
+    ...day,
+    periods:
+      dayKind === "off"
+        ? []
+        : periods.flatMap(({ start, end }, index) => {
+            const startsNextDay = index > 0 && start < first;
+            return start && end
+              ? {
+                  start,
+                  end,
+                  startsNextDay,
+                  endsNextDay: startsNextDay || end <= start,
+                  startsAt: `${index}`,
+                  endsAt: `${index}`,
+                  startMoved: false,
+                  endMoved: false,
+                }
+              : [];
+          }),
+  };
+}
+
 /** What of a day someone else could change under the form. */
 export const stateOf = (day: ScheduleDay) =>
   JSON.stringify([day.kind, day.place, hoursOf(day), day.records?.dayChangePublicId ?? null]);

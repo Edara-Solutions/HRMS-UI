@@ -62,6 +62,8 @@
   "day.dateBegan": "بدأ أمس، {{date}}",
   "team.chosen": "اليوم المختار",
   "day.noneColumn": "لا يوجد جدول",
+  "all.branches": "كل الفروع",
+  "all.departments": "كل الأقسام",
   "all.title": "جداول الموظفين",
   "all.noSchedule": "بلا جدول",
   "all.endsSoon": "ينتهي قريباً",
