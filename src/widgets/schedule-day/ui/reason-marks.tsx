@@ -32,7 +32,12 @@ export function ReasonMarks({ reasons, variant = "words", className }: ReasonMar
       {reasons.map(({ kind, text, short }) => {
         const Icon = icons[kind];
         return (
-          <span key={`${kind}-${text}`} className="flex min-w-0 items-center gap-1" title={text}>
+          <span
+            key={`${kind}-${text}`}
+            // In a row a word too long to stand beside its mark goes under it, unbroken.
+            className={cn("flex min-w-0 items-center gap-x-1", variant === "row" && "flex-wrap")}
+            title={text}
+          >
             <Icon size={12} aria-hidden="true" className="shrink-0" />
             {variant === "words" ? (
               <>

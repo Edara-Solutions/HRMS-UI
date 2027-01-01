@@ -2,8 +2,8 @@ import { type RefObject, useLayoutEffect, useRef } from "react";
 
 import { useShiftWords } from "@/features/company-shifts";
 import { cn } from "@/shared/lib/cn";
-import { blockMinutes, minuteNow, scaleOf, type ScheduleDay } from "@/widgets/schedule-day";
 
+import { blockMinutes, minuteNow, scaleOf, type ScheduleDay } from "../model/day";
 import { FontProbe, useRoom } from "./use-measured-room";
 
 const two = (value: number) => String(value).padStart(2, "0");

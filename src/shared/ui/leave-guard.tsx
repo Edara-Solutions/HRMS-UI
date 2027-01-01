@@ -18,15 +18,17 @@ interface LeaveGuardProps {
   unsaved: () => boolean;
   saving: boolean;
   words: LeaveGuardWords;
+  /** Let a change of the address on the same page through, as filtering keeps what was typed. */
+  sameScreenPasses?: boolean;
 }
 
 /** Asks before a page with unsaved changes is left, by a link or by closing the tab. */
-export function LeaveGuard({ unsaved, saving, words }: LeaveGuardProps) {
+export function LeaveGuard({ unsaved, saving, words, sameScreenPasses }: LeaveGuardProps) {
   // Kept from when the question was asked, so its words do not change while it closes.
   const [aboutSave, setAboutSave] = useState(false);
   const blocker = useBlocker({
-    shouldBlockFn: () => {
-      const ask = unsaved();
+    shouldBlockFn: ({ current, next }) => {
+      const ask = unsaved() && !(sameScreenPasses && current.pathname === next.pathname);
       if (ask) setAboutSave(saving);
       return ask;
     },

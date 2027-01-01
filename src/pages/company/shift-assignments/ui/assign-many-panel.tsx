@@ -8,6 +8,7 @@ import { useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
+import { PreviewFailed } from "@/widgets/schedule-day";
 
 import { bulkPreviewQuery } from "../api/assign-shift";
 import {
@@ -19,7 +20,6 @@ import {
 import { type BulkBody, bulkLimit, latestToday, readBulkRefusal } from "../model/bulk";
 import { RefusedList } from "./bulk-summary";
 import { PanelShell } from "./panel-shell";
-import { PreviewFailed } from "./preview-failed";
 import { SaveBar } from "./save-bar";
 import { ShiftChoice } from "./shift-choice";
 import { useAssignShifts, useReadShiftsAgain } from "./use-assign-shifts";

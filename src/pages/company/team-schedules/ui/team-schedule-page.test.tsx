@@ -9,7 +9,7 @@ import { problemBody } from "../../../../test/operation-fakes";
 import { operationNetwork } from "../../../../test/operation-request-mock";
 import { scheduleDays, schedulePerson } from "../../../../test/schedule-fixtures";
 import { queryOf, renderSchedule } from "../../../../test/schedule-harness";
-import type { TeamScheduleSearch } from "../model/search";
+import type { TeamScheduleSearch } from "../model/team-search";
 import { TeamSchedulePage } from "./team-schedule-page";
 
 const names = ["Omar Nabil", "Mona Adel"];

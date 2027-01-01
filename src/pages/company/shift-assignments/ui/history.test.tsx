@@ -11,7 +11,9 @@ import { clashProblem } from "../../../../test/clash-fixtures";
 import { accessPolicyBody } from "../../../../test/company-organization-fixtures";
 import { problemBody } from "../../../../test/operation-fakes";
 import {
+  peopleSchedulesBody,
   period,
+  scheduledIds,
   scheduledPerson,
   shiftIds,
   unscheduledPerson,
@@ -22,6 +24,7 @@ import {
   choose,
   chooseShift,
   later,
+  PEOPLE,
   pickDate,
   planner,
   press,
@@ -275,6 +278,46 @@ describe("Reading someone's history", () => {
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add a forgotten Shift" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel this plan" })).toBeInTheDocument();
+  });
+
+  /**
+   * @given A link that names someone whose record is to be corrected.
+   * @when The page opens on it.
+   * @then Their history is open, and the address no longer names them.
+   */
+  it("opens the history of the person a link names", async () => {
+    const { router } = page(hr, `?history=${scheduledIds.omar}`);
+
+    await screen.findByRole("list", { name: "History" });
+
+    expect(sidePanel().getAttribute("aria-label")).toContain("Omar Nabil");
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+  });
+
+  /**
+   * @given A link naming someone who is past the first page of the people it finds.
+   * @when The page opens on it.
+   * @then Their history is still opened.
+   */
+  it("finds the person a link names beyond the first page", async () => {
+    const { network } = page(hr, `?history=${scheduledIds.omar}`);
+    const people = [scheduledPerson(), unscheduledPerson()];
+    const answered = peopleSchedulesBody(people);
+    network.on(PEOPLE, (input) => {
+      const asked = (input as { query: { page: number } }).query.page;
+      return {
+        status: 200,
+        body: {
+          ...answered,
+          items: answered.items.filter(
+            ({ publicId }) => (publicId === scheduledIds.omar) === (asked === 2),
+          ),
+          meta: { ...answered.meta, page: asked, totalPages: 2 },
+        },
+      };
+    });
+
+    await screen.findByRole("list", { name: "History" });
   });
 
   /**

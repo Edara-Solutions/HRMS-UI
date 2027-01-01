@@ -9,13 +9,13 @@ import {
   CALENDAR_HOURS,
   DayBlock,
   type DayDescription,
+  FontProbe,
   minuteNow,
   scaleOf,
   type ScheduleDay,
   useDayWords,
+  useMeasuredRoom,
 } from "@/widgets/schedule-day";
-
-import { FontProbe, useMeasuredRoom } from "./use-measured-room";
 
 const SWIPE = 50;
 
@@ -176,7 +176,7 @@ export function WeekCalendar({
                 onKeyDown={arrows}
                 className={cn(
                   "flex min-w-0 cursor-pointer flex-col rounded-[var(--radius-lg)] border border-transparent p-1 transition-colors duration-[var(--motion-fast)] max-md:p-0",
-                  "hover:bg-[var(--color-surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]",
+                  "hover:bg-[var(--color-surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)] max-[22.5rem]:focus-visible:-outline-offset-2",
                   pressed && "border-[var(--color-border)] bg-[var(--color-surface)]",
                 )}
               >

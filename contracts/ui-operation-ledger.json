@@ -218,8 +218,7 @@
   {
     "key": "GET /api/v1/company/employee-schedules",
     "audience": "company",
-    "headless": true,
-    "reason": "The schedule of every employee has no page yet."
+    "consumers": ["src/pages/company/team-schedules/api/schedules.ts"]
   },
   {
     "key": "GET /api/v1/company/holidays",
@@ -1078,14 +1077,12 @@
   {
     "key": "POST /api/v1/company/users/{publicId}/day-changes",
     "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
+    "consumers": ["src/widgets/schedule-day/api/day-change.ts"]
   },
   {
     "key": "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel",
     "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
+    "consumers": ["src/widgets/schedule-day/api/day-change.ts"]
   },
   {
     "key": "POST /api/v1/company/users/{publicId}/day-changes/corrections",
@@ -1100,8 +1097,7 @@
   {
     "key": "POST /api/v1/company/users/{publicId}/day-changes/preview",
     "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
+    "consumers": ["src/widgets/schedule-day/api/day-change.ts"]
   },
   {
     "key": "POST /api/v1/company/users/{publicId}/invitation",

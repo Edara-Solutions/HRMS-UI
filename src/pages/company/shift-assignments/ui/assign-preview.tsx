@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { usePreferencesStore } from "@/shared/config";
 import { entryName, type EntryNames } from "@/shared/i18n";
+import { PreviewFailed } from "@/widgets/schedule-day";
 
 import {
   type AssignmentBody,
@@ -11,7 +12,6 @@ import {
   type ScheduledPerson,
 } from "../model/assignment";
 import { EffectSummary } from "./effect-summary";
-import { PreviewFailed } from "./preview-failed";
 
 interface AssignPreviewProps {
   person: ScheduledPerson;

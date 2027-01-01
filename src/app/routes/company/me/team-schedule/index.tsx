@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { TeamSchedulePage, teamScheduleSearchSchema } from "@/pages/company/team-schedule";
+import { TeamSchedulePage, teamScheduleSearchSchema } from "@/pages/company/team-schedules";
 
 export const Route = createFileRoute("/company/me/team-schedule/")({
   validateSearch: teamScheduleSearchSchema.parse,

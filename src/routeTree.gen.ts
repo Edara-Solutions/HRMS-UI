@@ -51,6 +51,7 @@ import { Route as CompanyNotificationsIndexRouteImport } from "./app/routes/comp
 import { Route as CompanyLevelsIndexRouteImport } from "./app/routes/company/levels/index"
 import { Route as CompanyJobsIndexRouteImport } from "./app/routes/company/jobs/index"
 import { Route as CompanyHolidaysIndexRouteImport } from "./app/routes/company/holidays/index"
+import { Route as CompanyEmployeeSchedulesIndexRouteImport } from "./app/routes/company/employee-schedules/index"
 import { Route as CompanyEmailIndexRouteImport } from "./app/routes/company/email/index"
 import { Route as CompanyDepartmentsIndexRouteImport } from "./app/routes/company/departments/index"
 import { Route as CompanyDashboardIndexRouteImport } from "./app/routes/company/dashboard/index"
@@ -298,6 +299,12 @@ const CompanyHolidaysIndexRoute = CompanyHolidaysIndexRouteImport.update({
   path: "/holidays/",
   getParentRoute: () => CompanyRouteRoute,
 } as any)
+const CompanyEmployeeSchedulesIndexRoute =
+  CompanyEmployeeSchedulesIndexRouteImport.update({
+    id: "/employee-schedules/",
+    path: "/employee-schedules/",
+    getParentRoute: () => CompanyRouteRoute,
+  } as any)
 const CompanyEmailIndexRoute = CompanyEmailIndexRouteImport.update({
   id: "/email/",
   path: "/email/",
@@ -469,6 +476,7 @@ export interface FileRoutesByFullPath {
   "/company/dashboard/": typeof CompanyDashboardIndexRoute
   "/company/departments/": typeof CompanyDepartmentsIndexRoute
   "/company/email/": typeof CompanyEmailIndexRoute
+  "/company/employee-schedules/": typeof CompanyEmployeeSchedulesIndexRoute
   "/company/holidays/": typeof CompanyHolidaysIndexRoute
   "/company/jobs/": typeof CompanyJobsIndexRoute
   "/company/levels/": typeof CompanyLevelsIndexRoute
@@ -537,6 +545,7 @@ export interface FileRoutesByTo {
   "/company/dashboard": typeof CompanyDashboardIndexRoute
   "/company/departments": typeof CompanyDepartmentsIndexRoute
   "/company/email": typeof CompanyEmailIndexRoute
+  "/company/employee-schedules": typeof CompanyEmployeeSchedulesIndexRoute
   "/company/holidays": typeof CompanyHolidaysIndexRoute
   "/company/jobs": typeof CompanyJobsIndexRoute
   "/company/levels": typeof CompanyLevelsIndexRoute
@@ -608,6 +617,7 @@ export interface FileRoutesById {
   "/company/dashboard/": typeof CompanyDashboardIndexRoute
   "/company/departments/": typeof CompanyDepartmentsIndexRoute
   "/company/email/": typeof CompanyEmailIndexRoute
+  "/company/employee-schedules/": typeof CompanyEmployeeSchedulesIndexRoute
   "/company/holidays/": typeof CompanyHolidaysIndexRoute
   "/company/jobs/": typeof CompanyJobsIndexRoute
   "/company/levels/": typeof CompanyLevelsIndexRoute
@@ -680,6 +690,7 @@ export interface FileRouteTypes {
     | "/company/dashboard/"
     | "/company/departments/"
     | "/company/email/"
+    | "/company/employee-schedules/"
     | "/company/holidays/"
     | "/company/jobs/"
     | "/company/levels/"
@@ -748,6 +759,7 @@ export interface FileRouteTypes {
     | "/company/dashboard"
     | "/company/departments"
     | "/company/email"
+    | "/company/employee-schedules"
     | "/company/holidays"
     | "/company/jobs"
     | "/company/levels"
@@ -818,6 +830,7 @@ export interface FileRouteTypes {
     | "/company/dashboard/"
     | "/company/departments/"
     | "/company/email/"
+    | "/company/employee-schedules/"
     | "/company/holidays/"
     | "/company/jobs/"
     | "/company/levels/"
@@ -1169,6 +1182,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof CompanyHolidaysIndexRouteImport
       parentRoute: typeof CompanyRouteRoute
     }
+    "/company/employee-schedules/": {
+      id: "/company/employee-schedules/"
+      path: "/employee-schedules"
+      fullPath: "/company/employee-schedules/"
+      preLoaderRoute: typeof CompanyEmployeeSchedulesIndexRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
     "/company/email/": {
       id: "/company/email/"
       path: "/email"
@@ -1365,6 +1385,7 @@ interface CompanyRouteRouteChildren {
   CompanyDashboardIndexRoute: typeof CompanyDashboardIndexRoute
   CompanyDepartmentsIndexRoute: typeof CompanyDepartmentsIndexRoute
   CompanyEmailIndexRoute: typeof CompanyEmailIndexRoute
+  CompanyEmployeeSchedulesIndexRoute: typeof CompanyEmployeeSchedulesIndexRoute
   CompanyHolidaysIndexRoute: typeof CompanyHolidaysIndexRoute
   CompanyJobsIndexRoute: typeof CompanyJobsIndexRoute
   CompanyLevelsIndexRoute: typeof CompanyLevelsIndexRoute
@@ -1394,6 +1415,7 @@ const CompanyRouteRouteChildren: CompanyRouteRouteChildren = {
   CompanyDashboardIndexRoute: CompanyDashboardIndexRoute,
   CompanyDepartmentsIndexRoute: CompanyDepartmentsIndexRoute,
   CompanyEmailIndexRoute: CompanyEmailIndexRoute,
+  CompanyEmployeeSchedulesIndexRoute: CompanyEmployeeSchedulesIndexRoute,
   CompanyHolidaysIndexRoute: CompanyHolidaysIndexRoute,
   CompanyJobsIndexRoute: CompanyJobsIndexRoute,
   CompanyLevelsIndexRoute: CompanyLevelsIndexRoute,

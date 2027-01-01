@@ -6,13 +6,12 @@ import { cn } from "@/shared/lib/cn";
 import {
   daysBetween,
   isRunning,
+  LineOfHours,
   minutesLeft,
   ReasonMarks,
   type ScheduleDay,
   useDayWords,
 } from "@/widgets/schedule-day";
-
-import { LineOfHours } from "./line-of-hours";
 
 interface DayHeroProps {
   day: ScheduleDay;

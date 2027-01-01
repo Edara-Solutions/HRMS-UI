@@ -5,13 +5,13 @@ import { useTranslation } from "react-i18next";
 import { ClashExplanation, Problem } from "@/features/company-shifts";
 import { OperationRefusal, useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
+import { PreviewFailed } from "@/widgets/schedule-day";
 
 import { cancellationPreviewQuery } from "../api/history";
 import { isUnconfirmed, type ScheduledPerson } from "../model/assignment";
 import type { PastAssignment } from "../model/history";
 import { PeriodsEffect } from "./correction-effect";
 import { type FailedChange, isConflict } from "./correction-form";
-import { PreviewFailed } from "./preview-failed";
 
 interface CancelPlanProps {
   person: ScheduledPerson;

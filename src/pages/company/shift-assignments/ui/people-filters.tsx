@@ -3,10 +3,9 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { AttributeFilters, useTypedSearch } from "@/widgets/people-filters";
 
 import { isFiltered, quickFilters, type ShiftAssignmentsSearch } from "../model/page-search";
-import { AttributeFilters } from "./attribute-filters";
-import { useTypedSearch } from "./use-typed-search";
 
 interface PeopleFiltersProps {
   search: ShiftAssignmentsSearch;
@@ -39,7 +38,7 @@ export function PeopleFilters({ search, counts, total, onChange }: PeopleFilters
             onChange={(event) => typed.type(event.target.value)}
           />
         </div>
-        <AttributeFilters search={search} onChange={onChange} />
+        <AttributeFilters search={search} onChange={onChange} byShift />
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <div role="group" aria-label={t("onlyGroup")} className="flex flex-wrap gap-2">
