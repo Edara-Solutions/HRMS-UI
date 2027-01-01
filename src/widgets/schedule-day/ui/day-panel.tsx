@@ -107,7 +107,11 @@ export function DayPanel(props: DayPanelProps) {
 
   function enter(values: DayValues) {
     if (save.isError) save.reset();
-    const same = JSON.stringify(values) === JSON.stringify(draftOf(day));
+    const was = draftOf(day);
+    // A day off has no hours, so what another choice left in the fields is not an entry.
+    const same =
+      (values.dayKind === "off" && was.dayKind === "off") ||
+      JSON.stringify(values) === JSON.stringify(was);
     setEntered(same ? null : { values, against: entered?.against ?? stateOf(day) });
   }
   const undo = day.date > person.today ? day.records?.dayChangePublicId : null;

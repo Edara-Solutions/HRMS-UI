@@ -602,4 +602,34 @@ describe("Employee schedules", () => {
     await within(panel()).findByText("This day cannot be changed here.");
     expect(within(panel()).queryByRole("button", { name: "Save" })).toBeNull();
   });
+
+  /**
+   * @given A future day off that has a change.
+   * @when On site is chosen, which fills in hours, and then Off again.
+   * @then Nothing counts as entered, so the change can still be undone.
+   */
+  it("counts a day off chosen again as nothing entered", async () => {
+    since = {
+      "2027-04-28": {
+        kind: "day-off",
+        changed: true,
+        periods: [],
+        records: {
+          dayChangePublicId: changeId,
+          assignmentPublicId: null,
+          hoursPublicId: null,
+          holidayPublicIds: [],
+        },
+      },
+    };
+    show();
+    fireEvent.click(await dayOf(/^Sara Ahmed, Wednesday 28 April/));
+    fireEvent.click(within(panel()).getByRole("radio", { name: "On site" }));
+    dayOff();
+    expect(within(panel()).getByRole("button", { name: "Undo this change" })).toHaveProperty(
+      "disabled",
+      false,
+    );
+    since = {};
+  });
 });
