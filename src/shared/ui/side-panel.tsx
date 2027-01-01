@@ -54,7 +54,7 @@ export interface PanelPlace {
   start: number;
 }
 
-/** Keeps a floating panel whole inside the window, also as it grows. */
+/** Keeps a floating panel whole inside the window, also as it grows and as the page scrolls. */
 function useInWindow(ref: RefObject<HTMLElement | null>, at: PanelPlace | undefined) {
   useLayoutEffect(() => {
     const panel = ref.current;
@@ -67,6 +67,8 @@ function useInWindow(ref: RefObject<HTMLElement | null>, at: PanelPlace | undefi
       const area = panel.closest("main")?.getBoundingClientRect();
       const first = Math.max(0, area?.top ?? 0) + 8;
       const last = Math.min(window.innerHeight, area?.bottom || window.innerHeight) - 8;
+      // What does not fit between the two scrolls inside the panel.
+      panel.style.setProperty("--panel-room", `${last - first}px`);
       const height = panel.offsetHeight;
       const under = box.top + at.top;
       const wanted = under + height <= last ? under : box.top + at.above - height;
@@ -78,9 +80,12 @@ function useInWindow(ref: RefObject<HTMLElement | null>, at: PanelPlace | undefi
     const grown = new ResizeObserver(place);
     grown.observe(panel);
     window.addEventListener("resize", place);
+    // A scroll does not bubble, so it is caught on its way down.
+    window.addEventListener("scroll", place, true);
     return () => {
       grown.disconnect();
       window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
     };
   }, [ref, at]);
 }
@@ -142,14 +147,16 @@ export function SidePanel({
       className={cn(
         "space-y-4 bg-[var(--color-surface)] p-4 outline-none transition-[opacity,translate] duration-[var(--motion-base)] ease-[var(--motion-easing)] max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:overflow-y-auto max-lg:overscroll-contain motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0 lg:rounded-[var(--radius-lg)] lg:border lg:border-[var(--color-border)]",
         sheet
-          ? "max-lg:max-h-dvh max-lg:rounded-t-[var(--radius-lg)] max-lg:shadow-[0_0_0_100dvmax_rgb(0_0_0/0.4)]"
+          ? // Leaves the header of the page in sight above it.
+            "max-lg:max-h-[calc(100dvh-3.5rem)] max-lg:rounded-t-[var(--radius-lg)] max-lg:shadow-[0_0_0_100dvmax_rgb(0_0_0/0.4)]"
           : "max-lg:top-0",
         at
-          ? "lg:max-h-[calc(100dvh-5rem)] lg:overflow-y-auto lg:overscroll-contain lg:absolute lg:top-[var(--panel-top)] lg:start-[var(--panel-start)] lg:z-30 lg:w-[22rem] lg:shadow-xl"
+          ? "lg:max-h-[var(--panel-room,calc(100dvh-5rem))] lg:overflow-y-auto lg:overscroll-contain lg:absolute lg:top-[var(--panel-top)] lg:start-[var(--panel-start)] lg:z-30 lg:w-[22rem] lg:shadow-xl"
           : "lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto",
       )}
     >
-      <div className="flex items-start justify-between gap-2">
+      {/* The title and Close stay in sight while what is under them scrolls. */}
+      <div className="sticky -top-4 z-10 -mt-4 flex items-start justify-between gap-2 bg-[var(--color-surface)] pt-4">
         <h2 className="min-w-0 break-words text-base font-semibold">{title}</h2>
         <Button
           intent="toggle"

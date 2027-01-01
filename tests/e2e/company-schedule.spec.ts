@@ -1,6 +1,7 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 import { companySessionFixture } from "../../src/test/audience-fixtures";
+import { clash, clashProblem } from "../../src/test/clash-fixtures";
 import { period, scheduleDays, schedulePerson } from "../../src/test/schedule-fixtures";
 
 const holiday = { name: "Sinai Day", nameLanguage: "en" as const, secondName: "عيد تحرير سيناء" };
@@ -74,6 +75,8 @@ interface Options {
   away?: boolean;
   permissions?: string[];
   joined?: boolean;
+  /** A changed day that can be undone, and a preview that names three clashes. */
+  longest?: boolean;
 }
 
 /** Every request the page makes is answered here; any other one fails the test. */
@@ -90,6 +93,7 @@ async function signedIn(
     away = false,
     permissions = [],
     joined = false,
+    longest = false,
   }: Options = {},
 ) {
   const session = companySessionFixture({ permissions });
@@ -151,13 +155,37 @@ async function signedIn(
         ...schedulePerson,
         publicId: `e482762${index}-311b-4fe2-a73d-387967af596f`,
         name,
-        days: days(from, to, index, false, false, false, joined),
+        days: days(from, to, index, false, false, false, joined).map((day) =>
+          longest && day.changed
+            ? {
+                ...day,
+                records: {
+                  dayChangePublicId: "5b1c5a0e-1b1d-4c55-9a53-0d6f4a7b9c44",
+                  assignmentPublicId: null,
+                  hoursPublicId: null,
+                  holidayPublicIds: [],
+                },
+              }
+            : day,
+        ),
         noSchedule: false,
         endsSoon: false,
       }));
       const meta = { mode: "page", page: 1, pageSize: 10, totalItems: 3, totalPages: 1 };
       return json(route, { from, to, items, meta, counts: { noSchedule: 1, endsSoon: 2 } });
     }
+    if (call.endsWith("/day-changes/preview") && longest)
+      return json(
+        route,
+        {
+          ...refused,
+          title: "Unprocessable",
+          status: 422,
+          ...clashProblem(["/body/periods"], 3),
+          clashes: [clash(), clash("earlier"), clash("both")],
+        },
+        422,
+      );
     if (call.endsWith("/day-changes/preview")) {
       // The answer is for the day and the change that were asked about.
       const { date, ...asked } = route.request().postDataJSON();
@@ -325,8 +353,11 @@ const WIDTHS = [320, 390, 768, 900, 1024, 1366];
 type Font = keyof typeof FONTS;
 
 /** Draws the loaded page at another width and with another font, and lets it measure again. */
-async function redraw(page: Page, { width, font }: { width: number; font: Font }) {
-  await page.setViewportSize({ width, height: 800 });
+async function redraw(
+  page: Page,
+  { width, height = 800, font }: { width: number; height?: number; font: Font },
+) {
+  await page.setViewportSize({ width, height });
   await page.evaluate((family) => {
     const style = document.getElementById("test-font") ?? document.createElement("style");
     style.id = "test-font";
@@ -611,9 +642,10 @@ test("keeps the rest of both pages whole with any font", async ({ page }, info) 
 
 /**
  * @given A week with a night, read on a phone or a small screen on the 12-hour clock.
- * @when My schedule is redrawn with three fonts.
- * @then Today says where it is worked: in its block with this machine's font, and in the block or
- * in the large day above with another.
+ * @when My schedule is drawn with letters set so close that no line wraps in any font, and then with
+ * three fonts.
+ * @then Today says where it is worked: in its block where nothing wraps, and in the block or in the
+ * large day above with any font.
  */
 test("keeps the place on an ordinary day beside a night", async ({ page }) => {
   await signedIn(page, "en", "/company/me/schedule", { rich: true, clock: "12h" });
@@ -621,11 +653,20 @@ test("keeps the place on an ordinary day beside a night", async ({ page }) => {
   await today.waitFor();
   const large = page.locator("section:has(> p[aria-live])").getByText("On site");
   const block = today.locator("[data-block]").getByText("On site");
+  // Every machine draws this alike, which none does with a font of its own. It is set before the
+  // width, so that the calendar measures with it.
+  const close = await page.addStyleTag({ content: "* { letter-spacing: -0.2em !important; }" });
+  for (const width of [390, 900]) {
+    await redraw(page, { width, font: "own" });
+    await expect(block, `${width} close letters`).toBeVisible();
+    expect(await cut(page), `${width}`).toEqual([]);
+    expect(await crowded(page), `${width}`).toEqual([]);
+  }
+  await close.evaluate((style) => style.parentNode?.removeChild(style));
   for (const view of views([390, 900])) {
     await redraw(page, view);
     const at = `${view.width} ${view.font} font`;
-    const says = view.font === "own" ? block : block.or(large).filter({ visible: true }).first();
-    await expect(says, at).toBeVisible();
+    await expect(block.or(large).filter({ visible: true }).first(), at).toBeVisible();
     expect(await cut(page), at).toEqual([]);
     expect(await crowded(page), at).toEqual([]);
   }
@@ -662,36 +703,74 @@ test("HR changes one day from the week", async ({ page }) => {
 });
 
 const week = "/company/employee-schedules";
-const lastDay = (page: Page) => page.locator("[data-day]").filter({ visible: true }).last();
+
+/** The parts of the form that are off the screen, or under something else. */
+const hidden = (page: Page) =>
+  page.evaluate(() => {
+    const form = document.querySelector("aside:has(h2)");
+    if (!form) return ["no form"];
+    const header = document.querySelector("main")?.getBoundingClientRect().top ?? 0;
+    const box = form.getBoundingClientRect();
+    const out: string[] = [];
+    if (box.top < header - 0.5) out.push(`starts at ${box.top}, under the header`);
+    if (box.bottom > window.innerHeight + 0.5) out.push(`ends at ${box.bottom}`);
+    if (box.left < -0.5 || box.right > window.innerWidth + 0.5) out.push("wider than the window");
+    const footer = [...form.querySelectorAll("button")].filter((each) =>
+      each.parentElement?.classList.contains("sticky"),
+    );
+    const parts = [form.querySelector("h2"), form.querySelector("h2 ~ button"), footer[0]];
+    for (const part of parts) {
+      const at = part?.getBoundingClientRect();
+      const on = at && document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2);
+      // A button that cannot be pressed lets the pointer through to what holds it.
+      if (!part || !on || !(part === on || part.contains(on) || on === part.parentElement))
+        out.push(`out of sight: ${part?.textContent || part?.getAttribute("aria-label")}`);
+    }
+    return out;
+  });
 
 /**
- * @given The last person's last day, in windows tall and short.
- * @when Its form is opened and given two periods.
- * @then The form is whole inside the window, with Save in sight.
+ * @given A changed day given two periods that clash three times, drawn with three fonts.
+ * @when Its form is opened in windows wide, narrow, tall and low, and scrolled to its end.
+ * @then The form stays between the header and the bottom, with its title, Close and Save in sight.
  */
-test("keeps the day form and Save inside the window", async ({ page }) => {
+test("keeps the day form and Save inside the window", async ({ page }, info) => {
+  // Opens the form once for each window and font.
+  test.setTimeout(180_000);
+  const locale = languageOf(info.project.name);
   for (const [width, height] of [
     [1366, 860],
     [1366, 520],
     [1024, 768],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await page.unrouteAll();
-    await signedIn(page, "en", week, { permissions: hr });
-    await lastDay(page).click();
-    const form = page.getByRole("complementary", { name: /Youssef Kamal/ });
-    await form.getByRole("radio", { name: "Remote" }).check();
-    const add = form.getByRole("button", { name: "Second period" });
-    if (await add.count()) await add.click();
-    const box = await form.boundingBox();
-    const at = `${width}x${height}`;
-    // Under the header, which hides what goes above the page.
-    const area = await page.locator("main").boundingBox();
-    expect(box?.y, at).toBeGreaterThanOrEqual(area?.y ?? height);
-    expect((box?.y ?? height) + (box?.height ?? height), at).toBeLessThanOrEqual(height);
-    expect((box?.x ?? width) + (box?.width ?? width), at).toBeLessThanOrEqual(width);
-    await expect(form.getByRole("button", { name: "Save" }), at).toBeInViewport({ ratio: 1 });
-  }
+    [1024, 500],
+    [768, 500],
+    [390, 844],
+    [390, 520],
+    [320, 560],
+  ] as const)
+    for (const font of ["own", "wider", "narrower"] as const) {
+      await page.unrouteAll();
+      await page.setViewportSize({ width, height });
+      await signedIn(page, locale, `${week}?day=2027-04-28`, { permissions: hr, longest: true });
+      await page.locator("[data-day]").filter({ visible: true }).first().waitFor();
+      await redraw(page, { width, height, font });
+      await page.locator('[data-day$="2027-04-28"]').filter({ visible: true }).last().click();
+      const form = page.getByRole("complementary", { name: /Youssef Kamal/ });
+      await form.locator('input[type="radio"]').nth(1).check();
+      await form
+        .getByRole("button", { name: locale === "en" ? "Second period" : "فترة ثانية" })
+        .click();
+      await expect(form.getByRole("alert")).toBeVisible();
+      const at = `${width}x${height} ${font} font`;
+      await expect.poll(() => hidden(page), at).toEqual([]);
+      // Whatever scrolls, the form or the page under it.
+      for (const end of [10_000, 0]) {
+        await page.evaluate((top) => {
+          for (const each of document.querySelectorAll("aside:has(h2), main")) each.scrollTop = top;
+        }, end);
+        await expect.poll(() => hidden(page), `${at} scrolled to ${end}`).toEqual([]);
+      }
+    }
 });
 
 /**
