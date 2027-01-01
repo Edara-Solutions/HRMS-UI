@@ -132,13 +132,39 @@ export function blockFits(
   return heightOf(period, scale, twelve ? NARROW_COLUMN : COLUMN) >= times(twelve) + words;
 }
 
-/** Whether each block of a split day can hold its own hours without reaching the next. */
-export function splitFits(day: ScheduleDay, scale: readonly [number, number], twelve: boolean) {
-  const least = times(twelve) - (twelve ? 14 : 4);
-  return (
-    day.periods.length < 2 ||
-    day.periods.every((period) => heightOf(period, scale, NARROW_COLUMN) >= least)
-  );
+/** The screen and clock that decide how much room a block's hours take and have. */
+export interface CalendarRoom {
+  /** The calendar has its computer height. */
+  desk: boolean;
+  /** Columns are wide enough for a 12-hour time on one line. */
+  wide: boolean;
+  twelve: boolean;
+}
+
+/** What two times take of a block, by its type size, and the least gap to see. */
+const HOURS = 48;
+const PHONE_HOURS = 42;
+const WRAPPED_HOURS = 72;
+const GAP = 4;
+
+/** Whether the blocks of a split day stand apart, each holding its own hours. */
+export function splitFits(
+  day: ScheduleDay,
+  [lo, hi]: readonly [number, number],
+  { desk, wide, twelve }: CalendarRoom,
+) {
+  const column = desk ? COLUMN : NARROW_COLUMN;
+  const content = twelve && !wide ? WRAPPED_HOURS : desk ? HOURS : PHONE_HOURS;
+  let clear = 0;
+  return day.periods.every((period) => {
+    const from = (blockMinutes(period).start - lo * 60) / ((hi - lo) * 60);
+    // A block that would pass the foot of the column is held to it.
+    const height = Math.max(heightOf(period, [lo, hi], column), content);
+    const top = Math.min(from * column, column - height);
+    const fits = top >= clear;
+    clear = top + height + GAP;
+    return fits;
+  });
 }
 
 export function hoursFit(days: readonly ScheduleDay[], twelve: boolean) {

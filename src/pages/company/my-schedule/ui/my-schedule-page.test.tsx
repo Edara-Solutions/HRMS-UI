@@ -404,4 +404,30 @@ describe("My schedule", () => {
     const whole = [...chosen().querySelectorAll("[data-time]")].map((each) => each.textContent);
     expect(whole).toEqual(["9:00 AM to", "5:00 PM"]);
   });
+
+  /**
+   * @given A split day in a week with a night, read on a phone.
+   * @when My schedule opens on each clock.
+   * @then The 24-hour day keeps a block per period, and the 12-hour one a block with its periods ruled apart.
+   */
+  it("joins a split day's blocks only when their hours do not fit", async () => {
+    const change: Change = (date) => {
+      if (date === "2027-04-30")
+        return { periods: [period(date, "09:00", "12:00"), period(date, "13:00", "17:00")] };
+      return date === "2027-05-03" ? { periods: [period(date, "22:00", "06:00")] } : {};
+    };
+    const blocks = async () => {
+      await screen.findByRole("group", { name: "The week" });
+      const times = [...dayButton(/30 April/).querySelectorAll("[data-time]")];
+      return new Set(times.map((each) => each.parentElement?.parentElement)).size;
+    };
+    show({}, change);
+    expect(await blocks()).toBe(2);
+    cleanup();
+    usePreferencesStore.setState({ clock: "12h" });
+    show({}, change);
+    expect(await blocks()).toBe(1);
+    const periods = dayButton(/30 April/).querySelectorAll("[data-period]");
+    expect(periods[1]?.getAttribute("class")).toContain("border-t");
+  });
 });

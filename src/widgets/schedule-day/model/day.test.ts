@@ -176,16 +176,34 @@ describe("schedule days", () => {
   });
 
   /**
-   * @given A split day in a week whose night makes every hour short.
-   * @when Its two blocks are measured.
-   * @then They are too short to stand apart, while in an ordinary week they are not.
+   * @given A split day with an hour between its periods.
+   * @when It is measured on each screen and clock.
+   * @then The two stand apart wherever each one's hours clear the next, with room to see the gap.
    */
-  it("knows when the two blocks of a split day would collide", () => {
+  it("knows when the two blocks of a split day stand apart", () => {
     const split = scheduleDay("2027-04-30", {
       periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
     });
-    expect(splitFits(split, [7, 20], false)).toBe(true);
-    expect(splitFits(split, [7, 30], false)).toBe(false);
-    expect(splitFits(split, [7, 20], true)).toBe(true);
+    const computer = { desk: true, wide: true, twelve: false };
+    const phone = { desk: false, wide: false, twelve: false };
+    // A night in the week stretches the scale, and the split day keeps its gap.
+    expect(splitFits(split, [7, 30], computer)).toBe(true);
+    expect(splitFits(split, [7, 30], phone)).toBe(true);
+    expect(splitFits(split, [7, 30], { ...computer, twelve: true })).toBe(true);
+    expect(splitFits(split, [7, 20], { ...phone, twelve: true })).toBe(true);
+    expect(splitFits(split, [7, 30], { ...phone, twelve: true })).toBe(false);
+  });
+
+  /**
+   * @given A split day whose second period ends as the calendar does.
+   * @when It is measured.
+   * @then The second block, held inside the column, may not reach back into the first.
+   */
+  it("counts a late block as held to the foot of the column", () => {
+    const late = scheduleDay("2027-04-30", {
+      periods: [period("2027-04-30", "15:00", "17:00"), period("2027-04-30", "18:00", "20:00")],
+    });
+    expect(splitFits(late, [7, 20], { desk: false, wide: false, twelve: true })).toBe(false);
+    expect(splitFits(late, [7, 20], { desk: true, wide: true, twelve: false })).toBe(true);
   });
 });

@@ -52,6 +52,7 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
   // Spans throughout, so that a screen may make the whole day a button.
   return (
     <span
+      data-block
       className={cn(
         "flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-md)] text-start leading-snug",
         column
@@ -64,12 +65,15 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
         className,
       )}
     >
-      {periods.map((period) => (
+      {periods.map((period, index) => (
         <span
           key={period.text}
+          data-period
           className={cn(
             "font-semibold tabular-nums",
             column ? "flex shrink-0 flex-col text-sm leading-tight max-md:text-xs" : "text-[13px]",
+            // Periods sharing a block are ruled apart.
+            column && index > 0 && "self-stretch border-t border-[currentColor] pt-0.5",
           )}
         >
           {column ? (

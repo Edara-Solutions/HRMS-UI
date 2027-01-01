@@ -17,6 +17,8 @@ import {
   useDayWords,
 } from "@/widgets/schedule-day";
 
+import { useDesk, useWide } from "./use-wide";
+
 const SWIPE = 50;
 
 interface WeekCalendarProps {
@@ -46,6 +48,8 @@ export function WeekCalendar({
   const { hourMark } = useShiftWords();
   const rtl = usePreferencesStore((state) => state.locale === "ar");
   const twelve = usePreferencesStore((state) => state.clock === "12h");
+  const desk = useDesk();
+  const wide = useWide();
   const touched = useRef<number | null>(null);
 
   const [lo, hi] = scaleOf(days, CALENDAR_HOURS);
@@ -78,7 +82,7 @@ export function WeekCalendar({
     if (!day.periods.length)
       return <DayBlock description={description} variant="column" className="absolute inset-0" />;
     // The blocks of a split day too short to stand apart become one that lists both.
-    const joined = !splitFits(day, [lo, hi], twelve);
+    const joined = !splitFits(day, [lo, hi], { desk, wide, twelve });
     const blocks = day.periods.map((period, index) => ({
       key: period.startsAt,
       ...blockMinutes(period),
@@ -100,19 +104,19 @@ export function WeekCalendar({
         : blocks;
     return shown.map(({ key, start, end, periods, reasons, bare }) => {
       return (
-        <div
-          key={key}
-          // As tall as its time on the scale, and never shorter than its hours.
-          className="absolute inset-x-0 flex"
-          style={{ top: `${down(start)}%`, minHeight: `${down(end) - down(start)}%` }}
-        >
-          <DayBlock
-            description={{ ...description, periods, reasons }}
-            variant="column"
-            strong={strong}
-            bare={bare}
-            className="w-full"
-          />
+        // The space above gives way first, so a late block is held to the foot of the column.
+        <div key={key} className="absolute inset-0 flex flex-col">
+          <span className="min-h-0 shrink" style={{ height: `${down(start)}%` }} />
+          {/* As tall as its time on the scale, and never shorter than its hours. */}
+          <div className="flex shrink-0" style={{ minHeight: `${down(end) - down(start)}%` }}>
+            <DayBlock
+              description={{ ...description, periods, reasons }}
+              variant="column"
+              strong={strong}
+              bare={bare}
+              className="w-full"
+            />
+          </div>
         </div>
       );
     });

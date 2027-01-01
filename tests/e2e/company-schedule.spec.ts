@@ -5,9 +5,11 @@ import { period, scheduleDays, schedulePerson } from "../../src/test/schedule-fi
 
 const holiday = { name: "Sinai Day", nameLanguage: "en" as const, secondName: "عيد تحرير سيناء" };
 
-function days(from: string, to: string, person = 0, rich = false) {
+function days(from: string, to: string, person = 0, rich = false, late = false) {
   return scheduleDays(from, to, (date) => {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    // A short day at the very end of the calendar, in a week with no night to stretch it.
+    if (late) return date === "2027-05-02" ? { periods: [period(date, "18:00", "20:00")] } : {};
     // A short changed day, a split one and a night, which leave a block little room.
     if (rich && date === "2027-04-26") return { periods: [period(date, "22:00", "06:00")] };
     if (rich && date === "2027-04-28")
@@ -39,7 +41,7 @@ async function signedIn(
   page: Page,
   locale: "en" | "ar",
   path: string,
-  { theme = "light", team = 200, rich = false, clock = "24h" } = {},
+  { theme = "light", team = 200, rich = false, clock = "24h", late = false } = {},
 ) {
   const session = companySessionFixture({ permissions: [] });
   await page.clock.setFixedTime(new Date("2027-04-27T11:20:00Z"));
@@ -75,7 +77,7 @@ async function signedIn(
     if (call === "GET /company/access-policy")
       return json(route, { mode: "NORMAL", reason: null, effectiveUntil: null });
     if (call === "GET /company/me/schedule")
-      return json(route, { ...schedulePerson, from, to, days: days(from, to, 0, rich) });
+      return json(route, { ...schedulePerson, from, to, days: days(from, to, 0, rich, late) });
     if (call === "GET /company/me/team-schedule" && team !== 200) return json(route, refused, team);
     if (call === "GET /company/me/team-schedule") {
       const items = ["Omar Nabil", "Mona Adel", "Youssef Kamal"].map((name, index) => ({
@@ -239,4 +241,46 @@ test("keeps every time whole on both clocks", async ({ page }) => {
           expect(await collisions(page), at).toEqual([]);
           expect(await sideways(page), at).toBeLessThanOrEqual(0);
         }
+});
+
+/**
+ * @given A week whose one short day ends where the calendar does.
+ * @when My schedule opens on a phone or a computer, on the 12-hour clock.
+ * @then The block stays inside its column with its times whole.
+ */
+test("holds a short late block inside its column", async ({ page }) => {
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.unrouteAll();
+    await signedIn(page, "en", "/company/me/schedule", { late: true, clock: "12h" });
+    await page.locator('[role="group"] button').first().waitFor();
+    expect(await cut(page), `${width}`).toEqual([]);
+  }
+});
+
+/**
+ * @given A split day in a week that has a night.
+ * @when My schedule opens on a phone and on a computer, on the 24-hour clock.
+ * @then Each period has its own block, with a gap between the two.
+ */
+test("keeps the break of a split day in sight", async ({ page }) => {
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.unrouteAll();
+    await signedIn(page, "en", "/company/me/schedule", { rich: true });
+    await page.locator('[role="group"] button').first().waitFor();
+    const blocks = await page
+      .getByRole("button", { name: /^Friday 30 April/ })
+      .evaluate((button) =>
+        [
+          ...new Set(
+            [...button.querySelectorAll("[data-time]")].map((time) => time.closest("[data-block]")),
+          ),
+        ]
+          .map((block) => block?.getBoundingClientRect())
+          .map((box) => ({ top: box?.top ?? 0, bottom: box?.bottom ?? 0 })),
+      );
+    expect(blocks.length, `${width}`).toBe(2);
+    expect((blocks[1]?.top ?? 0) - (blocks[0]?.bottom ?? 0), `${width}`).toBeGreaterThanOrEqual(3);
+  }
 });
