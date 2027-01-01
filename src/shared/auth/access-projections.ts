@@ -81,6 +81,24 @@ export interface RouteDeclaration {
   label?: { en: string; ar: string };
 }
 
+/** Anyone signed in to a Company reads their own week, and their direct reports' week. */
+const ownSchedules: RouteDeclaration[] = [
+  {
+    path: "/company/me/schedule",
+    audience: "company",
+    category: "self",
+    operation: "GET /api/v1/company/me/schedule",
+    label: { en: "My schedule", ar: "جدولي" },
+  },
+  {
+    path: "/company/me/team-schedule",
+    audience: "company",
+    category: "self",
+    operation: "GET /api/v1/company/me/team-schedule",
+    label: { en: "My team's schedule", ar: "جدول فريقي" },
+  },
+];
+
 function audienceRoutes(audience: AudienceName): RouteDeclaration[] {
   return [
     ...["login", "accept-invitation", "forgot-password", "reset-password"].map(
@@ -98,6 +116,7 @@ function audienceRoutes(audience: AudienceName): RouteDeclaration[] {
       category: "work",
       label: { en: "Dashboard", ar: "لوحة التحكم" },
     },
+    ...(audience === "company" ? ownSchedules : []),
     {
       path: `/${audience}/me/profile`,
       audience,

@@ -71,8 +71,10 @@ import { Route as PlatformMeSessionsIndexRouteImport } from "./app/routes/platfo
 import { Route as PlatformMeSecurityIndexRouteImport } from "./app/routes/platform/me/security/index"
 import { Route as PlatformMeProfileIndexRouteImport } from "./app/routes/platform/me/profile/index"
 import { Route as PlatformAuditCatalogIndexRouteImport } from "./app/routes/platform/audit/catalog/index"
+import { Route as CompanyMeTeamScheduleIndexRouteImport } from "./app/routes/company/me/team-schedule/index"
 import { Route as CompanyMeSessionsIndexRouteImport } from "./app/routes/company/me/sessions/index"
 import { Route as CompanyMeSecurityIndexRouteImport } from "./app/routes/company/me/security/index"
+import { Route as CompanyMeScheduleIndexRouteImport } from "./app/routes/company/me/schedule/index"
 import { Route as CompanyMeProfileIndexRouteImport } from "./app/routes/company/me/profile/index"
 import { Route as CompanyEmailTemplatesIndexRouteImport } from "./app/routes/company/email/templates/index"
 
@@ -400,6 +402,12 @@ const PlatformAuditCatalogIndexRoute =
     path: "/audit/catalog/",
     getParentRoute: () => PlatformRouteRoute,
   } as any)
+const CompanyMeTeamScheduleIndexRoute =
+  CompanyMeTeamScheduleIndexRouteImport.update({
+    id: "/me/team-schedule/",
+    path: "/me/team-schedule/",
+    getParentRoute: () => CompanyRouteRoute,
+  } as any)
 const CompanyMeSessionsIndexRoute = CompanyMeSessionsIndexRouteImport.update({
   id: "/me/sessions/",
   path: "/me/sessions/",
@@ -408,6 +416,11 @@ const CompanyMeSessionsIndexRoute = CompanyMeSessionsIndexRouteImport.update({
 const CompanyMeSecurityIndexRoute = CompanyMeSecurityIndexRouteImport.update({
   id: "/me/security/",
   path: "/me/security/",
+  getParentRoute: () => CompanyRouteRoute,
+} as any)
+const CompanyMeScheduleIndexRoute = CompanyMeScheduleIndexRouteImport.update({
+  id: "/me/schedule/",
+  path: "/me/schedule/",
   getParentRoute: () => CompanyRouteRoute,
 } as any)
 const CompanyMeProfileIndexRoute = CompanyMeProfileIndexRouteImport.update({
@@ -483,8 +496,10 @@ export interface FileRoutesByFullPath {
   "/platform/subscriptions/": typeof PlatformSubscriptionsIndexRoute
   "/company/email/templates/": typeof CompanyEmailTemplatesIndexRoute
   "/company/me/profile/": typeof CompanyMeProfileIndexRoute
+  "/company/me/schedule/": typeof CompanyMeScheduleIndexRoute
   "/company/me/security/": typeof CompanyMeSecurityIndexRoute
   "/company/me/sessions/": typeof CompanyMeSessionsIndexRoute
+  "/company/me/team-schedule/": typeof CompanyMeTeamScheduleIndexRoute
   "/platform/audit/catalog/": typeof PlatformAuditCatalogIndexRoute
   "/platform/me/profile/": typeof PlatformMeProfileIndexRoute
   "/platform/me/security/": typeof PlatformMeSecurityIndexRoute
@@ -549,8 +564,10 @@ export interface FileRoutesByTo {
   "/platform/subscriptions": typeof PlatformSubscriptionsIndexRoute
   "/company/email/templates": typeof CompanyEmailTemplatesIndexRoute
   "/company/me/profile": typeof CompanyMeProfileIndexRoute
+  "/company/me/schedule": typeof CompanyMeScheduleIndexRoute
   "/company/me/security": typeof CompanyMeSecurityIndexRoute
   "/company/me/sessions": typeof CompanyMeSessionsIndexRoute
+  "/company/me/team-schedule": typeof CompanyMeTeamScheduleIndexRoute
   "/platform/audit/catalog": typeof PlatformAuditCatalogIndexRoute
   "/platform/me/profile": typeof PlatformMeProfileIndexRoute
   "/platform/me/security": typeof PlatformMeSecurityIndexRoute
@@ -618,8 +635,10 @@ export interface FileRoutesById {
   "/platform/subscriptions/": typeof PlatformSubscriptionsIndexRoute
   "/company/email/templates/": typeof CompanyEmailTemplatesIndexRoute
   "/company/me/profile/": typeof CompanyMeProfileIndexRoute
+  "/company/me/schedule/": typeof CompanyMeScheduleIndexRoute
   "/company/me/security/": typeof CompanyMeSecurityIndexRoute
   "/company/me/sessions/": typeof CompanyMeSessionsIndexRoute
+  "/company/me/team-schedule/": typeof CompanyMeTeamScheduleIndexRoute
   "/platform/audit/catalog/": typeof PlatformAuditCatalogIndexRoute
   "/platform/me/profile/": typeof PlatformMeProfileIndexRoute
   "/platform/me/security/": typeof PlatformMeSecurityIndexRoute
@@ -688,8 +707,10 @@ export interface FileRouteTypes {
     | "/platform/subscriptions/"
     | "/company/email/templates/"
     | "/company/me/profile/"
+    | "/company/me/schedule/"
     | "/company/me/security/"
     | "/company/me/sessions/"
+    | "/company/me/team-schedule/"
     | "/platform/audit/catalog/"
     | "/platform/me/profile/"
     | "/platform/me/security/"
@@ -754,8 +775,10 @@ export interface FileRouteTypes {
     | "/platform/subscriptions"
     | "/company/email/templates"
     | "/company/me/profile"
+    | "/company/me/schedule"
     | "/company/me/security"
     | "/company/me/sessions"
+    | "/company/me/team-schedule"
     | "/platform/audit/catalog"
     | "/platform/me/profile"
     | "/platform/me/security"
@@ -822,8 +845,10 @@ export interface FileRouteTypes {
     | "/platform/subscriptions/"
     | "/company/email/templates/"
     | "/company/me/profile/"
+    | "/company/me/schedule/"
     | "/company/me/security/"
     | "/company/me/sessions/"
+    | "/company/me/team-schedule/"
     | "/platform/audit/catalog/"
     | "/platform/me/profile/"
     | "/platform/me/security/"
@@ -1284,6 +1309,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof PlatformAuditCatalogIndexRouteImport
       parentRoute: typeof PlatformRouteRoute
     }
+    "/company/me/team-schedule/": {
+      id: "/company/me/team-schedule/"
+      path: "/me/team-schedule"
+      fullPath: "/company/me/team-schedule/"
+      preLoaderRoute: typeof CompanyMeTeamScheduleIndexRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
     "/company/me/sessions/": {
       id: "/company/me/sessions/"
       path: "/me/sessions"
@@ -1296,6 +1328,13 @@ declare module "@tanstack/react-router" {
       path: "/me/security"
       fullPath: "/company/me/security/"
       preLoaderRoute: typeof CompanyMeSecurityIndexRouteImport
+      parentRoute: typeof CompanyRouteRoute
+    }
+    "/company/me/schedule/": {
+      id: "/company/me/schedule/"
+      path: "/me/schedule"
+      fullPath: "/company/me/schedule/"
+      preLoaderRoute: typeof CompanyMeScheduleIndexRouteImport
       parentRoute: typeof CompanyRouteRoute
     }
     "/company/me/profile/": {
@@ -1338,8 +1377,10 @@ interface CompanyRouteRouteChildren {
   CompanyShiftsIndexRoute: typeof CompanyShiftsIndexRoute
   CompanyEmailTemplatesIndexRoute: typeof CompanyEmailTemplatesIndexRoute
   CompanyMeProfileIndexRoute: typeof CompanyMeProfileIndexRoute
+  CompanyMeScheduleIndexRoute: typeof CompanyMeScheduleIndexRoute
   CompanyMeSecurityIndexRoute: typeof CompanyMeSecurityIndexRoute
   CompanyMeSessionsIndexRoute: typeof CompanyMeSessionsIndexRoute
+  CompanyMeTeamScheduleIndexRoute: typeof CompanyMeTeamScheduleIndexRoute
 }
 
 const CompanyRouteRouteChildren: CompanyRouteRouteChildren = {
@@ -1365,8 +1406,10 @@ const CompanyRouteRouteChildren: CompanyRouteRouteChildren = {
   CompanyShiftsIndexRoute: CompanyShiftsIndexRoute,
   CompanyEmailTemplatesIndexRoute: CompanyEmailTemplatesIndexRoute,
   CompanyMeProfileIndexRoute: CompanyMeProfileIndexRoute,
+  CompanyMeScheduleIndexRoute: CompanyMeScheduleIndexRoute,
   CompanyMeSecurityIndexRoute: CompanyMeSecurityIndexRoute,
   CompanyMeSessionsIndexRoute: CompanyMeSessionsIndexRoute,
+  CompanyMeTeamScheduleIndexRoute: CompanyMeTeamScheduleIndexRoute,
 }
 
 const CompanyRouteRouteWithChildren = CompanyRouteRoute._addFileChildren(

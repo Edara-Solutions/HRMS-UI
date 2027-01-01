@@ -5,6 +5,7 @@ import ar from "../../public/locales/ar/shift-assignments.json" with { type: "js
 import enShared from "../../public/locales/en/organization.json" with { type: "json" };
 import en from "../../public/locales/en/shift-assignments.json" with { type: "json" };
 import { companySessionFixture } from "../../src/test/audience-fixtures";
+import { noTeam } from "../../src/test/schedule-fixtures";
 import {
   assignedShiftBody,
   assignmentPreviewBody,
@@ -71,6 +72,7 @@ async function open(page: Page, arabic: boolean, others: ScheduledPerson[] = [])
     const key = `${request.method()} ${new URL(request.url()).pathname}`;
     const person = `/api/v1/company/users/${scheduledIds.mona}/shift-assignments`;
     if (key === "GET /api/v1/company/me") return route.fulfill({ json: session.user });
+    if (key === "GET /api/v1/company/me/team-schedule") return route.fulfill({ json: noTeam });
     if (key === "GET /api/v1/company/notifications/unread-count")
       return route.fulfill({ json: { unreadCount: 0 } });
     if (key === "GET /api/v1/company/notifications")

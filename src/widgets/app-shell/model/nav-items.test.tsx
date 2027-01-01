@@ -146,3 +146,31 @@ describe("sidebar group map", () => {
     expect(items.some((item) => item.indicator)).toBe(false);
   });
 });
+
+describe("own and team schedules in the sidebar", () => {
+  const overview = (options: { personal?: boolean; hasTeam?: boolean }) =>
+    outline(buildNavGroups(company([]), "en", options))[0]?.[1];
+
+  /**
+   * @given A signed-in employee with no permissions.
+   * @when The sidebar is built for their own session, with and without people reporting to them.
+   * @then My schedule is there, and My team's schedule only when someone reports to them.
+   */
+  it("offers the team's week only to someone with direct reports", () => {
+    expect(overview({ personal: true })).toEqual(["Dashboard", "My schedule"]);
+    expect(overview({ personal: true, hasTeam: true })).toEqual([
+      "Dashboard",
+      "My schedule",
+      "My team's schedule",
+    ]);
+  });
+
+  /**
+   * @given A support session.
+   * @when The sidebar is built.
+   * @then Neither schedule is offered.
+   */
+  it("offers neither to a support session", () => {
+    expect(overview({ personal: false, hasTeam: true })).toEqual(["Dashboard"]);
+  });
+});

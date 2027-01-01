@@ -285,6 +285,21 @@ export const operationAuthorization = {
     authorization: "C",
     permission: "sessions:revoke",
   },
+  "GET /api/v1/company/me/schedule": {
+    audience: "company",
+    authorization: "SELF",
+    permission: null,
+  },
+  "GET /api/v1/company/me/team-schedule": {
+    audience: "company",
+    authorization: "SELF",
+    permission: null,
+  },
+  "GET /api/v1/company/employee-schedules": {
+    audience: "company",
+    authorization: "C",
+    permission: "employee-schedules:read",
+  },
   "GET /api/v1/company/me/address": {
     audience: "company",
     authorization: "SELF",

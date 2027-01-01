@@ -38,6 +38,7 @@ export {
   companyOrganizationOperations,
 } from "./operations/company-organization-operations";
 export { companyPeopleOperations } from "./operations/company-people-operations";
+export { companyScheduleOperations } from "./operations/company-schedule-operations";
 export {
   companyNotificationOperations,
   platformNotificationOperations,

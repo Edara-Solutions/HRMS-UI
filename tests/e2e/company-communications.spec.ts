@@ -20,6 +20,7 @@ import {
 import { catalogueBody, rolesBody } from "../../src/test/company-people-fixtures";
 import { notificationItem, notificationPage } from "../../src/test/notification-fixtures";
 import { problemBody } from "../../src/test/operation-fakes";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 const everyPermission = [
   "companies:email-settings:read",
@@ -106,6 +107,8 @@ async function open(
         return route.fulfill({ json: session.user });
       case "GET /api/v1/company/access-policy":
         return route.fulfill({ json: { mode: "NORMAL", reason: null, effectiveUntil: null } });
+      case "GET /api/v1/company/me/team-schedule":
+        return route.fulfill({ json: noTeam });
       case "GET /api/v1/company/notifications/unread-count":
         return route.fulfill({ json: { unreadCount: 2 } });
       case "GET /api/v1/company/notifications":

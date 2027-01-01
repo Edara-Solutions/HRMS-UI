@@ -1,15 +1,15 @@
 {
-  "commit": "dae8b8efb8e1f8614fff163cb19fd5a6ad44a2b7",
+  "commit": "6dca0e35fff627b7f5601870f7b1a955a03d767e",
   "ref": "dev",
   "generatorVersion": 1,
   "contracts": {
     "internal": {
       "file": "contracts/openapi.json",
-      "sha256": "5d960b68262d1a4056ad22a91bd78076b6a3883cfd35647a7c0a3de7d85325c3"
+      "sha256": "55c580ac2ded56326a7a48573276f95c64af7a9c4dfbff2ccfa3ca7b55307097"
     },
     "company": {
       "file": "contracts/openapi.company.json",
-      "sha256": "e67467b6f44ffa1d03be68722444f2cfff955a8ee6462818ff16ae6333b4f525"
+      "sha256": "145c325898fb995c7d26f2068ca537dc2e9e6c3922a4d5e7f9b0573c1d6fabbe"
     },
     "delegated": {
       "file": "contracts/openapi.delegated.json",
@@ -147,6 +147,10 @@
         "key": "GET /api/v1/company/email-types/{key}/variants"
       },
       {
+        "file": "get-api-v1-company-employee-schedules.ts",
+        "key": "GET /api/v1/company/employee-schedules"
+      },
+      {
         "file": "get-api-v1-company-holidays.ts",
         "key": "GET /api/v1/company/holidays"
       },
@@ -187,8 +191,16 @@
         "key": "GET /api/v1/company/me/profile"
       },
       {
+        "file": "get-api-v1-company-me-schedule.ts",
+        "key": "GET /api/v1/company/me/schedule"
+      },
+      {
         "file": "get-api-v1-company-me-sessions.ts",
         "key": "GET /api/v1/company/me/sessions"
+      },
+      {
+        "file": "get-api-v1-company-me-team-schedule.ts",
+        "key": "GET /api/v1/company/me/team-schedule"
       },
       {
         "file": "get-api-v1-company-notification-settings.ts",

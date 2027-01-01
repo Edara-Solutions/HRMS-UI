@@ -1,6 +1,7 @@
 import { expect, type Page, type Route, test } from "@playwright/test";
 
 import { companySessionFixture } from "../../src/test/audience-fixtures";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 const eid = {
   publicId: "a0d67fb0-9562-4d94-a6d4-dce8e3ac17b6",
@@ -93,6 +94,7 @@ async function signedIn(
     if (call === "GET /company/me") return json(route, session.user);
     if (call === "GET /company/notifications")
       return json(route, { items: [], nextCursor: null, hasMore: false });
+    if (call === "GET /company/me/team-schedule") return json(route, noTeam);
     if (call === "GET /company/notifications/unread-count") return json(route, { unreadCount: 0 });
     if (call === "GET /company/access-policy")
       return json(route, { mode: "NORMAL", reason: null, effectiveUntil: null });

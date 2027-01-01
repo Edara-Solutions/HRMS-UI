@@ -16,6 +16,7 @@ import {
   sessionsBody,
 } from "../../src/test/company-people-fixtures";
 import { problemBody } from "../../src/test/operation-fakes";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 const everyPermission = [
   "users:read",
@@ -91,6 +92,7 @@ async function open(
     const override = overrides[key];
     if (override) return override(route);
     if (key === "GET /api/v1/company/me") return route.fulfill({ json: session.user });
+    if (key === "GET /api/v1/company/me/team-schedule") return route.fulfill({ json: noTeam });
     if (key === "GET /api/v1/company/notifications/unread-count")
       return route.fulfill({ json: { unreadCount: 0 } });
     if (key === "GET /api/v1/company/notifications")

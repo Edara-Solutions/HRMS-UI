@@ -39,6 +39,11 @@ export type NotificationRoute =
         | "/company/dashboard"
         | "/company/me/profile";
     }
+  | {
+      readonly to: "/company/me/schedule";
+      readonly search: { day?: string; holidaysOf?: number };
+    }
+  | { readonly to: "/company/me/team-schedule"; readonly search: { day?: string } }
   | { readonly to: "/platform/conversion-requests/$publicId"; readonly publicId: string };
 
 export interface NotificationSubject {
@@ -50,6 +55,37 @@ const holidayNameParams = {
   holidayName: z.string(),
   holidaySecondName: z.string().nullish(),
   holidayNameLanguage: z.enum(["en", "ar"]).nullish(),
+};
+
+/** The first day a notice names, if it names one that reads as a date. */
+function firstDay(params: Readonly<Record<string, unknown>>): { day?: string } {
+  const day = z
+    .string()
+    .date()
+    .safeParse(params.startsOn ?? params.date);
+  return day.success ? { day: day.data } : {};
+}
+
+const mySchedule = (
+  _: NotificationSubject | null,
+  params: Readonly<Record<string, unknown>>,
+): NotificationRoute => ({ to: "/company/me/schedule", search: firstDay(params) });
+
+const teamSchedule = (
+  _: NotificationSubject | null,
+  params: Readonly<Record<string, unknown>>,
+): NotificationRoute => ({ to: "/company/me/team-schedule", search: firstDay(params) });
+
+/** A year of Holidays names no day, so the schedule looks for the first it can read. */
+const yearOfHolidays = (
+  _: NotificationSubject | null,
+  params: Readonly<Record<string, unknown>>,
+): NotificationRoute => {
+  const year = z.number().int().safeParse(params.year);
+  return {
+    to: "/company/me/schedule",
+    search: year.success ? { holidaysOf: year.data } : {},
+  };
 };
 
 /** A Shift as a notice names it; notices sent before second names carry only `shiftName`. */
@@ -79,7 +115,12 @@ export interface NotificationTypeEntry {
    */
   readonly periodParams?: readonly [string, string];
   /** `null` marks an informational type — the row renders without a navigation affordance. */
-  readonly route: ((subject: NotificationSubject | null) => NotificationRoute | null) | null;
+  readonly route:
+    | ((
+        subject: NotificationSubject | null,
+        params: Readonly<Record<string, unknown>>,
+      ) => NotificationRoute | null)
+    | null;
 }
 
 /** The only catalog version this mirror renders; a newer version falls back to neutral copy. */
@@ -290,7 +331,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ ...shiftNameParams, date: z.string() }),
     dateParams: ["date"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.holiday-added", {
     importance: "normal",
@@ -299,14 +340,14 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     paramsSchema: z.object({ ...holidayNameParams, startsOn: z.string(), endsOn: z.string() }),
     dateParams: ["startsOn", "endsOn"],
     periodParams: ["startsOn", "endsOn"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.holidays-added", {
     importance: "normal",
     tone: "info",
     icon: CalendarRange,
     paramsSchema: z.object({ year: z.number().int() }),
-    route: null,
+    route: yearOfHolidays,
   }),
   catalogEntry("company.holiday-moved", {
     importance: "normal",
@@ -315,7 +356,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     paramsSchema: z.object({ ...holidayNameParams, startsOn: z.string(), endsOn: z.string() }),
     dateParams: ["startsOn", "endsOn"],
     periodParams: ["startsOn", "endsOn"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.holiday-cancelled", {
     importance: "normal",
@@ -323,7 +364,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ ...holidayNameParams, startsOn: z.string() }),
     dateParams: ["startsOn"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.shift-temporary", {
     importance: "normal",
@@ -332,7 +373,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     paramsSchema: z.object({ ...shiftNameParams, startsOn: z.string(), endsOn: z.string() }),
     dateParams: ["startsOn", "endsOn"],
     periodParams: ["startsOn", "endsOn"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.shift-change-cancelled", {
     importance: "normal",
@@ -340,7 +381,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarX,
     paramsSchema: z.object({ date: z.string() }),
     dateParams: ["date"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.shift-hours-changed", {
     importance: "normal",
@@ -348,7 +389,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ ...shiftNameParams, date: z.string() }),
     dateParams: ["date"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.day-changed", {
     importance: "normal",
@@ -356,7 +397,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ date: z.string() }),
     dateParams: ["date"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.report-day-changed", {
     importance: "normal",
@@ -364,7 +405,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ date: z.string() }),
     dateParams: ["date"],
-    route: null,
+    route: teamSchedule,
   }),
   catalogEntry("company.report-schedule-changed", {
     importance: "normal",
@@ -372,7 +413,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ date: z.string() }),
     dateParams: ["date"],
-    route: null,
+    route: teamSchedule,
   }),
   catalogEntry("company.reports-schedules-changed", {
     importance: "normal",
@@ -380,7 +421,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ date: z.string(), count: z.number() }),
     dateParams: ["date"],
-    route: null,
+    route: teamSchedule,
   }),
   catalogEntry("company.schedule-corrected", {
     importance: "normal",
@@ -390,7 +431,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     paramsSchema: z.object({ startsOn: z.string(), endsOn: z.string().nullable() }),
     dateParams: ["startsOn", "endsOn"],
     periodParams: ["startsOn", "endsOn"],
-    route: null,
+    route: mySchedule,
   }),
   catalogEntry("company.reports-schedules-corrected", {
     importance: "normal",
@@ -398,7 +439,7 @@ export const NOTIFICATION_CATALOG: ReadonlyMap<string, NotificationTypeEntry> = 
     icon: CalendarClock,
     paramsSchema: z.object({ date: z.string(), count: z.number() }),
     dateParams: ["date"],
-    route: null,
+    route: teamSchedule,
   }),
   catalogEntry("company.announcement", {
     importance: "normal",

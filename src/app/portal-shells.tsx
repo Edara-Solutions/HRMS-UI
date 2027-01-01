@@ -8,6 +8,7 @@ import { NotificationBell, NotificationToaster } from "@/features/notification";
 import { companyOverviewQuery, platformOverviewQuery } from "@/shared/api";
 import { useCompanyDelegation, useCompanySession, usePlatformSession } from "@/shared/auth";
 import { usePreferencesStore } from "@/shared/config";
+import { todayCalendarDate } from "@/shared/lib/format-date";
 import {
   AppShell,
   buildNavGroups,
@@ -17,6 +18,7 @@ import {
   SessionFooter,
   SupportAccessBanner,
 } from "@/widgets/app-shell";
+import { hasTeamQuery } from "@/widgets/schedule-day";
 
 const showUpcoming = isUpcomingModulesEnabled();
 const platformBadgeReads = ["companies:read", "leads:read", "lead-conversion-requests:read"];
@@ -78,15 +80,23 @@ export function CompanyShell({ children }: { children: ReactNode }) {
   );
   const people = overview?.people?.total;
   const zoneKey = useDisplayTimeZone(session?.user.displayTimeZone);
+  const personal = delegation === null;
+  // A refused read leaves this unknown, which keeps the entry away.
+  const { data: hasTeam } = useQuery({
+    ...hasTeamQuery(session?.user.publicId ?? "", todayCalendarDate(session?.user.displayTimeZone)),
+    enabled: session !== null && personal,
+  });
   const groups = useMemo(
     () =>
       identity
         ? buildNavGroups({ ...identity, authenticated: true }, locale, {
             showUpcoming,
+            personal,
+            hasTeam,
             counts: { people },
           })
         : [],
-    [identity, locale, people],
+    [identity, locale, people, personal, hasTeam],
   );
   if (!session || !identity) return null;
   return (

@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import ar from "../../public/locales/ar/auth.json" with { type: "json" };
 import en from "../../public/locales/en/auth.json" with { type: "json" };
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 const company = companySessionFixture(
   {},
@@ -84,7 +85,7 @@ async function readSlot(page: Page, audience: "company" | "platform") {
  * @when The user signs out from Company security settings.
  * @then Company returns to login. The Platform session stays intact and only Company receives a logout request.
  * @why A user working in both portals should be able to leave one without losing access to the other.
- * @reviewed fcd1e13b7158d0a7939725db
+ * @reviewed b4cd98713147d5919ce3d552
  */
 test("signs into both audiences independently and signs out only the selected slot", async ({
   page,
@@ -118,6 +119,8 @@ test("signs into both audiences independently and signs out only the selected sl
     } else if (path.endsWith("/notifications")) {
       expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
       await route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    } else if (path.endsWith("/me/team-schedule")) {
+      await route.fulfill({ json: noTeam });
     } else if (path.endsWith("/notifications/unread-count")) {
       expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
       await route.fulfill({ json: { unreadCount: 0 } });
@@ -197,6 +200,7 @@ test("quarantines persisted identity offline, hides cached authority, and permit
  * @given One portal requires a password change and later encounters offline cleanup.
  * @when The browser switches between the two portals.
  * @then The other portal remains accessible throughout.
+ * @reviewed 02a5121b6e0b76813fa61c67
  */
 test("forced password completion and offline cleanup do not block the other portal", async ({
   page,
@@ -214,6 +218,7 @@ test("forced password completion and offline cleanup do not block the other port
     if (path === "/api/v1/platform/me/profile") return route.fulfill({ json: platformProfile });
     if (path.endsWith("/notifications"))
       return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
     if (path.endsWith("/notifications/unread-count"))
       return route.fulfill({ json: { unreadCount: 0 } });
     throw new Error(`Unexpected request: ${path}`);
@@ -284,7 +289,7 @@ for (const audience of ["company", "platform"] as const) {
    * @given The recipient has an invitation for the {{audience}} portal.
    * @when The recipient accepts it and the browser loads their identity.
    * @then Only the matching portal establishes a session and the token stays out of visible text.
-   * @reviewed 7e5fa86a2f3a0c127ab146b8
+   * @reviewed 6a3e5036ad8f34a4259593a9
    */
   test(`${audience} invitation validates its own identity before establishing a slot`, async ({
     page,
@@ -324,6 +329,7 @@ for (const audience of ["company", "platform"] as const) {
         return route.fulfill({ json: audience === "company" ? profile : platformProfile });
       if (path.endsWith("/notifications"))
         return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+      if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
       if (path.endsWith("/notifications/unread-count"))
         return route.fulfill({ json: { unreadCount: 0 } });
       throw new Error(`Unexpected invitation request: ${path}`);
@@ -354,6 +360,7 @@ for (const audience of ["company", "platform"] as const) {
  * @given Two tabs share a Company session while Platform is also signed in.
  * @when One tab signs out everywhere in Company.
  * @then Both Company tabs lose access, Platform stays signed in and only one logout request is sent.
+ * @reviewed b9720c000df41a337cf46d67
  */
 test("same-audience tabs converge on logout-all without clearing Platform", async ({
   page,
@@ -373,6 +380,7 @@ test("same-audience tabs converge on logout-all without clearing Platform", asyn
     }
     if (path.endsWith("/notifications"))
       return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
     if (path.endsWith("/notifications/unread-count"))
       return route.fulfill({ json: { unreadCount: 0 } });
     throw new Error(`Unexpected cross-tab request: ${path}`);
@@ -402,6 +410,7 @@ test("same-audience tabs converge on logout-all without clearing Platform", asyn
  * @given An email update leaves the identity uncertain.
  * @when The user retries identity validation.
  * @then The email draft survives, the password is cleared and the write is not repeated.
+ * @reviewed 677cae74cb9fe6ba1d70dfab
  */
 test("quarantine retains safe email context but discards passwords before manual retry", async ({
   page,
@@ -423,6 +432,7 @@ test("quarantine retains safe email context but discards passwords before manual
     }
     if (path.endsWith("/notifications"))
       return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
     if (path.endsWith("/notifications/unread-count"))
       return route.fulfill({ json: { unreadCount: 0 } });
     throw new Error(`Unexpected email request: ${path}`);

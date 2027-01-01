@@ -293,36 +293,15 @@ describe("resolveNotificationCopy", () => {
   });
 
   /**
-   * @given A schedule notice, and no page showing a Schedule.
-   * @when Its click-through is looked up.
-   * @then There is none, including for the notices about one report.
-   */
-  it("gives schedule notices no click-through", () => {
-    const scheduleTypes = [
-      "company.shift-assigned",
-      "company.shift-temporary",
-      "company.shift-change-cancelled",
-      "company.shift-hours-changed",
-      "company.report-schedule-changed",
-      "company.reports-schedules-changed",
-      "company.day-changed",
-      "company.report-day-changed",
-    ];
-
-    for (const typeKey of scheduleTypes) {
-      expect(NOTIFICATION_CATALOG.get(typeKey)?.route, typeKey).toBeNull();
-    }
-  });
-
-  /**
    * @given The notice that one's home address was changed.
    * @when Its row is resolved.
    * @then It says so without any address and opens My profile.
+   * @reviewed 994a59a2fdc8680a85f75f31
    */
   it("opens My profile for an address change and says nothing of the address", () => {
     const route = NOTIFICATION_CATALOG.get("company.home-address-changed")?.route;
 
-    expect(route?.(null)).toEqual({ to: "/company/me/profile" });
+    expect(route?.(null, {})).toEqual({ to: "/company/me/profile" });
     expect(copyFor("company.home-address-changed", "en", {})).toMatchObject({
       title: "Your home address was changed",
       body: "Open My profile to see it.",

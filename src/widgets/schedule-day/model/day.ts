@@ -1,0 +1,155 @@
+import { z } from "zod";
+
+import { minuteOfDay, MINUTES_PER_DAY } from "@/features/company-shifts";
+import type { companyScheduleOperations, OperationResult } from "@/shared/api";
+
+export type SchedulePerson = OperationResult<
+  typeof companyScheduleOperations.teamSchedule
+>["items"][number];
+export type ScheduleDay = SchedulePerson["days"][number];
+export type SchedulePeriod = ScheduleDay["periods"][number];
+
+export type DayTone = "onsite" | "remote" | "off" | "none" | "outside";
+
+const DAY = 86_400_000;
+const MINUTE = 60_000;
+
+export function toneOf(day: ScheduleDay): DayTone {
+  if (day.kind === "work") return day.place === "remote" ? "remote" : "onsite";
+  if (day.kind === "no-schedule") return "none";
+  return day.kind === "outside-employment" ? "outside" : "off";
+}
+
+const at = (date: string) => Date.parse(`${date}T00:00:00Z`);
+
+export const addDays = (date: string, days: number) =>
+  new Date(at(date) + days * DAY).toISOString().slice(0, 10);
+
+export const daysBetween = (from: string, to: string) => Math.round((at(to) - at(from)) / DAY);
+
+export const weekOf = (from: string) => Array.from({ length: 7 }, (_, day) => addDays(from, day));
+
+/** A period on its own day's scale, where past midnight goes on counting. */
+export function blockMinutes(period: SchedulePeriod) {
+  const start = minuteOfDay(period.start) + (period.startsNextDay ? MINUTES_PER_DAY : 0);
+  const end = minuteOfDay(period.end) + (period.endsNextDay ? MINUTES_PER_DAY : 0);
+  return { start, end };
+}
+
+/** Whole hours that hold every period of the days, and at least `from` to `to`. */
+export function scaleOf(days: readonly ScheduleDay[], { from, to }: { from: number; to: number }) {
+  const blocks = days.flatMap((day) => day.periods.map(blockMinutes));
+  return [
+    Math.min(from, ...blocks.map(({ start }) => Math.floor(start / 60))),
+    Math.max(to, ...blocks.map(({ end }) => Math.ceil(end / 60))),
+  ] as const;
+}
+
+/** Work still ahead in the day, in minutes; `null` once none is. */
+export function minutesLeft(day: ScheduleDay, now: number): number | null {
+  const left = day.periods.reduce(
+    (total, { startsAt, endsAt }) =>
+      total + Math.max(0, Date.parse(endsAt) - Math.max(now, Date.parse(startsAt))),
+    0,
+  );
+  return left > 0 ? Math.ceil(left / MINUTE) : null;
+}
+
+const wallFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** What the clock on the wall reads, on the scale of the day `date`. */
+function wallMinute(date: string, now: number, timeZone: string) {
+  let format = wallFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    wallFormats.set(timeZone, format);
+  }
+  const parts = new Map(format.formatToParts(now).map(({ type, value }) => [type, value]));
+  const today = `${parts.get("year")}-${parts.get("month")}-${parts.get("day")}`;
+  const time = `${parts.get("hour")}:${parts.get("minute")}`;
+  return daysBetween(date, today) * MINUTES_PER_DAY + minuteOfDay(time);
+}
+
+/**
+ * Where the present falls on a working day's scale, which follows the wall clock. Counting the
+ * minutes passed since the start would be an hour out after the clocks change.
+ */
+export function minuteNow(day: ScheduleDay, now: number): number | null {
+  const [first] = day.periods;
+  if (!first) return null;
+  if (day.timeZone) return wallMinute(day.date, now, day.timeZone);
+  return blockMinutes(first).start + Math.floor((now - Date.parse(first.startsAt)) / MINUTE);
+}
+
+export const isRunning = (day: ScheduleDay, now: number) =>
+  day.periods.some(
+    ({ startsAt, endsAt }) => Date.parse(startsAt) <= now && now < Date.parse(endsAt),
+  );
+
+/** The hours a week's calendar covers unless its days reach further. */
+export const CALENDAR_HOURS = { from: 7, to: 20 } as const;
+/** A date from an address, within the years the screens can count across. */
+export const scheduleDate = z
+  .string()
+  .date()
+  .refine((date) => date >= "1970-01-01" && date < "9999-01-01")
+  .optional()
+  .catch(undefined);
+
+export const firstHoliday = (days: readonly ScheduleDay[]) =>
+  days.find((day) => day.holidays.length > 0);
+
+export type ComingKind = "changed" | "off" | "holiday";
+
+const comingTests: Record<ComingKind, (day: ScheduleDay) => boolean> = {
+  changed: (day) => day.changed,
+  off: (day) => day.kind === "day-off",
+  holiday: (day) => day.holidays.length > 0,
+};
+const comingKinds: readonly ComingKind[] = ["changed", "off", "holiday"];
+
+/** The first changed day, day off and Holiday after today. */
+export function comingUp(days: readonly ScheduleDay[], today: string) {
+  const ahead = days.filter((day) => day.date > today);
+  return comingKinds.flatMap((what) => {
+    const day = ahead.find(comingTests[what]);
+    return day ? [{ what, day, away: daysBetween(today, day.date) }] : [];
+  });
+}
+
+/** What two days must share to be shown as one. */
+const look = (day: ScheduleDay) =>
+  JSON.stringify([
+    day.kind,
+    day.place,
+    day.periods.map(({ start, end, startsNextDay, endsNextDay }) => [
+      start,
+      end,
+      startsNextDay,
+      endsNextDay,
+    ]),
+    day.branch?.publicId ?? null,
+    day.holidays.map(({ name }) => name),
+    day.changed,
+    day.corrected,
+    day.clockChanged,
+  ]);
+
+export function bands(days: readonly ScheduleDay[]) {
+  const joined: { day: ScheduleDay; span: number; look: string }[] = [];
+  for (const day of days) {
+    const last = joined.at(-1);
+    const next = look(day);
+    if (last?.look === next) last.span += 1;
+    else joined.push({ day, span: 1, look: next });
+  }
+  return joined.map(({ day, span }) => ({ day, span }));
+}
