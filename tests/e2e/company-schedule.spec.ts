@@ -242,6 +242,14 @@ const collisions = (page: Page) =>
     }),
   );
 
+/** A phone may draw a wider font than this machine's, so the narrowest width is tried with one. */
+const NARROW = [
+  { width: 320, wider: false },
+  { width: 320, wider: true },
+];
+const widen = (page: Page) =>
+  page.addStyleTag({ content: '* { font-family: Verdana, "DejaVu Sans" !important; }' });
+
 /**
  * @given A reader on either clock, with an ordinary day, a split day and a night in the week.
  * @when My schedule opens on a narrow phone, a phone and a small laptop, in both languages.
@@ -252,12 +260,17 @@ test("keeps every time whole on both clocks", async ({ page }) => {
   for (const locale of ["en", "ar"] as const)
     for (const clock of ["12h", "24h"])
       for (const day of ["2027-04-27", "2027-04-30"])
-        for (const width of [320, 390, 1024]) {
+        for (const { width, wider } of [
+          ...NARROW,
+          { width: 390, wider: false },
+          { width: 1024, wider: false },
+        ]) {
           await page.setViewportSize({ width, height: 800 });
           await page.unrouteAll();
           await signedIn(page, locale, `/company/me/schedule?day=${day}`, { rich: true, clock });
           await page.locator('[role="group"] button').first().waitFor();
-          const at = `${locale} ${clock} ${day} ${width}`;
+          if (wider) await widen(page);
+          const at = `${locale} ${clock} ${day} ${width}${wider ? " wider font" : ""}`;
           expect(await cut(page), at).toEqual([]);
           expect(await collisions(page), at).toEqual([]);
           expect(await sideways(page), at).toBeLessThanOrEqual(0);
@@ -335,12 +348,16 @@ test("keeps the blocks of a split day apart and whole", async ({ page }) => {
   test.setTimeout(150_000);
   for (const locale of ["en", "ar"] as const)
     for (const clock of ["24h", "12h"])
-      for (const width of [320, 390, 768, 900, 1024]) {
+      for (const { width, wider } of [
+        ...NARROW,
+        ...[390, 768, 900, 1024].map((width) => ({ width, wider: false })),
+      ]) {
         await page.setViewportSize({ width, height: 800 });
         await page.unrouteAll();
         await signedIn(page, locale, "/company/me/schedule", { away: true, clock });
         await page.locator('[role="group"] button').first().waitFor();
-        const at = `${locale} ${clock} ${width}`;
+        if (wider) await widen(page);
+        const at = `${locale} ${clock} ${width}${wider ? " wider font" : ""}`;
         expect(await crowded(page), at).toEqual([]);
         expect(await cut(page), at).toEqual([]);
         // In a block or in the list below, the other Branch is named.

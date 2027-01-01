@@ -72,7 +72,7 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
           className={cn(
             "font-semibold tabular-nums",
             column
-              ? "flex shrink-0 flex-col text-sm leading-tight max-md:text-xs max-[22.5rem]:text-[11px]"
+              ? "flex shrink-0 flex-col text-sm leading-tight max-md:text-xs max-[22.5rem]:text-[10px] max-[22.5rem]:tracking-tight"
               : "text-[13px]",
             // Periods sharing a block are ruled apart.
             column && index > 0 && "self-stretch border-t border-[currentColor] pt-0.5",

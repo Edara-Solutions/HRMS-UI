@@ -123,7 +123,7 @@ export function WeekCalendar({
   };
 
   return (
-    <div className="flex min-w-0 gap-2 max-md:-mx-2.5">
+    <div className="flex min-w-0 gap-2 max-md:-mx-2.5 max-[22.5rem]:-mx-4">
       <div aria-hidden="true" className="w-11 shrink-0 pt-[61px] max-md:hidden">
         <div className="relative h-80">
           {marks.map((hour) => (
