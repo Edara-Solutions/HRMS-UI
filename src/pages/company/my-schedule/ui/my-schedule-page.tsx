@@ -25,7 +25,7 @@ import type { MyScheduleSearch } from "../model/search";
 import { ComingUp } from "./coming-up";
 import { DayHero } from "./day-hero";
 import { SpecialDays } from "./special-days";
-import { useWide } from "./use-wide";
+import { useDesk, useWide } from "./use-wide";
 import { WeekCalendar } from "./week-calendar";
 
 /** The furthest one read reaches, and how far it looks ahead when it starts at yesterday. */
@@ -46,6 +46,7 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
   const { today } = useCompanyToday(zone);
   const now = useMinuteClock();
   const wide = useWide();
+  const desk = useDesk();
   const twelve = usePreferencesStore((state) => state.clock === "12h");
   const yesterday = addDays(today, -1);
 
@@ -157,7 +158,7 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
               days={days}
               today={today}
               homeBranch={week.branch?.publicId ?? null}
-              always={!hoursFit(days, twelve)}
+              always={!hoursFit(days, { desk, wide, twelve })}
             />
           </div>
           {!wide && coming}

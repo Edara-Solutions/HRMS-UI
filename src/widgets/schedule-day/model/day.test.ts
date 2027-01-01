@@ -19,6 +19,9 @@ import {
 
 const holiday = { name: "Labour Day", nameLanguage: "en" as const, secondName: null };
 
+const computer = { desk: true, wide: true, twelve: false };
+const phone = { desk: false, wide: false, twelve: false };
+
 describe("schedule days", () => {
   /**
    * @given Days of every kind.
@@ -158,8 +161,8 @@ describe("schedule days", () => {
       changed: true,
       periods: [period("2027-04-27", "09:00", "13:00")],
     });
-    expect(hoursFit([scheduleDay("2027-04-27")], false)).toBe(true);
-    expect(hoursFit([short, night], false)).toBe(false);
+    expect(hoursFit([scheduleDay("2027-04-27")], computer)).toBe(true);
+    expect(hoursFit([short, night], computer)).toBe(false);
   });
 
   /**
@@ -171,8 +174,8 @@ describe("schedule days", () => {
     const four = scheduleDay("2027-04-27", {
       periods: [period("2027-04-27", "09:00", "13:00")],
     });
-    expect(blockFits(four, 0, [7, 24], false)).toBe(true);
-    expect(blockFits(four, 0, [7, 24], true)).toBe(false);
+    expect(blockFits(four, 0, [7, 24], computer)).toBe(true);
+    expect(blockFits(four, 0, [7, 24], { ...computer, twelve: true })).toBe(false);
   });
 
   /**
@@ -184,8 +187,6 @@ describe("schedule days", () => {
     const split = scheduleDay("2027-04-30", {
       periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
     });
-    const computer = { desk: true, wide: true, twelve: false };
-    const phone = { desk: false, wide: false, twelve: false };
     // A night in the week stretches the scale, and the split day keeps its gap.
     expect(splitFits(split, [7, 30], computer)).toBe(true);
     expect(splitFits(split, [7, 30], phone)).toBe(true);
@@ -205,5 +206,33 @@ describe("schedule days", () => {
     });
     expect(splitFits(late, [7, 20], { desk: false, wide: false, twelve: true })).toBe(false);
     expect(splitFits(late, [7, 20], { desk: true, wide: true, twelve: false })).toBe(true);
+  });
+
+  /**
+   * @given A split day at another Branch in an ordinary week.
+   * @when Its blocks are measured on a phone and on a computer.
+   * @then A block keeps words only where a place that wraps fits under its hours.
+   */
+  it("gives a split block no words it cannot hold", () => {
+    const split = scheduleDay("2027-04-30", {
+      periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
+    });
+    expect(blockFits(split, 0, [7, 20], phone)).toBe(false);
+    expect(blockFits(split, 1, [7, 20], phone)).toBe(false);
+    expect(blockFits(split, 1, [7, 20], computer)).toBe(true);
+    expect(hoursFit([split], computer)).toBe(false);
+  });
+
+  /**
+   * @given A split day on the 12-hour clock, on a screen too narrow for a time on one line.
+   * @when Its blocks are measured.
+   * @then The wrapped hours are given their full height.
+   */
+  it("allows for the height of wrapped hours in a narrow column", () => {
+    const split = scheduleDay("2027-04-30", {
+      periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
+    });
+    // 82 pixels of hours from 09:00 reach past 13:00 on a scale this long.
+    expect(splitFits(split, [7, 22], { desk: true, wide: false, twelve: true })).toBe(false);
   });
 });

@@ -102,7 +102,7 @@ const NARROW_COLUMN = 288;
 const PLACE = 18;
 const REASON = 17;
 /** Two times in a block; on the 12-hour clock each may take two lines. */
-const times = (twelve: boolean) => (twelve ? 72 : 52);
+const times = ({ twelve, wide }: CalendarRoom) => (twelve ? (wide ? 72 : 84) : 52);
 
 const reasonCount = (day: ScheduleDay) =>
   day.holidays.length +
@@ -118,20 +118,6 @@ const heightOf = (period: SchedulePeriod, [lo, hi]: readonly [number, number], c
   return ((end - start) / ((hi - lo) * 60)) * column;
 };
 
-/** Whether the block of a day's period is tall enough for its words beside its hours. */
-export function blockFits(
-  day: ScheduleDay,
-  index: number,
-  scale: readonly [number, number],
-  twelve: boolean,
-) {
-  const period = day.periods[index];
-  if (!period) return true;
-  const words = PLACE + (index === 0 ? reasonCount(day) * REASON : 0);
-  // The 12-hour block is judged by the phone's shorter column, where its times take two lines.
-  return heightOf(period, scale, twelve ? NARROW_COLUMN : COLUMN) >= times(twelve) + words;
-}
-
 /** The screen and clock that decide how much room a block's hours take and have. */
 export interface CalendarRoom {
   /** The calendar has its computer height. */
@@ -144,7 +130,8 @@ export interface CalendarRoom {
 /** What two times take of a block, by its type size, and the least gap to see. */
 const HOURS = 48;
 const PHONE_HOURS = 42;
-const WRAPPED_HOURS = 72;
+const WRAPPED_HOURS = 84;
+const PHONE_WRAPPED_HOURS = 72;
 const GAP = 4;
 
 /** Whether the blocks of a split day stand apart, each holding its own hours. */
@@ -154,7 +141,8 @@ export function splitFits(
   { desk, wide, twelve }: CalendarRoom,
 ) {
   const column = desk ? COLUMN : NARROW_COLUMN;
-  const content = twelve && !wide ? WRAPPED_HOURS : desk ? HOURS : PHONE_HOURS;
+  const wrapped = desk ? WRAPPED_HOURS : PHONE_WRAPPED_HOURS;
+  const content = twelve && !wide ? wrapped : desk ? HOURS : PHONE_HOURS;
   let clear = 0;
   return day.periods.every((period) => {
     const from = (blockMinutes(period).start - lo * 60) / ((hi - lo) * 60);
@@ -167,9 +155,31 @@ export function splitFits(
   });
 }
 
-export function hoursFit(days: readonly ScheduleDay[], twelve: boolean) {
+/** Whether the block of a day's period is tall enough for its words beside its hours. */
+export function blockFits(
+  day: ScheduleDay,
+  index: number,
+  scale: readonly [number, number],
+  room: CalendarRoom,
+) {
+  const period = day.periods[index];
+  if (!period) return true;
+  // A split day's blocks are short, so their place counts the lines it may wrap to.
+  const places = day.periods.length > 1 ? (room.wide ? 2 : 3) : 1;
+  const words = places * PLACE + (index === 0 ? reasonCount(day) * REASON : 0);
+  // The 12-hour block is judged by the phone's shorter column.
+  const column = room.desk && !room.twelve ? COLUMN : NARROW_COLUMN;
+  return heightOf(period, scale, column) >= times(room) + words;
+}
+
+/** Whether every block of the week has room for its words. */
+export function hoursFit(days: readonly ScheduleDay[], room: CalendarRoom) {
   const scale = scaleOf(days, CALENDAR_HOURS);
-  return days.every((day) => day.periods.every((_, index) => blockFits(day, index, scale, twelve)));
+  return days.every(
+    (day) =>
+      splitFits(day, scale, room) &&
+      day.periods.every((_, index) => blockFits(day, index, scale, room)),
+  );
 }
 
 /** A date from an address, within the years the screens can count across. */

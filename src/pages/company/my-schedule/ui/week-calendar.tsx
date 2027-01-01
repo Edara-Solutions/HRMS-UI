@@ -88,7 +88,7 @@ export function WeekCalendar({
       ...blockMinutes(period),
       periods: description.periods.slice(index, index + 1),
       reasons: index === 0 ? description.reasons : [],
-      bare: !blockFits(day, index, [lo, hi], twelve),
+      bare: !blockFits(day, index, [lo, hi], { desk, wide, twelve }),
     }));
     const [first] = blocks;
     const shown =

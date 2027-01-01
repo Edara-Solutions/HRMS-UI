@@ -5,9 +5,25 @@ import { period, scheduleDays, schedulePerson } from "../../src/test/schedule-fi
 
 const holiday = { name: "Sinai Day", nameLanguage: "en" as const, secondName: "عيد تحرير سيناء" };
 
-function days(from: string, to: string, person = 0, rich = false, late = false) {
+const alexandria = {
+  publicId: "6a0c5a0e-1b1d-4c55-9a53-0d6f4a7b9c33",
+  name: "Alexandria",
+  nameLanguage: "en" as const,
+  secondName: "الإسكندرية",
+  deleted: false,
+};
+
+function days(from: string, to: string, person = 0, rich = false, late = false, away = false) {
   return scheduleDays(from, to, (date) => {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    // A split day at another Branch, whose name takes several lines of a narrow column.
+    if (away)
+      return date === "2027-04-30"
+        ? {
+            branch: alexandria,
+            periods: [period(date, "09:00", "12:00"), period(date, "13:00", "17:00")],
+          }
+        : {};
     // A short day at the very end of the calendar, in a week with no night to stretch it.
     if (late) return date === "2027-05-02" ? { periods: [period(date, "18:00", "20:00")] } : {};
     // A short changed day, a split one and a night, which leave a block little room.
@@ -41,7 +57,7 @@ async function signedIn(
   page: Page,
   locale: "en" | "ar",
   path: string,
-  { theme = "light", team = 200, rich = false, clock = "24h", late = false } = {},
+  { theme = "light", team = 200, rich = false, clock = "24h", late = false, away = false } = {},
 ) {
   const session = companySessionFixture({ permissions: [] });
   await page.clock.setFixedTime(new Date("2027-04-27T11:20:00Z"));
@@ -77,7 +93,12 @@ async function signedIn(
     if (call === "GET /company/access-policy")
       return json(route, { mode: "NORMAL", reason: null, effectiveUntil: null });
     if (call === "GET /company/me/schedule")
-      return json(route, { ...schedulePerson, from, to, days: days(from, to, 0, rich, late) });
+      return json(route, {
+        ...schedulePerson,
+        from,
+        to,
+        days: days(from, to, 0, rich, late, away),
+      });
     if (call === "GET /company/me/team-schedule" && team !== 200) return json(route, refused, team);
     if (call === "GET /company/me/team-schedule") {
       const items = ["Omar Nabil", "Mona Adel", "Youssef Kamal"].map((name, index) => ({
@@ -283,4 +304,48 @@ test("keeps the break of a split day in sight", async ({ page }) => {
     expect(blocks.length, `${width}`).toBe(2);
     expect((blocks[1]?.top ?? 0) - (blocks[0]?.bottom ?? 0), `${width}`).toBeGreaterThanOrEqual(3);
   }
+});
+
+/** Blocks of one day that cover each other, or hold more than they show. */
+const crowded = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('[role="group"] button')].flatMap((button) => {
+      const blocks = [...button.querySelectorAll<HTMLElement>("[data-block]")];
+      const covers = blocks.some((block, index) => {
+        const next = blocks[index + 1];
+        return (
+          next && block.getBoundingClientRect().bottom > next.getBoundingClientRect().top + 0.5
+        );
+      });
+      const cuts = blocks.some(
+        (block) =>
+          block.scrollHeight > block.clientHeight + 1 || block.scrollWidth > block.clientWidth + 1,
+      );
+      const day = button.getAttribute("aria-label") ?? "";
+      return [...(covers ? [`covers: ${day}`] : []), ...(cuts ? [`cuts: ${day}`] : [])];
+    }),
+  );
+
+/**
+ * @given A split day at another Branch, in a week with no night.
+ * @when My schedule opens at phone and computer widths, on either clock and in both languages.
+ * @then No block covers another or cuts its text, and the Branch is still named.
+ */
+test("keeps the blocks of a split day apart and whole", async ({ page }) => {
+  test.setTimeout(150_000);
+  for (const locale of ["en", "ar"] as const)
+    for (const clock of ["24h", "12h"])
+      for (const width of [320, 390, 768, 900, 1024]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.unrouteAll();
+        await signedIn(page, locale, "/company/me/schedule", { away: true, clock });
+        await page.locator('[role="group"] button').first().waitFor();
+        const at = `${locale} ${clock} ${width}`;
+        expect(await crowded(page), at).toEqual([]);
+        expect(await cut(page), at).toEqual([]);
+        // In a block or in the list below, the other Branch is named.
+        await expect(page.getByRole("main")).toContainText(
+          locale === "en" ? "Alexandria" : "الإسكندرية",
+        );
+      }
 });

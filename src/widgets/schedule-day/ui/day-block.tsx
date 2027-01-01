@@ -56,7 +56,7 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
       className={cn(
         "flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-md)] text-start leading-snug",
         column
-          ? "justify-start gap-0.5 px-2.5 py-2 text-xs max-md:items-center max-md:px-0.5 max-md:text-center max-md:text-[11px]"
+          ? "justify-start gap-0.5 px-2.5 py-2 text-xs max-md:items-center max-md:px-0.5 max-md:text-center max-md:text-[11px] max-[22.5rem]:px-0"
           : "min-h-[46px] justify-center px-2 py-1 text-xs",
         toneClassName[tone],
         column && (tone === "off" || tone === "outside") && hatch,
@@ -71,7 +71,9 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
           data-period
           className={cn(
             "font-semibold tabular-nums",
-            column ? "flex shrink-0 flex-col text-sm leading-tight max-md:text-xs" : "text-[13px]",
+            column
+              ? "flex shrink-0 flex-col text-sm leading-tight max-md:text-xs max-[22.5rem]:text-[11px]"
+              : "text-[13px]",
             // Periods sharing a block are ruled apart.
             column && index > 0 && "self-stretch border-t border-[currentColor] pt-0.5",
           )}
@@ -91,7 +93,9 @@ export function DayBlock({ description, variant, strong, bare, className }: DayB
       {bare ? null : column ? (
         <>
           {working ? (
-            <span className="min-w-0 break-words text-[var(--color-text-muted)]">{blockPlace}</span>
+            <span className="min-w-0 max-w-full [overflow-wrap:anywhere] text-[var(--color-text-muted)]">
+              {blockPlace}
+            </span>
           ) : (
             <span className="min-w-0 break-words font-medium max-md:font-normal">
               <span className={cn(tone === "off" ? "" : "max-md:hidden")}>{label}</span>
