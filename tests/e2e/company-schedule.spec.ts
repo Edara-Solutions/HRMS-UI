@@ -154,9 +154,12 @@ async function signedIn(
       return json(route, { from, to, items, meta, counts: { noSchedule: 1, endsSoon: 2 } });
     }
     if (call.endsWith("/day-changes/preview")) {
-      const normal = { kind: "onsite", periods: [{ start: "09:00", end: "17:00" }] };
-      // The answer is for what was asked.
-      const { date: _date, ...asked } = route.request().postDataJSON();
+      // The answer is for the day and the change that were asked about.
+      const { date, ...asked } = route.request().postDataJSON();
+      const person = Number(/e482762(\d)/.exec(call)?.[1] ?? 0);
+      const [day] = days(date, date, person);
+      const periods = day?.periods.map(({ start, end }) => ({ start, end })) ?? [];
+      const normal = periods.length ? { kind: day?.place ?? "onsite", periods } : { kind: "off" };
       return json(route, {
         before: { source: "SHIFT", day: normal },
         after: { source: "DAY_CHANGE", day: asked },
@@ -649,7 +652,9 @@ test("keeps the day form and Save inside the window", async ({ page }) => {
     if (await add.count()) await add.click();
     const box = await form.boundingBox();
     const at = `${width}x${height}`;
-    expect(box?.y, at).toBeGreaterThanOrEqual(0);
+    // Under the header, which hides what goes above the page.
+    const area = await page.locator("main").boundingBox();
+    expect(box?.y, at).toBeGreaterThanOrEqual(area?.y ?? height);
     expect((box?.y ?? height) + (box?.height ?? height), at).toBeLessThanOrEqual(height);
     expect((box?.x ?? width) + (box?.width ?? width), at).toBeLessThanOrEqual(width);
     await expect(form.getByRole("button", { name: "Save" }), at).toBeInViewport({ ratio: 1 });
@@ -666,8 +671,8 @@ test("opens the day form as a sheet on a phone", async ({ page }) => {
   await signedIn(page, "en", week, { permissions: hr });
   await page.locator("[data-day]").filter({ visible: true }).first().click();
   const form = page.getByRole("complementary", { name: /Omar Nabil/ });
-  await form.getByRole("radio", { name: "Day off" }).check();
-  await expect(form).toContainText("→ Day off");
+  await form.getByRole("radio", { name: "Off" }).check();
+  await expect(form).toContainText("→ Off");
   await expect
     .poll(async () => {
       const box = await form.boundingBox();
@@ -693,6 +698,7 @@ test("keeps the filters and the counts on one row", async ({ page }) => {
         items
           .filter((item) => !item.closest("table"))
           .map((item) => item.getBoundingClientRect())
+          .filter((box) => box.height > 0)
           .map((box) => Math.round((box.top + box.bottom) / 2 / 20)),
       );
     expect(Math.max(...rows) - Math.min(...rows), `${locale} ${rows}`).toBeLessThanOrEqual(1);

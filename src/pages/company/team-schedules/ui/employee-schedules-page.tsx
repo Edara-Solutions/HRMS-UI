@@ -268,7 +268,7 @@ export function EmployeeSchedulesPage({ search, onSearch }: PageProps) {
         {access.policy && <CompanyAccessNotice {...access.policy} />}
         <ScheduleFilters search={search} onChange={change}>
           {data && (
-            <ul className="ms-auto flex flex-wrap justify-end gap-x-4 gap-y-1 text-sm text-[var(--color-text-muted)]">
+            <ul className="ms-auto flex flex-wrap justify-end gap-x-4 gap-y-1 text-[13px] text-[var(--color-text-muted)]">
               {counted.map(([only, key, text]) => (
                 <li key={only}>
                   {assigns && data.counts[key] > 0 ? (

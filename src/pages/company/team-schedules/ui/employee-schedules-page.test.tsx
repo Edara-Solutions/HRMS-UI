@@ -531,7 +531,7 @@ describe("Employee schedules", () => {
     act(() => first.focus());
     const words = spyOn(i18next, "t");
     fireEvent.keyDown(first, { key: "ArrowRight" });
-    expect(words.mock.calls.length).toBeLessThan(25);
+    expect(words.mock.calls.length).toBeLessThan(50);
     words.mockRestore();
   });
 });

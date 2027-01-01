@@ -49,7 +49,7 @@ export const namedPersonQuery = (
   today: string,
 ) =>
   queryOptions({
-    queryKey: companyQueryKey(userPublicId, operations.peopleSchedules, "named", publicId, q),
+    queryKey: companyQueryKey(userPublicId, operations.peopleSchedules, "named", publicId, q ?? ""),
     queryFn: async () => {
       const found = await readEveryone({ q }, today);
       return found.find((person) => person.publicId === publicId) ?? null;

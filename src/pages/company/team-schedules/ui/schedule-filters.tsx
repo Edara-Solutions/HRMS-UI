@@ -35,7 +35,7 @@ export function ScheduleFilters({ search, onChange, children }: ScheduleFiltersP
   const typed = useTypedSearch(search.q ?? "", (q) => onChange({ q: q || undefined }));
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="relative w-full sm:w-52">
+      <div className="relative w-full sm:max-w-52 sm:min-w-36 sm:flex-1">
         <Search
           aria-hidden="true"
           size={14}

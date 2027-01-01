@@ -45,7 +45,7 @@ function Filter({ id, label, value, entries, onChange, all }: FilterProps) {
   ];
   const sought = query.trim().toLocaleLowerCase(locale);
   return (
-    <div className={all ? "w-full sm:w-44" : "w-full space-y-1.5 sm:max-w-44 sm:min-w-0 sm:flex-1"}>
+    <div className={all ? "w-full sm:w-40" : "w-full space-y-1.5 sm:max-w-44 sm:min-w-0 sm:flex-1"}>
       <Label htmlFor={id} className={all ? "sr-only" : undefined}>
         {label}
       </Label>
