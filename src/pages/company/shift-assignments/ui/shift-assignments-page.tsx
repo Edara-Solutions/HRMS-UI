@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useEffect, useEffectEvent } from "react";
 import { useTranslation } from "react-i18next";
 
 import { companyShiftsQuery, useCompanyToday } from "@/features/company-shifts";
@@ -64,6 +65,20 @@ export function ShiftAssignmentsPage({ search }: { search: ShiftAssignmentsSearc
       replace,
     });
   }
+
+  const named = list.data?.items.find((item) => item.publicId === search.history);
+  const openNamed = useEffectEvent((person: NonNullable<typeof named>) => {
+    assignment.open(person);
+    assignment.showHistory(true);
+    void navigate({
+      to: "/company/shift-assignments",
+      search: { ...search, history: undefined },
+      replace: true,
+    });
+  });
+  useEffect(() => {
+    if (named) openNamed(named);
+  }, [named]);
 
   const emptied = list.data && !list.isPlaceholderData && list.data.items.length === 0;
   const lastPage = list.data?.meta.totalPages ?? 0;

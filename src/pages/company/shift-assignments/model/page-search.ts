@@ -25,6 +25,8 @@ export const shiftAssignmentsSearchSchema = z.object({
   only: z.enum(quickFilters).optional().catch(undefined),
   page: z.coerce.number().int().min(2).optional().catch(undefined),
   view: z.literal("board").optional().catch(undefined),
+  /** Someone whose history is opened on arrival, to correct it. */
+  history: publicId,
   /** Four weeks when left out. */
   weeks: z.coerce.number().pipe(z.literal(2)).optional().catch(undefined),
   /** A day in the first week of the board; today's when left out. */

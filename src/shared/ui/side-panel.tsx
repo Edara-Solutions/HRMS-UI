@@ -1,11 +1,30 @@
 import { X } from "lucide-react";
-import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
 
-import { useMedia } from "@/shared/lib/use-media";
+import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 
 /** Below this width the panel covers the page. */
 export const COVERS_PAGE = "(max-width: 1023px)";
+
+/** Whether the screen matches the query. */
+export function useMedia(query: string) {
+  return useSyncExternalStore(
+    (changed) => {
+      const media = window.matchMedia?.(query);
+      media?.addEventListener("change", changed);
+      return () => media?.removeEventListener("change", changed);
+    },
+    () => window.matchMedia?.(query).matches ?? false,
+  );
+}
 
 export const useCoversPage = () => useMedia(COVERS_PAGE);
 
@@ -26,6 +45,8 @@ function keepTabInside(event: KeyboardEvent<HTMLElement>) {
 
 interface SidePanelProps {
   closeLabel: string;
+  /** On a computer, float there within the nearest positioned box, over the page. */
+  at?: { top: number; start: number };
   title: string;
   saving: boolean;
   onClose: () => void;
@@ -33,7 +54,7 @@ interface SidePanelProps {
 }
 
 /** The panel beside the list on a desktop, and the whole screen on a phone. */
-export function SidePanel({ title, saving, closeLabel, onClose, children }: SidePanelProps) {
+export function SidePanel({ title, saving, closeLabel, at, onClose, children }: SidePanelProps) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
@@ -53,13 +74,24 @@ export function SidePanel({ title, saving, closeLabel, onClose, children }: Side
     else keepTabInside(event);
   }
 
+  const placed: (CSSProperties & Record<`--${string}`, string>) | undefined = at && {
+    "--panel-top": `${at.top}px`,
+    "--panel-start": `${at.start}px`,
+  };
+
   return (
     <aside
       ref={ref}
       tabIndex={-1}
       aria-label={title}
       onKeyDown={keys}
-      className="space-y-4 bg-[var(--color-surface)] p-4 outline-none transition-[opacity,translate] duration-[var(--motion-base)] ease-[var(--motion-easing)] max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-y-auto max-lg:overscroll-contain motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:rounded-[var(--radius-lg)] lg:border lg:border-[var(--color-border)]"
+      style={placed}
+      className={cn(
+        "space-y-4 bg-[var(--color-surface)] p-4 outline-none transition-[opacity,translate] duration-[var(--motion-base)] ease-[var(--motion-easing)] max-lg:fixed max-lg:inset-0 max-lg:z-40 max-lg:overflow-y-auto max-lg:overscroll-contain motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0 lg:rounded-[var(--radius-lg)] lg:border lg:border-[var(--color-border)]",
+        at
+          ? "lg:absolute lg:top-[var(--panel-top)] lg:start-[var(--panel-start)] lg:z-30 lg:w-[22rem] lg:shadow-xl"
+          : "lg:sticky lg:top-4 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto",
+      )}
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="min-w-0 break-words text-base font-semibold">{title}</h2>

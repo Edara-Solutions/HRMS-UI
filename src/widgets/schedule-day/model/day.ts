@@ -161,3 +161,6 @@ export function weekShown({ from, day }: { from?: string; day?: string }, today:
   const picked = day && dates.includes(day) ? day : dates.includes(today) ? today : first;
   return { from: first, dates, picked };
 }
+
+/** Finds the button of one person's day again, to return focus to it. */
+export const dayKey = (publicId: string, date: string) => `${publicId}|${date}`;

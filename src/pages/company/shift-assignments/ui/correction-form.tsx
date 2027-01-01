@@ -8,7 +8,7 @@ import { addDays } from "@/shared/lib/date-edge";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
-import { DayEffect, DayFields, PreviewFailed } from "@/widgets/day-change";
+import { DayEffect, DayFields, PreviewFailed } from "@/widgets/schedule-day";
 
 import {
   correctionPreviewQuery,
@@ -246,6 +246,7 @@ export function CorrectionForm(props: CorrectionFormProps) {
         )}
         {task.kind === "day" && (
           <DayFields
+            legend={t("correct.dayKind")}
             dayKind={task.dayKind}
             periods={task.periods}
             what={words.date(task.record.date, true)}

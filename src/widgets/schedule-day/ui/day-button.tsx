@@ -2,11 +2,8 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import type { ScheduleDay, SchedulePerson } from "../model/day";
+import { dayKey, type ScheduleDay, type SchedulePerson } from "../model/day";
 import { useDayWords } from "./use-day-words";
-
-/** Finds the button of one person's day again, to return focus to it. */
-export const dayKey = (publicId: string, date: string) => `${publicId}|${date}`;
 
 interface DayButtonProps extends ComponentProps<"button"> {
   person: SchedulePerson;

@@ -1,4 +1,4 @@
-import { useMedia } from "@/shared/lib/use-media";
+import { useMedia } from "@/shared/ui/side-panel";
 
 export { COVERS_PAGE, useCoversPage } from "@/shared/ui/side-panel";
 

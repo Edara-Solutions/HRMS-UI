@@ -8,7 +8,7 @@ import { useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { usePreferencesStore } from "@/shared/config";
 import { entryName } from "@/shared/i18n";
 import { Button } from "@/shared/ui/button";
-import { PreviewFailed } from "@/widgets/day-change";
+import { PreviewFailed } from "@/widgets/schedule-day";
 
 import { bulkPreviewQuery } from "../api/assign-shift";
 import {

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { useShiftWords } from "@/features/company-shifts";
-import { type Told, WhoIsTold } from "@/widgets/day-change";
+import { type Told, WhoIsTold } from "@/widgets/schedule-day";
 
 import type { SchedulePeriod } from "../model/assignment";
 import { changedDays } from "../model/history";

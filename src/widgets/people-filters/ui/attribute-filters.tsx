@@ -79,12 +79,15 @@ export function AttributeFilters({ search, onChange, byShift }: AttributeFilters
     access.availability("GET /api/v1/company/departments").state === "enabled";
   const readsShifts =
     byShift && access.availability("GET /api/v1/company/shifts").state === "enabled";
-  const branches = useQuery({ ...companyBranchesQuery(identity), enabled: readsBranches });
-  const departments = useQuery({
+  const { data: branches } = useQuery({
+    ...companyBranchesQuery(identity),
+    enabled: readsBranches,
+  });
+  const { data: departments } = useQuery({
     ...companyDepartmentsQuery(identity),
     enabled: readsDepartments,
   });
-  const shifts = useQuery({ ...companyShiftsQuery(identity), enabled: readsShifts });
+  const { data: shifts } = useQuery({ ...companyShiftsQuery(identity), enabled: readsShifts });
 
   const [shown, setShown] = useState(false);
   const active = [search.branch, search.department, search.shift].filter(Boolean).length;
@@ -108,7 +111,7 @@ export function AttributeFilters({ search, onChange, byShift }: AttributeFilters
             id="assignments-branch"
             label={t("branch")}
             value={search.branch}
-            entries={branches.data?.items ?? []}
+            entries={branches?.items ?? []}
             onChange={(branch) => onChange({ branch })}
           />
         )}
@@ -117,7 +120,7 @@ export function AttributeFilters({ search, onChange, byShift }: AttributeFilters
             id="assignments-department"
             label={t("department")}
             value={search.department}
-            entries={departments.data?.items ?? []}
+            entries={departments?.items ?? []}
             onChange={(department) => onChange({ department })}
           />
         )}
@@ -126,7 +129,7 @@ export function AttributeFilters({ search, onChange, byShift }: AttributeFilters
             id="assignments-shift"
             label={t("shift")}
             value={search.shift}
-            entries={shifts.data?.items ?? []}
+            entries={shifts?.items ?? []}
             onChange={(shift) => onChange({ shift })}
           />
         )}

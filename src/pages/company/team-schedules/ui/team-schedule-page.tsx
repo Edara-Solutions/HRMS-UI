@@ -23,7 +23,7 @@ import {
   WeekTable,
 } from "@/widgets/schedule-day";
 
-import type { TeamScheduleSearch } from "../model/search";
+import type { TeamScheduleSearch } from "../model/team-search";
 
 interface TeamSchedulePageProps {
   search: TeamScheduleSearch;

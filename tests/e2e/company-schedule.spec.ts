@@ -69,6 +69,7 @@ interface Options {
   clock?: string;
   late?: boolean | "split";
   away?: boolean;
+  permissions?: string[];
 }
 
 /** Every request the page makes is answered here; any other one fails the test. */
@@ -83,9 +84,10 @@ async function signedIn(
     clock = "24h",
     late = false,
     away = false,
+    permissions = [],
   }: Options = {},
 ) {
-  const session = companySessionFixture({ permissions: [] });
+  const session = companySessionFixture({ permissions });
   await page.clock.setFixedTime(new Date("2027-04-27T11:20:00Z"));
   await page.addInitScript(
     ([company, chosen]) => {
@@ -135,6 +137,30 @@ async function signedIn(
       }));
       const meta = { mode: "page", page: 1, pageSize: 10, totalItems: 3, totalPages: 1 };
       return json(route, { from, to, items, meta });
+    }
+    if (call === "GET /company/branches") return json(route, { items: [] });
+    if (call === "GET /company/departments") return json(route, { items: [] });
+    if (call === "GET /company/shifts") return json(route, { items: [] });
+    if (call === "GET /company/employee-schedules") {
+      const items = ["Omar Nabil", "Mona Adel", "Youssef Kamal"].map((name, index) => ({
+        ...schedulePerson,
+        publicId: `e482762${index}-311b-4fe2-a73d-387967af596f`,
+        name,
+        days: days(from, to, index),
+        noSchedule: false,
+        endsSoon: false,
+      }));
+      const meta = { mode: "page", page: 1, pageSize: 10, totalItems: 3, totalPages: 1 };
+      return json(route, { from, to, items, meta, counts: { noSchedule: 1, endsSoon: 2 } });
+    }
+    if (call.endsWith("/day-changes/preview")) {
+      const normal = { kind: "onsite", periods: [{ start: "09:00", end: "17:00" }] };
+      return json(route, {
+        before: { source: "SHIFT", day: normal },
+        after: { source: "DAY_CHANGE", day: { kind: "off" } },
+        replacedPublicId: null,
+        notified: { employee: true, manager: false },
+      });
     }
     throw new Error(`Unexpected request ${call}`);
   });
@@ -564,5 +590,35 @@ test("keeps the place on an ordinary day beside a night", async ({ page }) => {
     await expect(block.or(large).filter({ visible: true }).first(), at).toBeVisible();
     expect(await cut(page), at).toEqual([]);
     expect(await crowded(page), at).toEqual([]);
+  }
+});
+
+const hr = [
+  "employee-schedules:read",
+  "company-shifts:assign",
+  "company-branches:read",
+  "company-departments:read",
+];
+
+/**
+ * @given HR on a computer and on a phone, in both languages.
+ * @when They open Employee schedules and press one person's day.
+ * @then The form opens beside the week or over the page, says who is told, and nothing is wider.
+ */
+test("HR changes one day from the week", async ({ page }) => {
+  for (const [locale, width, off, name] of [
+    ["en", 1366, "Off", /^Mona Adel, Tuesday 27 April/],
+    ["ar", 320, null, /^Mona Adel/],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.unrouteAll();
+    await signedIn(page, locale, "/company/employee-schedules", { permissions: hr, theme: "dark" });
+    await page.getByRole("button", { name }).filter({ visible: true }).first().click();
+    const form = page.getByRole("complementary", { name: /Mona Adel/ });
+    await expect(form.getByRole("radio")).toHaveCount(3);
+    await form.getByRole("radio").nth(2).check();
+    if (off) await expect(form).toContainText("Mona Adel will be notified in the portal.");
+    expect(await sideways(page)).toBeLessThanOrEqual(0);
+    await page.keyboard.press("Escape");
   }
 });

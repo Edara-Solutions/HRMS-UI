@@ -4,9 +4,9 @@ import { useTranslation } from "react-i18next";
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 
-import { bands, type ScheduleDay, type SchedulePerson } from "../model/day";
+import { bands, dayKey, type ScheduleDay, type SchedulePerson } from "../model/day";
 import { DayBlock } from "./day-block";
-import { DayButton, dayKey } from "./day-button";
+import { DayButton } from "./day-button";
 import { PersonName } from "./person-name";
 import { useDayWords } from "./use-day-words";
 

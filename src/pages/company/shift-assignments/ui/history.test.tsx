@@ -12,6 +12,7 @@ import { accessPolicyBody } from "../../../../test/company-organization-fixtures
 import { problemBody } from "../../../../test/operation-fakes";
 import {
   period,
+  scheduledIds,
   scheduledPerson,
   shiftIds,
   unscheduledPerson,
@@ -275,6 +276,20 @@ describe("Reading someone's history", () => {
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add a forgotten Shift" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel this plan" })).toBeInTheDocument();
+  });
+
+  /**
+   * @given A link that names someone whose record is to be corrected.
+   * @when The page opens on it.
+   * @then Their history is open, and the address no longer names them.
+   */
+  it("opens the history of the person a link names", async () => {
+    const { router } = page(hr, `?history=${scheduledIds.omar}`);
+
+    await screen.findByRole("list", { name: "History" });
+
+    expect(sidePanel().getAttribute("aria-label")).toContain("Omar Nabil");
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
 
   /**

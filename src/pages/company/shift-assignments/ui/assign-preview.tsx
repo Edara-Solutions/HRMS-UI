@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import { usePreferencesStore } from "@/shared/config";
 import { entryName, type EntryNames } from "@/shared/i18n";
-import { PreviewFailed } from "@/widgets/day-change";
+import { PreviewFailed } from "@/widgets/schedule-day";
 
 import {
   type AssignmentBody,

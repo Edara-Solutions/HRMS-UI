@@ -202,17 +202,11 @@ export function inspectOperationConsumers() {
 }
 
 const noAssignmentPage = "Assigning an employee's Shift has no page yet.";
-const noDayChangePage = "Changing one day of an employee has no page yet.";
-const noEmployeeSchedulePage = "The schedule of every employee has no page yet.";
 
 /** Operations this app never sends, each with the reason no product screen needs it. */
 const headlessOperations = new Map([
   ["GET /api/v1/company/shift-assignments/ending", noAssignmentPage],
   ["GET /api/v1/company/shift-assignments/unassigned", noAssignmentPage],
-  ["POST /api/v1/company/users/{publicId}/day-changes", noDayChangePage],
-  ["POST /api/v1/company/users/{publicId}/day-changes/preview", noDayChangePage],
-  ["POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel", noDayChangePage],
-  ["GET /api/v1/company/employee-schedules", noEmployeeSchedulePage],
   ["GET /health", "Operational health probe; no product UI"],
   [
     "GET /api/v1/platform/email-types/{key}/variants",

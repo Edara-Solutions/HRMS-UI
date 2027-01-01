@@ -231,6 +231,13 @@ const companyWorkRoutes: RouteDeclaration[] = [
     label: { en: "Shift assignments", ar: "توزيع الورديات" },
   },
   {
+    path: "/company/employee-schedules",
+    audience: "company",
+    category: "work",
+    operation: "GET /api/v1/company/employee-schedules",
+    label: { en: "Employee schedules", ar: "جداول الموظفين" },
+  },
+  {
     path: "/company/roles",
     audience: "company",
     category: "work",

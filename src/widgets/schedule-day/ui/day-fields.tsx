@@ -1,5 +1,3 @@
-import { useTranslation } from "react-i18next";
-
 import { DAY_HOURS, PeriodFields, useShiftWords } from "@/features/company-shifts";
 
 export interface DayValues {
@@ -10,18 +8,19 @@ export interface DayValues {
 interface DayFieldsProps extends DayValues {
   /** Names the time boxes, e.g. the date. */
   what: string;
+  /** Asks what kind of day it is. */
+  legend: string;
   onChange: (values: DayValues) => void;
 }
 
 const dayKinds = ["onsite", "remote", "off"] as const;
 
-export function DayFields({ dayKind, periods, what, onChange }: DayFieldsProps) {
-  const { t } = useTranslation("shift-assignments");
+export function DayFields({ dayKind, periods, what, legend, onChange }: DayFieldsProps) {
   const words = useShiftWords();
   return (
     <>
       <fieldset className="flex flex-wrap gap-x-4 gap-y-1">
-        <legend className="mb-1.5 font-semibold">{t("correct.dayKind")}</legend>
+        <legend className="mb-1.5 font-semibold">{legend}</legend>
         {dayKinds.map((kind) => (
           <label key={kind} className="flex cursor-pointer items-center gap-1.5">
             <input

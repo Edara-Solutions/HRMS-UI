@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ClashExplanation, Problem } from "@/features/company-shifts";
 import { OperationRefusal, useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { Button } from "@/shared/ui/button";
-import { PreviewFailed } from "@/widgets/day-change";
+import { PreviewFailed } from "@/widgets/schedule-day";
 
 import { cancellationPreviewQuery } from "../api/history";
 import { isUnconfirmed, type ScheduledPerson } from "../model/assignment";
