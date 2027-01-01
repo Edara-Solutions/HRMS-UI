@@ -76,13 +76,14 @@ beforeEach(async () => {
 const measures = ["clientHeight", "scrollWidth", "getBoundingClientRect"] as const;
 
 /** A calendar that is laid out, its words too wide for their blocks or its two blocks touching. */
-function laidOut({ narrow = false, touching = false }) {
+function laidOut({ narrow = false, touching = false, overTimes = false }) {
   const own = HTMLElement.prototype;
   Object.defineProperty(own, "clientHeight", { configurable: true, get: () => 288 });
   Object.defineProperty(own, "scrollWidth", {
     configurable: true,
     get(this: HTMLElement) {
-      return narrow && this.hasAttribute("data-words") ? 1 : 0;
+      const over = narrow ? "data-words" : overTimes ? "data-time" : null;
+      return over && this.hasAttribute(over) ? 1 : 0;
     },
   });
   Object.defineProperty(own, "getBoundingClientRect", {
@@ -451,5 +452,24 @@ describe("My schedule", () => {
     expect(await blocks()).toBe(1);
     const periods = dayButton(/30 April/).querySelectorAll("[data-period]");
     expect(periods[1]?.getAttribute("class")).toContain("border-t");
+  });
+
+  /**
+   * @given A browser with a smallest font size, so that no time is ever computed below 14 pixels.
+   * @when My schedule opens with a time too wide for its column.
+   * @then The steps down end at the smallest size and the page stays.
+   */
+  it("stops making times smaller when the browser draws them no smaller", async () => {
+    laidOut({ overTimes: true });
+    const computed = globalThis.getComputedStyle.bind(globalThis);
+    vi.spyOn(globalThis, "getComputedStyle").mockImplementation((element, pseudo) => {
+      const style = computed(element, pseudo);
+      if (element.hasAttribute("data-time"))
+        Object.defineProperty(style, "fontSize", { configurable: true, value: "14px" });
+      return style;
+    });
+    show();
+    const week = await screen.findByRole("group", { name: "The week" });
+    await waitFor(() => expect(week.parentElement?.style.getPropertyValue("--time")).toBe("9px"));
   });
 });

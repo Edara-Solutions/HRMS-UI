@@ -102,7 +102,9 @@ export function useMeasuredRoom(
   useLayoutEffect(() => {
     const times = [...(calendar.current?.querySelectorAll("[data-time]") ?? [])];
     const wide = times.find(tooWide);
-    const size = wide ? Number.parseFloat(getComputedStyle(wide).fontSize) : 0;
+    // Stepped down from the size last set, so that the steps end even where the browser draws the
+    // text no smaller than a smallest font size of its own.
+    const size = wide ? (time ?? Number.parseFloat(getComputedStyle(wide).fontSize)) : 0;
     if (size > SMALLEST) {
       setMeasured({ key, time: Math.max(SMALLEST, size - 0.5), marks: {} });
       return;

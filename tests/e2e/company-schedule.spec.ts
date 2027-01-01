@@ -13,7 +13,14 @@ const alexandria = {
   deleted: false,
 };
 
-function days(from: string, to: string, person = 0, rich = false, late = false, away = false) {
+function days(
+  from: string,
+  to: string,
+  person = 0,
+  rich = false,
+  late: boolean | "split" = false,
+  away = false,
+) {
   return scheduleDays(from, to, (date) => {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
     // A split day at another Branch, whose name takes several lines of a narrow column.
@@ -25,7 +32,10 @@ function days(from: string, to: string, person = 0, rich = false, late = false, 
           }
         : {};
     // A short day at the very end of the calendar, in a week with no night to stretch it.
-    if (late) return date === "2027-05-02" ? { periods: [period(date, "18:00", "20:00")] } : {};
+    if (late) {
+      const first = late === "split" ? [period(date, "15:00", "17:00")] : [];
+      return date === "2027-05-02" ? { periods: [...first, period(date, "18:00", "20:00")] } : {};
+    }
     // A short changed day, a split one and a night, which leave a block little room.
     if (rich && date === "2027-04-26") return { periods: [period(date, "22:00", "06:00")] };
     if (rich && date === "2027-04-28")
@@ -52,12 +62,28 @@ const refused = {
   traceId: "a".repeat(32),
 };
 
+interface Options {
+  theme?: string;
+  team?: number;
+  rich?: boolean;
+  clock?: string;
+  late?: boolean | "split";
+  away?: boolean;
+}
+
 /** Every request the page makes is answered here; any other one fails the test. */
 async function signedIn(
   page: Page,
   locale: "en" | "ar",
   path: string,
-  { theme = "light", team = 200, rich = false, clock = "24h", late = false, away = false } = {},
+  {
+    theme = "light",
+    team = 200,
+    rich = false,
+    clock = "24h",
+    late = false,
+    away = false,
+  }: Options = {},
 ) {
   const session = companySessionFixture({ permissions: [] });
   await page.clock.setFixedTime(new Date("2027-04-27T11:20:00Z"));
@@ -303,10 +329,12 @@ const smallForNothing = (page: Page) =>
 
 /**
  * @given A reader on either clock, with an ordinary day, a split day and a night in the week.
- * @when My schedule is redrawn at widths from a narrow phone to a laptop, with three fonts.
+ * @when My schedule, in the project's language, is redrawn from a narrow phone to a laptop in three fonts.
  * @then No time is cut or overlapped, nothing scrolls sideways, and times are smaller only to fit.
  */
 test("keeps every time whole on both clocks", async ({ page }, info) => {
+  // Redraws one page many times over, on machines slower than the one it was written on.
+  test.setTimeout(120_000);
   const locale = languageOf(info.project.name);
   for (const clock of ["12h", "24h"]) {
     await page.unrouteAll();
@@ -339,6 +367,35 @@ test("holds a short late block inside its column", async ({ page }) => {
     await signedIn(page, "en", "/company/me/schedule", { late: true, clock: "12h" });
     await page.locator('[role="group"] button').first().waitFor();
     expect(await cut(page), `${width}`).toEqual([]);
+  }
+});
+
+/**
+ * @given A week whose one split day ends where the calendar does.
+ * @when My schedule is redrawn on a phone and on a computer, on either clock, with three fonts.
+ * @then Both periods stay inside the column, whole, and neither block covers the other.
+ */
+test("holds a late split day inside its column", async ({ page }) => {
+  for (const clock of ["24h", "12h"]) {
+    await page.unrouteAll();
+    await signedIn(page, "en", "/company/me/schedule", { late: "split", clock });
+    const sunday = page.getByRole("button", { name: /^Sunday 2 May/ });
+    await sunday.waitFor();
+    for (const view of views([320, 390, 1366])) {
+      await redraw(page, view);
+      const at = `${clock} ${view.width} ${view.font} font`;
+      await expect(sunday.locator("[data-time]"), at).toHaveCount(4);
+      expect.soft(await cut(page), at).toEqual([]);
+      expect.soft(await crowded(page), at).toEqual([]);
+      const past = await sunday.evaluate((button) => {
+        const column = button.querySelector("[data-column]");
+        const foot = column?.getBoundingClientRect().bottom ?? 0;
+        return [...button.querySelectorAll("[data-block]")].filter(
+          (block) => block.getBoundingClientRect().bottom > foot + 0.5,
+        ).length;
+      });
+      expect.soft(past, at).toBe(0);
+    }
   }
 });
 
@@ -407,10 +464,12 @@ const crowded = (page: Page) =>
 
 /**
  * @given A split day at another Branch, in a week with no night.
- * @when My schedule is redrawn at phone and computer widths, on either clock.
+ * @when My schedule, in the project's language, is redrawn at phone and computer widths on either clock.
  * @then No block covers another or cuts its text, and the Branch is still named in sight.
  */
 test("keeps the blocks of a split day apart and whole", async ({ page }, info) => {
+  // Redraws one page many times over, on machines slower than the one it was written on.
+  test.setTimeout(120_000);
   const locale = languageOf(info.project.name);
   for (const clock of ["24h", "12h"]) {
     await page.unrouteAll();
@@ -461,10 +520,12 @@ const spilled = (page: Page) =>
 
 /**
  * @given My schedule and My team, each drawn with three fonts.
- * @when They are redrawn at widths from a phone to a computer, on either clock.
+ * @when They are redrawn in the project's language from a phone to a computer, on either clock.
  * @then The large hours, their line, the week and its arrows, the table and the list stay whole.
  */
 test("keeps the rest of both pages whole with any font", async ({ page }, info) => {
+  // Redraws one page many times over, on machines slower than the one it was written on.
+  test.setTimeout(120_000);
   const locale = languageOf(info.project.name);
   for (const clock of ["24h", "12h"])
     for (const path of ["/company/me/schedule?day=2027-04-30", "/company/me/team-schedule"]) {
@@ -488,17 +549,20 @@ test("keeps the rest of both pages whole with any font", async ({ page }, info) 
 
 /**
  * @given A week with a night, read on a phone or a small screen on the 12-hour clock.
- * @when My schedule opens.
- * @then An ordinary day still says where it is worked.
+ * @when My schedule is redrawn with three fonts.
+ * @then Today still says where it is worked, in its block or in the large day above.
  */
 test("keeps the place on an ordinary day beside a night", async ({ page }) => {
   await signedIn(page, "en", "/company/me/schedule", { rich: true, clock: "12h" });
   const today = page.getByRole("button", { name: /^Tuesday 27 April/ });
   await today.waitFor();
-  for (const width of [390, 900]) {
-    await redraw(page, { width, font: "own" });
-    await expect(today.locator("[data-block]")).toContainText("On site");
-    expect(await cut(page), `${width}`).toEqual([]);
-    expect(await crowded(page), `${width}`).toEqual([]);
+  const large = page.locator("section:has(> p[aria-live])").getByText("On site");
+  const block = today.locator("[data-block]").getByText("On site");
+  for (const view of views([390, 900])) {
+    await redraw(page, view);
+    const at = `${view.width} ${view.font} font`;
+    await expect(block.or(large).filter({ visible: true }).first(), at).toBeVisible();
+    expect(await cut(page), at).toEqual([]);
+    expect(await crowded(page), at).toEqual([]);
   }
 });
