@@ -839,6 +839,8 @@ const hide = (page: Page, index: number, under: "title" | "save") =>
  * @then It is wholly in sight.
  */
 test("keeps what has the focus in sight in a low window", async ({ page }, info) => {
+  // Opens the form once for each window.
+  test.setTimeout(120_000);
   const locale = languageOf(info.project.name);
   const tried = { title: 0, save: 0 };
   for (const [width, height] of [
@@ -1015,6 +1017,8 @@ async function tinted(page: Page) {
  * @then Only today's own column is tinted, from its head to the last row.
  */
 test("tints today's column alone under a band of days", async ({ page }, info) => {
+  // Loads and looks at each table in each theme.
+  test.setTimeout(120_000);
   const locale = languageOf(info.project.name);
   await page.setViewportSize({ width: 1366, height: 800 });
   for (const path of [week, "/company/me/team-schedule"])
