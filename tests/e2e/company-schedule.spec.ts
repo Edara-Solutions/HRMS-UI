@@ -518,6 +518,36 @@ test("keeps the blocks of a split day apart and whole", async ({ page }, info) =
   }
 });
 
+/** Words broken between two lines, in a column too narrow for them. */
+const broken = (page: Page) =>
+  page.evaluate(() => {
+    const found: string[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const held = node.parentElement;
+      if (!held?.closest("main, aside") || held.closest(".sr-only, .truncate")) continue;
+      for (const { 0: word, index } of (node.textContent ?? "").matchAll(/\p{L}+/gu)) {
+        const range = document.createRange();
+        range.setStart(node, index);
+        range.setEnd(node, index + word.length);
+        const lines = new Set([...range.getClientRects()].map((box) => Math.round(box.top)));
+        if (lines.size > 1) found.push(word);
+      }
+    }
+    return found;
+  });
+
+/** Names of days above their columns that are cut short, by however little. */
+const shortened = (page: Page) =>
+  page.locator('[role="group"] button .truncate').evaluateAll((names) =>
+    names.flatMap((name) => {
+      const text = document.createRange();
+      text.selectNodeContents(name);
+      const over = text.getBoundingClientRect().width - name.getBoundingClientRect().width;
+      return over > 0.5 ? [name.textContent] : [];
+    }),
+  );
+
 /**
  * What leaves the screen, holds more than it shows, or is written over its neighbour. Names cut
  * short on purpose are left out.
@@ -552,7 +582,8 @@ const spilled = (page: Page) =>
 /**
  * @given My schedule and My team, each drawn with three fonts.
  * @when They are redrawn in the project's language from a phone to a computer, on either clock.
- * @then The large hours, their line, the week and its arrows, the table and the list stay whole.
+ * @then The large hours, their line, the week, its arrows and day names, the table and the list stay
+ * whole.
  */
 test("keeps the rest of both pages whole with any font", async ({ page }, info) => {
   // Redraws one page many times over, on machines slower than the one it was written on.
@@ -568,12 +599,7 @@ test("keeps the rest of both pages whole with any font", async ({ page }, info) 
         const at = `${clock} ${view.width} ${view.font} font ${path}`;
         expect.soft(await spilled(page), at).toEqual([]);
         // The name of a day above its column is whole too.
-        const shortened = await page
-          .locator('[role="group"] button .truncate')
-          .evaluateAll((names) =>
-            names.filter((name) => name.scrollWidth > name.clientWidth).map((n) => n.textContent),
-          );
-        expect.soft(shortened, at).toEqual([]);
+        expect.soft(await shortened(page), at).toEqual([]);
       }
     }
 });
@@ -723,12 +749,25 @@ test("keeps HR's week and day form whole with any font", async ({ page }, info) 
   await day.waitFor();
   const whole = async (at: string) => {
     expect.soft(await spilled(page), at).toEqual([]);
-    const shortened = await page
-      .locator('[role="group"] button .truncate')
-      .evaluateAll((names) =>
-        names.filter((name) => name.scrollWidth > name.clientWidth).map((n) => n.textContent),
-      );
-    expect.soft(shortened, at).toEqual([]);
+    expect.soft(await shortened(page), at).toEqual([]);
+    expect.soft(await broken(page), at).toEqual([]);
+    // Nothing reaches into the margin of the page.
+    const past = await page.locator("main > div").evaluate((content) => {
+      const box = content.getBoundingClientRect();
+      const { paddingLeft, paddingRight } = getComputedStyle(content);
+      return [...content.querySelectorAll("button, input, table")]
+        .filter((element) => {
+          const at = element.getBoundingClientRect();
+          return (
+            at.width > 1 &&
+            !element.closest("aside") &&
+            (at.left < box.left + Number.parseFloat(paddingLeft) - 0.5 ||
+              at.right > box.right - Number.parseFloat(paddingRight) + 0.5)
+          );
+        })
+        .map((element) => element.textContent);
+    });
+    expect.soft(past, at).toEqual([]);
     expect.soft(await sideways(page), at).toBeLessThanOrEqual(0);
   };
   const widths = [320, 390, 768, 1024, 1366];

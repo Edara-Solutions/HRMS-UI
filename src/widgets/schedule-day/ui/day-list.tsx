@@ -41,7 +41,15 @@ export function DayList(props: DayListProps) {
             )}
           >
             <span className="max-w-full truncate text-[length:clamp(0.5625rem,28cqw,0.6875rem)] text-[var(--color-text-muted)]">
-              {date === today ? words.nearDate(date, today) : words.columnWeekday(date)}
+              {date === today ? (
+                <>
+                  {/* Where "Today" has no room in any font, the weekday stands in for it. */}
+                  <span className="@max-[2.25rem]:hidden">{words.nearDate(date, today)}</span>
+                  <span className="hidden @max-[2.25rem]:inline">{words.columnWeekday(date)}</span>
+                </>
+              ) : (
+                words.columnWeekday(date)
+              )}
             </span>
             <span className="text-lg tabular-nums">{words.dayNumber(date)}</span>
           </button>

@@ -46,7 +46,11 @@ export function ScheduleFilters({ search, onChange, children }: ScheduleFiltersP
         onChange={onChange}
         all={{ branch: t("all.branches"), department: t("all.departments") }}
       />
-      <div role="group" aria-label={t("shift-assignments:onlyGroup")} className="flex gap-2">
+      <div
+        role="group"
+        aria-label={t("shift-assignments:onlyGroup")}
+        className="flex flex-wrap gap-2"
+      >
         {quick.map(([only, words]) => (
           <Button
             key={only}
