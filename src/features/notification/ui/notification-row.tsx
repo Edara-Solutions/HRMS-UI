@@ -97,7 +97,7 @@ export function NotificationRow({
   const titleClipped = useClippedText(titleRef, copy.title);
   const bodyClipped = useClippedText(bodyRef, copy.body);
 
-  const route = entry.route?.(item.subject) ?? null;
+  const route = entry.route?.(item.subject, item.params) ?? null;
   const Icon = entry.icon;
   const presentation = stateClassName[state];
 
@@ -217,6 +217,11 @@ function MarkReadControl({ label, onMarkRead }: MarkReadControlProps) {
 function navigateTo(navigate: ReturnType<typeof useNavigate>, route: NotificationRoute) {
   if (route.to === "/platform/conversion-requests/$publicId") {
     void navigate({ to: route.to, params: { publicId: route.publicId } });
+    return;
+  }
+
+  if (route.to === "/company/me/schedule" || route.to === "/company/me/team-schedule") {
+    void navigate({ to: route.to, search: route.search });
     return;
   }
 

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 test("keeps no-work SELF recovery, explicit branding and scoped collapse usable", async ({
   page,
@@ -36,6 +37,7 @@ test("keeps no-work SELF recovery, explicit branding and scoped collapse usable"
   await page.route("**/api/v1/**", (route) => {
     const path = new URL(route.request().url()).pathname;
     if (path === "/api/v1/company/me") return route.fulfill({ json: company.user });
+    if (path === "/api/v1/company/me/team-schedule") return route.fulfill({ json: noTeam });
     if (path === "/api/v1/company/notifications/unread-count")
       return route.fulfill({ json: { unreadCount: 0 } });
     if (path === "/api/v1/company/notifications")

@@ -45,11 +45,6 @@
     "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
   },
   {
-    "key": "DELETE /api/v1/company/users/bulk",
-    "audience": "company",
-    "consumers": ["src/pages/company/people/api/people.ts"]
-  },
-  {
     "key": "DELETE /api/v1/company/users/{publicId}",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
@@ -68,6 +63,11 @@
     "key": "DELETE /api/v1/company/users/{userPublicId}/address",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/address.ts"]
+  },
+  {
+    "key": "DELETE /api/v1/company/users/bulk",
+    "audience": "company",
+    "consumers": ["src/pages/company/people/api/people.ts"]
   },
   {
     "key": "DELETE /api/v1/platform/companies/{publicId}",
@@ -216,6 +216,12 @@
     "consumers": ["src/pages/company/email-templates/api/email-templates.ts"]
   },
   {
+    "key": "GET /api/v1/company/employee-schedules",
+    "audience": "company",
+    "headless": true,
+    "reason": "The schedule of every employee has no page yet."
+  },
+  {
     "key": "GET /api/v1/company/holidays",
     "audience": "company",
     "consumers": ["src/pages/company/holidays/api/holidays.ts"]
@@ -266,9 +272,19 @@
     "consumers": ["src/shared/company-self/index.ts"]
   },
   {
+    "key": "GET /api/v1/company/me/schedule",
+    "audience": "company",
+    "consumers": ["src/widgets/schedule-day/api/schedule.ts"]
+  },
+  {
     "key": "GET /api/v1/company/me/sessions",
     "audience": "company",
     "consumers": ["src/shared/company-self/index.ts"]
+  },
+  {
+    "key": "GET /api/v1/company/me/team-schedule",
+    "audience": "company",
+    "consumers": ["src/widgets/schedule-day/api/schedule.ts"]
   },
   {
     "key": "GET /api/v1/company/notification-settings",
@@ -394,11 +410,6 @@
     ]
   },
   {
-    "key": "GET /api/v1/company/users/generate-code",
-    "audience": "company",
-    "consumers": ["src/pages/company/people/api/people.ts"]
-  },
-  {
     "key": "GET /api/v1/company/users/{publicId}",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
@@ -439,17 +450,17 @@
     "consumers": ["src/pages/company/person/api/address.ts"]
   },
   {
+    "key": "GET /api/v1/company/users/generate-code",
+    "audience": "company",
+    "consumers": ["src/pages/company/people/api/people.ts"]
+  },
+  {
     "key": "GET /api/v1/platform/access-requests",
     "audience": "platform",
     "consumers": ["src/features/access-request/api/access-requests.ts"]
   },
   {
     "key": "GET /api/v1/platform/access-requests/mine",
-    "audience": "platform",
-    "consumers": ["src/features/access-request/api/access-requests.ts"]
-  },
-  {
-    "key": "GET /api/v1/platform/access-sessions/live",
     "audience": "platform",
     "consumers": ["src/features/access-request/api/access-requests.ts"]
   },
@@ -479,6 +490,11 @@
     "consumers": ["src/pages/platform/access-session/api/email-diagnostics.ts"]
   },
   {
+    "key": "GET /api/v1/platform/access-sessions/live",
+    "audience": "platform",
+    "consumers": ["src/features/access-request/api/access-requests.ts"]
+  },
+  {
     "key": "GET /api/v1/platform/announcements",
     "audience": "platform",
     "consumers": ["src/pages/platform/announcements/api/announcements.ts"]
@@ -506,14 +522,6 @@
     ]
   },
   {
-    "key": "GET /api/v1/platform/companies/cursor",
-    "audience": "platform",
-    "consumers": [
-      "src/pages/platform/company-detail/api/company-detail.ts",
-      "src/pages/platform/subscriptions/api/subscriptions.ts"
-    ]
-  },
-  {
     "key": "GET /api/v1/platform/companies/{publicId}",
     "audience": "platform",
     "consumers": ["src/pages/platform/company-detail/api/company-detail.ts"]
@@ -537,6 +545,14 @@
     "key": "GET /api/v1/platform/companies/{publicId}/subscription",
     "audience": "platform",
     "consumers": ["src/pages/platform/company-detail/api/company-detail.ts"]
+  },
+  {
+    "key": "GET /api/v1/platform/companies/cursor",
+    "audience": "platform",
+    "consumers": [
+      "src/pages/platform/company-detail/api/company-detail.ts",
+      "src/pages/platform/subscriptions/api/subscriptions.ts"
+    ]
   },
   {
     "key": "GET /api/v1/platform/email-template-variants/{key}/removal-readiness",
@@ -792,14 +808,14 @@
     "consumers": ["src/pages/company/shifts/api/company-shifts.ts"]
   },
   {
-    "key": "PATCH /api/v1/company/users/bulk",
-    "audience": "company",
-    "consumers": ["src/pages/company/people/api/people.ts"]
-  },
-  {
     "key": "PATCH /api/v1/company/users/{publicId}",
     "audience": "company",
     "consumers": ["src/pages/company/person/api/person.ts"]
+  },
+  {
+    "key": "PATCH /api/v1/company/users/bulk",
+    "audience": "company",
+    "consumers": ["src/pages/company/people/api/people.ts"]
   },
   {
     "key": "PATCH /api/v1/platform/companies/{publicId}",
@@ -920,6 +936,21 @@
     "consumers": ["src/pages/company/holidays/api/holidays.ts"]
   },
   {
+    "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/holidays/{holidayPublicId}/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
+  },
+  {
     "key": "POST /api/v1/company/holidays/bulk",
     "audience": "company",
     "consumers": ["src/pages/company/holidays/api/holidays.ts"]
@@ -941,21 +972,6 @@
   },
   {
     "key": "POST /api/v1/company/holidays/preview",
-    "audience": "company",
-    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel",
-    "audience": "company",
-    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/holidays/{holidayPublicId}/cancel/preview",
-    "audience": "company",
-    "consumers": ["src/pages/company/holidays/api/holidays.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/holidays/{holidayPublicId}/preview",
     "audience": "company",
     "consumers": ["src/pages/company/holidays/api/holidays.ts"]
   },
@@ -1045,12 +1061,12 @@
     "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
-    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview",
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel",
     "audience": "company",
     "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
   {
-    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/{hoursPublicId}/cancel",
+    "key": "POST /api/v1/company/shifts/{shiftPublicId}/hours/preview",
     "audience": "company",
     "consumers": ["src/pages/company/shifts/api/shift-hours.ts"]
   },
@@ -1060,12 +1076,13 @@
     "consumers": ["src/pages/company/people/api/people.ts"]
   },
   {
-    "key": "POST /api/v1/company/users/bulk",
+    "key": "POST /api/v1/company/users/{publicId}/day-changes",
     "audience": "company",
-    "consumers": ["src/pages/company/people/api/people.ts"]
+    "headless": true,
+    "reason": "Changing one day of an employee has no page yet."
   },
   {
-    "key": "POST /api/v1/company/users/{publicId}/day-changes",
+    "key": "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel",
     "audience": "company",
     "headless": true,
     "reason": "Changing one day of an employee has no page yet."
@@ -1082,12 +1099,6 @@
   },
   {
     "key": "POST /api/v1/company/users/{publicId}/day-changes/preview",
-    "audience": "company",
-    "headless": true,
-    "reason": "Changing one day of an employee has no page yet."
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/day-changes/{dayChangePublicId}/cancel",
     "audience": "company",
     "headless": true,
     "reason": "Changing one day of an employee has no page yet."
@@ -1113,6 +1124,16 @@
     "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
   },
   {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
+    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview",
+    "audience": "company",
+    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+  },
+  {
     "key": "POST /api/v1/company/users/{publicId}/shift-assignments/corrections",
     "audience": "company",
     "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
@@ -1128,14 +1149,9 @@
     "consumers": ["src/pages/company/shift-assignments/api/assign-shift.ts"]
   },
   {
-    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel",
+    "key": "POST /api/v1/company/users/bulk",
     "audience": "company",
-    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
-  },
-  {
-    "key": "POST /api/v1/company/users/{publicId}/shift-assignments/{assignmentPublicId}/cancel/preview",
-    "audience": "company",
-    "consumers": ["src/pages/company/shift-assignments/api/history.ts"]
+    "consumers": ["src/pages/company/people/api/people.ts"]
   },
   {
     "key": "POST /api/v1/platform/access-requests",
@@ -1311,11 +1327,6 @@
     "consumers": ["src/pages/platform/lead-detail/ui/lead-conversion.tsx"]
   },
   {
-    "key": "POST /api/v1/platform/lead-conversion-requests/immediate",
-    "audience": "platform",
-    "consumers": ["src/pages/platform/lead-detail/ui/lead-conversion.tsx"]
-  },
-  {
     "key": "POST /api/v1/platform/lead-conversion-requests/{publicId}/approve",
     "audience": "platform",
     "consumers": ["src/pages/platform/conversion-requests/api/review.ts"]
@@ -1329,6 +1340,11 @@
     "key": "POST /api/v1/platform/lead-conversion-requests/{publicId}/reject",
     "audience": "platform",
     "consumers": ["src/pages/platform/conversion-requests/api/review.ts"]
+  },
+  {
+    "key": "POST /api/v1/platform/lead-conversion-requests/immediate",
+    "audience": "platform",
+    "consumers": ["src/pages/platform/lead-detail/ui/lead-conversion.tsx"]
   },
   {
     "key": "POST /api/v1/platform/leads",

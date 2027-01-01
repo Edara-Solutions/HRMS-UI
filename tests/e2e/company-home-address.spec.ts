@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import arAccount from "../../public/locales/ar/people.json" with { type: "json" };
 import enAccount from "../../public/locales/en/people.json" with { type: "json" };
 import { companySessionFixture } from "../../src/test/audience-fixtures";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 const profile = {
   employeeCode: "EMP-1",
@@ -53,6 +54,7 @@ async function open(page: Page, arabic: boolean) {
     const request = route.request();
     const key = `${request.method()} ${new URL(request.url()).pathname}`;
     if (key === "GET /api/v1/company/me") return route.fulfill({ json: session.user });
+    if (key === "GET /api/v1/company/me/team-schedule") return route.fulfill({ json: noTeam });
     if (key === "GET /api/v1/company/notifications/unread-count")
       return route.fulfill({ json: { unreadCount: 0 } });
     if (key === "GET /api/v1/company/notifications")

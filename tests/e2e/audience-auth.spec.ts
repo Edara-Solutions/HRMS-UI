@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import ar from "../../public/locales/ar/auth.json" with { type: "json" };
 import en from "../../public/locales/en/auth.json" with { type: "json" };
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 const company = companySessionFixture(
   {},
@@ -118,6 +119,8 @@ test("signs into both audiences independently and signs out only the selected sl
     } else if (path.endsWith("/notifications")) {
       expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
       await route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    } else if (path.endsWith("/me/team-schedule")) {
+      await route.fulfill({ json: noTeam });
     } else if (path.endsWith("/notifications/unread-count")) {
       expect(request.headers().authorization).toBe(`Bearer ${own.accessToken}`);
       await route.fulfill({ json: { unreadCount: 0 } });
@@ -214,6 +217,7 @@ test("forced password completion and offline cleanup do not block the other port
     if (path === "/api/v1/platform/me/profile") return route.fulfill({ json: platformProfile });
     if (path.endsWith("/notifications"))
       return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
     if (path.endsWith("/notifications/unread-count"))
       return route.fulfill({ json: { unreadCount: 0 } });
     throw new Error(`Unexpected request: ${path}`);
@@ -324,6 +328,7 @@ for (const audience of ["company", "platform"] as const) {
         return route.fulfill({ json: audience === "company" ? profile : platformProfile });
       if (path.endsWith("/notifications"))
         return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+      if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
       if (path.endsWith("/notifications/unread-count"))
         return route.fulfill({ json: { unreadCount: 0 } });
       throw new Error(`Unexpected invitation request: ${path}`);
@@ -373,6 +378,7 @@ test("same-audience tabs converge on logout-all without clearing Platform", asyn
     }
     if (path.endsWith("/notifications"))
       return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
     if (path.endsWith("/notifications/unread-count"))
       return route.fulfill({ json: { unreadCount: 0 } });
     throw new Error(`Unexpected cross-tab request: ${path}`);
@@ -423,6 +429,7 @@ test("quarantine retains safe email context but discards passwords before manual
     }
     if (path.endsWith("/notifications"))
       return route.fulfill({ json: { items: [], nextCursor: null, hasMore: false } });
+    if (path.endsWith("/me/team-schedule")) return route.fulfill({ json: noTeam });
     if (path.endsWith("/notifications/unread-count"))
       return route.fulfill({ json: { unreadCount: 0 } });
     throw new Error(`Unexpected email request: ${path}`);

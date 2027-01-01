@@ -15,6 +15,7 @@ import {
   subscriptionBody,
 } from "../../src/test/company-organization-fixtures";
 import { problemBody } from "../../src/test/operation-fakes";
+import { noTeam } from "../../src/test/schedule-fixtures";
 
 const everyPermission = [
   "companies:read",
@@ -92,6 +93,8 @@ async function open(
     switch (key) {
       case "GET /api/v1/company/me":
         return route.fulfill({ json: session.user });
+      case "GET /api/v1/company/me/team-schedule":
+        return route.fulfill({ json: noTeam });
       case "GET /api/v1/company/notifications/unread-count":
         return route.fulfill({ json: { unreadCount: 0 } });
       case "GET /api/v1/company/notifications":

@@ -23,6 +23,7 @@ import {
   recordPresentedNotifications,
   usePresentedNotifications,
 } from "../model/notification-arrivals";
+import { NOTIFICATION_CATALOG } from "../model/notification-catalog";
 import { IDLE_POLL_INTERVAL_MS } from "../model/poll-cadence";
 import { claimArrivalSound } from "../model/tab-coordination";
 import { useToastStore } from "../model/toast-store";
@@ -535,5 +536,63 @@ describe("useNotificationArrivals", () => {
 
     expect(net.count("GET /api/v1/company/notifications")).toBe(2);
     expect(useToastStore.getState().toasts).toHaveLength(0);
+  });
+});
+
+/** Every notice that leads to a schedule, and any named like one, so a new type is held too. */
+const scheduleTypes = [...NOTIFICATION_CATALOG]
+  .filter(
+    ([typeKey, entry]) =>
+      /^company\.(shift|holiday|day-|schedule|report)/.test(typeKey) ||
+      entry.route?.(null, {})?.to.startsWith("/company/me/schedule"),
+  )
+  .map(([typeKey]) => typeKey);
+
+describe("schedule notice sound", () => {
+  let audio: ReturnType<typeof installAudio>;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-08-25T12:00:00Z") });
+    audio = installAudio();
+    useCompanySession.getState().setSession(companySessionFixture());
+  });
+
+  afterEach(() => {
+    act(() => {
+      useCompanySession.getState().clearSession();
+      useToastStore.setState({ toasts: [], earlierCount: 0 });
+      usePresentedNotifications.getState().clear();
+    });
+    audio.remove();
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  /**
+   * @given Each schedule notice in the catalogue.
+   * @when It arrives while the panel is closed.
+   * @then It is heard.
+   */
+  it.each(scheduleTypes)("sounds when %s arrives", async (typeKey) => {
+    feedReplies(
+      "company",
+      [historyItem()],
+      [item(2, typeKey, "2026-08-25T09:30:00.000Z"), historyItem()],
+    );
+
+    watch();
+    await settlePoll();
+    await focusTick();
+
+    expect(audio.plays()).toBe(1);
+  });
+
+  /**
+   * @given The catalogue's schedule notices.
+   * @when They are gathered for the sound check.
+   * @then None of the known ones is left out.
+   */
+  it("covers every kind of schedule notice", () => {
+    expect(scheduleTypes.length).toBeGreaterThanOrEqual(14);
   });
 });

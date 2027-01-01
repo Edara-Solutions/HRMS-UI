@@ -1,0 +1,169 @@
+import { type KeyboardEvent, type TouchEvent, useRef } from "react";
+import { useTranslation } from "react-i18next";
+
+import { useShiftWords } from "@/features/company-shifts";
+import { usePreferencesStore } from "@/shared/config";
+import { cn } from "@/shared/lib/cn";
+import {
+  blockMinutes,
+  DayBlock,
+  type DayDescription,
+  minuteNow,
+  scaleOf,
+  type ScheduleDay,
+  useDayWords,
+} from "@/widgets/schedule-day";
+
+const SWIPE = 50;
+
+interface WeekCalendarProps {
+  days: readonly ScheduleDay[];
+  today: string;
+  picked: string;
+  now: number;
+  onPick: (date: string) => void;
+  /** 1 for the week after, -1 for the one before. */
+  onWeek: (step: 1 | -1) => void;
+}
+
+/** Seven days side by side, their hours running down. */
+export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekCalendarProps) {
+  const { t } = useTranslation("schedule");
+  const words = useDayWords();
+  const { hourMark } = useShiftWords();
+  const rtl = usePreferencesStore((state) => state.locale === "ar");
+  const touched = useRef<number | null>(null);
+
+  const [lo, hi] = scaleOf(days, { from: 7, to: 20 });
+  const down = (minute: number) => ((minute - lo * 60) / ((hi - lo) * 60)) * 100;
+  const marks = Array.from({ length: Math.ceil((hi - lo) / 3) }, (_, i) => lo + i * 3);
+
+  const swipeEnd = (event: TouchEvent) => {
+    const end = event.changedTouches[0]?.clientX;
+    if (touched.current === null || end === undefined) return;
+    const moved = (end - touched.current) * (rtl ? -1 : 1);
+    touched.current = null;
+    if (Math.abs(moved) > SWIPE) onWeek(moved < 0 ? 1 : -1);
+  };
+  const arrows = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const forward = (event.key === "ArrowRight") !== rtl;
+    const button = event.currentTarget;
+    const next = forward ? button.nextElementSibling : button.previousElementSibling;
+    if (next instanceof HTMLButtonElement) {
+      next.focus();
+      next.click();
+    }
+  };
+
+  const block = (day: ScheduleDay, description: DayDescription) => {
+    const strong = day.date === today;
+    if (!day.periods.length)
+      return <DayBlock description={description} variant="column" className="absolute inset-0" />;
+    return day.periods.map((period, index) => {
+      const { start, end } = blockMinutes(period);
+      const one = description.periods[index];
+      return (
+        <div
+          key={period.startsAt}
+          className="absolute inset-x-0 flex min-h-11"
+          style={{ top: `${down(start)}%`, height: `${down(end) - down(start)}%` }}
+        >
+          <DayBlock
+            description={{
+              ...description,
+              periods: one ? [one] : [],
+              reasons: index === 0 ? description.reasons : [],
+            }}
+            variant="column"
+            strong={strong}
+            className="w-full"
+          />
+        </div>
+      );
+    });
+  };
+
+  return (
+    <div className="flex min-w-0 gap-2 max-md:-mx-2.5">
+      <div aria-hidden="true" className="w-11 shrink-0 pt-16 max-md:hidden">
+        <div className="relative h-80">
+          {marks.map((hour) => (
+            <span
+              key={hour}
+              className="absolute end-1 -translate-y-1/2 text-[11px] tabular-nums text-[var(--color-text-faint)]"
+              style={{ top: `${down(hour * 60)}%` }}
+            >
+              {hourMark(hour)}
+            </span>
+          ))}
+        </div>
+      </div>
+      <div
+        role="group"
+        aria-label={t("week.label")}
+        className="grid min-w-0 flex-1 touch-pan-y grid-cols-7 gap-1 max-md:gap-0.5"
+        onTouchStart={(event) => {
+          touched.current = event.touches[0]?.clientX ?? null;
+        }}
+        onTouchEnd={swipeEnd}
+      >
+        {days.map((day) => {
+          const description = words.describe(day);
+          const present = day.date === today ? minuteNow(day, now) : null;
+          const pressed = day.date === picked;
+          return (
+            <button
+              key={day.date}
+              type="button"
+              aria-pressed={pressed}
+              aria-label={words.list([words.fullDate(day.date), description.said])}
+              onClick={() => onPick(day.date)}
+              onKeyDown={arrows}
+              className={cn(
+                "flex min-w-0 cursor-pointer flex-col rounded-[var(--radius-lg)] border border-transparent p-1 transition-colors duration-[var(--motion-fast)] max-md:p-0",
+                "hover:bg-[var(--color-surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-primary)]",
+                pressed && "border-[var(--color-border)] bg-[var(--color-surface)]",
+              )}
+            >
+              <span className="flex h-14 flex-col items-center justify-center">
+                <span
+                  className={cn(
+                    "max-w-full truncate text-xs text-[var(--color-text-muted)]",
+                    day.date === today && "font-bold text-[var(--color-primary)]",
+                  )}
+                >
+                  <span className="max-md:hidden">
+                    {day.date === today
+                      ? words.nearDate(day.date, today)
+                      : words.longWeekday(day.date)}
+                  </span>
+                  <span className="md:hidden">{words.columnWeekday(day.date)}</span>
+                </span>
+                <span className="text-2xl font-light tabular-nums max-md:text-xl">
+                  {words.dayNumber(day.date)}
+                </span>
+              </span>
+              <span className="relative block h-80 w-full rounded-[var(--radius-md)] max-md:h-72 max-md:bg-[color-mix(in_srgb,var(--color-surface-2)_55%,transparent)]">
+                {hi > 24 && (
+                  <span
+                    className="absolute inset-x-0 border-t border-dashed border-[var(--color-text-faint)] max-md:hidden"
+                    style={{ top: `${down(24 * 60)}%` }}
+                  />
+                )}
+                {block(day, description)}
+                {present !== null && (
+                  <span
+                    className="absolute -start-1 size-2 -translate-y-1/2 rounded-full bg-[var(--color-danger)]"
+                    style={{ top: `${Math.min(100, Math.max(0, down(present)))}%` }}
+                  />
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

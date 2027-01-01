@@ -57,10 +57,14 @@ export type NavCounts = Partial<Record<string, number>>;
 export interface NavOptions {
   counts?: NavCounts;
   showUpcoming?: boolean;
+  /** The reader's own session, as opposed to a support session. */
+  personal?: boolean;
+  /** Someone reports to the reader. */
+  hasTeam?: boolean;
 }
 
 type Entry =
-  | { path: string; icon: ReactNode; attention?: boolean }
+  | { path: string; icon: ReactNode; attention?: boolean; own?: "self" | "team" }
   | { upcoming: string; icon: ReactNode; label: Localized };
 
 interface GroupSpec {
@@ -80,6 +84,8 @@ const groupMap: Record<AudienceName, GroupSpec[]> = {
       title: { en: "Overview", ar: "نظرة عامة" },
       entries: [
         { path: "dashboard", icon: <LayoutDashboard size={17} /> },
+        { path: "me/schedule", icon: <CalendarDays size={17} />, own: "self" },
+        { path: "me/team-schedule", icon: <Network size={17} />, own: "team" },
         { path: "profile", icon: <IdCard size={17} /> },
         { path: "setup", icon: <ClipboardCheck size={17} /> },
         { path: "branches", icon: <Building2 size={17} /> },
@@ -184,16 +190,14 @@ export function isUpcomingModulesEnabled() {
 export function buildNavGroups(
   facts: AccessFacts,
   locale: SupportedLocale,
-  { counts = {}, showUpcoming = false }: NavOptions = {},
+  { counts = {}, showUpcoming = false, personal = false, hasTeam = false }: NavOptions = {},
 ): NavGroup[] {
   const audience = facts.audience;
   if (!audience) return [];
   const prefix = `/${audience}/`;
   const permitted = new Map(
-    projectNavigation(facts).flatMap((route) =>
-      route.category === "work"
-        ? [[route.path.slice(prefix.length), route.label?.[locale] ?? ""] as const]
-        : [],
+    projectNavigation(facts).map(
+      (route) => [route.path.slice(prefix.length), route.label?.[locale] ?? ""] as const,
     ),
   );
   const toItem = (entry: Entry): NavItem | undefined => {
@@ -206,6 +210,8 @@ export function buildNavGroups(
             upcoming: true,
           }
         : undefined;
+    // A support session has no week of its own, and only a Manager has a team's.
+    if (entry.own && !(personal && (entry.own === "self" || hasTeam))) return undefined;
     const label = permitted.get(entry.path);
     if (label === undefined) return undefined;
     const count = counts[entry.path] ?? 0;
