@@ -99,7 +99,7 @@ export function DayHero({ day, today, now }: DayHeroProps) {
         )}
         <ReasonMarks reasons={reasons} />
       </div>
-      <LineOfHours day={day} now={current ? now : null} />
+      <LineOfHours key={day.date} day={day} now={current ? now : null} />
     </section>
   );
 }

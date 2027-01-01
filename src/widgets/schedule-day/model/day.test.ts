@@ -3,24 +3,18 @@ import { describe, expect, it } from "bun:test";
 import { period, scheduleDay, scheduleDays } from "../../../test/schedule-fixtures";
 import {
   bands,
-  blockFits,
   comingUp,
   daysBetween,
   firstHoliday,
-  hoursFit,
   minuteNow,
   minutesLeft,
   scaleOf,
   scheduleDate,
-  splitFits,
   toneOf,
   weekOf,
 } from "./day";
 
 const holiday = { name: "Labour Day", nameLanguage: "en" as const, secondName: null };
-
-const computer = { desk: true, wide: true, twelve: false };
-const phone = { desk: false, wide: false, twelve: false };
 
 describe("schedule days", () => {
   /**
@@ -148,91 +142,5 @@ describe("schedule days", () => {
     expect(scheduleDate.parse("9999-12-30")).toBeUndefined();
     expect(scheduleDate.parse("0001-01-01")).toBeUndefined();
     expect(scheduleDate.parse("2027-02-31")).toBeUndefined();
-  });
-
-  /**
-   * @given A week with a night, which makes every hour short on the calendar.
-   * @when A short changed day is measured.
-   * @then Its words do not fit, while an ordinary week fits.
-   */
-  it("knows when a block is too short for its words", () => {
-    const night = scheduleDay("2027-04-28", { periods: [period("2027-04-28", "22:00", "06:00")] });
-    const short = scheduleDay("2027-04-27", {
-      changed: true,
-      periods: [period("2027-04-27", "09:00", "13:00")],
-    });
-    expect(hoursFit([scheduleDay("2027-04-27")], computer)).toBe(true);
-    expect(hoursFit([short, night], computer)).toBe(false);
-  });
-
-  /**
-   * @given A four-hour block on the calendar.
-   * @when It is measured for each clock.
-   * @then The 12-hour times, which take more room, leave none for words sooner.
-   */
-  it("leaves words out sooner on the 12-hour clock", () => {
-    const four = scheduleDay("2027-04-27", {
-      periods: [period("2027-04-27", "09:00", "13:00")],
-    });
-    expect(blockFits(four, 0, [7, 24], computer)).toBe(true);
-    expect(blockFits(four, 0, [7, 24], { ...computer, twelve: true })).toBe(false);
-  });
-
-  /**
-   * @given A split day with an hour between its periods.
-   * @when It is measured on each screen and clock.
-   * @then The two stand apart wherever each one's hours clear the next, with room to see the gap.
-   */
-  it("knows when the two blocks of a split day stand apart", () => {
-    const split = scheduleDay("2027-04-30", {
-      periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
-    });
-    // A night in the week stretches the scale, and the split day keeps its gap.
-    expect(splitFits(split, [7, 30], computer)).toBe(true);
-    expect(splitFits(split, [7, 30], phone)).toBe(true);
-    expect(splitFits(split, [7, 30], { ...computer, twelve: true })).toBe(true);
-    expect(splitFits(split, [7, 20], { ...phone, twelve: true })).toBe(true);
-    expect(splitFits(split, [7, 30], { ...phone, twelve: true })).toBe(false);
-  });
-
-  /**
-   * @given A split day whose second period ends as the calendar does.
-   * @when It is measured.
-   * @then The second block, held inside the column, may not reach back into the first.
-   */
-  it("counts a late block as held to the foot of the column", () => {
-    const late = scheduleDay("2027-04-30", {
-      periods: [period("2027-04-30", "15:00", "17:00"), period("2027-04-30", "18:00", "20:00")],
-    });
-    expect(splitFits(late, [7, 20], { desk: false, wide: false, twelve: true })).toBe(false);
-    expect(splitFits(late, [7, 20], { desk: true, wide: true, twelve: false })).toBe(true);
-  });
-
-  /**
-   * @given A split day at another Branch in an ordinary week.
-   * @when Its blocks are measured on a phone and on a computer.
-   * @then A block keeps words only where a place that wraps fits under its hours.
-   */
-  it("gives a split block no words it cannot hold", () => {
-    const split = scheduleDay("2027-04-30", {
-      periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
-    });
-    expect(blockFits(split, 0, [7, 20], phone)).toBe(false);
-    expect(blockFits(split, 1, [7, 20], phone)).toBe(false);
-    expect(blockFits(split, 1, [7, 20], computer)).toBe(true);
-    expect(hoursFit([split], computer)).toBe(false);
-  });
-
-  /**
-   * @given A split day on the 12-hour clock, on a screen too narrow for a time on one line.
-   * @when Its blocks are measured.
-   * @then The wrapped hours are given their full height.
-   */
-  it("allows for the height of wrapped hours in a narrow column", () => {
-    const split = scheduleDay("2027-04-30", {
-      periods: [period("2027-04-30", "09:00", "12:00"), period("2027-04-30", "13:00", "17:00")],
-    });
-    // 82 pixels of hours from 09:00 reach past 13:00 on a scale this long.
-    expect(splitFits(split, [7, 22], { desk: true, wide: false, twelve: true })).toBe(false);
   });
 });

@@ -4,6 +4,8 @@ import { useShiftWords } from "@/features/company-shifts";
 import { cn } from "@/shared/lib/cn";
 import { blockMinutes, minuteNow, scaleOf, type ScheduleDay } from "@/widgets/schedule-day";
 
+import { FontProbe, useRoom } from "./use-measured-room";
+
 const two = (value: number) => String(value).padStart(2, "0");
 const clockOf = (minute: number) => `${two(Math.floor(minute / 60) % 24)}:${two(minute % 60)}`;
 
@@ -14,35 +16,29 @@ const LINE = 18;
  * How wide a time is drawn depends on the font, so each one is looked at and put on the first line
  * where it touches no other.
  */
-function useClearTimes(times: RefObject<HTMLDivElement | null>) {
+function useClearTimes(
+  times: RefObject<HTMLDivElement | null>,
+  probe: RefObject<HTMLSpanElement | null>,
+) {
+  // Renders again for another width or font.
+  useRoom(times, probe);
   useLayoutEffect(() => {
     const box = times.current;
-    if (!box) return;
-    function place() {
-      const labels = [...(box?.querySelectorAll<HTMLElement>("[data-row]") ?? [])];
-      // Nothing is measured where nothing is laid out.
-      if (!box || !labels[0]?.offsetHeight) return;
-      const lines: DOMRect[][] = [];
-      for (const label of labels) {
-        const at = label.getBoundingClientRect();
-        const clear = lines.findIndex((line) =>
-          line.every((other) => at.right + 4 <= other.left || at.left >= other.right + 4),
-        );
-        const row = clear < 0 ? lines.push([]) - 1 : clear;
-        lines[row]?.push(at);
-        label.dataset.row = `${row}`;
-        label.style.top = `${4 + row * LINE}px`;
-      }
-      box.style.height = `${4 + lines.length * LINE}px`;
+    const labels = [...(box?.querySelectorAll<HTMLElement>("[data-row]") ?? [])];
+    // Nothing is measured where nothing is laid out.
+    if (!box || !labels[0]?.offsetHeight) return;
+    const lines: DOMRect[][] = [];
+    for (const label of labels) {
+      const at = label.getBoundingClientRect();
+      const clear = lines.findIndex((line) =>
+        line.every((other) => at.right + 4 <= other.left || at.left >= other.right + 4),
+      );
+      const row = clear < 0 ? lines.push([]) - 1 : clear;
+      lines[row]?.push(at);
+      label.dataset.row = `${row}`;
+      label.style.top = `${4 + row * LINE}px`;
     }
-    place();
-    const resized = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
-    resized?.observe(box);
-    document.fonts?.addEventListener("loadingdone", place);
-    return () => {
-      resized?.disconnect();
-      document.fonts?.removeEventListener("loadingdone", place);
-    };
+    box.style.height = `${4 + lines.length * LINE}px`;
   });
 }
 
@@ -50,7 +46,8 @@ function useClearTimes(times: RefObject<HTMLDivElement | null>) {
 export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null }) {
   const { time } = useShiftWords();
   const times = useRef<HTMLDivElement>(null);
-  useClearTimes(times);
+  const probe = useRef<HTMLSpanElement>(null);
+  useClearTimes(times, probe);
   if (!day.periods.length) return null;
   const [lo, hi] = scaleOf([day], { from: 6, to: 22 });
   const share = (minute: number) =>
@@ -124,6 +121,7 @@ export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null
           </span>
         ))}
       </div>
+      <FontProbe ref={probe} />
     </div>
   );
 }

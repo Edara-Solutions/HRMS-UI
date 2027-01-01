@@ -72,7 +72,32 @@ beforeEach(async () => {
   await i18next.changeLanguage("en");
 });
 
+/** The sizes jsdom has none of, and the page looks at to see what its calendar has room for. */
+const measures = ["clientHeight", "scrollWidth", "getBoundingClientRect"] as const;
+
+/** A calendar that is laid out, its words too wide for their blocks or its two blocks touching. */
+function laidOut({ narrow = false, touching = false }) {
+  const own = HTMLElement.prototype;
+  Object.defineProperty(own, "clientHeight", { configurable: true, get: () => 288 });
+  Object.defineProperty(own, "scrollWidth", {
+    configurable: true,
+    get(this: HTMLElement) {
+      return narrow && this.hasAttribute("data-words") ? 1 : 0;
+    },
+  });
+  Object.defineProperty(own, "getBoundingClientRect", {
+    configurable: true,
+    value(this: HTMLElement) {
+      const blocks = [...(this.closest("[data-column]")?.querySelectorAll("[data-block]") ?? [])];
+      const top = Math.max(0, blocks.indexOf(this)) * 100;
+      const bottom = this.hasAttribute("data-column") ? 288 : top + (touching ? 120 : 50);
+      return { top, bottom, left: 0, right: 0, width: 0, height: bottom - top };
+    },
+  });
+}
+
 afterEach(() => {
+  for (const measure of measures) Reflect.deleteProperty(HTMLElement.prototype, measure);
   cleanup();
   vi.restoreAllMocks();
   Reflect.deleteProperty(window, "matchMedia");
@@ -371,11 +396,11 @@ describe("My schedule", () => {
   });
 
   /**
-   * @given A week with a night, and a short day at another Branch.
+   * @given A day at another Branch, whose name is too wide for its block on the calendar.
    * @when My schedule opens.
    * @then The list in words shows on a computer too and names that Branch.
    */
-  it("words a short block below the calendar on a computer", async () => {
+  it("words a block with no room below the calendar on a computer", async () => {
     const giza = {
       publicId: "6a0c5a0e-1b1d-4c55-9a53-0d6f4a7b9c33",
       name: "Giza",
@@ -383,10 +408,8 @@ describe("My schedule", () => {
       secondName: null,
       deleted: false,
     };
-    show({}, (date) => {
-      if (date === "2027-04-28") return { branch: giza, periods: [period(date, "09:00", "13:00")] };
-      return date === "2027-05-03" ? { periods: [period(date, "22:00", "06:00")] } : {};
-    });
+    laidOut({ narrow: true });
+    show({}, (date) => (date === "2027-04-28" ? { branch: giza } : {}));
     const list = await screen.findByRole("list", { name: "Special days this week" });
     expect(list.getAttribute("class") ?? "").not.toContain("md:hidden");
     expect(list.textContent).toContain("On site, Giza");
@@ -406,25 +429,24 @@ describe("My schedule", () => {
   });
 
   /**
-   * @given A split day in a week with a night, read on a phone.
-   * @when My schedule opens on each clock.
-   * @then The 24-hour day keeps a block per period, and the 12-hour one a block with its periods ruled apart.
+   * @given A split day whose two blocks stand apart, or run into each other once drawn.
+   * @when My schedule opens.
+   * @then The first keeps a block per period, and the second one block with its periods ruled apart.
    */
-  it("joins a split day's blocks only when their hours do not fit", async () => {
-    const change: Change = (date) => {
-      if (date === "2027-04-30")
-        return { periods: [period(date, "09:00", "12:00"), period(date, "13:00", "17:00")] };
-      return date === "2027-05-03" ? { periods: [period(date, "22:00", "06:00")] } : {};
-    };
+  it("joins a split day's blocks only when they do not stand apart", async () => {
+    const change: Change = (date) =>
+      date === "2027-04-30"
+        ? { periods: [period(date, "09:00", "12:00"), period(date, "13:00", "17:00")] }
+        : {};
     const blocks = async () => {
       await screen.findByRole("group", { name: "The week" });
-      const times = [...dayButton(/30 April/).querySelectorAll("[data-time]")];
-      return new Set(times.map((each) => each.parentElement?.parentElement)).size;
+      return dayButton(/30 April/).querySelectorAll("[data-block]").length;
     };
+    laidOut({});
     show({}, change);
     expect(await blocks()).toBe(2);
     cleanup();
-    usePreferencesStore.setState({ clock: "12h" });
+    laidOut({ touching: true });
     show({}, change);
     expect(await blocks()).toBe(1);
     const periods = dayButton(/30 April/).querySelectorAll("[data-period]");

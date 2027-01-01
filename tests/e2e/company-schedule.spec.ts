@@ -57,33 +57,14 @@ async function signedIn(
   page: Page,
   locale: "en" | "ar",
   path: string,
-  {
-    theme = "light",
-    team = 200,
-    rich = false,
-    clock = "24h",
-    late = false,
-    away = false,
-    font = "",
-  } = {},
+  { theme = "light", team = 200, rich = false, clock = "24h", late = false, away = false } = {},
 ) {
   const session = companySessionFixture({ permissions: [] });
   await page.clock.setFixedTime(new Date("2027-04-27T11:20:00Z"));
   await page.addInitScript(
-    ([company, chosen, family]) => {
+    ([company, chosen]) => {
       localStorage.setItem("hrms-company-session:v1", company);
       localStorage.setItem("hrms-preferences:v2", chosen);
-      localStorage.setItem("test-font", family);
-      // Before the page draws anything, as a font of the machine's own would be.
-      new MutationObserver((_, seen) => {
-        if (!document.head) return;
-        seen.disconnect();
-        const drawn = localStorage.getItem("test-font");
-        if (!drawn) return;
-        const style = document.createElement("style");
-        style.textContent = `* { font-family: ${drawn} !important; }`;
-        document.head.append(style);
-      }).observe(document, { childList: true, subtree: true });
     },
     [
       JSON.stringify({
@@ -96,7 +77,6 @@ async function signedIn(
         },
       }),
       JSON.stringify({ version: 2, state: { locale, theme, clock, scopes: {} } }),
-      font,
     ],
   );
   const json = (route: Route, body: unknown, status = 200) =>
@@ -240,6 +220,7 @@ const cut = (page: Page) =>
       if (!holder || !inner.width) return [];
       const outer = holder.getBoundingClientRect();
       const out =
+        time.scrollWidth > time.clientWidth + 1 ||
         past ||
         inner.left < outer.left - 0.5 ||
         inner.right > outer.right + 0.5 ||
@@ -279,28 +260,71 @@ const views = (widths: readonly number[]) => [
   ...[widths.at(0), widths.at(-1)].map((width = 0) => ({ width, font: "narrower" as const })),
 ];
 const WIDTHS = [320, 390, 768, 900, 1024, 1366];
+type Font = keyof typeof FONTS;
+
+/** Draws the loaded page at another width and with another font, and lets it measure again. */
+async function redraw(page: Page, { width, font }: { width: number; font: Font }) {
+  await page.setViewportSize({ width, height: 800 });
+  await page.evaluate((family) => {
+    const style = document.getElementById("test-font") ?? document.createElement("style");
+    style.id = "test-font";
+    style.textContent = family ? `* { font-family: ${family} !important; }` : "";
+    document.head.append(style);
+  }, FONTS[font]);
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(done)), 30),
+      ),
+  );
+}
+
+/** Each project reads its own language. */
+const languageOf = (project: string) => (project === "chromium-rtl" ? "ar" : "en");
+
+/** The size of the calendar's times, where half a pixel more would still have fitted. */
+const smallForNothing = (page: Page) =>
+  page.evaluate(() => {
+    const calendar = document.querySelector<HTMLElement>('[role="group"]')?.parentElement;
+    const time = calendar?.querySelector("[data-time]");
+    if (!calendar || !time) return "no times";
+    const size = Number.parseFloat(getComputedStyle(time).fontSize);
+    // On a computer, a phone and the narrowest phone.
+    const full = window.innerWidth >= 768 ? 14 : window.innerWidth >= 360 ? 12 : 11;
+    if (size >= full) return null;
+    const set = calendar.style.getPropertyValue("--time");
+    calendar.style.setProperty("--time", `${size + 0.5}px`);
+    const over = [...calendar.querySelectorAll("[data-time]")].some(
+      (each) => each.scrollWidth > each.clientWidth,
+    );
+    calendar.style.setProperty("--time", set);
+    return over ? null : `${size} of ${full}`;
+  });
 
 /**
  * @given A reader on either clock, with an ordinary day, a split day and a night in the week.
- * @when My schedule opens on a narrow phone, a phone and a small laptop, in both languages.
- * @then No time is cut or overlapped, in the large day or in any block, and nothing scrolls sideways.
+ * @when My schedule is redrawn at widths from a narrow phone to a laptop, with three fonts.
+ * @then No time is cut or overlapped, nothing scrolls sideways, and times are smaller only to fit.
  */
-test("keeps every time whole on both clocks", async ({ page }) => {
-  test.setTimeout(400_000);
-  for (const locale of ["en", "ar"] as const)
-    for (const clock of ["12h", "24h"])
-      for (const day of ["2027-04-27", "2027-04-30"])
-        for (const { width, font } of views(WIDTHS)) {
-          await page.setViewportSize({ width, height: 800 });
-          await page.unrouteAll();
-          const path = `/company/me/schedule?day=${day}`;
-          await signedIn(page, locale, path, { rich: true, clock, font: FONTS[font] });
-          await page.locator('[role="group"] button').first().waitFor();
-          const at = `${locale} ${clock} ${day} ${width} ${font} font`;
-          expect.soft(await cut(page), at).toEqual([]);
-          expect.soft(await collisions(page), at).toEqual([]);
-          expect.soft(await sideways(page), at).toBeLessThanOrEqual(0);
-        }
+test("keeps every time whole on both clocks", async ({ page }, info) => {
+  const locale = languageOf(info.project.name);
+  for (const clock of ["12h", "24h"]) {
+    await page.unrouteAll();
+    await signedIn(page, locale, "/company/me/schedule", { rich: true, clock });
+    const days = page.locator('[role="group"] button');
+    // Today, and the split day.
+    for (const day of [0, 3]) {
+      await days.nth(day).click();
+      for (const view of views(WIDTHS)) {
+        await redraw(page, view);
+        const at = `${clock} day ${day} ${view.width} ${view.font} font`;
+        expect.soft(await cut(page), at).toEqual([]);
+        expect.soft(await collisions(page), at).toEqual([]);
+        expect.soft(await sideways(page), at).toBeLessThanOrEqual(0);
+        expect.soft(await smallForNothing(page), at).toBeNull();
+      }
+    }
+  }
 });
 
 /**
@@ -345,6 +369,22 @@ test("keeps the break of a split day in sight", async ({ page }) => {
   }
 });
 
+/** Whether the text is there to be seen, and not only read out. */
+const seen = (page: Page, text: string) =>
+  page.evaluate(
+    (word) =>
+      [...document.querySelectorAll("main *")].some(
+        (element) =>
+          [...element.childNodes].some(
+            (node) => node.nodeType === Node.TEXT_NODE && node.textContent?.includes(word),
+          ) &&
+          !element.closest(".sr-only") &&
+          element.getBoundingClientRect().width > 1 &&
+          element.checkVisibility(),
+      ),
+    text,
+  );
+
 /** Blocks of one day that cover each other, or hold more than they show. */
 const crowded = (page: Page) =>
   page.evaluate(() =>
@@ -367,27 +407,25 @@ const crowded = (page: Page) =>
 
 /**
  * @given A split day at another Branch, in a week with no night.
- * @when My schedule opens at phone and computer widths, on either clock and in both languages.
- * @then No block covers another or cuts its text, and the Branch is still named.
+ * @when My schedule is redrawn at phone and computer widths, on either clock.
+ * @then No block covers another or cuts its text, and the Branch is still named in sight.
  */
-test("keeps the blocks of a split day apart and whole", async ({ page }) => {
-  test.setTimeout(400_000);
-  for (const locale of ["en", "ar"] as const)
-    for (const clock of ["24h", "12h"])
-      for (const { width, font } of views(WIDTHS)) {
-        await page.setViewportSize({ width, height: 800 });
-        await page.unrouteAll();
-        const path = "/company/me/schedule";
-        await signedIn(page, locale, path, { away: true, clock, font: FONTS[font] });
-        await page.locator('[role="group"] button').first().waitFor();
-        const at = `${locale} ${clock} ${width} ${font} font`;
-        expect.soft(await crowded(page), at).toEqual([]);
-        expect.soft(await cut(page), at).toEqual([]);
-        // In a block or in the list below, the other Branch is named.
-        await expect
-          .soft(page.getByRole("main"), at)
-          .toContainText(locale === "en" ? "Alexandria" : "الإسكندرية", { timeout: 1000 });
-      }
+test("keeps the blocks of a split day apart and whole", async ({ page }, info) => {
+  const locale = languageOf(info.project.name);
+  for (const clock of ["24h", "12h"]) {
+    await page.unrouteAll();
+    await signedIn(page, locale, "/company/me/schedule", { away: true, clock });
+    await page.locator('[role="group"] button').first().waitFor();
+    for (const view of views(WIDTHS)) {
+      await redraw(page, view);
+      const at = `${clock} ${view.width} ${view.font} font`;
+      expect.soft(await crowded(page), at).toEqual([]);
+      expect.soft(await cut(page), at).toEqual([]);
+      // In a block or in the list below, the other Branch is named.
+      const branch = locale === "en" ? "Alexandria" : "الإسكندرية";
+      expect.soft(await seen(page, branch), at).toBe(true);
+    }
+  }
 });
 
 /**
@@ -423,27 +461,44 @@ const spilled = (page: Page) =>
 
 /**
  * @given My schedule and My team, each drawn with three fonts.
- * @when They open at phone, tablet and computer widths, on either clock and in both languages.
+ * @when They are redrawn at widths from a phone to a computer, on either clock.
  * @then The large hours, their line, the week and its arrows, the table and the list stay whole.
  */
-test("keeps the rest of both pages whole with any font", async ({ page }) => {
-  test.setTimeout(400_000);
-  for (const locale of ["en", "ar"] as const)
-    for (const clock of ["24h", "12h"])
-      for (const { width, font } of views([320, 390, 768, 1024, 1366]))
-        for (const path of ["/company/me/schedule?day=2027-04-30", "/company/me/team-schedule"]) {
-          await page.setViewportSize({ width, height: 800 });
-          await page.unrouteAll();
-          await signedIn(page, locale, path, { rich: true, clock, font: FONTS[font] });
-          await expect(page.getByRole("main")).toContainText(/[0-9]:00/);
-          const at = `${locale} ${clock} ${width} ${font} font ${path}`;
-          expect.soft(await spilled(page), at).toEqual([]);
-          // The name of a day above its column is whole too.
-          const shortened = await page
-            .locator('[role="group"] button .truncate')
-            .evaluateAll((names) =>
-              names.filter((name) => name.scrollWidth > name.clientWidth).map((n) => n.textContent),
-            );
-          expect.soft(shortened, at).toEqual([]);
-        }
+test("keeps the rest of both pages whole with any font", async ({ page }, info) => {
+  const locale = languageOf(info.project.name);
+  for (const clock of ["24h", "12h"])
+    for (const path of ["/company/me/schedule?day=2027-04-30", "/company/me/team-schedule"]) {
+      await page.unrouteAll();
+      await signedIn(page, locale, path, { rich: true, clock });
+      await expect(page.getByRole("main")).toContainText(/[0-9]:00/);
+      for (const view of views(WIDTHS)) {
+        await redraw(page, view);
+        const at = `${clock} ${view.width} ${view.font} font ${path}`;
+        expect.soft(await spilled(page), at).toEqual([]);
+        // The name of a day above its column is whole too.
+        const shortened = await page
+          .locator('[role="group"] button .truncate')
+          .evaluateAll((names) =>
+            names.filter((name) => name.scrollWidth > name.clientWidth).map((n) => n.textContent),
+          );
+        expect.soft(shortened, at).toEqual([]);
+      }
+    }
+});
+
+/**
+ * @given A week with a night, read on a phone or a small screen on the 12-hour clock.
+ * @when My schedule opens.
+ * @then An ordinary day still says where it is worked.
+ */
+test("keeps the place on an ordinary day beside a night", async ({ page }) => {
+  await signedIn(page, "en", "/company/me/schedule", { rich: true, clock: "12h" });
+  const today = page.getByRole("button", { name: /^Tuesday 27 April/ });
+  await today.waitFor();
+  for (const width of [390, 900]) {
+    await redraw(page, { width, font: "own" });
+    await expect(today.locator("[data-block]")).toContainText("On site");
+    expect(await cut(page), `${width}`).toEqual([]);
+    expect(await crowded(page), `${width}`).toEqual([]);
+  }
 });

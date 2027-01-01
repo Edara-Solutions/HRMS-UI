@@ -27,9 +27,12 @@ const strongClassName: Partial<Record<DayTone, string>> = {
   remote: "ring-2 ring-[var(--color-primary)] text-[var(--color-primary)]",
 };
 
-/** A column's time, as large as its width takes: about five characters across. */
+/**
+ * A column's time. The calendar sets `--time` smaller where one does not fit its column at these
+ * sizes.
+ */
 const timeSize =
-  "text-[length:clamp(0.5625rem,28cqw,0.875rem)] max-md:text-[length:clamp(0.5625rem,28cqw,0.75rem)]";
+  "text-[length:var(--time,0.875rem)] max-md:text-[length:var(--time,0.75rem)] max-[22.5rem]:text-[length:var(--time,0.6875rem)] max-[22.5rem]:tracking-tight";
 const noteSize = "text-[length:clamp(0.5625rem,22cqw,0.6875rem)]";
 
 interface DayBlockProps {

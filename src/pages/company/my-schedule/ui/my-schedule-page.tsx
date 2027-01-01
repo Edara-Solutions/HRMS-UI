@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 
 import { useCompanyToday } from "@/features/company-shifts";
 import { useCompanySession } from "@/shared/auth";
-import { usePreferencesStore } from "@/shared/config";
 import { Button } from "@/shared/ui/button";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { PageHeader } from "@/shared/ui/page-header";
@@ -13,7 +12,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import {
   addDays,
   firstHoliday,
-  hoursFit,
   isRunning,
   myScheduleQuery,
   useMinuteClock,
@@ -25,7 +23,7 @@ import type { MyScheduleSearch } from "../model/search";
 import { ComingUp } from "./coming-up";
 import { DayHero } from "./day-hero";
 import { SpecialDays } from "./special-days";
-import { useDesk, useWide } from "./use-wide";
+import { useWide } from "./use-wide";
 import { WeekCalendar } from "./week-calendar";
 
 /** The furthest one read reaches, and how far it looks ahead when it starts at yesterday. */
@@ -46,8 +44,6 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
   const { today } = useCompanyToday(zone);
   const now = useMinuteClock();
   const wide = useWide();
-  const desk = useDesk();
-  const twelve = usePreferencesStore((state) => state.clock === "12h");
   const yesterday = addDays(today, -1);
 
   const { data: ahead, refetch: refetchAhead } = useQuery(
@@ -158,7 +154,7 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
                   days={days}
                   today={today}
                   homeBranch={week.branch?.publicId ?? null}
-                  always={crowded || !hoursFit(days, { desk, wide, twelve })}
+                  always={crowded}
                 />
               )}
             />

@@ -5,7 +5,6 @@ import { useShiftWords } from "@/features/company-shifts";
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import {
-  blockFits,
   blockMinutes,
   CALENDAR_HOURS,
   DayBlock,
@@ -13,12 +12,10 @@ import {
   minuteNow,
   scaleOf,
   type ScheduleDay,
-  splitFits,
   useDayWords,
 } from "@/widgets/schedule-day";
 
-import { useMeasuredRoom } from "./use-measured-room";
-import { useDesk, useWide } from "./use-wide";
+import { FontProbe, useMeasuredRoom } from "./use-measured-room";
 
 const SWIPE = 50;
 
@@ -52,15 +49,15 @@ export function WeekCalendar({
   const { hourMark } = useShiftWords();
   const rtl = usePreferencesStore((state) => state.locale === "ar");
   const twelve = usePreferencesStore((state) => state.clock === "12h");
-  const desk = useDesk();
-  const wide = useWide();
   const touched = useRef<number | null>(null);
 
   const calendar = useRef<HTMLDivElement>(null);
   const described = days.map((day) => words.describe(day, homeBranch));
-  const levels = useMeasuredRoom(
+  const probe = useRef<HTMLSpanElement>(null);
+  const { style, marks: marked } = useMeasuredRoom(
     calendar,
-    JSON.stringify([twelve, desk, wide, described.map(({ said }) => said)]),
+    probe,
+    JSON.stringify([twelve, described.map(({ said }) => said)]),
   );
 
   const [lo, hi] = scaleOf(days, CALENDAR_HOURS);
@@ -90,24 +87,23 @@ export function WeekCalendar({
 
   const block = (day: ScheduleDay, description: DayDescription) => {
     const strong = day.date === today;
-    const level = levels[day.date] ?? 0;
+    const bareAt = (index: number) => marked[`${day.date}/${index}`] === true;
     if (!day.periods.length) {
       // Where its reasons do not fit, the list under the week says them.
-      const shown = level ? { ...description, reasons: [] } : description;
+      const shown = bareAt(0) ? { ...description, reasons: [] } : description;
       return <DayBlock description={shown} variant="column" className="absolute inset-0" />;
     }
-    // The blocks of a split day too short to stand apart become one that lists both.
-    const joined = level > 1 || !splitFits(day, [lo, hi], { desk, wide, twelve });
     const blocks = day.periods.map((period, index) => ({
       key: period.startsAt,
       ...blockMinutes(period),
       periods: description.periods.slice(index, index + 1),
       reasons: index === 0 ? description.reasons : [],
-      bare: level > 0 || !blockFits(day, index, [lo, hi], { desk, wide, twelve }),
+      bare: bareAt(index),
     }));
+    // The blocks of a split day too short to stand apart become one that lists both.
     const [first] = blocks;
     const shown =
-      joined && first
+      marked[day.date] && first
         ? [
             {
               ...first,
@@ -139,7 +135,11 @@ export function WeekCalendar({
 
   return (
     <>
-      <div ref={calendar} className="flex min-w-0 gap-2 max-md:-mx-2.5 max-[22.5rem]:-mx-4">
+      <div
+        ref={calendar}
+        style={style}
+        className="flex min-w-0 gap-2 max-md:-mx-2.5 max-[22.5rem]:-mx-4"
+      >
         <div aria-hidden="true" className="w-11 shrink-0 pt-[61px] max-md:hidden">
           <div className="relative h-80">
             {marks.map((hour) => (
@@ -233,7 +233,8 @@ export function WeekCalendar({
           })}
         </div>
       </div>
-      {below(Object.keys(levels).length > 0)}
+      <FontProbe ref={probe} />
+      {below(Object.keys(marked).length > 0)}
     </>
   );
 }

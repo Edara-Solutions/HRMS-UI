@@ -16,6 +16,3 @@ function useAtLeast(pixels: number) {
 
 /** Whether the screen sets what is coming beside the chosen day. */
 export const useWide = () => useAtLeast(1024);
-
-/** Whether the calendar has its computer height. */
-export const useDesk = () => useAtLeast(768);
