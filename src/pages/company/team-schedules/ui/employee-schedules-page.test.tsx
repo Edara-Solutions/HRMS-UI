@@ -358,9 +358,9 @@ describe("Employee schedules", () => {
   /**
    * @given Someone who has left since the list was read.
    * @when A change for them is previewed.
-   * @then The form says they are no longer a current employee.
+   * @then The form says that they have left or that the day is now past.
    */
-  it("says that a person has left meanwhile", async () => {
+  it("says both reasons the server may have for refusing a date", async () => {
     const view = show();
     view.network.on(PREVIEW, () => ({
       status: 422,
@@ -368,7 +368,9 @@ describe("Employee schedules", () => {
     }));
     fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
     dayOff();
-    await within(panel()).findByText("Sara Ahmed is no longer a current employee.");
+    await within(panel()).findByText(
+      "Sara Ahmed's day can no longer be changed: they have left, or the day is now past.",
+    );
   });
 
   /**
@@ -533,5 +535,71 @@ describe("Employee schedules", () => {
     fireEvent.keyDown(first, { key: "ArrowRight" });
     expect(words.mock.calls.length).toBeLessThan(50);
     words.mockRestore();
+  });
+
+  /**
+   * @given A day with something entered and previewed.
+   * @when A colleague changes that day and the list is read again.
+   * @then The entries are previewed again, against the day as it is now.
+   */
+  it("asks for a new preview when the day changes meanwhile", async () => {
+    since = {};
+    const view = show();
+    const previews = () => view.network.calls.filter((call) => call.key === PREVIEW).length;
+    fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
+    dayOff();
+    await waitFor(() => expect(save()).toHaveProperty("disabled", false));
+    expect(previews()).toBe(1);
+    since = { "2027-04-29": { periods: [period("2027-04-29", "11:00", "15:00")] } };
+    // The list alone, as a notice does: nothing else asks for the preview again.
+    await act(() =>
+      view.client.invalidateQueries({
+        predicate: ({ queryKey }) => !/preview/i.test(JSON.stringify(queryKey)),
+      }),
+    );
+    await waitFor(() => expect(previews()).toBe(2));
+    since = {};
+  });
+
+  /**
+   * @given A future day that has a change.
+   * @when Something else is entered, and then taken back.
+   * @then Undo says it may send a notice, and waits with its reason while something is entered.
+   */
+  it("keeps typed entries from an undo", async () => {
+    show();
+    fireEvent.click(await dayOf(/^Sara Ahmed, Wednesday 28 April/));
+    const undo = () => within(panel()).getByRole("button", { name: "Undo this change" });
+    expect(undo()).toHaveProperty("disabled", false);
+    expect(within(panel()).getByText("Undoing may also send a notice.")).toBeTruthy();
+    const was = within(panel()).getByRole("radio", { checked: true });
+    dayOff();
+    expect(undo()).toHaveProperty("disabled", true);
+    expect(
+      within(panel()).getByText("To undo, first save or discard what you entered."),
+    ).toBeTruthy();
+    fireEvent.click(was);
+    expect(undo()).toHaveProperty("disabled", false);
+  });
+
+  /**
+   * @given A day form, in a Company that has become read-only.
+   * @when Its preview is refused for that.
+   * @then The form says the day cannot be changed here, and offers no save.
+   */
+  it("stops offering a change once a preview is refused as read-only", async () => {
+    const view = show();
+    fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
+    view.network.on(PREVIEW, () => ({
+      status: 403,
+      body: problemBody(403, { code: "COMPANY_ACCESS_DENIED", mode: "READ_ONLY" }),
+    }));
+    view.network.on("GET /api/v1/company/access-policy", () => ({
+      status: 200,
+      body: accessPolicyBody("READ_ONLY"),
+    }));
+    dayOff();
+    await within(panel()).findByText("This day cannot be changed here.");
+    expect(within(panel()).queryByRole("button", { name: "Save" })).toBeNull();
   });
 });

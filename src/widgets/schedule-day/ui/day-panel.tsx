@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { ClashExplanation, Problem, useSendOnce } from "@/features/company-shifts";
@@ -54,6 +54,7 @@ export function DayPanel(props: DayPanelProps) {
   const identity = useCompanyAccess().user?.publicId ?? "";
   const recover = useCompanyMutationRecovery();
   const queryClient = useQueryClient();
+  const undoWords = useId();
   // Until something is entered the form is the day as last read, so another's change shows.
   const [entered, setEntered] = useState<{ values: DayValues; against: string } | null>(null);
   const draft = entered?.values ?? draftOf(day);
@@ -71,7 +72,7 @@ export function DayPanel(props: DayPanelProps) {
     isSuccess: answered,
     refetch: checkAgain,
   } = useQuery({
-    ...dayPreviewQuery(identity, publicId, body),
+    ...dayPreviewQuery(identity, publicId, body, stateOf(day)),
     enabled: body !== null,
   });
 
@@ -115,10 +116,11 @@ export function DayPanel(props: DayPanelProps) {
     if (refusal?.clashes)
       return <ClashExplanation name={name} clashes={refusal.clashes} wayOn={t("change.wayOn")} />;
     if (refusal) {
-      // The server refuses the date itself for someone who has left.
-      const left = refusal.status === 422 && refusal.invalidParams.includes("/date");
-      const gone = refusal.status === 404 || left;
-      const why = gone ? "gone" : refusal.status === 409 ? "conflict" : "refused";
+      // The server refuses the date both for someone who has left and for a day that has just
+      // become past, and its answer names the field alone.
+      const dated = refusal.status === 422 && refusal.invalidParams.includes("/date");
+      const known = { 404: "gone", 409: "conflict" }[refusal.status];
+      const why = dated ? "dateRefused" : (known ?? "refused");
       return <Problem>{t(`change.${why}`, { name })}</Problem>;
     }
     if (!save.isError) return null;
@@ -204,6 +206,11 @@ export function DayPanel(props: DayPanelProps) {
             </section>
             {problem()}
             {day.changed && day.date === person.today && <p>{t("change.todayStays")}</p>}
+            {undo && (
+              <p id={undoWords} className="text-[var(--color-text-muted)]">
+                {t(typed ? "change.undoWaits" : "change.undoNotice")}
+              </p>
+            )}
             {/* Stays in sight while the form above it scrolls. */}
             <div className="sticky -bottom-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface)] py-3">
               <Button
@@ -221,7 +228,9 @@ export function DayPanel(props: DayPanelProps) {
                 <Button
                   intent="utility"
                   size="sm"
-                  disabled={saving}
+                  // An undo closes the form, and would take what was entered with it.
+                  disabled={saving || typed}
+                  aria-describedby={undoWords}
                   onClick={() => once.send({ publicId, undo })}
                 >
                   {t("change.undo")}

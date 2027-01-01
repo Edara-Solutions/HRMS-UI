@@ -20,9 +20,12 @@ function days(
   rich = false,
   late: boolean | "split" = false,
   away = false,
+  joined = false,
 ) {
   return scheduleDays(from, to, (date) => {
     const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+    // Today begins a band of several days: days off for the first person, work for the others.
+    if (joined) return person === 0 && date <= "2027-04-30" ? { kind: "day-off" } : {};
     // A split day at another Branch, whose name takes several lines of a narrow column.
     if (away)
       return date === "2027-04-30"
@@ -70,6 +73,7 @@ interface Options {
   late?: boolean | "split";
   away?: boolean;
   permissions?: string[];
+  joined?: boolean;
 }
 
 /** Every request the page makes is answered here; any other one fails the test. */
@@ -85,6 +89,7 @@ async function signedIn(
     late = false,
     away = false,
     permissions = [],
+    joined = false,
   }: Options = {},
 ) {
   const session = companySessionFixture({ permissions });
@@ -125,7 +130,7 @@ async function signedIn(
         ...schedulePerson,
         from,
         to,
-        days: days(from, to, 0, rich, late, away),
+        days: days(from, to, 0, rich, late, away, joined),
       });
     if (call === "GET /company/me/team-schedule" && team !== 200) return json(route, refused, team);
     if (call === "GET /company/me/team-schedule") {
@@ -133,7 +138,7 @@ async function signedIn(
         ...schedulePerson,
         publicId: `e482762${index}-311b-4fe2-a73d-387967af596f`,
         name,
-        days: days(from, to, index),
+        days: days(from, to, index, false, false, false, joined),
       }));
       const meta = { mode: "page", page: 1, pageSize: 10, totalItems: 3, totalPages: 1 };
       return json(route, { from, to, items, meta });
@@ -146,7 +151,7 @@ async function signedIn(
         ...schedulePerson,
         publicId: `e482762${index}-311b-4fe2-a73d-387967af596f`,
         name,
-        days: days(from, to, index),
+        days: days(from, to, index, false, false, false, joined),
         noSchedule: false,
         endsSoon: false,
       }));
@@ -791,6 +796,61 @@ test("keeps HR's week and day form whole with any font", async ({ page }, info) 
     expect.soft(box?.x ?? -1, at).toBeGreaterThanOrEqual(0);
     expect.soft((box?.x ?? 0) + (box?.width ?? 0), at).toBeLessThanOrEqual(view.width + 0.5);
   }
+});
+
+/**
+ * Whether each day of each row is painted as today is, looking at the pixels above the bands: the
+ * middle of every column, and both sides of each edge of today's.
+ */
+async function tinted(page: Page) {
+  const shot = (await page.screenshot()).toString("base64");
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const drawn = canvas.getContext("2d");
+    drawn?.drawImage(image, 0, 0);
+    const pixel = (x: number, y: number) => drawn?.getImageData(x, y, 1, 1).data.join() ?? "";
+    const [, ...heads] = [...document.querySelectorAll("thead th")].map((head) =>
+      head.getBoundingClientRect(),
+    );
+    const [today, next] = heads;
+    if (!today || !next) return ["no days"];
+    const plain = pixel(next.left + next.width / 2, next.top + 2);
+    const inward = today.left < next.left ? 1 : -1;
+    const inner = inward > 0 ? today.right : today.left;
+    const points = [
+      ...heads.map((head, day) => ({ x: head.left + head.width / 2, tint: day === 0 })),
+      { x: inner - 3 * inward, tint: true },
+      { x: inner + 3 * inward, tint: false },
+    ];
+    return [...document.querySelectorAll("thead tr, tbody tr")].flatMap((row, line) => {
+      const y = row.getBoundingClientRect().top + 3;
+      return points.flatMap(({ x, tint }) =>
+        (pixel(x, y) !== plain) === tint ? [] : [`row ${line} at ${Math.round(x)}`],
+      );
+    });
+  }, shot);
+}
+
+/**
+ * @given Both week tables, where today begins a band of several days.
+ * @when Each opens in the project's language, light and dark.
+ * @then Only today's own column is tinted, from its head to the last row.
+ */
+test("tints today's column alone under a band of days", async ({ page }, info) => {
+  const locale = languageOf(info.project.name);
+  await page.setViewportSize({ width: 1366, height: 800 });
+  for (const path of [week, "/company/me/team-schedule"])
+    for (const theme of ["light", "dark"]) {
+      await page.unrouteAll();
+      await signedIn(page, locale, path, { permissions: hr, theme, joined: true });
+      await expect(page.locator("tbody tr")).toHaveCount(3);
+      expect(await tinted(page), `${theme} ${path}`).toEqual([]);
+    }
 });
 
 /**

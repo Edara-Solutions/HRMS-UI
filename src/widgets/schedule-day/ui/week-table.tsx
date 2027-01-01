@@ -66,6 +66,16 @@ const steps: Record<string, readonly [number, number]> = {
   ArrowRight: [0, 1],
 };
 
+/** Today's colour, down its own column and no further. */
+const TINT = "color-mix(in srgb, var(--color-primary) 5%, transparent)";
+
+/** Tints one day of a cell that is `span` days wide, under whatever the cell holds. */
+function tintOf(day: number, span: number, rtl: boolean) {
+  if (day < 0 || day >= span) return undefined;
+  const [from, to] = [(day / span) * 100, ((day + 1) / span) * 100];
+  return `linear-gradient(to ${rtl ? "left" : "right"}, transparent ${from}%, ${TINT} 0 ${to}%, transparent 0)`;
+}
+
 /** People down, seven days across, equal neighbouring days joined into one band. */
 export function WeekTable(props: WeekTableProps) {
   const { people, dates, today, marked, onDay, open, branches } = props;
@@ -92,17 +102,8 @@ export function WeekTable(props: WeekTableProps) {
 
   return (
     <table className="w-full table-fixed border-separate border-spacing-0 max-lg:hidden">
-      {/* Today is tinted down the whole table. */}
       <colgroup>
         <col className="w-44" />
-        {dates.map((date) => (
-          <col
-            key={date}
-            className={cn(
-              date === today && "bg-[color-mix(in_srgb,var(--color-primary)_5%,transparent)]",
-            )}
-          />
-        ))}
       </colgroup>
       <thead>
         <tr>
@@ -113,6 +114,8 @@ export function WeekTable(props: WeekTableProps) {
             <th
               key={date}
               scope="col"
+              // A cell of several days cannot take a column's colour, so each cell paints its own.
+              style={{ backgroundImage: tintOf(date === today ? 0 : -1, 1, rtl) }}
               className={cn(
                 "pb-2 pt-1 font-normal",
                 date === marked &&
@@ -162,6 +165,7 @@ export function WeekTable(props: WeekTableProps) {
                   key={day.date}
                   colSpan={span}
                   className="h-[62px] border-t border-[var(--color-border)] px-0.5 py-2"
+                  style={{ backgroundImage: tintOf(dates.indexOf(today) - start, span, rtl) }}
                 >
                   {onDay ? (
                     // The band keeps its look; a button lies over each of its days.

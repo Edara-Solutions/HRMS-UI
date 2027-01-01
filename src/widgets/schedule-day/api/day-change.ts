@@ -12,13 +12,20 @@ export type DayChangeBody = OperationInput<typeof operations.previewDayChange>["
 export const dayPreviewRoot = (identity: string) =>
   companyQueryKey(identity, operations.previewDayChange);
 
-export const dayPreviewQuery = (identity: string, publicId: string, body: DayChangeBody | null) =>
+/** `against` is the day as last read, so that another's change to it asks again. */
+export const dayPreviewQuery = (
+  identity: string,
+  publicId: string,
+  body: DayChangeBody | null,
+  against: string,
+) =>
   queryOptions({
     queryKey: companyQueryKey(
       identity,
       operations.previewDayChange,
       publicId,
       JSON.stringify(body),
+      against,
     ),
     queryFn: ({ signal }) => {
       if (!body) throw new Error("Nothing to preview");
