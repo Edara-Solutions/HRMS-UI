@@ -155,9 +155,11 @@ async function signedIn(
     }
     if (call.endsWith("/day-changes/preview")) {
       const normal = { kind: "onsite", periods: [{ start: "09:00", end: "17:00" }] };
+      // The answer is for what was asked.
+      const { date: _date, ...asked } = route.request().postDataJSON();
       return json(route, {
         before: { source: "SHIFT", day: normal },
-        after: { source: "DAY_CHANGE", day: { kind: "off" } },
+        after: { source: "DAY_CHANGE", day: asked },
         replacedPublicId: null,
         notified: { employee: true, manager: false },
       });
@@ -620,5 +622,79 @@ test("HR changes one day from the week", async ({ page }) => {
     if (off) await expect(form).toContainText("Mona Adel will be notified in the portal.");
     expect(await sideways(page)).toBeLessThanOrEqual(0);
     await page.keyboard.press("Escape");
+  }
+});
+
+const week = "/company/employee-schedules";
+const lastDay = (page: Page) => page.locator("[data-day]").filter({ visible: true }).last();
+
+/**
+ * @given The last person's last day, in windows tall and short.
+ * @when Its form is opened and given two periods.
+ * @then The form is whole inside the window, with Save in sight.
+ */
+test("keeps the day form and Save inside the window", async ({ page }) => {
+  for (const [width, height] of [
+    [1366, 860],
+    [1366, 520],
+    [1024, 768],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.unrouteAll();
+    await signedIn(page, "en", week, { permissions: hr });
+    await lastDay(page).click();
+    const form = page.getByRole("complementary", { name: /Youssef Kamal/ });
+    await form.getByRole("radio", { name: "Remote" }).check();
+    const add = form.getByRole("button", { name: "Second period" });
+    if (await add.count()) await add.click();
+    const box = await form.boundingBox();
+    const at = `${width}x${height}`;
+    expect(box?.y, at).toBeGreaterThanOrEqual(0);
+    expect((box?.y ?? height) + (box?.height ?? height), at).toBeLessThanOrEqual(height);
+    expect((box?.x ?? width) + (box?.width ?? width), at).toBeLessThanOrEqual(width);
+    await expect(form.getByRole("button", { name: "Save" }), at).toBeInViewport({ ratio: 1 });
+  }
+});
+
+/**
+ * @given A phone.
+ * @when A day is made a day off.
+ * @then The form is a sheet at the bottom, as high as what it says, with the week still behind it.
+ */
+test("opens the day form as a sheet on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signedIn(page, "en", week, { permissions: hr });
+  await page.locator("[data-day]").filter({ visible: true }).first().click();
+  const form = page.getByRole("complementary", { name: /Omar Nabil/ });
+  await form.getByRole("radio", { name: "Day off" }).check();
+  await expect(form).toContainText("→ Day off");
+  await expect
+    .poll(async () => {
+      const box = await form.boundingBox();
+      return box ? [box.y > 200, Math.round(box.y + box.height), box.width] : null;
+    })
+    .toEqual([true, 844, 390]);
+});
+
+/**
+ * @given A computer.
+ * @when Employee schedules opens.
+ * @then The search, the filters and the two counts share one row.
+ */
+test("keeps the filters and the counts on one row", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 860 });
+  for (const locale of ["en", "ar"] as const) {
+    await page.unrouteAll();
+    await signedIn(page, locale, week, { permissions: hr });
+    await page.locator("table").waitFor();
+    const rows = await page
+      .locator('main input[type="search"], main [role="combobox"], main [aria-pressed], main ul li')
+      .evaluateAll((items) =>
+        items
+          .filter((item) => !item.closest("table"))
+          .map((item) => item.getBoundingClientRect())
+          .map((box) => Math.round((box.top + box.bottom) / 2 / 20)),
+      );
+    expect(Math.max(...rows) - Math.min(...rows), `${locale} ${rows}`).toBeLessThanOrEqual(1);
   }
 });

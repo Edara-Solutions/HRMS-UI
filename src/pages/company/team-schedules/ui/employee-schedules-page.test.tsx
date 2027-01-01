@@ -151,7 +151,7 @@ const table = () => screen.findByRole("table");
 const dayOf = async (name: RegExp) => within(await table()).getByRole("button", { name });
 const panel = () => screen.getByRole("complementary");
 const save = () => within(panel()).getByRole("button", { name: "Save" });
-const dayOff = () => fireEvent.click(within(panel()).getByRole("radio", { name: "Off" }));
+const dayOff = () => fireEvent.click(within(panel()).getByRole("radio", { name: "Day off" }));
 
 beforeEach(async () => {
   setSystemTime(new Date("2027-04-27T11:20:00Z"));
@@ -253,7 +253,7 @@ describe("Employee schedules", () => {
     await waitFor(() => expect(save()).toHaveProperty("disabled", false));
     fireEvent.click(save());
     await within(panel()).findByText(/changed by someone else/);
-    expect(within(panel()).getByRole("radio", { name: "Off" })).toHaveProperty("checked", true);
+    expect(within(panel()).getByRole("radio", { name: "Day off" })).toHaveProperty("checked", true);
     fireEvent.click(await dayOf(/^Sara Ahmed, Friday 30 April/));
     expect(screen.getByRole("dialog").textContent).toContain("Discard what you entered?");
     fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
@@ -363,5 +363,40 @@ describe("Employee schedules", () => {
     view.answers.failing = false;
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await table()).toBeTruthy();
+  });
+
+  /**
+   * @given A preview of a day off on screen.
+   * @when Remote is chosen instead and its preview is still on the way.
+   * @then The old preview is gone and nothing can be saved until the new one is there.
+   */
+  it("never shows the preview of an earlier choice", async () => {
+    const view = show();
+    fireEvent.click(await dayOf(/^Sara Ahmed, Thursday 29 April/));
+    dayOff();
+    await within(panel()).findByText(/→ Day off/);
+    view.network.on(PREVIEW, () => new Promise(() => {}));
+    fireEvent.click(within(panel()).getByRole("radio", { name: "Remote" }));
+    expect(within(panel()).queryByText(/→/)).toBeNull();
+    expect(save()).toHaveProperty("disabled", true);
+  });
+
+  /**
+   * @given A reader of Branches and Departments.
+   * @when The page opens.
+   * @then Each filter says that all are shown, and keeps its name.
+   */
+  it("names the filters by what they hold", async () => {
+    const view = show({
+      permissions: [...assigns, "company-branches:read", "company-departments:read"],
+    });
+    view.network.on("GET /api/v1/company/branches", () => ({ status: 200, body: { items: [] } }));
+    view.network.on("GET /api/v1/company/departments", () => ({
+      status: 200,
+      body: { items: [] },
+    }));
+    await table();
+    expect(screen.getByLabelText("Branch").textContent).toContain("All Branches");
+    expect(screen.getByLabelText("Department").textContent).toContain("All Departments");
   });
 });
