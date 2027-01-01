@@ -524,7 +524,7 @@ test("keeps the blocks of a split day apart and whole", async ({ page }, info) =
  */
 const spilled = (page: Page) =>
   page.evaluate(() => {
-    const shown = [...document.querySelectorAll<HTMLElement>("main *")].filter(
+    const shown = [...document.querySelectorAll<HTMLElement>("main *, aside *")].filter(
       // One pixel is what is said to a screen reader only.
       (element) =>
         element.getBoundingClientRect().width > 1 && !element.closest(".sr-only, .truncate"),
@@ -539,7 +539,7 @@ const spilled = (page: Page) =>
       const box = element.getBoundingClientRect();
       const out = box.left < -0.5 || box.right > window.innerWidth + 0.5;
       const held = element.matches(
-        "[data-block], [data-time], [data-words], button:not([aria-pressed]), h1, h2",
+        "[data-block], [data-time], [data-words], [data-day], input, label, h1, h2, button:not([aria-pressed])",
       );
       const cuts = held && element.scrollWidth > element.clientWidth + 1;
       const covers =
@@ -581,7 +581,8 @@ test("keeps the rest of both pages whole with any font", async ({ page }, info) 
 /**
  * @given A week with a night, read on a phone or a small screen on the 12-hour clock.
  * @when My schedule is redrawn with three fonts.
- * @then Today still says where it is worked, in its block or in the large day above.
+ * @then Today says where it is worked: in its block with this machine's font, and in the block or
+ * in the large day above with another.
  */
 test("keeps the place on an ordinary day beside a night", async ({ page }) => {
   await signedIn(page, "en", "/company/me/schedule", { rich: true, clock: "12h" });
@@ -592,7 +593,8 @@ test("keeps the place on an ordinary day beside a night", async ({ page }) => {
   for (const view of views([390, 900])) {
     await redraw(page, view);
     const at = `${view.width} ${view.font} font`;
-    await expect(block.or(large).filter({ visible: true }).first(), at).toBeVisible();
+    const says = view.font === "own" ? block : block.or(large).filter({ visible: true }).first();
+    await expect(says, at).toBeVisible();
     expect(await cut(page), at).toEqual([]);
     expect(await crowded(page), at).toEqual([]);
   }
@@ -702,5 +704,83 @@ test("keeps the filters and the counts on one row", async ({ page }) => {
           .map((box) => Math.round((box.top + box.bottom) / 2 / 20)),
       );
     expect(Math.max(...rows) - Math.min(...rows), `${locale} ${rows}`).toBeLessThanOrEqual(1);
+  }
+});
+
+/**
+ * @given HR's week, as a table or as one day's list, drawn with three fonts.
+ * @when Employee schedules, in the project's language, is redrawn from a phone to a computer, first
+ * alone and then with a day's form given two periods.
+ * @then The table, the list and the form keep everything whole and on the screen.
+ */
+test("keeps HR's week and day form whole with any font", async ({ page }, info) => {
+  // Redraws one page many times over, on machines slower than the one it was written on.
+  test.setTimeout(120_000);
+  const locale = languageOf(info.project.name);
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await signedIn(page, locale, week, { permissions: hr, clock: "12h" });
+  const day = page.locator("[data-day]").filter({ visible: true }).first();
+  await day.waitFor();
+  const whole = async (at: string) => {
+    expect.soft(await spilled(page), at).toEqual([]);
+    const shortened = await page
+      .locator('[role="group"] button .truncate')
+      .evaluateAll((names) =>
+        names.filter((name) => name.scrollWidth > name.clientWidth).map((n) => n.textContent),
+      );
+    expect.soft(shortened, at).toEqual([]);
+    expect.soft(await sideways(page), at).toBeLessThanOrEqual(0);
+  };
+  const widths = [320, 390, 768, 1024, 1366];
+  for (const view of views(widths)) {
+    await redraw(page, view);
+    await whole(`${view.width} ${view.font} font`);
+  }
+  await redraw(page, { width: 1366, font: "own" });
+  await day.click();
+  const form = page.getByRole("complementary", { name: /Omar Nabil/ });
+  await form.locator('input[type="radio"]').nth(1).check();
+  await form
+    .getByRole("button", { name: locale === "en" ? "Second period" : "فترة ثانية" })
+    .click();
+  await expect(form).toContainText(/[→←]/);
+  for (const view of views(widths)) {
+    await redraw(page, view);
+    await whole(`${view.width} ${view.font} font, form`);
+    const box = await form.boundingBox();
+    const at = `${view.width} ${view.font} font, form`;
+    expect.soft(box?.x ?? -1, at).toBeGreaterThanOrEqual(0);
+    expect.soft((box?.x ?? 0) + (box?.width ?? 0), at).toBeLessThanOrEqual(view.width + 0.5);
+  }
+});
+
+/**
+ * @given My schedule on the narrowest phone, where the week reaches the edges of the page.
+ * @when The first and the last day take the focus from the keyboard.
+ * @then Each focus ring is drawn whole, inside the page.
+ */
+test("keeps the focus ring of an outer day whole", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await signedIn(page, "en", "/company/me/schedule");
+  const days = page.locator('[role="group"] button');
+  await days.first().waitFor();
+  for (const day of [days.first(), days.last()]) {
+    await day.focus();
+    await page.keyboard.press("Shift");
+    const ring = await day.evaluate((button) => {
+      const box = button.getBoundingClientRect();
+      const style = getComputedStyle(button);
+      const reach = parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+      const page = button.closest("main")?.getBoundingClientRect();
+      return {
+        style: style.outlineStyle,
+        left: box.left - reach - (page?.left ?? 0),
+        at: `${box.left} ${box.right} in ${page?.left} ${page?.right} reach ${reach}`,
+        right: (page?.right ?? 0) - box.right - reach,
+      };
+    });
+    expect(ring.style).toBe("solid");
+    expect(ring.left, ring.at).toBeGreaterThanOrEqual(0);
+    expect(ring.right).toBeGreaterThanOrEqual(0);
   }
 });

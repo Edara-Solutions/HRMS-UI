@@ -32,8 +32,8 @@ import {
 } from "@/widgets/schedule-day";
 
 import { schedulesQuery, schedulesRoot } from "../api/schedules";
-import type { EmployeeSchedulesSearch } from "../model/employee-search";
-import { isFiltered, noFilters, ScheduleFilters } from "./schedule-filters";
+import { type EmployeeSchedulesSearch, isFiltered, noFilters } from "../model/employee-search";
+import { ScheduleFilters } from "./schedule-filters";
 
 interface PageProps {
   search: EmployeeSchedulesSearch;
@@ -85,7 +85,7 @@ export function EmployeeSchedulesPage({ search, onSearch }: PageProps) {
   const page = search.page ?? 1;
   const pageSize = search.pageSize ?? defaultTablePageSize;
 
-  const list = useQuery({
+  const { data, error, isFetching, refetch } = useQuery({
     ...schedulesQuery(identity, {
       from,
       to: addDays(from, 6),
@@ -98,7 +98,6 @@ export function EmployeeSchedulesPage({ search, onSearch }: PageProps) {
     }),
     enabled: Boolean(identity),
   });
-  const { data, error, isFetching, refetch } = list;
   useRefreshOnNotice(useCallback(() => void refetch(), [refetch]));
   const read = useCallback(
     () => queryClient.invalidateQueries({ queryKey: schedulesRoot(identity) }),

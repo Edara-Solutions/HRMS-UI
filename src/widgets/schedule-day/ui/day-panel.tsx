@@ -63,7 +63,14 @@ export function DayPanel(props: DayPanelProps) {
   const outside = day.kind === "outside-employment";
   const writable = rights.change && !past && !outside;
   const body = writable ? changeOf(day, draft) : null;
-  const preview = useQuery({
+  const {
+    data: previewed,
+    error: previewError,
+    isError: previewFailed,
+    isFetching: checking,
+    isSuccess: answered,
+    refetch: checkAgain,
+  } = useQuery({
     ...dayPreviewQuery(identity, publicId, body),
     enabled: body !== null,
   });
@@ -86,16 +93,16 @@ export function DayPanel(props: DayPanelProps) {
   });
   const once = useSendOnce<DayWrite>(save.mutateAsync);
   const saving = save.isPending;
-  useRecordRefusal(preview.error);
+  useRecordRefusal(previewError);
 
   const typed = writable && entered !== null;
   useEffect(() => onState({ typed, saving }), [typed, saving, onState]);
 
   // A refused save is said until the next edit, and the fresh preview decides what can be saved.
-  const checked = preview.isFetching ? null : preview.error;
-  const error = save.error ?? checked;
+  const refused = checking ? null : previewError;
+  const error = save.error ?? refused;
   const refusal = error instanceof OperationRefusal ? error : null;
-  const ready = body !== null && preview.isSuccess && !preview.isFetching;
+  const ready = body !== null && answered && !checking;
 
   function enter(values: DayValues) {
     if (save.isError) save.reset();
@@ -131,14 +138,14 @@ export function DayPanel(props: DayPanelProps) {
 
   function effect() {
     if (body === null) return <p>{t("change.nothing")}</p>;
-    if (checked instanceof OperationRefusal) return null;
-    if (preview.isError)
-      return <PreviewFailed error={preview.error} onRetry={() => void preview.refetch()} />;
-    if (!preview.data || preview.isFetching)
+    if (refused instanceof OperationRefusal) return null;
+    if (previewFailed)
+      return <PreviewFailed error={previewError} onRetry={() => void checkAgain()} />;
+    if (!previewed || checking)
       return (
         <p className="text-[var(--color-text-muted)]">{t("shift-assignments:panel.checking")}</p>
       );
-    const { before, after, notified } = preview.data;
+    const { before, after, notified } = previewed;
     return (
       <DayEffect
         name={name}

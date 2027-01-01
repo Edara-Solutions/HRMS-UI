@@ -6,7 +6,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { AttributeFilters, useTypedSearch } from "@/widgets/people-filters";
 
-import type { EmployeeSchedulesSearch } from "../model/employee-search";
+import { type EmployeeSchedulesSearch, isFiltered, noFilters } from "../model/employee-search";
 
 interface ScheduleFiltersProps {
   search: EmployeeSchedulesSearch;
@@ -14,16 +14,6 @@ interface ScheduleFiltersProps {
   /** Put at the end of the row. */
   children: ReactNode;
 }
-
-export const isFiltered = ({ q, branch, department, only }: EmployeeSchedulesSearch) =>
-  Boolean(q || branch || department || only);
-
-export const noFilters = {
-  q: undefined,
-  branch: undefined,
-  department: undefined,
-  only: undefined,
-} as const;
 
 const quick = [
   ["no-schedule", "all.noSchedule"],

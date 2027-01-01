@@ -22,3 +22,13 @@ export const employeeSchedulesSearchSchema = z.object({
 });
 
 export type EmployeeSchedulesSearch = z.infer<typeof employeeSchedulesSearchSchema>;
+
+export const isFiltered = ({ q, branch, department, only }: EmployeeSchedulesSearch) =>
+  Boolean(q || branch || department || only);
+
+export const noFilters = {
+  q: undefined,
+  branch: undefined,
+  department: undefined,
+  only: undefined,
+} as const;
