@@ -14,15 +14,16 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { TablePagination } from "@/shared/ui/table-pagination";
 import {
   addDays,
+  DayList,
   teamScheduleQuery,
   useRefreshOnNotice,
   WeekNav,
   weekOf,
+  weekShown,
+  WeekTable,
 } from "@/widgets/schedule-day";
 
 import type { TeamScheduleSearch } from "../model/search";
-import { TeamDay } from "./team-day";
-import { TeamTable } from "./team-table";
 
 interface TeamSchedulePageProps {
   search: TeamScheduleSearch;
@@ -36,11 +37,7 @@ export function TeamSchedulePage({ search, onSearch }: TeamSchedulePageProps) {
   const [zone] = useState(displayZone);
   const { today } = useCompanyToday(zone);
 
-  const wanted = search.day;
-  const from =
-    search.from ?? (wanted && (wanted < today || wanted > addDays(today, 6)) ? wanted : today);
-  const dates = weekOf(from);
-  const picked = wanted && dates.includes(wanted) ? wanted : dates.includes(today) ? today : from;
+  const { from, picked } = weekShown(search, today);
   const page = search.page ?? 1;
   const pageSize = search.pageSize ?? defaultTablePageSize;
 
@@ -96,13 +93,14 @@ export function TeamSchedulePage({ search, onSearch }: TeamSchedulePageProps) {
         </output>
       ) : (
         <>
-          <TeamTable
+          <WeekTable
             people={data.items}
             dates={weekOf(data.from)}
             today={today}
             marked={search.day}
           />
-          <TeamDay
+          <DayList
+            title={t("team.title")}
             people={data.items}
             dates={weekOf(data.from)}
             today={today}

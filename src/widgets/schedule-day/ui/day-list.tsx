@@ -1,11 +1,17 @@
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/shared/lib/cn";
-import { DayBlock, type SchedulePerson, useDayWords } from "@/widgets/schedule-day";
 
-import { PersonName } from "./team-table";
+import type { SchedulePerson } from "../model/day";
+import { DayBlock } from "./day-block";
+import { DayButton } from "./day-button";
+import { PersonName } from "./person-name";
+import { useDayWords } from "./use-day-words";
+import type { DayChoice } from "./week-table";
 
-interface TeamDayProps {
+interface DayListProps extends DayChoice {
+  /** Names the list. */
+  title: string;
   people: readonly SchedulePerson[];
   dates: readonly string[];
   today: string;
@@ -14,7 +20,8 @@ interface TeamDayProps {
 }
 
 /** The narrow screen's view: a strip of seven days, and everyone's day for the one picked. */
-export function TeamDay({ people, dates, today, picked, onPick }: TeamDayProps) {
+export function DayList(props: DayListProps) {
+  const { title, people, dates, today, picked, onPick, onDay, open, branches } = props;
   const { t } = useTranslation("schedule");
   const words = useDayWords();
   return (
@@ -40,21 +47,34 @@ export function TeamDay({ people, dates, today, picked, onPick }: TeamDayProps) 
           </button>
         ))}
       </div>
-      <ul aria-label={t("team.title")}>
+      <ul aria-label={title}>
         {people.map((person) => {
           const day = person.days.find((candidate) => candidate.date === picked);
+          const block = day && (
+            <DayBlock
+              description={words.describe(day, person.branch?.publicId)}
+              variant="band"
+              strong={day.changed}
+            />
+          );
           return (
             <li
               key={person.publicId}
-              className="grid min-h-[4.5rem] grid-cols-1 items-center gap-2 min-[22.5rem]:grid-cols-2 border-t border-[var(--color-border)] py-2"
+              className="grid min-h-[4.5rem] grid-cols-1 items-center gap-2 border-t border-[var(--color-border)] py-2 min-[22.5rem]:grid-cols-2"
             >
-              <PersonName person={person} wrap />
-              {day && (
-                <DayBlock
-                  description={words.describe(day, person.branch?.publicId)}
-                  variant="band"
-                  strong={day.changed}
-                />
+              <PersonName person={person} branch={branches} wrap />
+              {day && onDay ? (
+                <DayButton
+                  person={person}
+                  day={day}
+                  open={open?.publicId === person.publicId && open.date === day.date}
+                  onClick={() => onDay(person, day)}
+                  className="grid text-start"
+                >
+                  {block}
+                </DayButton>
+              ) : (
+                block
               )}
             </li>
           );

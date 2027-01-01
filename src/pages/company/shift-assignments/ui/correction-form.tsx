@@ -2,20 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  ClashExplanation,
-  DateField,
-  DAY_HOURS,
-  PeriodFields,
-  Problem,
-  shiftHoursQuery,
-  useShiftWords,
-} from "@/features/company-shifts";
+import { ClashExplanation, DateField, Problem, shiftHoursQuery } from "@/features/company-shifts";
 import { OperationRefusal, useCompanyAccess, useRecordRefusal } from "@/shared/api";
 import { addDays } from "@/shared/lib/date-edge";
 import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
+import { DayEffect, DayFields, PreviewFailed } from "@/widgets/day-change";
 
 import {
   correctionPreviewQuery,
@@ -34,9 +27,8 @@ import {
   type PastAssignment,
   rotationSpan,
 } from "../model/history";
-import { DayEffect, PeriodsEffect } from "./correction-effect";
+import { PeriodsEffect } from "./correction-effect";
 import { useRecordWords } from "./history-entry";
-import { PreviewFailed } from "./preview-failed";
 import { ShiftChoice } from "./shift-choice";
 import { useAssignShifts, useReadShiftsAgain } from "./use-assign-shifts";
 
@@ -252,7 +244,14 @@ export function CorrectionForm(props: CorrectionFormProps) {
             onChange={onChange}
           />
         )}
-        {task.kind === "day" && <DayFields task={task} onChange={onChange} />}
+        {task.kind === "day" && (
+          <DayFields
+            dayKind={task.dayKind}
+            periods={task.periods}
+            what={words.date(task.record.date, true)}
+            onChange={(values) => onChange({ ...task, ...values })}
+          />
+        )}
         <div className="space-y-1.5">
           <Label htmlFor="correct-reason">{t("correct.reason")}</Label>
           <Textarea
@@ -350,51 +349,6 @@ function ShiftFields({
         {field("to")}
         {refusedLastDay && <Problem>{refusedLastDay}</Problem>}
       </div>
-    </>
-  );
-}
-
-const dayKinds = ["onsite", "remote", "off"] as const;
-
-function DayFields({
-  task,
-  onChange,
-}: {
-  task: Extract<CorrectionTask, { kind: "day" }>;
-  onChange: (task: CorrectionTask) => void;
-}) {
-  const { t } = useTranslation("shift-assignments");
-  const words = useShiftWords();
-  return (
-    <>
-      <fieldset className="flex flex-wrap gap-x-4 gap-y-1">
-        <legend className="mb-1.5 font-semibold">{t("correct.dayKind")}</legend>
-        {dayKinds.map((kind) => (
-          <label key={kind} className="flex cursor-pointer items-center gap-1.5">
-            <input
-              type="radio"
-              name="correct-day-kind"
-              className="accent-[var(--color-primary)]"
-              checked={task.dayKind === kind}
-              onChange={() =>
-                onChange({
-                  ...task,
-                  dayKind: kind,
-                  periods: task.periods.length ? task.periods : [{ ...DAY_HOURS }],
-                })
-              }
-            />
-            {words.kind(kind)}
-          </label>
-        ))}
-      </fieldset>
-      {task.dayKind !== "off" && (
-        <PeriodFields
-          periods={task.periods}
-          what={words.date(task.record.date, true)}
-          onChange={(periods) => onChange({ ...task, periods })}
-        />
-      )}
     </>
   );
 }

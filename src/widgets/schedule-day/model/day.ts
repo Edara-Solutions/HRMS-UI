@@ -153,3 +153,11 @@ export function bands(days: readonly ScheduleDay[]) {
   }
   return joined.map(({ day, span }) => ({ day, span }));
 }
+
+/** The week an address asks for, its dates, and the day picked in it. */
+export function weekShown({ from, day }: { from?: string; day?: string }, today: string) {
+  const first = from ?? (day && (day < today || day > addDays(today, 6)) ? day : today);
+  const dates = weekOf(first);
+  const picked = day && dates.includes(day) ? day : dates.includes(today) ? today : first;
+  return { from: first, dates, picked };
+}

@@ -9,13 +9,13 @@ import {
   CALENDAR_HOURS,
   DayBlock,
   type DayDescription,
+  FontProbe,
   minuteNow,
   scaleOf,
   type ScheduleDay,
   useDayWords,
+  useMeasuredRoom,
 } from "@/widgets/schedule-day";
-
-import { FontProbe, useMeasuredRoom } from "./use-measured-room";
 
 const SWIPE = 50;
 

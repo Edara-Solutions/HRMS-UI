@@ -13,7 +13,12 @@ import { Button } from "@/shared/ui/button";
 import { Label } from "@/shared/ui/label";
 import { SearchableSelect } from "@/shared/ui/searchable-select";
 
-import type { ShiftAssignmentsSearch } from "../model/page-search";
+/** What the filters read from the address and write back to it. */
+export interface Attributes {
+  branch?: string;
+  department?: string;
+  shift?: string;
+}
 
 const ALL = "all";
 
@@ -58,19 +63,22 @@ function Filter({ id, label, value, entries, onChange }: FilterProps) {
 }
 
 interface AttributeFiltersProps {
-  search: ShiftAssignmentsSearch;
-  onChange: (patch: Partial<ShiftAssignmentsSearch>) => void;
+  search: Attributes;
+  onChange: (patch: Attributes) => void;
+  /** Where the list can be narrowed by Shift. */
+  byShift?: boolean;
 }
 
 /** By Branch, Department and Shift, as far as they may be read. A phone folds them away. */
-export function AttributeFilters({ search, onChange }: AttributeFiltersProps) {
+export function AttributeFilters({ search, onChange, byShift }: AttributeFiltersProps) {
   const { t } = useTranslation("shift-assignments");
   const access = useCompanyAccess();
   const identity = access.user?.publicId ?? "";
   const readsBranches = access.availability("GET /api/v1/company/branches").state === "enabled";
   const readsDepartments =
     access.availability("GET /api/v1/company/departments").state === "enabled";
-  const readsShifts = access.availability("GET /api/v1/company/shifts").state === "enabled";
+  const readsShifts =
+    byShift && access.availability("GET /api/v1/company/shifts").state === "enabled";
   const branches = useQuery({ ...companyBranchesQuery(identity), enabled: readsBranches });
   const departments = useQuery({
     ...companyDepartmentsQuery(identity),
