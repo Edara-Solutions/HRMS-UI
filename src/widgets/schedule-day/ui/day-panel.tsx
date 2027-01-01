@@ -216,7 +216,10 @@ export function DayPanel(props: DayPanelProps) {
               </p>
             )}
             {/* Stays in sight while the form above it scrolls. */}
-            <div className="sticky -bottom-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface)] py-3">
+            <div
+              data-bar="bottom"
+              className="sticky -bottom-4 -mb-4 flex flex-wrap items-center gap-2 border-t border-[var(--color-border)] bg-[var(--color-surface)] py-3"
+            >
               <Button
                 size="sm"
                 isLoading={saving}

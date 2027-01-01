@@ -90,6 +90,29 @@ function useInWindow(ref: RefObject<HTMLElement | null>, at: PanelPlace | undefi
   }, [ref, at]);
 }
 
+/**
+ * Keeps what the focus scrolls to clear of the bars that stay at the panel's ends, which mark
+ * themselves with `data-bar`. Their height depends on their words and the font.
+ */
+function useClearOfBars(ref: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const panel = ref.current;
+    if (!panel) return;
+    const bars = [...panel.querySelectorAll<HTMLElement>("[data-bar]")];
+    function clear() {
+      for (const bar of bars) {
+        const end = bar.dataset.bar === "top" ? "scrollPaddingTop" : "scrollPaddingBottom";
+        if (panel) panel.style[end] = `${bar.offsetHeight + 4}px`;
+      }
+    }
+    clear();
+    if (typeof ResizeObserver === "undefined") return;
+    const resized = new ResizeObserver(clear);
+    for (const bar of bars) resized.observe(bar);
+    return () => resized.disconnect();
+  });
+}
+
 interface SidePanelProps {
   closeLabel: string;
   /** On a computer, float there within the nearest positioned box, over the page. */
@@ -114,6 +137,7 @@ export function SidePanel({
 }: SidePanelProps) {
   const ref = useRef<HTMLElement>(null);
   useInWindow(ref, at);
+  useClearOfBars(ref);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
@@ -156,7 +180,10 @@ export function SidePanel({
       )}
     >
       {/* The title and Close stay in sight while what is under them scrolls. */}
-      <div className="sticky -top-4 z-10 -mt-4 flex items-start justify-between gap-2 bg-[var(--color-surface)] pt-4">
+      <div
+        data-bar="top"
+        className="sticky -top-4 z-10 -mt-4 flex items-start justify-between gap-2 bg-[var(--color-surface)] pt-4"
+      >
         <h2 className="min-w-0 break-words text-base font-semibold">{title}</h2>
         <Button
           intent="toggle"

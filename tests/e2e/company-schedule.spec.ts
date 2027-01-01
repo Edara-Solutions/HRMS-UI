@@ -706,37 +706,57 @@ const week = "/company/employee-schedules";
 
 /** The parts of the form that are off the screen, or under something else. */
 const hidden = (page: Page) =>
-  page.evaluate(() => {
-    const form = document.querySelector("aside:has(h2)");
-    if (!form) return ["no form"];
-    const header = document.querySelector("main")?.getBoundingClientRect().top ?? 0;
-    const box = form.getBoundingClientRect();
-    const out: string[] = [];
-    if (box.top < header - 0.5) out.push(`starts at ${box.top}, under the header`);
-    if (box.bottom > window.innerHeight + 0.5) out.push(`ends at ${box.bottom}`);
-    if (box.left < -0.5 || box.right > window.innerWidth + 0.5) out.push("wider than the window");
-    const footer = [...form.querySelectorAll("button")].filter((each) =>
-      each.parentElement?.classList.contains("sticky"),
-    );
-    const parts = [form.querySelector("h2"), form.querySelector("h2 ~ button"), footer[0]];
-    for (const part of parts) {
-      const at = part?.getBoundingClientRect();
-      const on = at && document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2);
-      // A button that cannot be pressed lets the pointer through to what holds it.
-      if (!part || !on || !(part === on || part.contains(on) || on === part.parentElement))
-        out.push(`out of sight: ${part?.textContent || part?.getAttribute("aria-label")}`);
-    }
-    return out;
-  });
+  page.evaluate(
+    (saveNames) => {
+      const form = document.querySelector("aside:has(h2)");
+      if (!form) return ["no form"];
+      const header = document.querySelector("main")?.getBoundingClientRect().top ?? 0;
+      const box = form.getBoundingClientRect();
+      const out: string[] = [];
+      if (box.top < header - 0.5) out.push(`starts at ${box.top}, under the header`);
+      if (box.bottom > window.innerHeight + 0.5) out.push(`ends at ${box.bottom}`);
+      if (box.left < -0.5 || box.right > window.innerWidth + 0.5) out.push("wider than the window");
+      const save = [...form.querySelectorAll("button")].find((button) =>
+        saveNames.includes(button.textContent ?? ""),
+      );
+      const parts = {
+        title: form.querySelector("h2"),
+        close: form.querySelector("h2 ~ button"),
+        save,
+      };
+      for (const [name, part] of Object.entries(parts)) {
+        const at = part?.getBoundingClientRect();
+        const on = at && document.elementFromPoint(at.x + at.width / 2, at.y + at.height / 2);
+        // A button that cannot be pressed lets the pointer through to what holds it.
+        if (!part || !on || !(part === on || part.contains(on) || on === part.parentElement))
+          out.push(`out of sight: ${name}`);
+      }
+      return out;
+    },
+    ["Save", "حفظ"],
+  );
+
+/** Opens the form of Youssef Kamal's `date` and gives it two periods. */
+async function longForm(page: Page, date: string, locale: "en" | "ar") {
+  await page.locator(`[data-day$="${date}"]`).filter({ visible: true }).last().click();
+  const form = page.getByRole("complementary", { name: /Youssef Kamal/ });
+  await form.locator('input[type="radio"]').nth(1).check();
+  await form
+    .getByRole("button", { name: locale === "en" ? "Second period" : "فترة ثانية" })
+    .click();
+  await expect(form.getByRole("alert")).toBeVisible();
+  return form;
+}
 
 /**
- * @given A changed day given two periods that clash three times, drawn with three fonts.
+ * @given A changed day, and on a computer the week's last day too, given two periods that clash
+ * three times and drawn with three fonts.
  * @when Its form is opened in windows wide, narrow, tall and low, and scrolled to its end.
  * @then The form stays between the header and the bottom, with its title, Close and Save in sight.
  */
 test("keeps the day form and Save inside the window", async ({ page }, info) => {
-  // Opens the form once for each window and font.
-  test.setTimeout(180_000);
+  // Opens the form once for each window, font and day.
+  test.setTimeout(240_000);
   const locale = languageOf(info.project.name);
   for (const [width, height] of [
     [1366, 860],
@@ -748,29 +768,103 @@ test("keeps the day form and Save inside the window", async ({ page }, info) => 
     [390, 520],
     [320, 560],
   ] as const)
-    for (const font of ["own", "wider", "narrower"] as const) {
-      await page.unrouteAll();
-      await page.setViewportSize({ width, height });
-      await signedIn(page, locale, `${week}?day=2027-04-28`, { permissions: hr, longest: true });
-      await page.locator("[data-day]").filter({ visible: true }).first().waitFor();
-      await redraw(page, { width, height, font });
-      await page.locator('[data-day$="2027-04-28"]').filter({ visible: true }).last().click();
-      const form = page.getByRole("complementary", { name: /Youssef Kamal/ });
-      await form.locator('input[type="radio"]').nth(1).check();
-      await form
-        .getByRole("button", { name: locale === "en" ? "Second period" : "فترة ثانية" })
-        .click();
-      await expect(form.getByRole("alert")).toBeVisible();
-      const at = `${width}x${height} ${font} font`;
-      await expect.poll(() => hidden(page), at).toEqual([]);
-      // Whatever scrolls, the form or the page under it.
-      for (const end of [10_000, 0]) {
-        await page.evaluate((top) => {
-          for (const each of document.querySelectorAll("aside:has(h2), main")) each.scrollTop = top;
-        }, end);
-        await expect.poll(() => hidden(page), `${at} scrolled to ${end}`).toEqual([]);
+    for (const font of ["own", "wider", "narrower"] as const)
+      // The last day is at the far edge of the table, where the form has least room beside it.
+      for (const date of width >= 1024 ? ["2027-04-28", "2027-05-03"] : ["2027-04-28"]) {
+        await page.unrouteAll();
+        await page.setViewportSize({ width, height });
+        await signedIn(page, locale, `${week}?day=${date}`, { permissions: hr, longest: true });
+        await page.locator("[data-day]").filter({ visible: true }).first().waitFor();
+        await redraw(page, { width, height, font });
+        await longForm(page, date, locale);
+        const at = `${width}x${height} ${font} font ${date}`;
+        await expect.poll(() => hidden(page), at).toEqual([]);
+        // Whatever scrolls, the form or the page under it.
+        for (const end of [10_000, 0]) {
+          await page.evaluate((top) => {
+            for (const each of document.querySelectorAll("aside:has(h2), main"))
+              each.scrollTop = top;
+          }, end);
+          await expect.poll(() => hidden(page), `${at} scrolled to ${end}`).toEqual([]);
+        }
       }
-    }
+});
+
+/** What has the focus, if any of it is off the screen or under something else. */
+const unseen = (page: Page) =>
+  page.evaluate(() => {
+    const focused = document.activeElement;
+    if (!focused?.closest("aside:has(h2)")) return "outside";
+    const at = focused.getBoundingClientRect();
+    const whole = [at.top + 1.5, at.bottom - 1.5].every((y) => {
+      const on = document.elementFromPoint(at.x + at.width / 2, y);
+      return on === focused || focused.contains(on);
+    });
+    const name = focused.getAttribute("aria-label") ?? focused.getAttribute("type");
+    return whole ? "" : `${focused.tagName} ${name} "${focused.textContent}" at ${at.top}`;
+  });
+
+/**
+ * Scrolls the form so that the field or button after or before the focused one lies under the title
+ * or under the bar with Save, for each one that can. Says whether the `index`th could.
+ */
+const hide = (page: Page, index: number, under: "title" | "save") =>
+  page.evaluate(
+    ([at, bar]) => {
+      const panel = document.querySelector("aside:has(h2)");
+      if (!panel) return false;
+      const stops = [
+        ...panel.querySelectorAll<HTMLElement>("button:not([disabled]), input, a[href]"),
+      ];
+      const title = panel.querySelector('[data-bar="top"]');
+      const save = panel.querySelector('[data-bar="bottom"]');
+      const target = stops[at];
+      // The one the key is pressed on, on the side the key comes from.
+      const from = stops[bar === "title" ? at + 1 : at - 1];
+      if (!target || !from || title?.contains(target) || save?.contains(target)) return false;
+      const box = target.getBoundingClientRect();
+      const edge = (bar === "title" ? panel : save)?.getBoundingClientRect().top ?? 0;
+      const wanted = panel.scrollTop + box.top - edge - 4;
+      if (wanted < 0 || wanted > panel.scrollHeight - panel.clientHeight) return false;
+      from.focus({ preventScroll: true });
+      panel.scrollTop = wanted;
+      return true;
+    },
+    [index, under] as const,
+  );
+
+/**
+ * @given The longest day form, in low windows on a computer and on a phone, with a wider font.
+ * @when A field lies under the title or under the bar with Save, and Tab or Shift and Tab reach it.
+ * @then It is wholly in sight.
+ */
+test("keeps what has the focus in sight in a low window", async ({ page }, info) => {
+  const locale = languageOf(info.project.name);
+  const tried = { title: 0, save: 0 };
+  for (const [width, height] of [
+    [1366, 520],
+    [1366, 320],
+    [390, 520],
+    [390, 320],
+  ] as const) {
+    await page.unrouteAll();
+    await page.setViewportSize({ width, height });
+    await signedIn(page, locale, `${week}?day=2027-04-28`, { permissions: hr, longest: true });
+    await page.locator("[data-day]").filter({ visible: true }).first().waitFor();
+    await redraw(page, { width, height, font: "wider" });
+    await longForm(page, "2027-04-28", locale);
+    for (const [under, key] of [
+      ["title", "Shift+Tab"],
+      ["save", "Tab"],
+    ] as const)
+      for (let index = 0; index < 14; index += 1) {
+        if (!(await hide(page, index, under))) continue;
+        tried[under] += 1;
+        await page.keyboard.press(key);
+        expect.soft(await unseen(page), `${width}x${height} ${key} to ${index}`).toBe("");
+      }
+  }
+  expect(Math.min(tried.title, tried.save), JSON.stringify(tried)).toBeGreaterThan(0);
 });
 
 /**
