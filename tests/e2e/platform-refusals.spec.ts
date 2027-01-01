@@ -3,6 +3,12 @@ import { expect, test } from "@playwright/test";
 import { companySessionFixture, platformSessionFixture } from "../../src/test/audience-fixtures";
 import { noTeam } from "../../src/test/schedule-fixtures";
 
+/**
+ * @given Platform and Company sessions in one browser, the Platform user with no work access.
+ * @when The Platform sidebar is collapsed and the Company dashboard is opened, then narrowed to a phone.
+ * @then Platform says no work access is assigned under its own brand and role, the collapse is kept for
+ *   that account alone, and Company keeps its own sidebar with the link to My sessions.
+ */
 test("keeps no-work SELF recovery, explicit branding and scoped collapse usable", async ({
   page,
 }, info) => {

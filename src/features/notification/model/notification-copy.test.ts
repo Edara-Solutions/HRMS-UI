@@ -296,6 +296,7 @@ describe("resolveNotificationCopy", () => {
    * @given The notice that one's home address was changed.
    * @when Its row is resolved.
    * @then It says so without any address and opens My profile.
+   * @reviewed 994a59a2fdc8680a85f75f31
    */
   it("opens My profile for an address change and says nothing of the address", () => {
     const route = NOTIFICATION_CATALOG.get("company.home-address-changed")?.route;
