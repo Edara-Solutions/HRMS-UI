@@ -39,7 +39,8 @@ export function useDayWords() {
     return away === 1 ? t("day.tomorrow") : shortDate(date);
   };
 
-  function describe(day: ScheduleDay) {
+  /** `homeBranch` is the person's Branch now, which a small block leaves unsaid. */
+  function describe(day: ScheduleDay, homeBranch?: string | null) {
     const tone = toneOf(day);
     const working = tone === "onsite" || tone === "remote";
     const label = t(`day.${tone}`);
@@ -47,22 +48,21 @@ export function useDayWords() {
       tone === "onsite" && day.branch
         ? t("day.placeAt", { place: label, branch: entryName(day.branch, locale) })
         : label;
+    const elsewhere = tone === "onsite" && (day.branch?.publicId ?? null) !== (homeBranch ?? null);
     const periods = day.periods.map((period) => ({
       start: time(period.start),
       end: time(period.end),
       text: range(period),
       note: period.startsNextDay ? t("day.startsNext") : null,
     }));
-    const reasons: { kind: ReasonKind; text: string }[] = [
-      ...day.holidays.map((holiday) => ({
-        kind: "holiday" as const,
-        text: entryName(holiday, locale),
-      })),
-      ...(day.changed ? [{ kind: "changed" as const, text: t("day.changed") }] : []),
-      ...(day.corrected ? [{ kind: "corrected" as const, text: t("day.corrected") }] : []),
-      ...(day.clockChanged ? [{ kind: "clock" as const, text: t("day.clock") }] : []),
+    const reason = (kind: ReasonKind, text: string, short = text) => ({ kind, text, short });
+    const reasons = [
+      ...day.holidays.map((holiday) => reason("holiday", entryName(holiday, locale))),
+      ...(day.changed ? [reason("changed", t("day.changed"), t("day.changedShort"))] : []),
+      ...(day.corrected ? [reason("corrected", t("day.corrected"))] : []),
+      ...(day.clockChanged ? [reason("clock", t("day.clock"), t("day.clockShort"))] : []),
       ...(day.periods.some((period) => period.endsNextDay)
-        ? [{ kind: "night" as const, text: t("day.night") }]
+        ? [reason("night", t("day.night"), t("day.nightShort"))]
         : []),
     ];
     const said = list([
@@ -72,7 +72,9 @@ export function useDayWords() {
         kind === "holiday" ? t("day.holiday", { name: text }) : text,
       ),
     ]);
-    return { tone, working, label, place, periods, reasons, said };
+    // A small block names the Branch only when it is not the usual one.
+    const blockPlace = elsewhere ? place : label;
+    return { tone, working, label, place, blockPlace, elsewhere, periods, reasons, said };
   }
 
   return {

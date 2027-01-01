@@ -5,7 +5,9 @@ import { useShiftWords } from "@/features/company-shifts";
 import { usePreferencesStore } from "@/shared/config";
 import { cn } from "@/shared/lib/cn";
 import {
+  blockFits,
   blockMinutes,
+  CALENDAR_HOURS,
   DayBlock,
   type DayDescription,
   minuteNow,
@@ -18,6 +20,8 @@ const SWIPE = 50;
 
 interface WeekCalendarProps {
   days: readonly ScheduleDay[];
+  /** The person's Branch now. */
+  homeBranch: string | null;
   today: string;
   picked: string;
   now: number;
@@ -27,16 +31,26 @@ interface WeekCalendarProps {
 }
 
 /** Seven days side by side, their hours running down. */
-export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekCalendarProps) {
+export function WeekCalendar({
+  days,
+  homeBranch,
+  today,
+  picked,
+  now,
+  onPick,
+  onWeek,
+}: WeekCalendarProps) {
   const { t } = useTranslation("schedule");
   const words = useDayWords();
   const { hourMark } = useShiftWords();
   const rtl = usePreferencesStore((state) => state.locale === "ar");
   const touched = useRef<number | null>(null);
 
-  const [lo, hi] = scaleOf(days, { from: 7, to: 20 });
+  const [lo, hi] = scaleOf(days, CALENDAR_HOURS);
   const down = (minute: number) => ((minute - lo * 60) / ((hi - lo) * 60)) * 100;
-  const marks = Array.from({ length: Math.ceil((hi - lo) / 3) }, (_, i) => lo + i * 3);
+  // Lines and their labels every third hour, inside the scale.
+  const first = Math.floor(lo / 3) * 3 + 3;
+  const marks = Array.from({ length: Math.ceil((hi - first) / 3) }, (_, i) => first + i * 3);
 
   const swipeEnd = (event: TouchEvent) => {
     const end = event.changedTouches[0]?.clientX;
@@ -64,10 +78,11 @@ export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekC
     return day.periods.map((period, index) => {
       const { start, end } = blockMinutes(period);
       const one = description.periods[index];
+      const bare = !blockFits(day, index, [lo, hi]);
       return (
         <div
           key={period.startsAt}
-          className="absolute inset-x-0 flex min-h-11"
+          className="absolute inset-x-0 flex min-h-12"
           style={{ top: `${down(start)}%`, height: `${down(end) - down(start)}%` }}
         >
           <DayBlock
@@ -78,6 +93,7 @@ export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekC
             }}
             variant="column"
             strong={strong}
+            bare={bare}
             className="w-full"
           />
         </div>
@@ -87,7 +103,7 @@ export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekC
 
   return (
     <div className="flex min-w-0 gap-2 max-md:-mx-2.5">
-      <div aria-hidden="true" className="w-11 shrink-0 pt-16 max-md:hidden">
+      <div aria-hidden="true" className="w-11 shrink-0 pt-[61px] max-md:hidden">
         <div className="relative h-80">
           {marks.map((hour) => (
             <span
@@ -110,7 +126,7 @@ export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekC
         onTouchEnd={swipeEnd}
       >
         {days.map((day) => {
-          const description = words.describe(day);
+          const description = words.describe(day, homeBranch);
           const present = day.date === today ? minuteNow(day, now) : null;
           const pressed = day.date === picked;
           return (
@@ -127,7 +143,7 @@ export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekC
                 pressed && "border-[var(--color-border)] bg-[var(--color-surface)]",
               )}
             >
-              <span className="flex h-14 flex-col items-center justify-center">
+              <span className="flex h-14 flex-col items-start justify-center ps-2 max-md:items-center max-md:ps-0">
                 <span
                   className={cn(
                     "max-w-full truncate text-xs text-[var(--color-text-muted)]",
@@ -141,11 +157,23 @@ export function WeekCalendar({ days, today, picked, now, onPick, onWeek }: WeekC
                   </span>
                   <span className="md:hidden">{words.columnWeekday(day.date)}</span>
                 </span>
-                <span className="text-2xl font-light tabular-nums max-md:text-xl">
+                <span
+                  className={cn(
+                    "text-2xl font-light tabular-nums max-md:text-xl",
+                    day.date === today && "font-semibold text-[var(--color-primary)]",
+                  )}
+                >
                   {words.dayNumber(day.date)}
                 </span>
               </span>
               <span className="relative block h-80 w-full rounded-[var(--radius-md)] max-md:h-72 max-md:bg-[color-mix(in_srgb,var(--color-surface-2)_55%,transparent)]">
+                {marks.map((hour) => (
+                  <span
+                    key={hour}
+                    className="absolute -inset-x-1.5 h-px bg-[var(--color-border)] opacity-70 max-md:hidden"
+                    style={{ top: `${down(hour * 60)}%` }}
+                  />
+                ))}
                 {hi > 24 && (
                   <span
                     className="absolute inset-x-0 border-t border-dashed border-[var(--color-text-faint)] max-md:hidden"

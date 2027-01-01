@@ -1,13 +1,12 @@
 import { z } from "zod";
 
 import { tablePageSizeSchema } from "@/shared/config";
-
-const date = z.string().date().optional().catch(undefined);
+import { scheduleDate } from "@/widgets/schedule-day";
 
 export const teamScheduleSearchSchema = z.object({
-  from: date,
+  from: scheduleDate,
   /** The day a phone lists. */
-  day: date,
+  day: scheduleDate,
   page: z.coerce.number().int().min(1).optional().catch(undefined),
   pageSize: tablePageSizeSchema.optional().catch(undefined),
 });

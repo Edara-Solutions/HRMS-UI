@@ -52,7 +52,7 @@ export function TeamSchedulePage({ search, onSearch }: TeamSchedulePageProps) {
   // Nobody reporting and a Company that is not open yet both leave nothing to show.
   const refused = error instanceof OperationRefusal && error.status === 403;
   const move = (step: 1 | -1) =>
-    onSearch({ from: addDays(from, step * 7), pageSize: search.pageSize });
+    onSearch({ from: addDays(from, step * 7), page: search.page, pageSize: search.pageSize });
 
   const empty = refused || data?.meta.totalItems === 0;
 
@@ -68,7 +68,11 @@ export function TeamSchedulePage({ search, onSearch }: TeamSchedulePageProps) {
               to={addDays(from, 6)}
               onPrevious={() => move(-1)}
               onNext={() => move(1)}
-              onToday={from === today ? undefined : () => onSearch({ pageSize: search.pageSize })}
+              onToday={
+                from === today
+                  ? undefined
+                  : () => onSearch({ page: search.page, pageSize: search.pageSize })
+              }
             />
           )
         }
@@ -92,7 +96,12 @@ export function TeamSchedulePage({ search, onSearch }: TeamSchedulePageProps) {
         </output>
       ) : (
         <>
-          <TeamTable people={data.items} dates={weekOf(data.from)} today={today} />
+          <TeamTable
+            people={data.items}
+            dates={weekOf(data.from)}
+            today={today}
+            marked={search.day}
+          />
           <TeamDay
             people={data.items}
             dates={weekOf(data.from)}
@@ -102,7 +111,7 @@ export function TeamSchedulePage({ search, onSearch }: TeamSchedulePageProps) {
           />
           {data.meta.totalItems > pageSize && (
             <TablePagination
-              page={page}
+              page={data.meta.page}
               totalPages={data.meta.totalPages}
               pageSize={pageSize}
               isFetching={isFetching}
@@ -110,7 +119,7 @@ export function TeamSchedulePage({ search, onSearch }: TeamSchedulePageProps) {
               onPageSizeChange={(next) => onSearch({ from: search.from, pageSize: next })}
               text={{
                 count: t("team.count", { total: data.meta.totalItems }),
-                page: t("team.page", { page, totalPages: data.meta.totalPages }),
+                page: t("team.page", { page: data.meta.page, totalPages: data.meta.totalPages }),
                 pageSize: t("team.pageSize"),
                 navigation: t("team.pages"),
                 previous: t("team.previous"),

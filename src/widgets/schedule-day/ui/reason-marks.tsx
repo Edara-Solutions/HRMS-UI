@@ -15,8 +15,11 @@ const icons: Record<ReasonKind, LucideIcon> = {
 
 interface ReasonMarksProps {
   reasons: DayDescription["reasons"];
-  /** `icons` keeps the words for screen readers only, where there is no room for them. */
-  variant?: "words" | "fit" | "icons";
+  /**
+   * `words` says each reason in full. A `block` shows it briefly, by its mark alone on a phone, and
+   * a `row` briefly; both keep the full words for screen readers.
+   */
+  variant?: "words" | "block" | "row";
   className?: string;
 }
 
@@ -26,23 +29,31 @@ export function ReasonMarks({ reasons, variant = "words", className }: ReasonMar
   if (!reasons.length) return null;
   return (
     <span className={cn("flex min-w-0 flex-wrap gap-x-3 gap-y-1", className)}>
-      {reasons.map(({ kind, text }) => {
+      {reasons.map(({ kind, text, short }) => {
         const Icon = icons[kind];
         return (
           <span key={`${kind}-${text}`} className="flex min-w-0 items-center gap-1" title={text}>
-            <Icon size={13} aria-hidden="true" className="shrink-0" />
-            {kind === "holiday" && (
-              <span className="sr-only">{t("day.holiday", { name: "" })}</span>
+            <Icon size={12} aria-hidden="true" className="shrink-0" />
+            {variant === "words" ? (
+              <>
+                {kind === "holiday" && (
+                  <span className="sr-only">{t("day.holiday", { name: "" })}</span>
+                )}
+                <span className="min-w-0 break-words">{text}</span>
+              </>
+            ) : (
+              <>
+                <span className="sr-only">
+                  {kind === "holiday" ? t("day.holiday", { name: text }) : text}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className={cn("min-w-0 break-words", variant === "block" && "max-md:hidden")}
+                >
+                  {short}
+                </span>
+              </>
             )}
-            <span
-              className={cn(
-                variant === "icons" && "sr-only",
-                variant === "fit" && "max-sm:sr-only",
-                "min-w-0 break-words",
-              )}
-            >
-              {text}
-            </span>
           </span>
         );
       })}

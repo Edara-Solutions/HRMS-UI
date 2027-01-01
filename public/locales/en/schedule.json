@@ -50,5 +50,12 @@
   "failed": "The schedule could not be loaded.",
   "retry": "Try again",
   "loading": "Loading the schedule",
-  "chosen": "The chosen day"
+  "chosen": "The chosen day",
+  "day.changedShort": "Changed",
+  "day.nightShort": "next day",
+  "day.clockShort": "Clock change",
+  "day.outsideShort": "Not employed",
+  "day.began": "Began yesterday",
+  "day.dateBegan": "Began yesterday, {{date}}",
+  "team.chosen": "Chosen day"
 }

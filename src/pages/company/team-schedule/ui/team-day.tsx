@@ -46,11 +46,15 @@ export function TeamDay({ people, dates, today, picked, onPick }: TeamDayProps) 
           return (
             <li
               key={person.publicId}
-              className="grid min-h-[4.5rem] grid-cols-2 items-center gap-2 border-t border-[var(--color-border)] py-2"
+              className="grid min-h-[4.5rem] grid-cols-1 items-center gap-2 min-[22.5rem]:grid-cols-2 border-t border-[var(--color-border)] py-2"
             >
-              <PersonName person={person} />
+              <PersonName person={person} wrap />
               {day && (
-                <DayBlock description={words.describe(day)} variant="band" strong={day.changed} />
+                <DayBlock
+                  description={words.describe(day, person.branch?.publicId)}
+                  variant="band"
+                  strong={day.changed}
+                />
               )}
             </li>
           );

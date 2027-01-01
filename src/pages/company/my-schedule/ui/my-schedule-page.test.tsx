@@ -75,6 +75,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  Reflect.deleteProperty(window, "matchMedia");
   setSystemTime();
   useCompanySession.getState().clearSession();
   usePreferencesStore.setState({ clock: "24h", locale: "en" });
@@ -96,7 +97,7 @@ describe("My schedule", () => {
     expect(within(calendar()).getAllByRole("button")).toHaveLength(7);
     expect(view.asked()).toContainEqual({ from: "2027-04-27", to: "2027-05-03" });
     // Coming up never asks for more than 35 days.
-    expect(view.asked()).toContainEqual({ from: "2027-04-27", to: "2027-05-31" });
+    expect(view.asked()).toContainEqual({ from: "2027-04-26", to: "2027-05-30" });
   });
 
   /**
@@ -264,5 +265,89 @@ describe("My schedule", () => {
       expect(view.asked()).toContainEqual({ from: "2027-04-28", to: "2027-05-04" }),
     );
     expect(chosen().textContent).toContain("Today, Wednesday 28 April");
+  });
+
+  /**
+   * @given A night that began yesterday and is still running.
+   * @when My schedule opens at two in the morning.
+   * @then That night is on top with its time left, said to have begun yesterday.
+   */
+  it("keeps last night on top while it runs", async () => {
+    setSystemTime(new Date("2027-04-27T02:00:00Z"));
+    show({}, (date) => {
+      if (date === "2027-04-26") return { periods: [period(date, "22:00", "06:00")] };
+      return date === "2027-04-27" ? { kind: "day-off" } : {};
+    });
+    await waitFor(() => expect(chosen().textContent).toContain("Began yesterday, Monday 26 April"));
+    expect(chosen().textContent).toContain("22:00 to 06:00");
+    expect(chosen().textContent).toContain("4 h left");
+  });
+
+  /**
+   * @given My schedule on today.
+   * @when Its top is looked over.
+   * @then Only the line naming the day is announced, never the time left.
+   */
+  it("announces a change of day and not the minutes", async () => {
+    show();
+    await screen.findByRole("group", { name: "The week" });
+    const live = chosen().querySelectorAll("[aria-live]");
+    expect(chosen().hasAttribute("aria-live")).toBe(false);
+    expect([...live].map((each) => each.textContent)).toEqual(["Today, Tuesday 27 April"]);
+  });
+
+  /**
+   * @given A week where one day is worked at another Branch.
+   * @when My schedule opens.
+   * @then Only that block names its Branch, in the short words.
+   */
+  it("names the Branch in a block only when it is not the usual one", async () => {
+    const giza = {
+      publicId: "6a0c5a0e-1b1d-4c55-9a53-0d6f4a7b9c33",
+      name: "Giza",
+      nameLanguage: "en" as const,
+      secondName: null,
+      deleted: false,
+    };
+    show({}, (date) => (date === "2027-04-28" ? { branch: giza, changed: true } : {}));
+    await screen.findByRole("group", { name: "The week" });
+    expect(dayButton(/27 April/).textContent).toContain("On site");
+    expect(dayButton(/27 April/).textContent).not.toContain("Cairo");
+    expect(dayButton(/28 April/).textContent).toContain("On site, Giza");
+    expect(dayButton(/28 April/).textContent).toContain("Changed");
+  });
+
+  /**
+   * @given A screen of either width.
+   * @when My schedule opens.
+   * @then Coming up is reached by keyboard where it is seen.
+   */
+  it.each([
+    ["wide", true],
+    ["narrow", false],
+  ])("puts Coming up where a %s screen shows it", async (_, wide) => {
+    Object.defineProperty(window, "matchMedia", {
+      configurable: true,
+      value: () => ({ matches: wide, addEventListener: () => {}, removeEventListener: () => {} }),
+    });
+    show();
+    const coming = await screen.findByRole("region", { name: "Coming up" });
+    const follows = coming.compareDocumentPosition(calendar()) & Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(follows !== 0).toBe(wide);
+  });
+
+  /**
+   * @given A split day with a short gap.
+   * @when It is on top.
+   * @then The two times around the gap are written on separate lines.
+   */
+  it("keeps the times of a split day apart", async () => {
+    show({}, (date) => ({
+      periods: [period(date, "09:00", "12:00"), period(date, "13:00", "17:00")],
+    }));
+    await screen.findByRole("group", { name: "The week" });
+    const row = (time: string) =>
+      within(chosen()).getByText(time, { selector: "[data-row]" }).getAttribute("data-row");
+    expect([row("09:00"), row("12:00"), row("13:00"), row("17:00")]).toEqual(["0", "0", "1", "0"]);
   });
 });

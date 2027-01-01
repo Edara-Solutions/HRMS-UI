@@ -6,9 +6,11 @@ import {
   comingUp,
   daysBetween,
   firstHoliday,
+  hoursFit,
   minuteNow,
   minutesLeft,
   scaleOf,
+  scheduleDate,
   toneOf,
   weekOf,
 } from "./day";
@@ -116,5 +118,45 @@ describe("schedule days", () => {
       ["2027-04-30", 1],
       ["2027-05-01", 3],
     ]);
+  });
+
+  /**
+   * @given A night during which the clock goes forward an hour.
+   * @when The present is placed on its scale.
+   * @then It falls where the wall clock reads, not an hour before.
+   */
+  it("follows the wall clock across a clock change", () => {
+    const night = scheduleDay("2027-03-27", {
+      timeZone: "Europe/London",
+      periods: [period("2027-03-27", "22:00", "06:00", { endsAt: "2027-03-28T05:00:00.000Z" })],
+    });
+    expect(minuteNow(night, Date.parse("2027-03-28T02:00:00Z"))).toBe(27 * 60);
+  });
+
+  /**
+   * @given Dates from an address.
+   * @when They are read.
+   * @then A date outside the years the screens count in is dropped.
+   */
+  it("takes no date from an address that it cannot count from", () => {
+    expect(scheduleDate.parse("2027-04-27")).toBe("2027-04-27");
+    expect(scheduleDate.parse("9999-12-30")).toBeUndefined();
+    expect(scheduleDate.parse("0001-01-01")).toBeUndefined();
+    expect(scheduleDate.parse("2027-02-31")).toBeUndefined();
+  });
+
+  /**
+   * @given A week with a night, which makes every hour short on the calendar.
+   * @when A short changed day is measured.
+   * @then Its words do not fit, while an ordinary week fits.
+   */
+  it("knows when a block is too short for its words", () => {
+    const night = scheduleDay("2027-04-28", { periods: [period("2027-04-28", "22:00", "06:00")] });
+    const short = scheduleDay("2027-04-27", {
+      changed: true,
+      periods: [period("2027-04-27", "09:00", "13:00")],
+    });
+    expect(hoursFit([scheduleDay("2027-04-27")])).toBe(true);
+    expect(hoursFit([short, night])).toBe(false);
   });
 });

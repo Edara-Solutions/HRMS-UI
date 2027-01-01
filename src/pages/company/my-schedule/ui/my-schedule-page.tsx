@@ -12,6 +12,8 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import {
   addDays,
   firstHoliday,
+  hoursFit,
+  isRunning,
   myScheduleQuery,
   useMinuteClock,
   useRefreshOnNotice,
@@ -22,10 +24,12 @@ import type { MyScheduleSearch } from "../model/search";
 import { ComingUp } from "./coming-up";
 import { DayHero } from "./day-hero";
 import { SpecialDays } from "./special-days";
+import { useWide } from "./use-wide";
 import { WeekCalendar } from "./week-calendar";
 
-/** The furthest one read reaches. */
+/** The furthest one read reaches, and how far it looks ahead when it starts at yesterday. */
 const REACH = 34;
+const AHEAD = REACH - 1;
 
 interface MySchedulePageProps {
   search: MyScheduleSearch;
@@ -40,9 +44,12 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
   const [zone, setZone] = useState(displayZone);
   const { today } = useCompanyToday(zone);
   const now = useMinuteClock();
+  const wide = useWide();
+  const yesterday = addDays(today, -1);
 
   const { data: ahead, refetch: refetchAhead } = useQuery(
-    myScheduleQuery(userPublicId, today, addDays(today, REACH)),
+    // From yesterday, whose night may still be running.
+    myScheduleQuery(userPublicId, yesterday, addDays(today, AHEAD)),
   );
   if (ahead && ahead.timeZone !== zone) setZone(ahead.timeZone);
 
@@ -79,6 +86,21 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
     }, [refetchWeek, refetchAhead]),
   );
 
+  const lastNight =
+    !wanted && from === today
+      ? ahead?.days.find((candidate) => candidate.date === yesterday && isRunning(candidate, now))
+      : undefined;
+
+  const coming = (
+    <ComingUp
+      key="coming"
+      days={ahead?.days ?? []}
+      today={today}
+      shown={{ from, to }}
+      onOpen={(date) => onSearch({ day: date })}
+    />
+  );
+
   const move = (step: 1 | -1) => onSearch({ from: addDays(from, step * 7) });
   const days = week?.days;
   // The week on screen stays while the next one is read, so a swipe never empties the page.
@@ -88,19 +110,7 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={t("mine.title")}
-        description={t("mine.description")}
-        action={
-          <WeekNav
-            from={from}
-            to={to}
-            onPrevious={() => move(-1)}
-            onNext={() => move(1)}
-            onToday={from === today && picked === today ? undefined : () => onSearch({})}
-          />
-        }
-      />
+      <PageHeader title={t("mine.title")} />
       {isError && !days ? (
         <EmptyState
           icon={CalendarX2}
@@ -118,24 +128,29 @@ export function MySchedulePage({ search, onSearch }: MySchedulePageProps) {
         </output>
       ) : (
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <DayHero day={day} today={today} now={now} />
+          <DayHero day={lastNight ?? day} today={today} now={now} />
+          {/* Beside the chosen day on a computer, after the calendar below that, as read aloud. */}
+          {wide && coming}
           <div className="min-w-0 space-y-3 lg:col-span-2">
+            <WeekNav
+              from={from}
+              to={to}
+              onPrevious={() => move(-1)}
+              onNext={() => move(1)}
+              onToday={from === today && picked === today ? undefined : () => onSearch({})}
+            />
             <WeekCalendar
               days={days}
+              homeBranch={week.branch?.publicId ?? null}
               today={today}
               picked={picked}
               now={now}
               onPick={(date) => onSearch({ from, day: date })}
               onWeek={move}
             />
-            <SpecialDays days={days} today={today} />
+            <SpecialDays days={days} today={today} always={!hoursFit(days)} />
           </div>
-          <ComingUp
-            days={ahead?.days ?? []}
-            today={today}
-            shown={{ from, to }}
-            onOpen={(date) => onSearch({ day: date })}
-          />
+          {!wide && coming}
         </div>
       )}
     </div>

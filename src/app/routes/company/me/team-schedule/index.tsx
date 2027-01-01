@@ -10,5 +10,11 @@ export const Route = createFileRoute("/company/me/team-schedule/")({
 function TeamScheduleRoute() {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
-  return <TeamSchedulePage search={search} onSearch={(next) => void navigate({ search: next })} />;
+  // Moving about the week is not a step to go back through.
+  return (
+    <TeamSchedulePage
+      search={search}
+      onSearch={(next) => void navigate({ search: next, replace: true })}
+    />
+  );
 }

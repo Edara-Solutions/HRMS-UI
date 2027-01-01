@@ -544,7 +544,9 @@ const scheduleTypes = [...NOTIFICATION_CATALOG]
   .filter(
     ([typeKey, entry]) =>
       /^company\.(shift|holiday|day-|schedule|report)/.test(typeKey) ||
-      entry.route?.(null, {})?.to.startsWith("/company/me/schedule"),
+      ["/company/me/schedule", "/company/me/team-schedule"].includes(
+        entry.route?.(null, {})?.to ?? "",
+      ),
   )
   .map(([typeKey]) => typeKey);
 

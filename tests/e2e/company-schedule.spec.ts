@@ -19,8 +19,22 @@ function days(from: string, to: string, person = 0) {
   });
 }
 
+const refused = {
+  type: "about:blank",
+  title: "Forbidden",
+  status: 403,
+  detail: "The Company is not open yet.",
+  instance: "/company/me/team-schedule",
+  traceId: "a".repeat(32),
+};
+
 /** Every request the page makes is answered here; any other one fails the test. */
-async function signedIn(page: Page, locale: "en" | "ar", path: string, theme = "light") {
+async function signedIn(
+  page: Page,
+  locale: "en" | "ar",
+  path: string,
+  { theme = "light", team = 200 } = {},
+) {
   const session = companySessionFixture({ permissions: [] });
   await page.clock.setFixedTime(new Date("2027-04-27T11:20:00Z"));
   await page.addInitScript(
@@ -41,8 +55,8 @@ async function signedIn(page: Page, locale: "en" | "ar", path: string, theme = "
       JSON.stringify({ version: 2, state: { locale, theme, scopes: {} } }),
     ],
   );
-  const json = (route: Route, body: unknown) =>
-    route.fulfill({ contentType: "application/json", body: JSON.stringify(body) });
+  const json = (route: Route, body: unknown, status = 200) =>
+    route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
   await page.route("**/api/v1/**", async (route) => {
     const url = new URL(route.request().url());
     const call = `${route.request().method()} ${url.pathname.replace("/api/v1", "")}`;
@@ -56,6 +70,7 @@ async function signedIn(page: Page, locale: "en" | "ar", path: string, theme = "
       return json(route, { mode: "NORMAL", reason: null, effectiveUntil: null });
     if (call === "GET /company/me/schedule")
       return json(route, { ...schedulePerson, from, to, days: days(from, to) });
+    if (call === "GET /company/me/team-schedule" && team !== 200) return json(route, refused, team);
     if (call === "GET /company/me/team-schedule") {
       const items = ["Omar Nabil", "Mona Adel", "Youssef Kamal"].map((name, index) => ({
         ...schedulePerson,
@@ -115,9 +130,47 @@ test("the week fits a narrow phone and moves with a swipe", async ({ page }) => 
  */
 test("my team is a table of the week, and a day list on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await signedIn(page, "ar", "/company/me/team-schedule", "dark");
+  await signedIn(page, "ar", "/company/me/team-schedule", { theme: "dark" });
   await expect(page.getByRole("table")).toContainText("Omar Nabil");
   await page.setViewportSize({ width: 320, height: 720 });
   await expect(page.getByRole("list", { name: "جدول فريقي" })).toContainText("Mona Adel");
   expect(await sideways(page)).toBeLessThanOrEqual(0);
+});
+
+/**
+ * @given A phone 320 pixels wide showing a week that is not today's, in either direction.
+ * @when My schedule opens.
+ * @then The Today button lies wholly on screen, and going back leaves the page in one step.
+ */
+test("keeps Today within reach and the history short", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  for (const [locale, name] of [
+    ["en", "Today"],
+    ["ar", "اليوم"],
+  ] as const) {
+    await signedIn(page, locale, "/company/me/schedule?from=2027-05-04");
+    const button = page.getByRole("button", { name, exact: true });
+    await button.scrollIntoViewIfNeeded();
+    // The button itself is measured: the page clips what overflows it.
+    const box = await button.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 320) + (box?.width ?? 320)).toBeLessThanOrEqual(320);
+  }
+  const before = await page.evaluate(() => history.length);
+  await page.getByRole("group").getByRole("button").first().click();
+  await expect(page).toHaveURL(/day=/);
+  expect(await page.evaluate(() => history.length)).toBe(before);
+});
+
+/**
+ * @given A Company whose team read is refused.
+ * @when My schedule opens.
+ * @then The menu offers no team schedule, and the page shows no error.
+ */
+test("leaves My team out of the menu when its read is refused", async ({ page }) => {
+  await signedIn(page, "en", "/company/me/schedule", { team: 403 });
+  await expect(page.getByRole("region", { name: "The chosen day" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My schedule" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "My team's schedule" })).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });

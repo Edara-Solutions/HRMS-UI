@@ -37,8 +37,14 @@ export function teamScheduleQuery(userPublicId: string, range: TeamRange) {
       range.page,
       range.pageSize,
     ),
-    queryFn: ({ signal }) =>
-      requestCompanyOperation(operations.teamSchedule, { query: range }, signal),
+    queryFn: async ({ signal }) => {
+      const read = (page: number) =>
+        requestCompanyOperation(operations.teamSchedule, { query: { ...range, page } }, signal);
+      const answer = await read(range.page);
+      // A page past the last, as when the team grew smaller, reads as the last one.
+      const { totalPages } = answer.meta;
+      return totalPages > 0 && range.page > totalPages ? read(totalPages) : answer;
+    },
     placeholderData: keepPreviousData,
   });
 }

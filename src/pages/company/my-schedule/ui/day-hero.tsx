@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/shared/lib/cn";
 import {
   daysBetween,
+  isRunning,
   minutesLeft,
   ReasonMarks,
   type ScheduleDay,
@@ -25,33 +26,46 @@ export function DayHero({ day, today, now }: DayHeroProps) {
   const { tone, working, label, place, periods, reasons } = words.describe(day);
   const isToday = day.date === today;
   const away = daysBetween(today, day.date);
+  // Only a night still running is shown from the day before.
+  const began = away === -1 && isRunning(day, now);
   const date = words.fullDate(day.date);
-  const line =
-    away === 0 ? t("day.dateToday", { date }) : away === 1 ? t("day.dateTomorrow", { date }) : date;
-  const left = isToday ? minutesLeft(day, now) : null;
+  const nearWords = [
+    { is: isToday, word: "day.today", line: "day.dateToday" },
+    { is: away === 1, word: "day.tomorrow", line: "day.dateTomorrow" },
+    { is: began, word: "day.began", line: "day.dateBegan" },
+  ].find(({ is }) => is);
+  const line = nearWords ? t(nearWords.line, { date }) : date;
+  const near = nearWords ? t(nearWords.word) : null;
+  const current = isToday || began;
+  const left = current ? minutesLeft(day, now) : null;
   return (
-    <section aria-label={t("chosen")} aria-live="polite" className="min-w-0">
-      <p
-        className={cn(
-          "text-sm text-[var(--color-text-muted)]",
-          (away === 0 || away === 1) && "font-semibold text-[var(--color-primary)]",
+    <section aria-label={t("chosen")} className="min-w-0">
+      {/* Announced when the day changes; the time left would be read every minute. */}
+      <p aria-live="polite" className="text-sm text-[var(--color-text-muted)]">
+        {near ? (
+          <>
+            <strong className="font-semibold text-[var(--color-primary)]">{near}</strong>
+            {line.slice(near.length)}
+          </>
+        ) : (
+          line
         )}
-      >
-        {line}
       </p>
       {periods.length ? (
         <div
           className={cn(
             "mt-2 font-extralight leading-tight tracking-tight tabular-nums",
             periods.length > 1
-              ? "text-4xl sm:text-5xl"
-              : "text-4xl min-[22rem]:text-5xl sm:text-6xl",
+              ? "text-[clamp(1.5rem,8.5vw,2.25rem)] sm:text-5xl"
+              : "text-[clamp(1.5rem,9vw,3rem)] sm:text-[4.25rem]",
           )}
         >
           {periods.map((period) => (
-            <p key={period.text}>
+            <p key={period.text} className="whitespace-nowrap">
               {period.text}
-              {period.note && <span className="ms-2 text-sm font-normal">{period.note}</span>}
+              {period.note && (
+                <span className="ms-2 whitespace-normal text-sm font-normal">{period.note}</span>
+              )}
             </p>
           ))}
         </div>
@@ -76,7 +90,7 @@ export function DayHero({ day, today, now }: DayHeroProps) {
         )}
         <ReasonMarks reasons={reasons} />
       </div>
-      <LineOfHours day={day} now={isToday ? now : null} />
+      <LineOfHours day={day} now={current ? now : null} />
     </section>
   );
 }

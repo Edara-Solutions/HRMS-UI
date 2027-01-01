@@ -1,16 +1,34 @@
 import { useShiftWords } from "@/features/company-shifts";
+import { cn } from "@/shared/lib/cn";
 import { blockMinutes, minuteNow, scaleOf, type ScheduleDay } from "@/widgets/schedule-day";
+
+const two = (value: number) => String(value).padStart(2, "0");
+const clockOf = (minute: number) => `${two(Math.floor(minute / 60) % 24)}:${two(minute % 60)}`;
 
 /** The chosen day's hours along a line, with the present on it when the day is today. */
 export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null }) {
-  const { time, hourMark } = useShiftWords();
+  const { time } = useShiftWords();
   if (!day.periods.length) return null;
   const [lo, hi] = scaleOf([day], { from: 6, to: 22 });
   const share = (minute: number) =>
     Math.min(100, Math.max(0, ((minute - lo * 60) / ((hi - lo) * 60)) * 100));
   const present = now === null ? null : minuteNow(day, now);
+  // A time too near the one before it drops to a second line.
+  const labels = day.periods
+    .flatMap((period) => {
+      const { start, end } = blockMinutes(period);
+      return [
+        { minute: start, value: period.start },
+        { minute: end, value: period.end },
+      ];
+    })
+    .reduce<{ minute: number; value: string; row: 0 | 1 }[]>((placed, label) => {
+      const last = placed.at(-1);
+      const near = last?.row === 0 && share(label.minute) - share(last.minute) < 14;
+      return [...placed, { ...label, row: near ? 1 : 0 }];
+    }, []);
   return (
-    <div className="pt-6" aria-hidden="true">
+    <div className="pt-7" aria-hidden="true">
       <div className="relative h-3 rounded-full bg-[var(--color-surface-2)]">
         {day.periods.map((period) => {
           const { start, end } = blockMinutes(period);
@@ -33,29 +51,34 @@ export function LineOfHours({ day, now }: { day: ScheduleDay; now: number | null
         })}
         {present !== null && present > lo * 60 && present < hi * 60 && (
           <span
-            className="absolute -inset-y-1 w-0.5 bg-[var(--color-text)]"
+            className="absolute -inset-y-1.5 w-0.5 bg-[var(--color-text)]"
             style={{ insetInlineStart: `${share(present)}%` }}
-          />
+          >
+            <span className="absolute -top-5 start-0 -translate-x-1/2 text-[11px] font-semibold tabular-nums rtl:translate-x-1/2">
+              {time(clockOf(present))}
+            </span>
+          </span>
         )}
       </div>
-      <div className="relative h-5 text-[11px] tabular-nums text-[var(--color-text-faint)]">
-        <span className="absolute start-0 top-1">{hourMark(lo)}</span>
-        <span className="absolute end-0 top-1">{hourMark(hi)}</span>
-        {day.periods.map((period) => {
-          const { start, end } = blockMinutes(period);
-          return [
-            { minute: start, value: period.start },
-            { minute: end, value: period.end },
-          ].map(({ minute, value }) => (
-            <span
-              key={`${period.startsAt}-${minute}`}
-              className="absolute top-1 -translate-x-1/2 text-[var(--color-text-muted)] rtl:translate-x-1/2"
-              style={{ insetInlineStart: `${share(minute)}%` }}
-            >
-              {time(value)}
-            </span>
-          ));
-        })}
+      <div
+        className={cn(
+          "relative text-[11px] tabular-nums",
+          labels.some(({ row }) => row) ? "h-9" : "h-5",
+        )}
+      >
+        {labels.map(({ minute, value, row }) => (
+          <span
+            key={minute}
+            data-row={row}
+            className={cn(
+              "absolute -translate-x-1/2 text-[var(--color-text-muted)] rtl:translate-x-1/2",
+              row ? "top-5" : "top-1",
+            )}
+            style={{ insetInlineStart: `${share(minute)}%` }}
+          >
+            {time(value)}
+          </span>
+        ))}
       </div>
     </div>
   );

@@ -9,10 +9,10 @@
   "day.none": "لا يوجد جدول. تواصل مع الموارد البشرية.",
   "day.noneShort": "لا يوجد جدول",
   "day.contact": "تواصل مع الموارد البشرية.",
-  "day.outside": "غير موظف في هذا اليوم",
+  "day.outside": "خارج فترة العمل",
   "day.placeAt": "{{place}}، {{branch}}",
-  "day.changed": "تغيّر لهذا اليوم",
-  "day.corrected": "تم تصحيحه",
+  "day.changed": "تغيير لهذا اليوم",
+  "day.corrected": "مُصحّح",
   "day.clock": "تغيّر الوقت بسبب تغيير التوقيت",
   "day.night": "ينتهي في اليوم التالي",
   "day.startsNext": "يبدأ في اليوم التالي",
@@ -53,5 +53,12 @@
   "failed": "تعذر تحميل الجدول.",
   "retry": "حاول مجددًا",
   "loading": "جارٍ تحميل الجدول",
-  "chosen": "اليوم المختار"
+  "chosen": "اليوم المختار",
+  "day.changedShort": "تغيير",
+  "day.nightShort": "اليوم التالي",
+  "day.clockShort": "تغيير التوقيت",
+  "day.outsideShort": "خارج فترة العمل",
+  "day.began": "بدأ أمس",
+  "day.dateBegan": "بدأ أمس، {{date}}",
+  "team.chosen": "اليوم المختار"
 }

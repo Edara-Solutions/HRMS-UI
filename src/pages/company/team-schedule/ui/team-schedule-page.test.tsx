@@ -20,7 +20,7 @@ interface Answer {
   total?: number;
 }
 
-function show({ status = 200, people = 2, total }: Answer = {}) {
+function show({ status = 200, people = 2, total }: Answer = {}, start: TeamScheduleSearch = {}) {
   const network = operationNetwork.install();
   network.on("GET /api/v1/company/me/team-schedule", (input) => {
     if (status !== 200) return { status, body: problemBody(status) };
@@ -30,16 +30,18 @@ function show({ status = 200, people = 2, total }: Answer = {}) {
       body: {
         from,
         to,
-        items: names.slice(0, people).map((name, index) => ({
-          ...schedulePerson,
-          publicId: `e482762${index}-311b-4fe2-a73d-387967af596f`,
-          name,
-          days: scheduleDays(from, to, (date) => {
-            if (date >= "2027-05-01") return { kind: "day-off" };
-            if (index === 1 && date === "2027-04-28") return { kind: "no-schedule" };
-            return {};
-          }),
-        })),
+        items: names
+          .slice(0, page > Math.ceil((total ?? people) / 10) ? 0 : people)
+          .map((name, index) => ({
+            ...schedulePerson,
+            publicId: `e482762${index}-311b-4fe2-a73d-387967af596f`,
+            name,
+            days: scheduleDays(from, to, (date) => {
+              if (date >= "2027-05-01") return { kind: "day-off" };
+              if (index === 1 && date === "2027-04-28") return { kind: "no-schedule" };
+              return {};
+            }),
+          })),
         meta: {
           mode: "page",
           page,
@@ -54,7 +56,7 @@ function show({ status = 200, people = 2, total }: Answer = {}) {
     status: 200,
     body: { unreadCount: 0 },
   }));
-  const view = renderSchedule<TeamScheduleSearch>({}, (now, onSearch) => (
+  const view = renderSchedule<TeamScheduleSearch>(start, (now, onSearch) => (
     <TeamSchedulePage search={now} onSearch={onSearch} />
   ));
   return { ...view, network };
@@ -90,11 +92,11 @@ describe("My team's schedule", () => {
         .getAllByRole("cell")
         .map((cell) => [cell.getAttribute("colspan"), cell.textContent]);
     expect(cells(0)).toEqual([
-      ["4", "Tuesday 27 April to Friday 30 April09:00 to 17:00On site, Cairo"],
+      ["4", "Tuesday 27 April to Friday 30 April09:00 to 17:00On site"],
       ["3", "Saturday 1 May to Monday 3 MayDay off"],
     ]);
     expect(cells(1).map(([span]) => span)).toEqual(["1", "1", "2", "3"]);
-    expect(cells(1)[1]?.[1]).toBe("Wednesday 28 AprilNo schedule. Contact HR.");
+    expect(cells(1)[1]?.[1]).toBe("Wednesday 28 AprilNo schedule");
   });
 
   /**
@@ -109,9 +111,7 @@ describe("My team's schedule", () => {
     expect(within(list).getAllByRole("listitem")).toHaveLength(2);
     fireEvent.click(within(strip).getByRole("button", { name: /28 April/ }));
     expect(view.addresses.at(-1)).toEqual({ day: "2027-04-28" });
-    expect(within(list).getAllByRole("listitem")[1]?.textContent).toContain(
-      "No schedule. Contact HR.",
-    );
+    expect(within(list).getAllByRole("listitem")[1]?.textContent).toContain("No schedule");
   });
 
   /**
@@ -125,7 +125,7 @@ describe("My team's schedule", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next page" }));
     expect(view.addresses.at(-1)).toEqual({ page: 2 });
     fireEvent.click(screen.getByRole("button", { name: "Next week" }));
-    expect(view.addresses.at(-1)).toEqual({ from: "2027-05-04" });
+    expect(view.addresses.at(-1)).toEqual({ from: "2027-05-04", page: 2 });
   });
 
   /**
@@ -151,5 +151,42 @@ describe("My team's schedule", () => {
     const view = show({ status: 500 });
     await waitFor(() => screen.getByRole("button", { name: "Try again" }));
     expect(view.network.count("GET /api/v1/company/me/team-schedule")).toBe(1);
+  });
+
+  /**
+   * @given An address naming a page past the last one.
+   * @when My team opens.
+   * @then The last page is shown instead of an empty table.
+   */
+  it("goes to the last page when the address is past it", async () => {
+    show({}, { page: 2 });
+    const table = await screen.findByRole("table");
+    await waitFor(() => expect(within(table).getAllByRole("rowheader")).toHaveLength(2));
+  });
+
+  /**
+   * @given The second page of a large team.
+   * @when The next week is asked for.
+   * @then The page is kept.
+   */
+  it("keeps the page when the week changes", async () => {
+    const view = show({ total: 30 }, { page: 2 });
+    await screen.findByRole("table");
+    fireEvent.click(screen.getByRole("button", { name: "Next week" }));
+    expect(view.addresses.at(-1)).toEqual({ from: "2027-05-04", page: 2 });
+  });
+
+  /**
+   * @given A notice that names a day.
+   * @when My team opens on it.
+   * @then That column is marked in the table.
+   */
+  it("marks the day a notice names", async () => {
+    show({}, { day: "2027-04-29" });
+    const table = await screen.findByRole("table");
+    const marked = within(table)
+      .getAllByRole("columnheader")
+      .filter((header) => header.textContent?.includes("Chosen day"));
+    expect(marked.map((header) => header.textContent)).toEqual(["Chosen dayThu29"]);
   });
 });

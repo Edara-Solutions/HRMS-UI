@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { minuteOfDay, MINUTES_PER_DAY } from "@/features/company-shifts";
 import type { companyScheduleOperations, OperationResult } from "@/shared/api";
 
@@ -53,12 +55,83 @@ export function minutesLeft(day: ScheduleDay, now: number): number | null {
   return left > 0 ? Math.ceil(left / MINUTE) : null;
 }
 
-/** Where the present falls on a working day's scale. */
+const wallFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** What the clock on the wall reads, on the scale of the day `date`. */
+function wallMinute(date: string, now: number, timeZone: string) {
+  let format = wallFormats.get(timeZone);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    });
+    wallFormats.set(timeZone, format);
+  }
+  const parts = new Map(format.formatToParts(now).map(({ type, value }) => [type, value]));
+  const today = `${parts.get("year")}-${parts.get("month")}-${parts.get("day")}`;
+  const time = `${parts.get("hour")}:${parts.get("minute")}`;
+  return daysBetween(date, today) * MINUTES_PER_DAY + minuteOfDay(time);
+}
+
+/**
+ * Where the present falls on a working day's scale, which follows the wall clock. Counting the
+ * minutes passed since the start would be an hour out after the clocks change.
+ */
 export function minuteNow(day: ScheduleDay, now: number): number | null {
   const [first] = day.periods;
   if (!first) return null;
+  if (day.timeZone) return wallMinute(day.date, now, day.timeZone);
   return blockMinutes(first).start + Math.floor((now - Date.parse(first.startsAt)) / MINUTE);
 }
+
+export const isRunning = (day: ScheduleDay, now: number) =>
+  day.periods.some(
+    ({ startsAt, endsAt }) => Date.parse(startsAt) <= now && now < Date.parse(endsAt),
+  );
+
+/** The hours a week's calendar covers unless its days reach further. */
+export const CALENDAR_HOURS = { from: 7, to: 20 } as const;
+/** The calendar column's height, and what each line in a block takes of it, in pixels. */
+const COLUMN = 320;
+const TIMES = 52;
+const PLACE = 18;
+const REASON = 17;
+
+const reasonCount = (day: ScheduleDay) =>
+  day.holidays.length +
+  [
+    day.changed,
+    day.corrected,
+    day.clockChanged,
+    day.periods.some((period) => period.endsNextDay),
+  ].filter(Boolean).length;
+
+/** Whether the block of a day's period is tall enough for its words beside its hours. */
+export function blockFits(day: ScheduleDay, index: number, [lo, hi]: readonly [number, number]) {
+  const period = day.periods[index];
+  if (!period) return true;
+  const { start, end } = blockMinutes(period);
+  const height = ((end - start) / ((hi - lo) * 60)) * COLUMN;
+  return height >= TIMES + PLACE + (index === 0 ? reasonCount(day) * REASON : 0);
+}
+
+export function hoursFit(days: readonly ScheduleDay[]) {
+  const scale = scaleOf(days, CALENDAR_HOURS);
+  return days.every((day) => day.periods.every((_, index) => blockFits(day, index, scale)));
+}
+
+/** A date from an address, within the years the screens can count across. */
+export const scheduleDate = z
+  .string()
+  .date()
+  .refine((date) => date >= "1970-01-01" && date < "9999-01-01")
+  .optional()
+  .catch(undefined);
 
 export const firstHoliday = (days: readonly ScheduleDay[]) =>
   days.find((day) => day.holidays.length > 0);
